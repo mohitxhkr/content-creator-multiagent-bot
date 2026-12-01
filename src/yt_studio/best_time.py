@@ -11,28 +11,33 @@ def next_best_publish_at(
     now_utc: datetime | None = None,
     analytics_best_hour_local: int | None = None,
     cfg: dict | None = None,
-) -> dict[str, str]:
-    """Compute the next optimal publishAt UTC ISO-8601 timestamp from channel windows & IST peak hours."""
+    platform: str = "youtube",
+) -> dict[str, Any]:
+    """Compute the next optimal publishAt UTC ISO-8601 & Unix timestamp per platform (youtube/instagram/facebook)."""
     cfg = cfg or load_config()
     sched = cfg.get("schedule", {}).get("best_publish_windows_ist", {})
+    social_cfg = cfg.get("social", {})
     tz_name = cfg.get("channel", {}).get("timezone", "Asia/Kolkata")
     tz = ZoneInfo(tz_name)
 
     now_utc = now_utc or datetime.now(timezone.utc)
     now_local = now_utc.astimezone(tz)
 
+    plat = platform.lower().strip()
     if analytics_best_hour_local is not None:
         slots = [f"{analytics_best_hour_local:02d}:00"]
+    elif plat in ("instagram", "facebook") and plat in social_cfg:
+        slots = list(social_cfg[plat].get("best_publish_windows_ist") or ["19:30"])
     else:
         slots = sched.get("shorts" if fmt == "short" else "long_form", ["20:00"])
 
-    best_days = set(sched.get("best_days_long", []))
+    best_days = set(sched.get("best_days_long", [])) if plat == "youtube" else set()
     candidates: list[datetime] = []
 
     for day_offset in range(0, 8):
         day_dt = now_local + timedelta(days=day_offset)
         day_name = day_dt.strftime("%A")
-        if fmt == "long" and best_days and day_name not in best_days:
+        if plat == "youtube" and fmt == "long" and best_days and day_name not in best_days:
             continue
         for hhmm in slots:
             hh, mm = map(int, hhmm.split(":"))
@@ -47,10 +52,27 @@ def next_best_publish_at(
 
     cand_utc = cand_local.astimezone(timezone.utc)
     return {
+        "platform": plat,
         "publish_at_utc": cand_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "publish_at_local": cand_local.isoformat(),
+        "publish_at_unix": int(cand_utc.timestamp()),
         "timezone": tz_name,
         "format": fmt,
+    }
+
+
+def next_best_social_slots(
+    fmt: str = "short",
+    now_utc: datetime | None = None,
+    cfg: dict | None = None,
+) -> dict[str, dict[str, Any]]:
+    """Return optimal staggered publish slots across YouTube Shorts, Instagram Reels, and Facebook Reels."""
+    cfg = cfg or load_config()
+    now_utc = now_utc or datetime.now(timezone.utc)
+    return {
+        "youtube": next_best_publish_at(fmt=fmt, now_utc=now_utc, cfg=cfg, platform="youtube"),
+        "instagram": next_best_publish_at(fmt="reel", now_utc=now_utc, cfg=cfg, platform="instagram"),
+        "facebook": next_best_publish_at(fmt="reel", now_utc=now_utc, cfg=cfg, platform="facebook"),
     }
 
 

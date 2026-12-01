@@ -260,6 +260,13 @@ def run_channel_monitor(
         except Exception:
             calendar_summary = None
 
+    meta_summary = None
+    try:
+        from .meta_api import monitor_meta_social
+        meta_summary = monitor_meta_social(auto_reply=auto_reply, max_replies=max_replies)
+    except Exception as exc:
+        meta_summary = {"status": "error", "error": str(exc)}
+
     return {
         "status": "ok",
         "insights_path": str(insights_path),
@@ -270,6 +277,7 @@ def run_channel_monitor(
         "posted_replies": len(posted_replies),
         "pin_candidate": triaged.get("pin_candidate"),
         "weekly_calendar_path": calendar_summary.get("json_path") if calendar_summary else None,
+        "meta_social_monitor": meta_summary,
     }
 
 

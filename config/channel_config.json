@@ -59,7 +59,24 @@
     "auto_schedule_with_publish_at": true,
     "category_id": "24",
     "made_for_kids": false,
-    "viral_boost_repost_shorts": true
+    "viral_boost_repost_shorts": true,
+    "platforms": ["youtube", "instagram", "facebook"]
+  },
+  "social": {
+    "instagram": {
+      "enabled": true,
+      "best_publish_windows_ist": ["13:00", "19:30", "21:30"],
+      "max_duration_sec": 89,
+      "max_hashtags": 5,
+      "share_to_feed": true
+    },
+    "facebook": {
+      "enabled": true,
+      "best_publish_windows_ist": ["12:00", "18:30", "20:00", "21:00"],
+      "max_duration_sec": 89,
+      "max_hashtags": 5,
+      "native_schedule": true
+    }
   },
   "paths": {
     "reference_reels": "RefrenceReels",

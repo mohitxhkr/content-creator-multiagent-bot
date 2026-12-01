@@ -171,3 +171,69 @@ def audit_monetization_compliance(
         "warnings": warnings,
         "recommended_fixes": fixes,
     }
+
+
+_META_CROSSPOST_LEAK_TERMS: tuple[str, ...] = (
+    "youtube",
+    "subscribe",
+    "bell icon",
+    "tiktok",
+    "capcut",
+    "ytshorts",
+    "shorts feed",
+)
+
+
+def audit_cross_platform_monetization(
+    pkg: dict[str, Any],
+    seo: dict[str, Any],
+    social_packages: dict[str, dict[str, Any]] | None = None,
+    reel_duration_sec: float | None = None,
+    beats_timings: list[dict[str, Any]] | None = None,
+    frame_paths: list[list[Path]] | None = None,
+    series_history: list[str] | None = None,
+) -> dict[str, Any]:
+    """Audit simultaneous YouTube YPP + Meta (Instagram & Facebook Reels) monetization eligibility."""
+    yt_audit = audit_monetization_compliance(
+        pkg=pkg,
+        seo=seo,
+        beats_timings=beats_timings,
+        frame_paths=frame_paths,
+        series_history=series_history,
+    )
+
+    social_packages = social_packages or {}
+    meta_warnings: list[str] = []
+    meta_fixes: list[str] = []
+
+    for plat in ("instagram", "facebook"):
+        sp = social_packages.get(plat) or {}
+        cap = str(sp.get("caption", "")).lower()
+        leaks = [t for t in _META_CROSSPOST_LEAK_TERMS if t in cap]
+        if leaks:
+            meta_warnings.append(f"{plat.title()} caption contains competing-platform terms {leaks} (hurts Reels reach/originality).")
+            meta_fixes.append(f"Use native {plat.title()} CTAs ('Follow for Part 2' / 'Comment your guess') instead of {leaks}.")
+        hashtags = [w for w in cap.split() if w.startswith("#")]
+        if len(hashtags) > 6:
+            meta_warnings.append(f"{plat.title()} caption has {len(hashtags)} hashtags; 3-5 niche hashtags perform best on Meta Reels.")
+            meta_fixes.append("Trim Instagram/Facebook hashtags to <=5 hyper-relevant niche tags.")
+
+    if reel_duration_sec is not None and reel_duration_sec > 90.0:
+        meta_warnings.append(
+            f"Raw Short duration is {reel_duration_sec:.1f}s (>90s Instagram Reels limit); build a <=89s watermark-free reel variant before uploading."
+        )
+        meta_fixes.append("Run prepare_reel_mp4(..., max_duration_sec=89.0) so IG & FB receive a native <=89s H.264/AAC cut.")
+
+    meta_ready = (yt_audit["ad_suitability"] == "GREEN") and (yt_audit["inauthentic_content_risk"] == "LOW") and not meta_warnings
+    return {
+        **yt_audit,
+        "meta_monetization_ready": meta_ready,
+        "meta_originality_policy": "ORIGINAL_2D_FICTION_UNWATERMARKED",
+        "meta_ai_disclosure_note": (
+            "Meta Content Monetization allows AI-assisted 2D storytelling with original narration and editing; "
+            "always upload clean watermark-free MP4s and avoid cross-platform prompts ('Subscribe/TikTok/YouTube')."
+        ),
+        "meta_warnings": meta_warnings,
+        "meta_fixes": meta_fixes,
+        "all_platforms_ready": bool(yt_audit["ypp_ready"] and meta_ready),
+    }

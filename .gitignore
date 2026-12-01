@@ -6,6 +6,9 @@ credentials/*
 !credentials/.gitkeep
 *client_secret*.json
 *youtube_token*.json
+*meta_token*.json
+*ig_queue*.json
+*publish_manifest*.json
 *.pem
 *.key
 *.p12

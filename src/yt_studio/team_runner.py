@@ -7,9 +7,10 @@ from pathlib import Path
 from typing import Any
 
 from .audio_engine import synthesize_beats_audio
-from .best_time import evaluate_viral_momentum, next_best_publish_at
+from .best_time import evaluate_viral_momentum, next_best_publish_at, next_best_social_slots
 from .config import ROOT_DIR, ensure_dirs, load_config
-from .monetization_guard import audit_monetization_compliance
+from .meta_api import prepare_reel_mp4, upload_facebook_reel, upload_instagram_reel
+from .monetization_guard import audit_cross_platform_monetization, audit_monetization_compliance
 from .story_engine import generate_story_package
 from .thumbnail_gen import generate_thumbnail
 from .video_composer import compose_video, extract_short_from_long
@@ -117,6 +118,133 @@ def _build_seo_package(pkg: dict[str, Any], chapters_data: dict[str, Any] | None
     }
 
 
+def _build_social_packages(pkg: dict[str, Any], seo: dict[str, Any], cfg: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Build Meta-compliant Instagram & Facebook Reels captions (3-5 hashtags, zero YouTube/Subscribe leaks)."""
+    hook = pkg["winning_hook"]["hook"]
+    next_tease = pkg.get("next_part_hook") or f"Aage kya hua Part {int(pkg.get('part', 1)) + 1} mein dekho!"
+    ch_name = cfg.get("channel", {}).get("name", "LateNight Scares")
+    brand_hash = "#" + "".join(c for c in ch_name.lower() if c.isalnum())
+    story_slug = str(pkg.get("id", "")).lower()
+
+    if "chakwa" in story_slug:
+        niche_tag = "#ChakwaMystery"
+    elif "lift" in story_slug or "floor" in story_slug:
+        niche_tag = "#Floor14Mystery"
+    else:
+        niche_tag = "#HorrorAnimation"
+
+    ig_tags = ["#HorrorReels", "#HindiHorrorStory", "#2DAnimation", niche_tag, brand_hash][: int(cfg.get("social", {}).get("instagram", {}).get("max_hashtags", 5))]
+    fb_tags = ["#HindiHorror", "#AnimatedStories", "#ScaryReels", niche_tag, brand_hash][: int(cfg.get("social", {}).get("facebook", {}).get("max_hashtags", 5))]
+
+    base_story_body = (
+        f"{hook}\n\n"
+        f"{next_tease}\n"
+        "Aap kya karte? Comment mein likho aur Part 2 ke liye Follow karo!\n\n"
+        "[Original 2D Animated Mystery Fiction]"
+    )
+    return {
+        "instagram": {
+            "caption": f"{base_story_body}\n\n{' '.join(ig_tags)}",
+            "hashtags": ig_tags,
+        },
+        "facebook": {
+            "caption": f"{seo['title']}\n\n{base_story_body}\n\n{' '.join(fb_tags)}",
+            "hashtags": fb_tags,
+        },
+    }
+
+
+def _distribute_multi_platform(
+    work_dir: Path,
+    fmt: str,
+    pkg: dict[str, Any],
+    seo: dict[str, Any],
+    primary_mp4: Path,
+    thumb_path: Path,
+    repurposed_shorts: list[dict[str, Any]],
+    beats_timings: list[dict[str, Any]] | None,
+    frame_paths: list[list[Path]] | None,
+    publish_mode: str,
+    platforms: list[str] | None,
+    cfg: dict[str, Any],
+) -> dict[str, Any]:
+    """Audit monetization across YT + Meta and publish/schedule across selected platforms in each peak IST slot."""
+    enabled_platforms = [
+        p.lower().strip()
+        for p in (platforms or cfg.get("publishing", {}).get("platforms") or ["youtube", "instagram", "facebook"])
+        if p.strip()
+    ]
+    slots = next_best_social_slots(fmt=fmt, cfg=cfg)
+    social_packages = _build_social_packages(pkg, seo, cfg)
+
+    # Determine the clean 9:16 Reels video source (prepare <=89s watermark-free MP4 for Instagram & Facebook)
+    need_meta = any(p in enabled_platforms for p in ("instagram", "facebook"))
+    reel_src = primary_mp4 if fmt == "short" else (Path(repurposed_shorts[0]["file"]) if repurposed_shorts else None)
+    reel_info: dict[str, Any] | None = None
+    reel_mp4: Path | None = None
+
+    if need_meta and reel_src and reel_src.exists():
+        max_sec = float(cfg.get("social", {}).get("instagram", {}).get("max_duration_sec", 89))
+        reel_mp4 = work_dir / f"{pkg['id']}_reel_clean.mp4"
+        reel_info = prepare_reel_mp4(reel_src, reel_mp4, max_duration_sec=max_sec)
+
+    monetization_audit = audit_cross_platform_monetization(
+        pkg=pkg,
+        seo=seo,
+        social_packages=social_packages if need_meta else None,
+        reel_duration_sec=float(reel_info["duration_sec"]) if reel_info else None,
+        beats_timings=beats_timings,
+        frame_paths=frame_paths,
+    )
+
+    if publish_mode != "dry-run" and monetization_audit.get("ad_suitability") == "YELLOW_RISK":
+        raise ValueError(
+            f"Blocked multi-platform publish: episode {pkg['id']} has YELLOW_RISK flags "
+            f"{monetization_audit.get('early_30s_ad_flags')}."
+        )
+
+    manifests: dict[str, Any] = {}
+    if "youtube" in enabled_platforms:
+        manifests["youtube"] = upload_video_package(
+            video_path=primary_mp4,
+            title=seo["title"],
+            description=seo["description"],
+            tags=seo["tags"],
+            thumbnail_path=thumb_path,
+            publish_at_utc=slots["youtube"]["publish_at_utc"],
+            mode=publish_mode,
+            manifest_out=work_dir / "publish_manifest.json",
+        )
+
+    if "instagram" in enabled_platforms and reel_mp4 and reel_mp4.exists():
+        manifests["instagram"] = upload_instagram_reel(
+            video_path=reel_mp4,
+            caption=social_packages["instagram"]["caption"],
+            publish_at_utc=slots["instagram"]["publish_at_utc"],
+            mode=publish_mode,
+            manifest_out=work_dir / "ig_publish_manifest.json",
+            share_to_feed=bool(cfg.get("social", {}).get("instagram", {}).get("share_to_feed", True)),
+        )
+
+    if "facebook" in enabled_platforms and reel_mp4 and reel_mp4.exists():
+        manifests["facebook"] = upload_facebook_reel(
+            video_path=reel_mp4,
+            caption=social_packages["facebook"]["caption"],
+            publish_at_unix=slots["facebook"]["publish_at_unix"],
+            mode=publish_mode,
+            manifest_out=work_dir / "fb_publish_manifest.json",
+        )
+
+    return {
+        "platforms": enabled_platforms,
+        "social_packages": social_packages,
+        "reel_info": reel_info,
+        "slots": slots,
+        "monetization_audit": monetization_audit,
+        "manifests": manifests,
+    }
+
+
 def run_production_pipeline(
     fmt: str = "short",
     genre: str | None = None,
@@ -130,6 +258,7 @@ def run_production_pipeline(
     custom_frames_dir: Path | None = None,
     custom_clips_dir: Path | None = None,
     override_audio: Path | None = None,
+    platforms: list[str] | None = None,
 ) -> dict[str, Any]:
     """Execute the full multi-agent pipeline from niche research -> 2D animation -> publish manifest."""
     cfg = load_config()
@@ -247,24 +376,24 @@ def run_production_pipeline(
                 "on_screen_opening": pkg["beats"][b_start].get("subtitle", ""),
             })
 
-    # 10. YPP Monetization & Ad-Suitability Audit + Best-time schedule & YouTube API upload/manifest
-    monetization_audit = audit_monetization_compliance(
+    # 10. Multi-Platform Monetization Audit + Peak IST Scheduling & Upload (YouTube + Instagram + Facebook Reels)
+    dist = _distribute_multi_platform(
+        work_dir=work_dir,
+        fmt=fmt,
         pkg=pkg,
         seo=seo,
+        primary_mp4=final_mp4,
+        thumb_path=thumb_path,
+        repurposed_shorts=repurposed_shorts,
         beats_timings=audio_info.get("beat_timings"),
         frame_paths=beat_frames,
+        publish_mode=publish_mode,
+        platforms=platforms,
+        cfg=cfg,
     )
-    slot = next_best_publish_at(fmt=fmt, cfg=cfg)
-    manifest = upload_video_package(
-        video_path=final_mp4,
-        title=seo["title"],
-        description=seo["description"],
-        tags=seo["tags"],
-        thumbnail_path=thumb_path,
-        publish_at_utc=slot["publish_at_utc"],
-        mode=publish_mode,
-        manifest_out=work_dir / "publish_manifest.json",
-    )
+    monetization_audit = dist["monetization_audit"]
+    slot = dist["slots"]["youtube"]
+    manifest = dist["manifests"].get("youtube")
 
     summary = {
         "work_dir": str(work_dir),
@@ -276,6 +405,7 @@ def run_production_pipeline(
         "next_part_hook": pkg.get("next_part_hook", ""),
         "genre": pkg["genre"],
         "video_path": str(final_mp4),
+        "reel_video_path": dist["reel_info"]["reel_path"] if dist.get("reel_info") else None,
         "thumbnail_path": str(thumb_path),
         "srt_path": audio_info["srt_path"],
         "duration_sec": audio_info["duration"],
@@ -284,10 +414,13 @@ def run_production_pipeline(
         "edl_summary": {"cuts": len(edl["cuts"]), "removed_sec": edl["removed"]},
         "chapters": chapters_data,
         "seo": seo,
+        "social_packages": dist["social_packages"],
         "monetization_audit": monetization_audit,
         "repurposed_shorts": repurposed_shorts,
         "best_schedule": slot,
+        "social_schedules": dist["slots"],
         "publish_manifest": manifest,
+        "social_manifests": dist["manifests"],
         "viral_scout_summary": (
             {"recommended_subgenre": viral_report["recommended_subgenre"], "collected": viral_report["collected_count"]}
             if viral_report
@@ -298,8 +431,12 @@ def run_production_pipeline(
     return summary
 
 
-def publish_episode_dir(episode_dir: Path, mode: str = "scheduled") -> dict[str, Any]:
-    """Publish an already-rendered episode directory with refreshed viral SEO, YPP check, and High-CTR thumbnail."""
+def publish_episode_dir(
+    episode_dir: Path,
+    mode: str = "scheduled",
+    platforms: list[str] | None = None,
+) -> dict[str, Any]:
+    """Publish an already-rendered episode folder across YouTube, Instagram, and Facebook in their peak IST slots."""
     episode_dir = Path(episode_dir)
     report_path = episode_dir / "episode_report.json"
     if not report_path.exists():
@@ -321,49 +458,48 @@ def publish_episode_dir(episode_dir: Path, mode: str = "scheduled") -> dict[str,
         if frames_dir.exists()
         else None
     )
-    monetization_audit = audit_monetization_compliance(
-        pkg=pkg,
-        seo=seo,
-        beats_timings=beats_timings,
-        frame_paths=frame_groups,
-    )
-    if mode != "dry-run" and monetization_audit.get("ad_suitability") == "YELLOW_RISK":
-        raise ValueError(
-            f"Blocked YouTube publish: episode {episode_dir.name} has YELLOW_RISK ad suitability flags "
-            f"{monetization_audit.get('early_30s_ad_flags')}."
-        )
 
     video_path = Path(report["video_path"])
     thumb_path = Path(report["thumbnail_path"])
-    slot = next_best_publish_at(fmt=fmt, cfg=cfg)
-    manifest = upload_video_package(
-        video_path=video_path,
-        title=seo["title"],
-        description=seo["description"],
-        tags=seo["tags"],
-        thumbnail_path=thumb_path,
-        publish_at_utc=slot["publish_at_utc"],
-        mode=mode,
-        manifest_out=episode_dir / "publish_manifest.json",
+    dist = _distribute_multi_platform(
+        work_dir=episode_dir,
+        fmt=fmt,
+        pkg=pkg,
+        seo=seo,
+        primary_mp4=video_path,
+        thumb_path=thumb_path,
+        repurposed_shorts=report.get("repurposed_shorts") or [],
+        beats_timings=beats_timings,
+        frame_paths=frame_groups,
+        publish_mode=mode,
+        platforms=platforms,
+        cfg=cfg,
     )
 
     report["seo"] = seo
-    report["monetization_audit"] = monetization_audit
-    report["best_schedule"] = slot
-    report["publish_manifest"] = manifest
+    report["social_packages"] = dist["social_packages"]
+    report["reel_video_path"] = dist["reel_info"]["reel_path"] if dist.get("reel_info") else None
+    report["monetization_audit"] = dist["monetization_audit"]
+    report["best_schedule"] = dist["slots"]["youtube"]
+    report["social_schedules"] = dist["slots"]
+    if "youtube" in dist["manifests"]:
+        report["publish_manifest"] = dist["manifests"]["youtube"]
+    report["social_manifests"] = dist["manifests"]
     report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     return {
         "episode_dir": str(episode_dir),
         "title": seo["title"],
+        "platforms": dist["platforms"],
         "seo": seo,
-        "monetization_audit": monetization_audit,
-        "best_schedule": slot,
-        "publish_manifest": manifest,
+        "social_packages": dist["social_packages"],
+        "monetization_audit": dist["monetization_audit"],
+        "social_schedules": dist["slots"],
+        "social_manifests": dist["manifests"],
     }
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Multi-Agent YouTube 2D Animation Studio Runner")
+    parser = argparse.ArgumentParser(description="Multi-Agent YouTube, Instagram & Facebook Reels Studio Runner")
     parser.add_argument("--format", choices=["short", "long", "both"], default="short")
     parser.add_argument("--genre", default=None)
     parser.add_argument("--topic", default=None)
@@ -374,14 +510,21 @@ def main() -> None:
     parser.add_argument("--audio-file", default=None, help="Optional pre-recorded MP3/WAV narration (or folder of beat_XX.mp3) e.g. exported Bunty audio")
     parser.add_argument("--scout", action="store_true", help="Run live yt-dlp viral niche scout first")
     parser.add_argument("--publish", choices=["dry-run", "scheduled", "public"], default="dry-run")
+    parser.add_argument("--platforms", default=None, help="Comma-separated platforms: youtube,instagram,facebook (default from config)")
     parser.add_argument("--publish-dir", default=None, help="Publish an already-rendered episode folder directly with updated SEO & thumbnail")
     parser.add_argument("--no-llm", action="store_true", help="Use offline original story templates")
     parser.add_argument("--check-momentum", action="store_true", help="Check channel viral momentum via YouTube API")
     args = parser.parse_args()
 
+    plat_list = (
+        ["youtube", "instagram", "facebook"]
+        if args.platforms and args.platforms.lower() == "all"
+        else ([p.strip().lower() for p in args.platforms.split(",") if p.strip()] if args.platforms else None)
+    )
+
     if args.publish_dir:
         mode = "scheduled" if args.publish == "dry-run" else args.publish
-        res = publish_episode_dir(Path(args.publish_dir), mode=mode)
+        res = publish_episode_dir(Path(args.publish_dir), mode=mode, platforms=plat_list)
         print(json.dumps(res, indent=2, ensure_ascii=False))
         return
 
@@ -409,6 +552,7 @@ def main() -> None:
             custom_frames_dir=Path(args.frames_dir) if args.frames_dir else None,
             custom_clips_dir=Path(args.clips_dir) if args.clips_dir else None,
             override_audio=Path(args.audio_file) if args.audio_file else None,
+            platforms=plat_list,
         )
         results.append(res)
     print(json.dumps(results, indent=2, ensure_ascii=False))

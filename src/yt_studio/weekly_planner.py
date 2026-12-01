@@ -128,18 +128,23 @@ def build_weekly_calendar(
         short_dt_local = day_local.replace(hour=sh_h, minute=sh_m, second=0, microsecond=0)
         if short_dt_local <= now_local + timedelta(minutes=20):
             short_dt_local = day_local.replace(hour=22, minute=0, second=0, microsecond=0)
+        social_cfg = cfg.get("social", {})
+        ig_hhmm = (social_cfg.get("instagram", {}).get("best_publish_windows_ist") or ["19:30"])[1 if len(social_cfg.get("instagram", {}).get("best_publish_windows_ist") or []) >= 2 else 0]
+        fb_hhmm = (social_cfg.get("facebook", {}).get("best_publish_windows_ist") or ["18:30"])[1 if len(social_cfg.get("facebook", {}).get("best_publish_windows_ist") or []) >= 2 else 0]
         entries.append({
             "day": day_name,
             "date": date_str,
             "format": "short",
             "publish_at_local": short_dt_local.isoformat(),
             "publish_at_utc": short_dt_local.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "instagram_slot_ist": ig_hhmm,
+            "facebook_slot_ist": fb_hhmm,
             "subgenre": subgenre,
             "story_pillar": pillar,
             "hook_formula": arch["hook_formula"],
             "title_angle": title_angle,
             "thumbnail_concept": arch["thumb_concept"],
-            "monetization_policy": "GREEN-$ (No maut/khoon/morgue in first 30s; 100% original 2D comic frames)",
+            "monetization_policy": "GREEN-$ + Meta Originality (No watermarks, <=89s Reels, 100% original 2D comic frames)",
         })
 
         if day_name in long_anchor_days:
@@ -182,17 +187,22 @@ def build_weekly_calendar(
     md_lines = [
         f"# {channel_name} Weekly Viral Content Calendar ({tz_name})",
         "",
-        f"- **Shorts Target**: {calendar['weekly_targets']['shorts_per_week']}/week (Peak IST: `{short_slot_hhmm}`)",
+        f"- **Shorts & Reels Target**: {calendar['weekly_targets']['shorts_per_week']}/week (YT `{short_slot_hhmm}` | IG `{social_cfg.get('instagram', {}).get('best_publish_windows_ist', ['19:30'])[1] if len(social_cfg.get('instagram', {}).get('best_publish_windows_ist', [])) >= 2 else '19:30'}` | FB `{social_cfg.get('facebook', {}).get('best_publish_windows_ist', ['18:30'])[1] if len(social_cfg.get('facebook', {}).get('best_publish_windows_ist', [])) >= 2 else '18:30'}` IST)",
         f"- **Long Anchors Target**: {calendar['weekly_targets']['long_per_week']}/week (Peak IST: `{long_slot_hhmm}` on {', '.join(sorted(long_anchor_days))})",
         f"- **Active Channel Feedback**: {calendar['channel_winner_directive'] or 'Rotating viral folklore + urban anomaly pillars'}",
         "",
-        "| Date | Day | Format | IST Slot | Story Pillar | Hook Formula | Title Angle |",
+        "| Date | Day | Format | YT / IG / FB Slots | Story Pillar | Hook Formula | Title Angle |",
         "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
     ]
     for e in entries:
         ist_hhmm = e["publish_at_local"].split("T")[1][:5]
+        slot_str = (
+            f"YT `{ist_hhmm}` / IG `{e.get('instagram_slot_ist', '19:30')}` / FB `{e.get('facebook_slot_ist', '18:30')}`"
+            if e["format"] == "short"
+            else f"YT `{ist_hhmm} IST`"
+        )
         md_lines.append(
-            f"| {e['date']} | {e['day']} | **{e['format'].upper()}** | `{ist_hhmm} IST` | {e['story_pillar']} | {e['hook_formula']} | {e['title_angle']} |"
+            f"| {e['date']} | {e['day']} | **{e['format'].upper()}** | {slot_str} | {e['story_pillar']} | {e['hook_formula']} | {e['title_angle']} |"
         )
     md_path.write_text("\n".join(md_lines) + "\n", encoding="utf-8")
     return {"calendar": calendar, "json_path": str(json_path), "md_path": str(md_path)}

@@ -1,6 +1,6 @@
-# LateNight Scares — Autonomous Multi-Agent 2D Animated YouTube Studio
+# LateNight Scares — Autonomous Multi-Agent 2D Social Video Studio
 
-An end-to-end automated multi-agent YouTube studio built to research viral niches, script original Hindi/Hinglish 2D suspense & horror thrillers, synthesize expressive storytelling voiceover and cinema horror audio, render 24fps 2D comic videos, generate video-referenced High-CTR thumbnails, audit **YouTube Partner Program (YPP) & Green-`$`** monetization compliance, schedule uploads at peak IST windows, and continuously learn from channel analytics and viewer comments.
+An end-to-end automated multi-agent creator studio built to research viral niches, script original Hindi/Hinglish 2D suspense & horror thrillers, synthesize expressive storytelling voiceover and cinema horror audio, render 24fps 2D comic videos, generate video-referenced High-CTR thumbnails, audit **YouTube YPP (Green-`$`) & Meta Originality** monetization compliance, publish & schedule simultaneously across **YouTube Shorts, Instagram Reels, and Facebook Reels** in each platform's peak IST window, and continuously monitor analytics & comments.
 
 > Visually and narratively paced after the 2D reels in `RefrenceReels/` while enforcing 100% original scripts, twists, and characters on every episode.
 
@@ -61,29 +61,34 @@ flowchart TD
         ART --> THUMB
     end
 
-    subgraph PUBLISH["3. Monetization Gate & Scheduled Upload"]
+    subgraph PUBLISH["3. Multi-Platform Monetization Gate & Staggered Scheduling"]
         CHAPTERS["src/yt_tools/chapters.py"]
-        SEO["SEO Builder: Search Snippet + 15 Tags + Hashtags"]
+        SEO["YouTube SEO + Meta IG/FB Native Captions"]
         GUARD["src/yt_studio/monetization_guard.py"]
-        BESTTIME["src/yt_studio/best_time.py"]
+        BESTTIME["src/yt_studio/best_time.py: YT / IG / FB IST Slots"]
         YTAPI["src/yt_studio/youtube_api.py"]
+        METAAPI["src/yt_studio/meta_api.py: <=89s Reel + FB Schedule + IG Queue"]
 
         DEADAIR --> CHAPTERS
         TITLE --> SEO
         CHAPTERS --> SEO
         SEO --> GUARD
         COMP --> GUARD
-        GUARD -->|"ypp_ready & GREEN / CAUTION"| BESTTIME
+        GUARD -->|"all_platforms_ready & GREEN"| BESTTIME
         BESTTIME --> YTAPI
+        BESTTIME --> METAAPI
         THUMB --> YTAPI
+        COMP --> METAAPI
     end
 
-    subgraph MONITOR["4. Continuous Channel Feedback Loop"]
+    subgraph MONITOR["4. Continuous YT + IG + FB Feedback Loop"]
         MON["src/yt_studio/channel_monitor.py"]
         RET["src/yt_tools/retention.py"]
 
-        YTAPI -->|"Live Stats + Comment Threads"| MON
-        MON -->|"Auto-Reply & Pin Candidate"| YTAPI
+        YTAPI -->|"YT Stats + Comment Threads"| MON
+        METAAPI -->|"Flush Due IG Queue + Meta Comments"| MON
+        MON -->|"Platform-Native <30w Auto-Reply"| YTAPI
+        MON -->|"IG & FB Safe Auto-Reply"| METAAPI
         MON -->|"Winning Pattern + Viewer Questions"| INSIGHTS
         RET --> INSIGHTS
     end
@@ -198,6 +203,7 @@ Copy `.env.example` to `.env` and configure what you want enabled:
 | `SARVAM_API_KEY` | Enables Sarvam AI **Bulbul v4 Flash** Hindi storytelling narration (`shubh_hi_stories_dramatic`) | Falls back cleanly to `edge-tts` (`hi-IN-MadhurNeural`) |
 | `GEMINI_API_KEY` | Enables dynamic Gemini scriptwriting, AI comic frame generation, and smart comment drafting | Falls back to curated Green-`$` story blueprints & procedural renderer |
 | `credentials/client_secret.json` | Enables YouTube Data API v3 OAuth (`youtube.upload`, `youtube.force-ssl`, `youtube.readonly`) | Saves `publish_manifest.json` cleanly in `dry-run` mode |
+| `META_ACCESS_TOKEN`, `META_IG_USER_ID`, `META_FB_PAGE_ID` | Enables simultaneous Instagram Reels queue publishing + native Facebook Page Reels scheduling & comments | Saves `ig_publish_manifest.json` & `fb_publish_manifest.json` locally |
 
 > Note: Ensure **Intermediate Features (phone verification)** are enabled in YouTube Studio so `thumbnails().set(...)` attaches custom `1280x720` thumbnails via API cleanly. Keep your Google Cloud OAuth Consent Screen status in **Production** mode so your refresh token does not expire after 7 days.
 
@@ -212,11 +218,11 @@ python -m src.yt_studio.viral_scout
 # 2. Generate today's Short locally for preview (dry-run — does NOT upload to YouTube)
 python -m src.yt_studio.team_runner --format short --scout --publish dry-run
 
-# 3. Generate a specific serialized episode with bespoke comic frames & schedule at peak IST
-python -m src.yt_studio.team_runner --format short --series midnight-chakwa-bypass --part 1 --frames-dir output/chakwa_part1_frames --publish scheduled
+# 3. Generate a specific serialized episode & schedule simultaneously on YouTube, Instagram & Facebook
+python -m src.yt_studio.team_runner --format short --series midnight-chakwa-bypass --part 1 --frames-dir output/chakwa_part1_frames --platforms all --publish scheduled
 
-# 4. Upload & schedule an already-previewed episode folder directly
-python -m src.yt_studio.team_runner --publish-dir output/shorts/<episode_folder> --publish scheduled
+# 4. Distribute an already-rendered episode folder to specific platforms in their peak IST slots
+python -m src.yt_studio.team_runner --publish-dir output/shorts/<episode_folder> --platforms youtube,instagram,facebook --publish scheduled
 
 # 5. Rebuild a 7-day Shorts + Longs calendar (writes output/analytics/weekly_calendar.md)
 python -m src.yt_studio.weekly_planner
@@ -232,12 +238,12 @@ Or simply open this workspace in **Antigravity** and ask in plain English (e.g.,
 ## Weekly Content Calendar & Automation
 
 Configured in [config/channel_config.json](config/channel_config.json):
-- **Shorts (`7/week`)**: Daily upload scheduled in `Asia/Kolkata` (`12:30`, `18:00`, `20:30`, or `22:00 IST` — defaulting to peak **`20:30 IST`**).
-- **Long-Form Anchors (`2/week`)**: Friday & Sunday evening anchors (`20:00 IST`) engineered with 3+ validated chapters and 2 extractable Shorts.
+- **Shorts & Reels (`7/week`)**: Daily release scheduled in each platform's own peak `Asia/Kolkata` window — **YouTube Shorts** (`12:30 / 18:00 / 20:30 / 22:00 IST`), **Instagram Reels** (`13:00 / 19:30 / 21:30 IST`), and **Facebook Reels** (`12:00 / 18:30 / 20:00 / 21:00 IST`).
+- **Long-Form Anchors (`2/week`)**: Friday & Sunday evening anchors (`20:00 IST`) engineered with 3+ validated chapters and 2 extractable `9:16` Shorts for IG/FB/YT cross-distribution.
 
 Two optional Antigravity background cron automations can also be enabled in your dashboard:
-1. **`Daily Viral YouTube Studio`** (`CRON_TZ=Asia/Kolkata 0 16 * * *`) — runs daily viral research, updates the weekly calendar, produces the scheduled Short (plus Fri/Sun Long), verifies `ypp_ready == true`, and schedules via YouTube Data API.
-2. **`Continuous Channel Monitor & Auto-Reply`** (`CRON_TZ=Asia/Kolkata 0 */2 * * *`) — tracks views/engagement patterns (`channel_insights.json`), posts `< 30`-word Hinglish replies to unanswered Questions/Praise/Corrections while skipping Bait, and updates the weekly calendar.
+1. **`Daily Viral YouTube Studio`** (`CRON_TZ=Asia/Kolkata 0 16 * * *`) — runs daily viral research, updates the multi-platform calendar, produces today's clean Green-`$` & Meta-Original Short (plus Fri/Sun Long), builds a `<= 89s` Reels cut, and schedules YouTube Shorts, Instagram Reels, and Facebook Reels at each platform's own optimal IST slot (`--platforms all --publish scheduled`).
+2. **`Continuous Channel Monitor & Auto-Reply`** (`CRON_TZ=Asia/Kolkata */30 * * * *`) — flushes due queued Instagram Reels right on peak IST schedule, monitors YouTube + Meta Reels views/engagement (`channel_insights.json`), posts `< 30`-word platform-native Hinglish replies to unanswered Questions/Praise/Corrections while skipping Bait, and updates the weekly calendar.
 
 > Reminder: Local PC automations execute only while your computer is powered on and Antigravity is running; already-uploaded videos set to `scheduled` publish automatically on YouTube's servers even when your PC is off.
 
@@ -271,12 +277,13 @@ Content-Creator-Agents/
 │   │   ├── visual_generator.py       # Locked Part 1 Image-1 comic renderer + vector HUD scenes
 │   │   ├── video_composer.py         # 24fps OpenCV/FFmpeg motion compositor + Short slicer
 │   │   ├── thumbnail_gen.py          # Respective-video High-CTR split thumbnail generator & rebuilder
-│   │   ├── monetization_guard.py     # YPP Inauthentic Content & Ad-Suitability Green-$ auditor
-│   │   ├── best_time.py              # Optimal IST/UTC slot selector + >=2.0x viral momentum detector
+│   │   ├── monetization_guard.py     # YouTube YPP Green-$ & Meta Reels Originality/Watermark auditor
+│   │   ├── best_time.py              # Staggered YT/IG/FB IST slot selector + >=2.0x momentum detector
+│   │   ├── meta_api.py               # Instagram Reels queue/resumable API + Facebook Reels scheduling & replies
 │   │   ├── youtube_api.py            # OAuth2 upload, thumbnails.set, channel stats, comment replies
-│   │   ├── channel_monitor.py        # Winner pattern analyzer + <30w auto-comment reply daemon
-│   │   ├── weekly_planner.py         # 7-day Short + Long rolling content calendar generator
-│   │   └── team_runner.py            # Main end-to-end studio runner & --publish-dir uploader
+│   │   ├── channel_monitor.py        # Multi-platform winner learner, IG queue flush & auto-reply daemon
+│   │   ├── weekly_planner.py         # 7-day multi-platform Short/Reels + Long content calendar generator
+│   │   └── team_runner.py            # End-to-end YT + IG + FB studio runner & --publish-dir distributor
 │   └── yt_tools/
 │       ├── hooks.json                # 21 proven YouTube hook formulas
 │       ├── hookscore.py              # Deterministic hook scorer (Specificity, Address, Stakes, Curiosity, Brevity)
@@ -288,7 +295,7 @@ Content-Creator-Agents/
 ├── workflows/
 │   └── daily_youtube_pipeline.py     # Multi-agent orchestration workflow script
 ├── tests/
-│   └── test_studio_tools.py          # 14 automated unit tests covering scoring, TTS, thumbnails, monetization & planner
+│   └── test_studio_tools.py          # 15 automated unit tests covering scoring, TTS, thumbnails, Meta/YPP & planner
 └── output/
     ├── analytics/                    # channel_insights.json, replied_comments.json, weekly_calendar.md
     ├── viral_research/               # collected_raw.json, viral_report.json, viral_playbook.json

@@ -330,6 +330,97 @@ class TestStudioTools(unittest.TestCase):
         self.assertEqual(cal["weekly_targets"]["long_per_week"], 2)
         self.assertTrue(Path(cal_res["md_path"]).exists())
 
+    def test_cross_platform_social_slots_monetization_and_meta_upload(self):
+        from datetime import datetime, timedelta, timezone
+        from unittest.mock import MagicMock, patch
+        from src.yt_studio.best_time import next_best_social_slots
+        from src.yt_studio.config import load_config
+        from src.yt_studio.monetization_guard import audit_cross_platform_monetization
+        from src.yt_studio.story_engine import generate_story_package
+        from src.yt_studio.team_runner import _build_social_packages
+        from src.yt_studio import meta_api
+
+        now = datetime(2026, 12, 1, 6, 0, tzinfo=timezone.utc)  # 11:30 AM IST
+        slots = next_best_social_slots(fmt="short", now_utc=now)
+        self.assertEqual(set(slots.keys()), {"youtube", "instagram", "facebook"})
+        self.assertIn("publish_at_unix", slots["facebook"])
+        self.assertIn("12:30", slots["youtube"]["publish_at_local"])
+        self.assertIn("13:00", slots["instagram"]["publish_at_local"])
+        self.assertIn("12:00", slots["facebook"]["publish_at_local"])
+
+        pkg = generate_story_package(fmt="short", series_id="midnight-chakwa-bypass", use_llm=False)
+        seo = {
+            "title": pkg["winning_package"]["title"],
+            "description": f"{pkg['winning_hook']['hook']}\n\n[Original 2D Animated Mystery & Horror Fiction — Made for Entertainment Only]",
+        }
+        social = _build_social_packages(pkg, seo, load_config())
+        self.assertLessEqual(len(social["instagram"]["hashtags"]), 5)
+        self.assertNotIn("subscribe", social["instagram"]["caption"].lower())
+        self.assertNotIn("youtube", social["facebook"]["caption"].lower())
+
+        audit = audit_cross_platform_monetization(pkg, seo, social_packages=social, reel_duration_sec=86.0)
+        self.assertTrue(audit["all_platforms_ready"], msg=f"Audit failed: {audit}")
+        self.assertEqual(audit["meta_warnings"], [])
+
+        bad_audit = audit_cross_platform_monetization(
+            pkg,
+            seo,
+            social_packages={"instagram": {"caption": "Subscribe on YouTube now! #a #b #c #d #e #f #g"}},
+            reel_duration_sec=106.0,
+        )
+        self.assertFalse(bad_audit["meta_monetization_ready"])
+        self.assertGreaterEqual(len(bad_audit["meta_warnings"]), 3)
+
+        # Test Meta Graph API Facebook native schedule & Instagram queue -> flush publish with mocked HTTP
+        with tempfile.TemporaryDirectory() as td, patch.dict(
+            "os.environ",
+            {"META_ACCESS_TOKEN": "meta_tok", "META_FB_PAGE_ID": "111", "META_IG_USER_ID": "222"},
+        ):
+            mp4 = Path(td) / "test_reel.mp4"
+            mp4.write_bytes(b"FAKE_MP4_BYTES")
+            q_dir = Path(td) / "ig_q"
+
+            fb_start = MagicMock(status_code=200)
+            fb_start.json.return_value = {"video_id": "fb_vid_1", "upload_url": "https://rupload.facebook.com/up/1"}
+            fb_up = MagicMock(status_code=200)
+            fb_fin = MagicMock(status_code=200)
+
+            with patch("src.yt_studio.meta_api.requests.post", side_effect=[fb_start, fb_up, fb_fin]) as post_mock:
+                fb_res = meta_api.upload_facebook_reel(
+                    mp4,
+                    social["facebook"]["caption"],
+                    publish_at_unix=slots["facebook"]["publish_at_unix"],
+                    mode="scheduled",
+                )
+                self.assertTrue(fb_res["uploaded"])
+                self.assertEqual(fb_res["facebook_video_id"], "fb_vid_1")
+                self.assertEqual(post_mock.call_args_list[2].kwargs["data"]["video_state"], "SCHEDULED")
+
+            due_utc = (now - timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%SZ")
+            ig_q = meta_api.upload_instagram_reel(
+                mp4,
+                social["instagram"]["caption"],
+                publish_at_utc=due_utc,
+                mode="scheduled",
+                queue_dir=q_dir,
+            )
+            self.assertTrue(ig_q["queued"])
+
+            ig_init = MagicMock(status_code=200)
+            ig_init.json.return_value = {"id": "cont_9", "uri": "https://rupload.facebook.com/ig/cont_9"}
+            ig_up = MagicMock(status_code=200)
+            ig_stat = MagicMock(status_code=200)
+            ig_stat.json.return_value = {"status_code": "FINISHED"}
+            ig_pub = MagicMock(status_code=200)
+            ig_pub.json.return_value = {"id": "ig_med_99"}
+
+            with patch("src.yt_studio.meta_api.requests.post", side_effect=[ig_init, ig_up, ig_pub]), patch(
+                "src.yt_studio.meta_api.requests.get", return_value=ig_stat
+            ):
+                flushed = meta_api.flush_instagram_queue(now_utc=now, queue_dir=q_dir)
+                self.assertEqual(len(flushed["published"]), 1)
+                self.assertEqual(flushed["published"][0]["instagram_media_id"], "ig_med_99")
+
 
 if __name__ == "__main__":
     unittest.main()
