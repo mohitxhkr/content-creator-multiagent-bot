@@ -63,61 +63,61 @@ def prepare_reel_mp4(src_mp4: Path, out_mp4: Path, max_duration_sec: float = 89.
     dur = _probe_duration_sec(src_mp4)
     ffmpeg = get_ffmpeg_exe()
 
-    if dur <= 0 or dur <= max_duration_sec:
-        # Remux with faststart for strict Meta streaming compliance without re-encoding pixels
-        proc = subprocess.run(
-            [ffmpeg, "-y", "-i", str(src_mp4), "-c", "copy", "-movflags", "+faststart", str(out_mp4)],
-            capture_output=True,
-            text=True,
-            timeout=60,
-        )
-        if proc.returncode != 0 or not out_mp4.exists():
-            shutil.copy2(src_mp4, out_mp4)
-        return {"reel_path": str(out_mp4), "duration_sec": dur, "speed_factor": 1.0, "adjusted": False}
-
-    # Preserve complete beginning-to-cliffhanger narrative inside <=89s via subtle uniform tempo scaling
-    factor = min(1.38, max(1.02, round(dur / max(15.0, max_duration_sec - 1.5), 3)))
-    atempo = f"atempo={factor:.4f}"
-    vf = f"setpts=PTS/{factor:.4f}"
-    proc = subprocess.run(
-        [
-            ffmpeg,
-            "-y",
-            "-i",
-            str(src_mp4),
-            "-filter:v",
-            vf,
-            "-filter:a",
-            atempo,
-            "-c:v",
-            "libx264",
-            "-preset",
-            "medium",
-            "-crf",
-            "20",
-            "-pix_fmt",
-            "yuv420p",
-            "-c:a",
-            "aac",
-            "-b:a",
-            "192k",
-            "-movflags",
-            "+faststart",
-            str(out_mp4),
-        ],
-        capture_output=True,
-        text=True,
-        timeout=240,
-    )
+    # Preserve complete narrative inside <=89s AND encode crisp 720x1280 Meta-compliant stream (<~6MB so rupload never hits 35s timeout)
+    factor = min(1.38, max(1.02, round(dur / max(15.0, max_duration_sec - 1.5), 3))) if dur > max_duration_sec else 1.0
+    vf_parts = [f"setpts=PTS/{factor:.4f}"] if factor > 1.0 else []
+    vf_parts.extend(["fps=30", "scale=720:1280:flags=lanczos"])
+    cmd = [
+        ffmpeg,
+        "-y",
+        "-i",
+        str(src_mp4),
+        "-vf",
+        ",".join(vf_parts),
+    ]
+    if factor > 1.0:
+        cmd += ["-filter:a", f"atempo={factor:.4f}"]
+    cmd += [
+        "-c:v",
+        "libx264",
+        "-profile:v",
+        "high",
+        "-level",
+        "4.0",
+        "-preset",
+        "medium",
+        "-crf",
+        "25",
+        "-maxrate",
+        "550k",
+        "-bufsize",
+        "1100k",
+        "-g",
+        "60",
+        "-pix_fmt",
+        "yuv420p",
+        "-c:a",
+        "aac",
+        "-b:a",
+        "96k",
+        "-ar",
+        "48000",
+        "-ac",
+        "2",
+        "-movflags",
+        "+faststart",
+        str(out_mp4),
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=240)
     if proc.returncode != 0 or not out_mp4.exists():
-        # Safe trim fallback preserving opening + most of story if audio filter fails
+        # Safe fallback copy/trim
         subprocess.run(
             [ffmpeg, "-y", "-i", str(src_mp4), "-t", f"{max_duration_sec:.1f}", "-c", "copy", "-movflags", "+faststart", str(out_mp4)],
             capture_output=True,
             timeout=90,
         )
     new_dur = _probe_duration_sec(out_mp4)
-    return {"reel_path": str(out_mp4), "duration_sec": new_dur, "speed_factor": factor, "adjusted": True}
+    return {"reel_path": str(out_mp4), "duration_sec": new_dur, "speed_factor": factor, "adjusted": factor > 1.0}
 
 
 def upload_facebook_reel(
@@ -221,19 +221,20 @@ def _instagram_publish_now(video_path: Path, caption: str, share_to_feed: bool =
     upload_uri = init_data.get("uri") or f"https://rupload.facebook.com/ig-api-upload/{c['graph_version']}/{container_id}"
 
     file_size = Path(video_path).stat().st_size
-    with open(video_path, "rb") as fh:
-        up_resp = requests.post(
-            upload_uri,
-            headers={
-                "Authorization": f"OAuth {c['access_token']}",
-                "offset": "0",
-                "file_size": str(file_size),
-                "Content-Type": "video/mp4",
-            },
-            data=fh,
-            timeout=180,
-        )
-    up_resp.raise_for_status()
+    raw_bytes = Path(video_path).read_bytes()
+    up_resp = requests.post(
+        upload_uri,
+        headers={
+            "Authorization": f"OAuth {c['access_token']}",
+            "offset": "0",
+            "file_size": str(file_size),
+            "Content-Type": "application/octet-stream",
+        },
+        data=raw_bytes,
+        timeout=180,
+    )
+    if not up_resp.ok:
+        raise RuntimeError(f"Instagram rupload HTTP {up_resp.status_code}: {up_resp.text}")
 
     status_url = f"https://graph.facebook.com/{c['graph_version']}/{container_id}"
     for _ in range(18):
@@ -320,6 +321,17 @@ def upload_instagram_reel(
     manifest["uploaded"] = True
     manifest["instagram_media_id"] = ig_media_id
     manifest["instagram_url"] = f"https://www.instagram.com/reel/{ig_media_id}/"
+    # Mark any matching scheduled queue job as published so background cron never double-posts it
+    q_file = q_dir / f"{Path(video_path).stem}_ig_queue.json"
+    if q_file.exists():
+        try:
+            q_job = json.loads(q_file.read_text(encoding="utf-8"))
+            q_job["status"] = "published"
+            q_job["instagram_media_id"] = ig_media_id
+            q_job["published_at_utc"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            q_file.write_text(json.dumps(q_job, indent=2, ensure_ascii=False), encoding="utf-8")
+        except Exception:
+            pass
     if manifest_out:
         manifest_out.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
     return manifest
