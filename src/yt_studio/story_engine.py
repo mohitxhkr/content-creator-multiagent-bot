@@ -1,0 +1,1543 @@
+"""Original Hindi/Hinglish survival & horror story generator + 21-formula hook & title scorer."""
+import json
+import os
+import random
+import sys
+from pathlib import Path
+from typing import Any
+
+from .config import ROOT_DIR, load_voice_profile
+
+YT_TOOLS_DIR = ROOT_DIR / "src" / "yt_tools"
+if str(YT_TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(YT_TOOLS_DIR))
+
+# pyrefly: ignore[missing-import]
+from hookscore import score_hooks_list  # noqa: E402
+# pyrefly: ignore[missing-import]
+from title import check as check_title  # noqa: E402
+
+
+# Original curated story blueprints (100% original scenarios inspired by RefrenceReels pacing & tone)
+ORIGINAL_STORIES: list[dict[str, Any]] = [
+    {
+        "id": "hospital-ward-minus-two",
+        "series_id": "hospital-ward-minus-two",
+        "part": 1,
+        "episode_badge": "S1 • PART 1",
+        "genre": "zombie_survival",
+        "format": "short",
+        "topic": "Hospital Basement Quarantine — Part 1: Ward -2 Trap",
+        "open_mysteries": [
+            "Who unlocked Ward -2 from the inside?",
+            "Why is Dr. Verma alive holding the protagonist's own ID badge inside the lift?",
+        ],
+        "next_part_hook": "Lift khulne par Dr. Verma ke haath mein tumhara apna missing ID badge — B3 lab ke andar kya raaz hai?",
+        "thumb_prompt": "rule of thirds 2d thick-ink cartoon comic thumbnail, terrified 2d cartoon boy with round pale face olive hoodie orange knit beanie left side illuminated by flashlight beam, creepy red-eyed shadow monster reaching through cracked door right side, thick black ink outlines, flat muted cel shading, empty dark lower center, no text",
+        "hooks": [
+            "Tumhare hospital floor par 02:14 baje lights band ho gayi — lekin bahar 300 infected kyun khade hain?",
+            "Tumhare paas sirf 40 second hain, aur Ward -2 mein ek galat faisla aakhri maut ban sakta hai — kyun?",
+            "Aaj hospital mein sirf tum akeli shift par ho, aur lift bina button dabaye neeche ja rahi hai.",
+            "Hospital ka guard marne se pehle tumhare haath mein ek note de gaya: saans rok lena agar light laal ho.",
+            "Yeh kahani ek aise hospital ki hai jahan raat ko koi zinda bahar nahi aaya.",
+        ],
+        "titles": [
+            ("Ward -2 Ka Lock Khula: 40 Seconds to Survive | Part 1", "MAT KHOLNA"),
+            ("300 Infected Bahar Hain — S1E1 Nightmare Begins", "YEH KAUN THA?!"),
+            ("Raat 2:14 Baje Hospital Ki Lift B2 Kyun Gayi? | E1", "PART 1 END"),
+            ("Hospital Night Shift Rule #1 Tod Diya — 02:14 AM", "LOCK TOOTA"),
+            ("Floor 3 Quarantine Active: Tum Akela Nahi Hai | P1", "TRAP HAI YEH"),
+        ],
+        "beats": [
+            {
+                "scene": "aisle_shelves",
+                "prompt": "wide shot, 2d cartoon boy with round face olive hoodie orange beanie shining flashlight down dark hospital pharmacy shelves",
+                "vo": "रात के दो चौदह बजे, hospital की सारी lights अचानक बंद।",
+                "subtitle": "02:14 AM — Saari lights band!",
+                "tone": "dread",
+                "camera": "zoom_in",
+                "sfx": "tick",
+                "hud": {"clock": "02:14"},
+                "protagonist": {"pose": "walking", "expr": "nervous", "flashlight": True},
+                "threat": None,
+                "pause_after": 0.12,
+            },
+            {
+                "scene": "wide_exterior_crowd",
+                "prompt": "view through hospital glass doors, terrified 2d cartoon boy watching hundreds of zombie silhouettes running across dark parking lot",
+                "vo": "बाहर parking में तीन सौ infected दौड़ रहे हैं।",
+                "subtitle": "Bahar 300 infected daud rahe hain!",
+                "tone": "panic",
+                "camera": "zoom_out",
+                "sfx": "riser",
+                "hud": {},
+                "protagonist": {"pose": "crouch", "expr": "shocked", "flashlight": False},
+                "threat": {"kind": "horde_door"},
+                "pause_after": 0.10,
+            },
+            {
+                "scene": "hospital_corridor",
+                "prompt": "older cartoon security guard in dark blue uniform sprinting inside corridor shouting and pointing toward steel shutter",
+                "vo": "सन्नाटा चीरता guard चिल्लाता है — shutter गिराओ! जल्दी!",
+                "subtitle": "Guard: Shutter girao! Jaldi!",
+                "tone": "shout",
+                "camera": "shake",
+                "sfx": "breath",
+                "hud": {},
+                "protagonist": {"pose": "looking_back", "expr": "terrified"},
+                "threat": None,
+                "pause_after": 0.08,
+            },
+            {
+                "scene": "shutter_breach_hand",
+                "prompt": "cartoon security guard pulling heavy metal chain slamming down rusted hospital shutter door with sparks",
+                "vo": "धड़ाम! लोहे का भारी shutter नीचे गिरता है।",
+                "subtitle": "DHADAAM! Shutter neeche gira!",
+                "tone": "shout",
+                "camera": "shake",
+                "sfx": "slam",
+                "hud": {},
+                "protagonist": {"pose": "crouch", "expr": "shocked"},
+                "threat": None,
+                "pause_after": 0.10,
+            },
+            {
+                "scene": "shutter_breach_hand",
+                "prompt": "2d horror comic, huge dark zombie shadow smashing violently against dented metal shutter door, comic impact shockwaves",
+                "vo": "उसी पल, बाहर से ज़ोर की टक्कर!",
+                "subtitle": "Zor ki takkar!",
+                "tone": "panic",
+                "camera": "shake",
+                "sfx": "slam",
+                "hud": {},
+                "protagonist": {"pose": "crouch", "expr": "terrified"},
+                "threat": {"kind": "entity_close"},
+                "pause_after": 0.12,
+            },
+            {
+                "scene": "phone_pov",
+                "vo": "तभी तुम्हारा phone vibrate होता है।",
+                "subtitle": "Phone vibrate hua!",
+                "tone": "dread",
+                "camera": "zoom_in",
+                "sfx": "buzz",
+                "hud": {"phone_from": "Security Desk", "phone_msgs": ["Ward -2 ka lock toot gaya hai.", "Koi awaz mat karna. Woh sunte hain."]},
+                "protagonist": {"pose": "phone", "expr": "shocked"},
+                "threat": None,
+                "pause_after": 0.12,
+            },
+            {
+                "scene": "phone_pov",
+                "vo": "Security desk का message, Ward minus-two का lock टूट चुका है। कोई आवाज़ मत करना।",
+                "subtitle": "ALERT: Ward -2 lock toot gaya!",
+                "tone": "whisper",
+                "camera": "pulse",
+                "sfx": "tick",
+                "hud": {"phone_from": "Security Desk", "phone_msgs": ["Ward -2 ka lock toot gaya hai.", "Koi awaz mat karna. Woh sunte hain."]},
+                "protagonist": {"pose": "phone", "expr": "terrified"},
+                "threat": None,
+                "pause_after": 0.14,
+            },
+            {
+                "scene": "whisper_two_shot",
+                "prompt": "close two shot, 2d cartoon security guard whispering urgently into ear of scared boy with orange beanie in dark hospital counter",
+                "vo": "Guard काँपती आवाज़ में फुसफुसाया, ये आँख से नहीं, आवाज़ से शिकार करते हैं।",
+                "subtitle": "Guard: Ye aawaz se shikar karte hain!",
+                "tone": "whisper",
+                "camera": "zoom_in",
+                "sfx": "heartbeat",
+                "hud": {},
+                "protagonist": {"pose": "hiding", "expr": "nervous"},
+                "threat": None,
+                "pause_after": 0.16,
+            },
+            {
+                "scene": "whisper_two_shot",
+                "prompt": "2d cartoon boy with orange beanie pressing finger to lips shushing in dark flickering pharmacy aisle",
+                "vo": "रूल नंबर एक, पहला दुश्मन तुम्हारा panic होता है। साँस भी धीमी रखो।",
+                "subtitle": "RULE #1: Saans dheemi rakho!",
+                "tone": "whisper",
+                "camera": "zoom_in",
+                "sfx": "breath",
+                "hud": {"rule": "RULE #1: Aawaz mat karo"},
+                "protagonist": {"pose": "hiding", "expr": "terrified"},
+                "threat": None,
+                "pause_after": 0.14,
+            },
+            {
+                "scene": "shutter_peek_low",
+                "prompt": "crouching 2d cartoon boy in olive hoodie peeking through narrow bottom gap under rusted steel shutter",
+                "vo": "तुमने shutter की झिरी से बाहर झाँका।",
+                "subtitle": "Tumne jhirri se bahar jhaanka...",
+                "tone": "dread",
+                "camera": "pan_left",
+                "sfx": "riser",
+                "hud": {"clock": "02:15"},
+                "protagonist": {"pose": "crouch", "expr": "terrified"},
+                "threat": None,
+                "pause_after": 0.12,
+            },
+            {
+                "scene": "shutter_peek_low",
+                "prompt": "scary 2d cartoon thin dark zombie standing under dark streetlight with bent neck and empty glowing white eyes",
+                "vo": "एक आदमी खड़ा था, गर्दन टेढ़ी, आँखें बिल्कुल खाली।",
+                "subtitle": "Gardan tedhi, aankhein khaali!",
+                "tone": "dread",
+                "camera": "zoom_in",
+                "sfx": "sting",
+                "hud": {},
+                "protagonist": {"pose": "crouch", "expr": "terrified"},
+                "threat": {"kind": "entity_near"},
+                "pause_after": 0.14,
+            },
+            {
+                "scene": "clipboard_note",
+                "vo": "दीवार के log board पर लिखा था, Floor Survivors — सिर्फ़ एक।",
+                "subtitle": "Floor Survivors: 1",
+                "tone": "normal",
+                "camera": "zoom_in",
+                "sfx": "tick",
+                "hud": {"note_title": "FLOOR 3 LOG", "note_lines": ["QUARANTINE ACTIVE", "SURVIVORS: 1"]},
+                "protagonist": {"pose": "standing", "expr": "nervous"},
+                "threat": None,
+                "pause_after": 0.12,
+            },
+            {
+                "scene": "phone_drop_impact",
+                "prompt": "2d cartoon security guard shocked as glowing smartphone slips out of uniform pocket falling toward dark floor tiles",
+                "vo": "और तभी guard की जेब से phone छिटककर तेज़ ringtone के साथ नीचे गिर पड़ा!",
+                "subtitle": "Phone pocket se gira — RING!",
+                "tone": "shout",
+                "camera": "shake",
+                "sfx": "slam",
+                "hud": {},
+                "protagonist": {"pose": "hiding", "expr": "terrified"},
+                "threat": None,
+                "pause_after": 0.10,
+            },
+            {
+                "scene": "phone_drop_impact",
+                "prompt": "2d horror comic closeup, glowing cracked phone lying face up on dark floor surrounded by wide-eyed boy and guard in shadow",
+                "vo": "एक सेकंड का सन्नाटा...",
+                "subtitle": "Ek second ka sannata...",
+                "tone": "whisper",
+                "camera": "zoom_in",
+                "sfx": "heartbeat",
+                "hud": {},
+                "protagonist": {"pose": "standing", "expr": "terrified"},
+                "threat": None,
+                "pause_after": 0.65,
+            },
+            {
+                "scene": "shutter_breach_hand",
+                "prompt": "horror 2d comic closeup, rusted steel shutter corner bending up with grey zombie fingers sliding underneath gap on floor",
+                "vo": "तभी लोहे का कोना मुड़ा, और एक सड़ा हुआ हाथ अंदर सरक आया।",
+                "subtitle": "Shutter muda... sada haath andar!",
+                "tone": "panic",
+                "camera": "shake",
+                "sfx": "slam",
+                "hud": {"clock": "02:16"},
+                "protagonist": {"pose": "crouch", "expr": "terrified"},
+                "threat": {"kind": "entity_close"},
+                "pause_after": 0.12,
+            },
+            {
+                "scene": "elevator_doors",
+                "prompt": "dark hospital corridor view, glowing red elevator floor display turning to B2 as metal lift doors rumble",
+                "vo": "तुम साँस रोककर पीछे भागे, तभी B2 से lift अपने आप ऊपर आने लगती है।",
+                "subtitle": "Lift apne aap B2 -> 03 aa rahi hai!",
+                "tone": "panic",
+                "camera": "zoom_in",
+                "sfx": "riser",
+                "hud": {},
+                "protagonist": {"pose": "looking_back", "expr": "terrified", "flashlight": True},
+                "threat": None,
+                "pause_after": 0.12,
+            },
+            {
+                "scene": "pillar_ambush",
+                "prompt": "2d cartoon boy with orange beanie hiding pressed against pillar while tall black shadow entity leans behind shoulder",
+                "vo": "तुम pillar के पीछे छुपे, लेकिन तुम्हारे ठीक पीछे... किसी ने अभी-अभी साँस ली।",
+                "subtitle": "Theek peeche kisi ne saans li...",
+                "tone": "whisper",
+                "camera": "zoom_in",
+                "sfx": "breath",
+                "hud": {"rule": "RULE #2: Peeche mat mudna"},
+                "protagonist": {"pose": "hiding", "expr": "terrified"},
+                "threat": {"kind": "entity_close"},
+                "pause_after": 0.24,
+            },
+            {
+                "scene": "clipboard_note",
+                "vo": "Log board पर नंबर बदल चुका था, Survivors — एक से सीधे दो।",
+                "subtitle": "SURVIVORS: 1 -> 2 !",
+                "tone": "dread",
+                "camera": "shake",
+                "sfx": "sting",
+                "hud": {"note_title": "FLOOR 3 LOG", "note_lines": ["QUARANTINE ACTIVE", "SURVIVORS: 2"]},
+                "protagonist": {"pose": "crouch", "expr": "terrified"},
+                "threat": None,
+                "pause_after": 0.14,
+            },
+            {
+                "scene": "phone_pov",
+                "vo": "Phone पर आखिरी message, मैं अंदर आ गया हूँ, storage दरवाज़ा खोलो।",
+                "subtitle": "Security: Darwaza kholo, main andar hoon!",
+                "tone": "dread",
+                "camera": "zoom_in",
+                "sfx": "buzz",
+                "hud": {"phone_from": "Security Desk", "phone_msgs": ["Main andar aa gaya hoon.", "Storage room kholo. Jaldi."]},
+                "protagonist": {"pose": "phone", "expr": "terrified"},
+                "threat": None,
+                "pause_after": 0.12,
+            },
+            {
+                "scene": "face_closeup_fear",
+                "prompt": "2d comic extreme closeup terrified round-face boy orange beanie sweating in crimson light staring at reflection",
+                "vo": "लेकिन glass की परछाई में उसके हाथ में torch नहीं, सिर्फ़ खून है।",
+                "subtitle": "Haath mein torch nahi — KHOON hai!",
+                "tone": "panic",
+                "camera": "shake",
+                "sfx": "sting",
+                "hud": {"clock": "02:17"},
+                "protagonist": {"pose": "looking_back", "expr": "terrified"},
+                "threat": None,
+                "pause_after": 0.14,
+            },
+            {
+                "scene": "cliffhanger_end",
+                "prompt": "horror comic climax, red lit elevator doors sliding open revealing sinister white-haired doctor in stained lab coat holding ID card",
+                "vo": "सामने lift खुली, वहाँ वह डॉक्टर खड़ा था जिसे तुमने सुबह morgue में बंद किया था।",
+                "subtitle": "Morgue wala doctor bahar khada hai?!",
+                "tone": "dread",
+                "camera": "zoom_in",
+                "sfx": "sting",
+                "hud": {"clock": "02:18"},
+                "protagonist": {"pose": "standing", "expr": "terrified"},
+                "threat": {"kind": "entity_close"},
+                "pause_after": 0.14,
+            },
+            {
+                "scene": "cliffhanger_end",
+                "prompt": "dramatic horror closeup, dead doctor silhouette bathed in crimson alarm glow holding glowing bloody hospital ID badge toward camera",
+                "vo": "और उसके हाथ में तुम्हारा ID badge है! आगे का खौफनाक सच पार्ट टू में देखो।",
+                "subtitle": "TUMHARA ID badge?! -> PART 2!",
+                "tone": "shout",
+                "camera": "pulse",
+                "sfx": "sting",
+                "hud": {"cliffhanger": "PART 2: B3 SECRET ->"},
+                "protagonist": {"pose": "standing", "expr": "terrified"},
+                "threat": {"kind": "entity_close"},
+                "pause_after": 0.65,
+            },
+        ],
+    },
+    {
+        "id": "hospital-ward-minus-two-part-2",
+        "series_id": "hospital-ward-minus-two",
+        "part": 2,
+        "episode_badge": "S1 • PART 2",
+        "genre": "zombie_survival",
+        "format": "short",
+        "topic": "Hospital Basement Quarantine — Part 2: Cleanroom B3 Secret",
+        "open_mysteries": [
+            "Why are there four empty stasis pods and a fifth pod labeled with the protagonist's photo?",
+        ],
+        "next_part_hook": "Pod #5 par tumhari tasveer — matlab woh chaaron infected pehle tumhare jaise interns the! Part 3 mein blast hatch khulega!",
+        "thumb_prompt": "rule of thirds 2d thick-ink cartoon comic thumbnail, shocked 2d cartoon boy with round pale face olive hoodie orange knit beanie left corner staring at glowing green glass containment pods in dark crimson underground lab right side, spooky monster reflection on glass, thick black ink outlines, flat cel shading, crisp empty bottom center, no text",
+        "hooks": [
+            "Part 1 ke aakhir mein lift khuli — aur mare hue doctor ke haath mein TUMHARA ID badge kyun tha?",
+            "Tumhare paas sirf 18% oxygen bacha hai, aur B3 lab mein ek jhoot tumhari jaan le sakta hai — kyun?",
+            "Hospital guard ne tumhe kabhi bachaya hi nahi — raat 02:19 par radio par asli raaz khula!",
+            "Agar tumne B3 cleanroom ka gate khol diya toh 12 second mein poora floor khatam ho jayega.",
+            "Pod number 5 par tumhara naam likha tha — matlab pichhle 4 infected kaun the?",
+        ],
+        "titles": [
+            ("Ward -2 Ka Raaz: Lift Wale Doctor Ka Sach | Part 2", "TUMHARA NAAM?!"),
+            ("18% Oxygen Bacha Hai — B3 Lab Trap | S1E2", "POD #5 KHULA"),
+            ("Morgue Se Doctor Bahar Kaise Aaya? | Part 2 Horror", "FAKE SHIFT"),
+            ("Hospital Night Shift Sabse Bada Jhoot | E2", "TEST SUBJECT"),
+            ("Ward -2 Part 2: B3 Bunker Ka Akhri Lock Toot Gaya", "MAT DEKHNA"),
+        ],
+        "beats": [
+            {
+                "scene": "elevator_doors",
+                "prompt": "dramatic horror closeup, dead white-coat doctor silhouette under red siren glow dropping bloody hospital ID badge on dark elevator floor",
+                "vo": "Part one के आखिर में जब lift खुली, मरे हुए डॉक्टर ने तुम्हारे नाम का ID badge नीचे गिराया!",
+                "subtitle": "PART 1 RECAP: Lift se gira tumhara ID badge!",
+                "tone": "shout",
+                "camera": "shake",
+                "sfx": "sting",
+                "hud": {"clock": "02:18", "alert": "PART 1 CONTINUATION"},
+                "protagonist": {"pose": "looking_back", "expr": "terrified", "flashlight": True},
+                "threat": {"kind": "entity_close"},
+                "pause_after": 0.12,
+            },
+            {
+                "scene": "face_closeup_fear",
+                "prompt": "extreme closeup 2d cartoon boy with orange beanie olive hoodie sweating terrified eyes wide under flashing crimson alarm",
+                "vo": "उसी पल पूरे कॉरिडोर में लाल emergency siren गूँज उठा!",
+                "subtitle": "Emergency siren goonj utha!",
+                "tone": "shout",
+                "camera": "shake",
+                "sfx": "slam",
+                "hud": {},
+                "protagonist": {"pose": "standing", "expr": "terrified"},
+                "threat": None,
+                "pause_after": 0.08,
+            },
+            {
+                "scene": "hospital_corridor",
+                "prompt": "creepy zombie doctor slowly raising trembling bloody finger pointing down toward dark basement stairs labeled B3",
+                "vo": "डॉक्टर हिलता नहीं — बस एक काँपती उँगली नीचे B3 Cleanroom की तरफ़ इशारा करती है!",
+                "subtitle": "Doctor ka ishaara: B3 Cleanroom...",
+                "tone": "whisper",
+                "camera": "zoom_in",
+                "sfx": "riser",
+                "hud": {"clock": "02:19", "rule": "OXYGEN: 18% DROPPING"},
+                "protagonist": {"pose": "walking", "expr": "nervous", "flashlight": True},
+                "threat": {"kind": "shadow_far"},
+                "pause_after": 0.08,
+            },
+            {
+                "scene": "shutter_breach_hand",
+                "prompt": "2d cartoon boy with orange beanie ducking under heavy iron shutter as two pale clawed zombie hands grab his olive backpack",
+                "vo": "तुम भारी लोहे का shutter पार कर ही रहे थे — तभी दो सड़े हुए हाथ तुम्हारे backpack को पीछे खींच लेते हैं!",
+                "subtitle": "Haath ne backpack pakad liya!",
+                "tone": "shout",
+                "camera": "shake",
+                "sfx": "slam",
+                "hud": {"alert": "BREACH DETECTED"},
+                "protagonist": {"pose": "crouch", "expr": "terrified"},
+                "threat": {"kind": "entity_close"},
+                "pause_after": 0.10,
+            },
+            {
+                "scene": "hospital_corridor",
+                "prompt": "action shot 2d cartoon boy with orange beanie unclipping backpack straps running blindly down dark emergency stairwell with flashlight beam",
+                "vo": "तुम एक झटके में backpack छोड़कर नीचे B3 सीढ़ियों पर कूद जाते हो!",
+                "subtitle": "Backpack chhodkar B3 mein koode!",
+                "tone": "shout",
+                "camera": "pan_left",
+                "sfx": "breath",
+                "hud": {},
+                "protagonist": {"pose": "walking", "expr": "terrified", "flashlight": True},
+                "threat": None,
+                "pause_after": 0.08,
+            },
+            {
+                "scene": "phone_pov",
+                "vo": "तभी तुम्हारे radio पर कंट्रोल रूम से टूटती आवाज़ गूँजती है: सॉरी बेटा...",
+                "subtitle": "Radio: Sorry beta...",
+                "tone": "whisper",
+                "camera": "zoom_in",
+                "sfx": "buzz",
+                "hud": {"phone_from": "Control Room B3", "phone_msgs": ["Night shift fake thi.", "Ward -2 test subject ke liye khola gaya."]},
+                "protagonist": {"pose": "phone", "expr": "shocked"},
+                "threat": None,
+                "pause_after": 0.08,
+            },
+            {
+                "scene": "phone_pov",
+                "vo": "तुम्हारी night shift कभी duty नहीं थी — Ward minus-two सिर्फ़ तुम्हारे लिए खोला गया था!",
+                "subtitle": "Ward -2 sirf TUMHARE liye khola gaya!",
+                "tone": "normal",
+                "camera": "pulse",
+                "sfx": "tick",
+                "hud": {"phone_from": "Control Room B3", "phone_msgs": ["Night shift fake thi.", "Ward -2 test subject ke liye khola gaya."]},
+                "protagonist": {"pose": "phone", "expr": "terrified"},
+                "threat": None,
+                "pause_after": 0.10,
+            },
+            {
+                "scene": "bunker_room",
+                "prompt": "2d cartoon boy with orange beanie olive hoodie aiming flashlight at five tall glowing green glass stasis capsules inside dark dusty underground cleanroom",
+                "vo": "तुम B3 bunker के भारी काँच से धूल साफ करते हो। अंदर पाँच बड़े glass capsules हैं!",
+                "subtitle": "B3 Bunker mein 5 glass capsules!",
+                "tone": "whisper",
+                "camera": "pan_right",
+                "sfx": "tick",
+                "hud": {"clock": "02:20"},
+                "protagonist": {"pose": "standing", "expr": "shocked", "flashlight": True},
+                "threat": None,
+                "pause_after": 0.08,
+            },
+            {
+                "scene": "bunker_room",
+                "prompt": "closeup dark laboratory row of four shattered empty glass containment pods with broken tubes and warning labels in moody green light",
+                "vo": "उनमें से चार capsules अंदर से पूरी तरह चकनाचूर हो चुके हैं!",
+                "subtitle": "4 capsules andar se toote hue!",
+                "tone": "normal",
+                "camera": "zoom_in",
+                "sfx": "heartbeat",
+                "hud": {},
+                "protagonist": {"pose": "standing", "expr": "shocked"},
+                "threat": None,
+                "pause_after": 0.10,
+            },
+            {
+                "scene": "clipboard_note",
+                "vo": "तुम पांचवें capsule पर चिपकी पर्ची पढ़ते हो। चार पुराने night-shift interns के नाम लाल निशान से कटे हैं...",
+                "subtitle": "4 purane interns ke naam kate hain...",
+                "tone": "whisper",
+                "camera": "zoom_in",
+                "sfx": "riser",
+                "hud": {"note_title": "B3 SUBJECT LOG", "note_lines": ["#1-#4: COMPROMISED", "#5: NIGHT INTERN (YOU)"]},
+                "protagonist": {"pose": "hiding", "expr": "terrified"},
+                "threat": None,
+                "pause_after": 0.08,
+            },
+            {
+                "scene": "clipboard_note",
+                "vo": "और पांचवें खाली capsule पर साफ तुम्हारा अपना नाम लिखा है!",
+                "subtitle": "Subject #5: TUMHARA NAAM!",
+                "tone": "shout",
+                "camera": "shake",
+                "sfx": "sting",
+                "hud": {"note_title": "B3 SUBJECT LOG", "note_lines": ["#1-#4: COMPROMISED", "#5: NIGHT INTERN (YOU)"]},
+                "protagonist": {"pose": "hiding", "expr": "terrified"},
+                "threat": None,
+                "pause_after": 0.10,
+            },
+            {
+                "scene": "face_closeup_fear",
+                "prompt": "horrified closeup 2d cartoon boy with orange beanie olive hoodie pale sweating turning slowly as four shadowy zombie interns loom behind glass",
+                "vo": "मतलब बाहर घूम रहे चारों zombies भी पहले तुम्हारी तरह रात की shift करने आए थे!",
+                "subtitle": "Woh 4 zombies... pichhle interns the!",
+                "tone": "whisper",
+                "camera": "shake",
+                "sfx": "heartbeat",
+                "hud": {"clock": "02:21"},
+                "protagonist": {"pose": "looking_back", "expr": "terrified"},
+                "threat": {"kind": "shadow_far"},
+                "pause_after": 0.12,
+            },
+            {
+                "scene": "bunker_room",
+                "prompt": "2d cartoon boy with orange beanie spinning around panicked as steel bunker emergency blast hatch slams shut with red countdown display",
+                "vo": "और तभी पीछे का emergency hatch अपने आप बंद! स्पीकर पर तीन... दो... एक की गिनती शुरू!",
+                "subtitle": "Blast hatch lock! 3... 2... 1...",
+                "tone": "shout",
+                "camera": "shake",
+                "sfx": "slam",
+                "hud": {"clock": "02:21", "alert": "B3 LOCKDOWN ACTIVE"},
+                "protagonist": {"pose": "looking_back", "expr": "terrified"},
+                "threat": None,
+                "pause_after": 0.10,
+            },
+            {
+                "scene": "cliffhanger_end",
+                "prompt": "dramatic horror finale 2d comic boy trapped facing red alarm hatch glass as shadowy hand slams from dark side, crimson bunker light",
+                "vo": "अंदर से काँच पर तेज़ धमाका — आगे कौन ज़िंदा बचा? Part three में देखो!",
+                "subtitle": "Hatch locked! Kaun bacha? -> PART 3!",
+                "tone": "shout",
+                "camera": "pulse",
+                "sfx": "sting",
+                "hud": {"clock": "02:21", "cliffhanger": "PART 3: FINAL ESCAPE ->"},
+                "protagonist": {"pose": "standing", "expr": "terrified"},
+                "threat": {"kind": "entity_close"},
+                "pause_after": 0.45,
+            },
+        ],
+    },
+    {
+        "id": "highway-fog-bunker-long",
+        "genre": "wilderness_survival",
+        "format": "long",
+        "topic": "Highway Zero Visibility & Underground Bunker — 3-Chapter Survival Thriller",
+        "hooks": [
+            "Tumhari car 11:45 PM par band ho gayi, -4 degree thand hai — lekin peeche 1 headlight kyun ruki hai?",
+            "Tumhare paas 3 rules hain jab car band ho jaye, warna 10 second ki galti aakhri maut ban sakti hai?",
+            "Tumne sirf shortcut lene ke liye purana highway chuna tha, ab dashboard par temperature minus-4 dikha raha hai.",
+            "GPS kehta hai aage rasta band hai, lekin peeche jo headlights aa rahi hain woh 20 minute se ek hi jagah ruki hain.",
+            "Aaj main tumhe ek aisi raat ki kahani sunane wala hoon jahan har galti aakhri thi.",
+        ],
+        "titles": [
+            ("11:45 PM Highway Band: 3 Rules Jo Jaan Bacha Sakte Hain", "0 KM FUEL"),
+            ("Purane Highway Par Car Band Ho Gayi — Aakhri Raat?", "RULE #1"),
+            ("Zero Visibility Fog Survival: Bunker Ke Andar Kaun Tha?", "MAT KHOLNA"),
+            ("Minus 4 Degree Highway Trap | Full 2D Horror Story", "SURVIVAL GUIDE"),
+            ("Dashboard Par -4°C Aur Peeche Sirf Ek Headlight", "CAR DEAD"),
+        ],
+        "chapters": [
+            {"title": "11:45 PM — Engine Dead", "beat_start": 0},
+            {"title": "Rule #1, #2, #3 — Survival Checklist", "beat_start": 5},
+            {"title": "Bunker Door & The Final Knock", "beat_start": 10},
+        ],
+        "beats": [
+            {
+                "scene": "mountain_road",
+                "vo": "Raat ke gyarah bajkar paintalis minute. Tumhare dashboard par fuel warning laal jal rahi hai, aur agla shehar nabbe kilometer door hai.",
+                "subtitle": "11:45 PM — Fuel: Empty. Next town: 90 km.",
+                "camera": "zoom_in",
+                "sfx": "tick",
+                "hud": {"clock": "23:45", "alert": "FUEL: 04 KM"},
+                "protagonist": {"pose": "standing", "expr": "nervous", "flashlight": True},
+                "threat": None,
+                "pause_after": 0.35,
+            },
+            {
+                "scene": "mountain_road",
+                "vo": "Kohra itna ghana hai ki saamne ki sadak sirf paanch meter tak dikhti hai. Subah yahi shortcut aasaan lag raha tha.",
+                "subtitle": "Saamne sirf 5 meter tak dikhta hai.",
+                "camera": "pan_left",
+                "sfx": "breath",
+                "hud": {"clock": "23:47"},
+                "protagonist": {"pose": "walking", "expr": "calm", "flashlight": True},
+                "threat": None,
+                "pause_after": 0.35,
+            },
+            {
+                "scene": "phone_pov",
+                "vo": "Tum phone nikaalte ho. Network zero. Map wahin freeze ho chuka hai jahan tumne main highway chhoda tha.",
+                "subtitle": "No Network — Map Freeze.",
+                "camera": "zoom_in",
+                "sfx": "buzz",
+                "hud": {"phone_from": "SYSTEM ALERT", "phone_msgs": ["NO SERVICE", "Offline GPS unavailable in this valley."]},
+                "protagonist": {"pose": "phone", "expr": "nervous"},
+                "threat": None,
+                "pause_after": 0.35,
+            },
+            {
+                "scene": "mountain_road",
+                "vo": "Tabhi mod ke paas tumhe rukna padta hai. Pahad se badi chattanein sadak par giri hain. Aage jaane ka rasta poori tarah band hai.",
+                "subtitle": "Landslide — Rasta poori tarah band.",
+                "camera": "shake",
+                "sfx": "slam",
+                "hud": {"clock": "23:50", "alert": "ROAD BLOCKED"},
+                "protagonist": {"pose": "standing", "expr": "shocked", "flashlight": True},
+                "threat": None,
+                "pause_after": 0.35,
+            },
+            {
+                "scene": "mountain_road",
+                "vo": "Bahar taapman minus chaar degree par gir raha hai. Aur peeche kohre mein ek ajeeb si aawaz goonjti hai — jaise koi metal ghasit raha ho.",
+                "subtitle": "Temp: -4°C — Kohre mein metal ki aawaz.",
+                "camera": "zoom_out",
+                "sfx": "riser",
+                "hud": {"clock": "23:52"},
+                "protagonist": {"pose": "looking_back", "expr": "terrified", "flashlight": True},
+                "threat": {"kind": "shadow_far"},
+                "pause_after": 0.4,
+            },
+            {
+                "scene": "bunker_room",
+                "vo": "Yaad rakho, aisi raat mein maut thand se nahi, ghabrahat ke galat faisle se aati hai. Rule number ek: sadak ke beech mein khade mat raho.",
+                "subtitle": "RULE #1: Sadak ke beech mat ruko.",
+                "camera": "pan_right",
+                "sfx": "heartbeat",
+                "hud": {"rule": "RULE #1: Hawa se bacho"},
+                "protagonist": {"pose": "walking", "expr": "nervous", "flashlight": True},
+                "threat": None,
+                "pause_after": 0.35,
+            },
+            {
+                "scene": "bunker_room",
+                "vo": "Rule number do: jab tak roshni zaroori na ho, apni flashlight band rakho. Andhere mein roshni sabse door se dikhti hai.",
+                "subtitle": "RULE #2: Zaroorat bina roshni band rakho.",
+                "camera": "zoom_in",
+                "sfx": "tick",
+                "hud": {"rule": "RULE #2: Flashlight off"},
+                "protagonist": {"pose": "hiding", "expr": "sweat", "flashlight": False},
+                "threat": None,
+                "pause_after": 0.35,
+            },
+            {
+                "scene": "bunker_room",
+                "vo": "Rule number teen: hawa aur barf se bachne ke liye pakki chhat dhoondo. Pahad ke neeche tumhe ek purana Forest Bunker dikhta hai.",
+                "subtitle": "RULE #3: Forest Bunker mein shelter lo.",
+                "camera": "pan_left",
+                "sfx": "slam",
+                "hud": {"rule": "RULE #3: Shelter dhoondo"},
+                "protagonist": {"pose": "standing", "expr": "calm", "flashlight": True},
+                "threat": None,
+                "pause_after": 0.4,
+            },
+            {
+                "scene": "clipboard_note",
+                "vo": "Bunker ke andar diwar par ek loha ka plate laga hai. Us par likha hai: Night Shelter — Capacity 1. Bahar se lock mat karna.",
+                "subtitle": "Capacity: 1 — Bahar se lock mat karna.",
+                "camera": "zoom_in",
+                "sfx": "heartbeat",
+                "hud": {"note_title": "FOREST POST 09", "note_lines": ["SHELTER CAPACITY: 1", "DO NOT ANSWER KNOCKS"]},
+                "protagonist": {"pose": "standing", "expr": "nervous"},
+                "threat": None,
+                "pause_after": 0.4,
+            },
+            {
+                "scene": "bunker_room",
+                "vo": "Tum loha ka darwaza band karte ho. Pehli baar poori ghati mein sannata chha jaata hai. Itna gehra ki tum apni saans sun sakte ho.",
+                "subtitle": "Poori ghati mein gehra sannata...",
+                "camera": "zoom_out",
+                "sfx": "breath",
+                "hud": {"clock": "00:05"},
+                "protagonist": {"pose": "crouch", "expr": "calm", "flashlight": False},
+                "threat": None,
+                "pause_after": 0.4,
+            },
+            {
+                "scene": "bunker_room",
+                "vo": "Tabhi bunker ki chhoti khidki ke bahar kohre mein ek torch ki roshni dikhti hai. Koi dheere dheere sadak par chal kar aa raha hai.",
+                "subtitle": "Kohre mein ek torch aage badh rahi hai...",
+                "camera": "zoom_in",
+                "sfx": "riser",
+                "hud": {"clock": "00:12"},
+                "protagonist": {"pose": "looking_back", "expr": "terrified", "flashlight": False},
+                "threat": {"kind": "torch_far"},
+                "pause_after": 0.35,
+            },
+            {
+                "scene": "bunker_room",
+                "vo": "Woh aadmi darwaze ke theek bahar rukta hai. Teen baar dheere se khatkhatata hai. Aur kehta hai: Bhai, meri gaadi mein petrol khatam ho gaya hai.",
+                "subtitle": "Bahar se awaz: Darwaza kholo bhai...",
+                "camera": "shake",
+                "sfx": "slam",
+                "hud": {"clock": "00:14", "alert": "KNOCK x3"},
+                "protagonist": {"pose": "hiding", "expr": "terrified", "flashlight": False},
+                "threat": {"kind": "entity_near"},
+                "pause_after": 0.4,
+            },
+            {
+                "scene": "bunker_room",
+                "vo": "Lekin jab tum khidki ki darar se dekhte ho, toh bahar koi gaadi nahi hai. Aur uske pairon ke neeche barf par koi nishaan nahi bane hain.",
+                "subtitle": "Barf par uske pairon ke nishaan nahi hain!",
+                "camera": "zoom_in",
+                "sfx": "sting",
+                "hud": {"clock": "00:15"},
+                "protagonist": {"pose": "crouch", "expr": "terrified", "flashlight": False},
+                "threat": {"kind": "entity_close"},
+                "pause_after": 0.45,
+            },
+            {
+                "scene": "option_choice",
+                "vo": "Tum bunker ke andar akeli saans roke baithe ho. Sawaal yeh hai: kya woh bahar hai, ya pehle se andar? Part 2 ke liye subscribe karo aur comment mein batao.",
+                "subtitle": "Kya woh bahar hai, ya pehle se andar?",
+                "camera": "pulse",
+                "sfx": "sting",
+                "hud": {"option_a": "ANDAR LOCK RAHO", "option_b": "KHIDKI CHECK KARO"},
+                "protagonist": {"pose": "hiding", "expr": "terrified"},
+                "threat": {"kind": "entity_close"},
+                "pause_after": 0.5,
+            },
+        ],
+    },
+    {
+        "id": "last-metro-1152",
+        "genre": "night_commute_horror",
+        "format": "short",
+        "topic": "Last Metro 11:52 PM — Empty Coach Anomaly",
+        "hooks": [
+            "Tum 11:52 PM ki aakhri metro mein ho, par display par 'UNKNOWN' kyun likha hai — galat train?",
+            "Tumhari metro 12 minute se ek surang mein hai, aur aakhri stop par zinda utarna namumkin kyun lag raha hai?",
+            "Aakhri metro ke coach number 4 mein sirf ek rule likha hai: saamne baithe aadmi ki aankhon mein mat dekhna.",
+            "Agar 11:52 ki metro tumhara station skip kar de, toh agla stop shahar mein nahi hota.",
+            "Metro driver ne announcement kiya: sabhi passengers apni aankhein band kar lein.",
+        ],
+        "titles": [
+            ("11:52 PM Last Metro Ne Station Skip Kar Diya", "NEXT: UNKNOWN"),
+            ("Metro Coach 4 Ka Rule Mat Todna | 2D Horror", "DO NOT LOOK"),
+            ("12 Minute Se Surang Khatam Kyun Nahi Hui?", "TRAP TRAIN"),
+            ("Aakhri Metro Mein Akela Passenger? | Horror Story", "COACH #4"),
+            ("Driver Ka Aakhri Announcement Sabko Dara Gaya", "EYES CLOSED"),
+        ],
+        "beats": [
+            {
+                "scene": "metro_train",
+                "vo": "Raat ke gyarah bajkar baawan minute. Tum bhaag kar aakhri metro pakad lete ho.",
+                "subtitle": "11:52 PM — Last Metro.",
+                "camera": "zoom_in",
+                "sfx": "tick",
+                "hud": {"clock": "23:52", "alert": "DOORS CLOSING"},
+                "protagonist": {"pose": "standing", "expr": "calm"},
+                "threat": None,
+                "pause_after": 0.35,
+            },
+            {
+                "scene": "metro_train",
+                "vo": "Coach mein tumhare alawa sirf ek passenger kone mein baitha hai. Sar jhuka hua, haath bilkul sthir.",
+                "subtitle": "Coach mein sirf ek aur passenger hai.",
+                "camera": "pan_right",
+                "sfx": "breath",
+                "hud": {"clock": "23:54"},
+                "protagonist": {"pose": "standing", "expr": "nervous"},
+                "threat": {"kind": "shadow_far"},
+                "pause_after": 0.35,
+            },
+            {
+                "scene": "metro_train",
+                "vo": "Tabhi tumhara station bahar se nikal jaata hai. Metro ruki hi nahi. Speed aur tez hoti ja rahi hai.",
+                "subtitle": "Station skip! Speed badh rahi hai.",
+                "camera": "shake",
+                "sfx": "slam",
+                "hud": {"clock": "23:58", "alert": "NEXT: ???"},
+                "protagonist": {"pose": "looking_back", "expr": "shocked"},
+                "threat": {"kind": "shadow_far"},
+                "pause_after": 0.35,
+            },
+            {
+                "scene": "phone_pov",
+                "vo": "Tum emergency intercom ke paas jaate ho. Phone par station friend ka message aata hai: Aaj 11:52 ki last metro cancel thi. Tum kis train mein ho?",
+                "subtitle": "Friend: Aaj 11:52 ki train cancel thi!",
+                "camera": "zoom_in",
+                "sfx": "buzz",
+                "hud": {"phone_from": "Aarav", "phone_msgs": ["Bhai kahan pahuncha?", "11:52 ki last metro aaj maintenance ke liye cancel thi!"]},
+                "protagonist": {"pose": "phone", "expr": "terrified"},
+                "threat": None,
+                "pause_after": 0.4,
+            },
+            {
+                "scene": "metro_train",
+                "vo": "Coach ki lights teen baar flicker hoti hain. Jab roshni wapas aati hai, kone wala passenger ab tumhari seat ke theek saamne khada hai.",
+                "subtitle": "Lights flicker... aur woh bilkul paas hai.",
+                "camera": "shake",
+                "sfx": "sting",
+                "hud": {"clock": "00:00"},
+                "protagonist": {"pose": "crouch", "expr": "terrified"},
+                "threat": {"kind": "entity_close"},
+                "pause_after": 0.4,
+            },
+            {
+                "scene": "option_choice",
+                "vo": "Speaker par awaz aati hai: Emergency brake kheecho ya agle station ka intezaar karo? Option A ya Option B — comment mein likho!",
+                "subtitle": "OPTION A vs OPTION B — Jaldi batao!",
+                "camera": "pulse",
+                "sfx": "sting",
+                "hud": {"option_a": "EMERGENCY BRAKE", "option_b": "INTERCOM TOD DO"},
+                "protagonist": {"pose": "standing", "expr": "terrified"},
+                "threat": {"kind": "entity_near"},
+                "pause_after": 0.5,
+            },
+        ],
+    },
+    {
+        "id": "midnight-chakwa-bypass",
+        "series_id": "midnight-chakwa-bypass",
+        "part": 1,
+        "episode_badge": "FOLKLORE • P1",
+        "genre": "wilderness_survival",
+        "format": "short",
+        "topic": "Raat 1:18 AM Chakwa Bypass Loop — Uncanny Indian Folklore Thriller",
+        "open_mysteries": [
+            "Why did the same roadside 'Sharma Tea 12 KM' milestone and two steaming cups appear three times?",
+            "Whose identical bike was already parked inside the abandoned 1984 stone gate?",
+        ],
+        "next_part_hook": "Gate 1984 ke andar tumhari hi bike pehle se kaise khadi thi — Chakwa Bypass ka raaz Part 2 mein!",
+        "thumb_prompt": "rule of thirds 2d thick-ink cartoon comic thumbnail matching Part 1 comic style, shocked 2d cartoon boy with round pale face olive hoodie orange knit beanie on right side terrified eyes wide open looking into mirror showing dark figure behind him, foggy highway 1984 stone gate glowing amber/crimson on left side, bold black ink outlines, flat muted cel shading, empty dark lower-left space, zero anime, no text",
+        "hooks": [
+            "Raat 1:18 par 12 KM ke bypass par tum 3 baar phanse aur peeche koi baith gaya, toh kaise bachoge?",
+            "Tumhare bike par sirf 1 seat hai, par raat 1:18 par peeche dusri aawaz kyun bol rahi hai?",
+            "Agar purane bypass par ek hi chai tapri teen baar guzar jaye, toh samajh lo tum Chakwa mein phans gaye.",
+            "Tumne sirf 12 kilometer ka shortcut liya tha, lekin speedometer 40 minute se ek hi mile par kyun atka hai?",
+            "Highway par peeche se kisi ne kandhe par haath rakha — jabki tum akela bike chala rahe the?",
+        ],
+        "titles": [
+            ("1:18 AM Chakwa Bypass: Ek Hi Tapri 3 Baar Kyun Aayi?", "MAT MUDNA"),
+            ("12 KM Shortcut Trap: Mirror Mein Kaun Baitha Tha? | P1", "AKELA NAHI"),
+            ("Raat 1:18 Baje Purane Bypass Ka Asli Chakwa Raaz", "LOOP CHALU"),
+            ("Bike Par Ek Rider Par Mirror Mein Do Log | Part 1", "PEECHE KAUN?"),
+            ("40 Minute Se Ek Hi Mile Par Kyun Atki Hai Bike?", "PART 1 END"),
+        ],
+        "beats": [
+            {
+                "scene": "mountain_road",
+                "prompt": "2d thick-ink cartoon boy orange knit beanie olive hoodie riding solo black motorcycle at 01:18 AM on misty empty Indian highway under cold blue streetlight",
+                "vo": "रात के एक अट्ठारह बजे, तुम शादी से घर लौटने के लिए जंगल वाला पुराना बाईपास शॉर्टकट पकड़ते हो।",
+                "subtitle": "01:18 AM — Old bypass shortcut.",
+                "tone": "dread",
+                "camera": "zoom_in",
+                "sfx": "tick",
+                "hud": {"clock": "01:18"},
+                "protagonist": {"pose": "walking", "expr": "calm", "flashlight": True},
+                "threat": None,
+                "pause_after": 0.12,
+            },
+            {
+                "scene": "mountain_road",
+                "prompt": "wide foggy night road comic shot, lonely yellow headlight sweeping past weathered crooked wooden tea stall with fading yellow board SHARMA TEA 12 KM",
+                "vo": "घने कोहरे में एक छोटी-सी चाय टपरी गुज़रती है — पीले बोर्ड पर लिखा है, शर्मा टी बारह किलोमीटर।",
+                "subtitle": "Sharma Tea — 12 KM.",
+                "tone": "normal",
+                "camera": "pan_left",
+                "sfx": "breath",
+                "hud": {},
+                "protagonist": {"pose": "walking", "expr": "nervous", "flashlight": True},
+                "threat": None,
+                "pause_after": 0.12,
+            },
+            {
+                "scene": "mountain_road",
+                "prompt": "2d thick-ink cartoon boy orange beanie halting bike stunned as identical twisted neem tree and yellow board SHARMA TEA 12 KM emerge again from thick mist",
+                "vo": "तुम दस मिनट तक लगातार बाइक चलाते हो... लेकिन सामने से फिर वही नीम का पेड़ और वही पीला बोर्ड निकलता है।",
+                "subtitle": "10 min baad... phir wahi board?!",
+                "tone": "dread",
+                "camera": "zoom_in",
+                "sfx": "sting",
+                "hud": {"clock": "01:28"},
+                "protagonist": {"pose": "looking_back", "expr": "shocked", "flashlight": True},
+                "threat": None,
+                "pause_after": 0.14,
+            },
+            {
+                "scene": "phone_pov",
+                "prompt": "over-shoulder 2d comic view of cartoon boy gloved hand holding bright cracked smartphone showing red NO SIGNAL map pin frozen on winding highway at 01:28",
+                "vo": "फ़ोन निकालकर मैप चेक किया तो तुम्हारी नीली पिन बिल्कुल भी नहीं हिल रही। बारह किलोमीटर... वहीं अटकी हुई है।",
+                "subtitle": "GPS Freeze — Still 12 KM!",
+                "tone": "panic",
+                "camera": "zoom_in",
+                "sfx": "buzz",
+                "hud": {"phone_from": "Maps Alert", "phone_msgs": ["No Network", "Distance: 12 KM (Locked)"]},
+                "protagonist": {"pose": "phone", "expr": "shocked"},
+                "threat": None,
+                "pause_after": 0.12,
+            },
+            {
+                "scene": "mountain_road",
+                "prompt": "moody 2d comic closeup inside abandoned roadside wooden tea counter glowing faintly under fog, empty stools yet TWO hot steaming clay kulhad tea cups sitting neatly",
+                "vo": "इस बार तुम बाइक टपरी के पास रोकते हो — स्टॉल खाली है, पर काउंटर पर भाप उठती हुई दो चाय रखी हैं।",
+                "subtitle": "Stall khaali hai... par do chai?!",
+                "tone": "whisper",
+                "camera": "zoom_in",
+                "sfx": "tick",
+                "hud": {},
+                "protagonist": {"pose": "crouch", "expr": "shocked"},
+                "threat": None,
+                "pause_after": 0.14,
+            },
+            {
+                "scene": "mountain_road",
+                "prompt": "dynamic motion blur 2d cartoon boy leaning low racing motorcycle through swirling fog past the same yellow milestone for a third haunting time under red tail-light haze",
+                "vo": "घबराकर तुम पूरी स्पीड से आगे भागते हो, पर तीन मिनट में फिर वही बोर्ड सामने आता है — इस बार हवा में अजीब सिसकी गूँजती है।",
+                "subtitle": "Teesri baar wahi board — 12 KM!",
+                "tone": "panic",
+                "camera": "shake",
+                "sfx": "riser",
+                "hud": {"clock": "01:31"},
+                "protagonist": {"pose": "walking", "expr": "terrified", "flashlight": True},
+                "threat": None,
+                "pause_after": 0.12,
+            },
+            {
+                "scene": "clipboard_note",
+                "prompt": "atmospheric dark 2d flashback comic panel showing wise elderly villager warning silhouette beside glowing lantern and winding infinite circle road symbol",
+                "vo": "तभी दादी की कही पुरानी बात याद आती है — रात को चकवा घेर ले, तो कभी रास्ता पूरा मत गिनना और पीछे मुड़कर मत देखना।",
+                "subtitle": "Dadi ki baat: Peeche mat dekhna.",
+                "tone": "whisper",
+                "camera": "zoom_in",
+                "sfx": "breath",
+                "hud": {"note_title": "CHAKWA FOLKLORE", "note_lines": ["IF ROAD LOOPS 3 TIMES:", "NEVER LOOK BEHIND YOU"]},
+                "protagonist": {"pose": "hiding", "expr": "nervous"},
+                "threat": None,
+                "pause_after": 0.14,
+            },
+            {
+                "scene": "face_closeup_fear",
+                "prompt": "intense horror closeup 2d cartoon boy orange beanie round pale sweating face wide terrified eyes staring into small bike side mirror reflecting his own eerie smiling duplicate raising a waving hand",
+                "vo": "लेकिन तुम्हारी नज़र अचानक साइड मिरर पर चली जाती है — मिरर में तुम्हारा अपना चेहरा मुस्कराकर हाथ हिला रहा है।",
+                "subtitle": "Mirror mein khud ka haath?!",
+                "tone": "whisper",
+                "camera": "zoom_in",
+                "sfx": "heartbeat",
+                "hud": {},
+                "protagonist": {"pose": "looking_back", "expr": "terrified"},
+                "threat": {"kind": "shadow_far"},
+                "pause_after": 0.18,
+            },
+            {
+                "scene": "mountain_road",
+                "prompt": "2d comic side shot of moving motorcycle rear suspension compressing heavily as a tall ink-black transparent shadow silhouette materializes sitting right behind the terrified rider",
+                "vo": "अचानक बाइक का पिछला हिस्सा भारी होकर झुकता है — जैसे खाली सीट पर अभी-अभी कोई बैठ गया हो।",
+                "subtitle": "Khali seat par koi baith gaya!",
+                "tone": "panic",
+                "camera": "shake",
+                "sfx": "slam",
+                "hud": {},
+                "protagonist": {"pose": "crouch", "expr": "terrified", "flashlight": True},
+                "threat": {"kind": "entity_near"},
+                "pause_after": 0.16,
+            },
+            {
+                "scene": "pillar_ambush",
+                "prompt": "chilling over-shoulder closeup 2d cartoon boy trembling on bike gripping handlebars while pale shadowy silhouette leans close beside his neck in thick crimson fog",
+                "vo": "बिल्कुल कान के पास एक बर्फीली फुसफुसाहट आती है — तुम तो कब से इस सड़क पर घूम रहे हो, घर पहुँचोगे कैसे?",
+                "subtitle": "Tum kab se ghoom rahe ho?",
+                "tone": "whisper",
+                "camera": "zoom_in",
+                "sfx": "breath",
+                "hud": {"clock": "01:39"},
+                "protagonist": {"pose": "looking_back", "expr": "terrified"},
+                "threat": {"kind": "entity_close"},
+                "pause_after": 0.22,
+            },
+            {
+                "scene": "mountain_road",
+                "prompt": "dramatic wide 2d comic reveal, fog tearing apart before bike headlight showing no modern town, only an ancient moss-covered stone archway towering in forest carved 1984",
+                "vo": "हवा तेज़ होती है और सामने का कोहरा फटता है — शहर की जगह एक पुराना पत्थर का गेट खड़ा है, जिस पर लिखा है 1984।",
+                "subtitle": "Bypass nahi... Gate 1984!",
+                "tone": "dread",
+                "camera": "zoom_out",
+                "sfx": "riser",
+                "hud": {},
+                "protagonist": {"pose": "standing", "expr": "shocked"},
+                "threat": None,
+                "pause_after": 0.16,
+            },
+            {
+                "scene": "cliffhanger_end",
+                "prompt": "climactic horror closeup 2d cartoon boy frozen in pale horror staring past rusted iron gate 1984 where an identical dusty black motorcycle with an orange beanie hanging on handle is already parked inside fog",
+                "vo": "गेट के अंदर तुम्हारी ही जैसी एक और बाइक पहले से खड़ी है — अब आगे क्या हुआ, पार्ट टू में देखो।",
+                "subtitle": "Andar tumhari hi bike?! -> PART 2!",
+                "tone": "shout",
+                "camera": "pulse",
+                "sfx": "sting",
+                "hud": {"cliffhanger": "PART 2: GATE 1984 ->"},
+                "protagonist": {"pose": "standing", "expr": "terrified"},
+                "threat": {"kind": "entity_close"},
+                "pause_after": 0.65,
+            },
+        ],
+    },
+    {
+        "id": "lift-floor-14-anomaly",
+        "series_id": "lift-floor-14-anomaly",
+        "part": 1,
+        "episode_badge": "URBAN MYSTERY • P1",
+        "genre": "locked_building_entity",
+        "format": "short",
+        "topic": "12-Floor Building Stopping at Floor 14 — Uncanny Mirror Signature",
+        "open_mysteries": [
+            "How was the protagonist's signature already written in the security register 12 minutes prior?",
+            "Who lives on Floor 14 when the building blueprint ends at Floor 12?",
+        ],
+        "next_part_hook": "Chaudahvin manzil par mirror ke peeche ek aur darwaza khula — Part 2 mein asli raaz!",
+        "thumb_prompt": "rule of thirds 2d thick-ink cartoon comic thumbnail, puzzled terrified cartoon boy olive hoodie orange beanie inside vintage metal elevator looking at glowing 14 button right side while panel ends at 12, dark shadows, bold black ink outlines, empty dark lower center, no text",
+        "hooks": [
+            "Building mein sirf 12 manzilein hain, toh raat 11:40 par yeh lift 14 par kaise ruki?",
+            "Tumne gate register par abhi entry ki bhi nahi, par tumhara signature 12 minute pehle se kyun likha hai?",
+            "Lift ke mirror par kisi ne chalk se likha hai: Floor 14 par aawaz aaye toh naam mat batana.",
+            "Agar raat ko delivery karte waqt tumhe apna hi duplicate lobby mein dikh jaye, toh kya karoge?",
+            "Flat 1204 mein parcel dene aaye the, lekin lift button 14 apne aap kyun dab gaya?",
+        ],
+        "titles": [
+            ("12 Floor Ki Building Mein Lift 14 Par Kaise Ruki? | P1", "FLOOR 14?!"),
+            ("Gate Register Par Tumhara Pehle Se Signature Kyun Tha?", "KAUN AAYA"),
+            ("Raat 11:40 Delivery Mystery: Lift Mirror Ka Raaz", "CHUP RAHO"),
+            ("Apartment Mirror Note: Naam Mat Batana | Part 1", "GALAT FLOOR"),
+            ("12 Minute Pehle Ki Entry Aur Band Lift | E1", "PART 1 END"),
+        ],
+        "beats": [
+            {
+                "scene": "clipboard_note",
+                "vo": "रात के ग्यारह चालीस बजे, तुम बारह मंज़िल की शांत अपार्टमेंट बिल्डिंग के रजिस्टर में एंट्री करने झुकते हो।",
+                "subtitle": "11:40 PM — Apartment entry register.",
+                "tone": "dread",
+                "camera": "zoom_in",
+                "sfx": "tick",
+                "hud": {"note_title": "VISITOR REGISTER", "note_lines": ["11:28 PM - YOUR NAME (SIGNED)", "11:40 PM - (NOW)"]},
+                "protagonist": {"pose": "standing", "expr": "nervous"},
+                "threat": None,
+                "pause_after": 0.14,
+            },
+            {
+                "scene": "face_closeup_fear",
+                "prompt": "closeup 2d cartoon boy orange beanie shocked staring down at visitor paper notebook seeing his exact handwriting earlier",
+                "vo": "रजिस्टर पर ग्यारह बजकर अट्ठाईस मिनट पर पहले से तुम्हारे नाम के हस्ताक्षर बने हुए हैं।",
+                "subtitle": "12 minute pehle tumhara sign?!",
+                "tone": "whisper",
+                "camera": "zoom_in",
+                "sfx": "sting",
+                "hud": {"clock": "23:40"},
+                "protagonist": {"pose": "standing", "expr": "shocked"},
+                "threat": None,
+                "pause_after": 0.16,
+            },
+            {
+                "scene": "elevator_doors",
+                "prompt": "2d cartoon boy orange beanie olive hoodie stepping inside dimly lit steel apartment elevator holding parcel box, floor display glowing 12",
+                "vo": "तुम सिर झटककर लिफ़्ट के अंदर आते हो और बारहवाँ बटन दबाते हो। लिफ़्ट धीरे-धीरे ऊपर उठती है।",
+                "subtitle": "Lift 12th floor ki taraf badhi...",
+                "tone": "normal",
+                "camera": "zoom_in",
+                "sfx": "riser",
+                "hud": {},
+                "protagonist": {"pose": "standing", "expr": "nervous"},
+                "threat": None,
+                "pause_after": 0.12,
+            },
+            {
+                "scene": "elevator_doors",
+                "prompt": "eerie red flicker inside metal elevator panel where digital floor display jumps past 12 to 13 and stops at 14",
+                "vo": "बारह पर पहुँचकर लिफ़्ट रुकी नहीं। डिजिटल स्क्रीन लाल झिलमिलाती है — तेरह... और फिर चौदह।",
+                "subtitle": "12... 13... aur screen par 14!",
+                "tone": "panic",
+                "camera": "shake",
+                "sfx": "slam",
+                "hud": {"alert": "FLOOR 14 DETECTED"},
+                "protagonist": {"pose": "crouch", "expr": "terrified"},
+                "threat": None,
+                "pause_after": 0.14,
+            },
+            {
+                "scene": "phone_pov",
+                "vo": "उसी पल फ़ोन पर बिल्डिंग ग्रुप से एक पिन मैसेज आता है — अगर लिफ़्ट बारह के ऊपर जाए, तो बाहर पैर मत रखना।",
+                "subtitle": "Resident Alert: 12 ke upar mat utarna!",
+                "tone": "whisper",
+                "camera": "pulse",
+                "sfx": "buzz",
+                "hud": {"phone_from": "Resident Desk", "phone_msgs": ["Building ends at 12.", "Never answer if lift stops at 14."]},
+                "protagonist": {"pose": "phone", "expr": "terrified"},
+                "threat": None,
+                "pause_after": 0.16,
+            },
+            {
+                "scene": "pillar_ambush",
+                "prompt": "terrified 2d cartoon boy pressing back against corner inside half-open elevator doorway facing pitch black silent 14th hallway",
+                "vo": "दरवाज़ा आधी आवाज़ के साथ खुलता है। सामने बिल्कुल सन्नाटा है... पर कॉरिडोर से बिल्कुल तुम्हारी जैसी आवाज़ पुकारती है।",
+                "subtitle": "Andhere se bilkul tumhari aawaz aayi...",
+                "tone": "whisper",
+                "camera": "zoom_in",
+                "sfx": "breath",
+                "hud": {"clock": "23:42"},
+                "protagonist": {"pose": "hiding", "expr": "terrified"},
+                "threat": {"kind": "entity_near"},
+                "pause_after": 0.24,
+            },
+            {
+                "scene": "cliffhanger_end",
+                "prompt": "dramatic closeup 2d cartoon boy inside lift looking shocked as pale twin duplicate silhouette stands calmly in dark corridor holding same parcel",
+                "vo": "हूबहू तुम्हारे जैसा कोई अंधेरे में पार्सल लिए खड़ा मुस्कुरा रहा है — आगे क्या हुआ पार्ट टू में देखो।",
+                "subtitle": "Tumhara hi duplicate?! -> PART 2!",
+                "tone": "shout",
+                "camera": "pulse",
+                "sfx": "sting",
+                "hud": {"cliffhanger": "PART 2: FLOOR 14 ->"},
+                "protagonist": {"pose": "looking_back", "expr": "terrified"},
+                "threat": {"kind": "entity_close"},
+                "pause_after": 0.65,
+            },
+        ],
+    },
+    {
+        "id": "tara-talkies-night-show",
+        "series_id": "tara-talkies-night-show",
+        "part": 1,
+        "episode_badge": "S1 • FULL MYSTERY",
+        "genre": "rules_horror",
+        "format": "long",
+        "topic": "Tara Talkies 2:00 AM Screen Paradox — Abandoned Indian Theatre Thriller",
+        "open_mysteries": [
+            "Why does the 1996 projector beam show live footage of the empty hall 30 seconds in the future?",
+        ],
+        "next_part_hook": "Projector room ke lock ke peeche kaun baitha hai — Season 2 mein raaz khulega!",
+        "thumb_prompt": "rule of thirds 2d thick-ink cartoon comic thumbnail, terrified boy orange beanie olive hoodie sitting alone in dusty vintage Indian cinema seat looking up at giant glowing white movie screen showing himself from behind with a tall dark shadow standing behind his chair, bold ink lines, no text",
+        "hooks": [
+            "Tum baarish se bachne 1996 se band theatre mein gaye, par screen par abhi ka live CCTV kyun chal raha hai?",
+            "Purane Tara Talkies ke 2:00 AM show mein agar screen par tumhara apna sar dikh jaye, toh seat mat chhodna.",
+            "Tees second aage ki video dikhane wala woh purana projector aakhir chala kaun raha hai?",
+            "Band cinema hall ke andar akela baitha tha, phir ticket counter par ek aur seat book kaise hui?",
+            "Mousam ki baarish ne tumhe jis purane hall mein bheja, wahan aaj bhi parda girte hi show shuru hota hai.",
+        ],
+        "titles": [
+            ("Tara Talkies 2 AM: Screen Par Tumhari Apni Seat | Story", "LIVE SCREEN"),
+            ("1996 Se Band Cinema Hall Aur Live Camera Ka Raaz", "30 SEC AAGE"),
+            ("Baarish Mein Purana Theatre: Akela Viewer Kaun Tha?", "SEAT G-14"),
+            ("Bhootiya Talkies Mystery: Projector Room Mein Kaun Hai?", "MAT UTHNA"),
+            ("2 AM Secret Show | Hindi 2D Horror Mystery Thriller", "SHOW SHURU"),
+        ],
+        "chapters": [
+            {"title": "2:00 AM — Rain Shelter Inside Tara Talkies", "beat_start": 0},
+            {"title": "Projector Starts — Your Own Seat On Screen", "beat_start": 4},
+            {"title": "30 Seconds Ahead — The Projection Booth Door", "beat_start": 8},
+        ],
+        "beats": [
+            {
+                "scene": "hospital_corridor",
+                "prompt": "2d thick-ink cartoon boy orange knit beanie olive hoodie dripping rain pushing creaking heavy wooden door into dusty vintage Indian cinema lobby",
+                "vo": "रात के दो बजे तेज़ बारिश में तुम्हारी बाइक बंद हो जाती है। पनाह के लिए तुम बंद पड़े तारा टॉकीज़ के हॉल में अंदर आते हो।",
+                "subtitle": "02:00 AM — Abandoned Tara Talkies.",
+                "tone": "dread",
+                "camera": "zoom_in",
+                "sfx": "tick",
+                "hud": {"clock": "02:00"},
+                "protagonist": {"pose": "walking", "expr": "nervous", "flashlight": True},
+                "threat": None,
+                "pause_after": 0.20,
+            },
+            {
+                "scene": "clipboard_note",
+                "vo": "धूल से ढके बॉक्स ऑफ़िस के काँच पर उन्नीस सौ छियानवे का आखिरी शो बोर्ड अब भी लटका है। अंदर एक भी इंसान नहीं है।",
+                "subtitle": "1996 se band... poora hall khali hai.",
+                "tone": "normal",
+                "camera": "zoom_in",
+                "sfx": "breath",
+                "hud": {"note_title": "TARA TALKIES (1996)", "note_lines": ["LAST NIGHT SHOW: 02:00 AM", "SEATS OCCUPIED: 01"]},
+                "protagonist": {"pose": "standing", "expr": "nervous"},
+                "threat": None,
+                "pause_after": 0.20,
+            },
+            {
+                "scene": "bunker_room",
+                "prompt": "terrified 2d cartoon boy sitting on torn velvet cinema chair G-14 looking startled as old projector light beam suddenly flickers above",
+                "vo": "तुम जी चौदह सीट पर बैठकर जैकेट सुखाते हो — तभी ऊपर प्रोजेक्टर रूम से गड़गड़ाहट के साथ सफेद रोशनी स्क्रीन पर पड़ती है।",
+                "subtitle": "Projector apne aap chalu ho gaya!",
+                "tone": "panic",
+                "camera": "shake",
+                "sfx": "slam",
+                "hud": {"clock": "02:04"},
+                "protagonist": {"pose": "crouch", "expr": "shocked"},
+                "threat": None,
+                "pause_after": 0.18,
+            },
+            {
+                "scene": "face_closeup_fear",
+                "prompt": "extreme closeup shocked 2d cartoon boy orange beanie wide eyes lit by glowing pale white cinema screen light inside pitch black theatre",
+                "vo": "स्क्रीन पर कोई पुरानी फ़िल्म नहीं चल रही। वहाँ इसी खाली हॉल का वीडियो दिख रहा है — जिसमें तुम ठीक अभी जी चौदह पर बैठे हो।",
+                "subtitle": "Screen par abhi ka video chal raha hai!",
+                "tone": "whisper",
+                "camera": "zoom_in",
+                "sfx": "sting",
+                "hud": {},
+                "protagonist": {"pose": "standing", "expr": "terrified"},
+                "threat": None,
+                "pause_after": 0.24,
+            },
+            {
+                "scene": "hospital_corridor",
+                "prompt": "wide cinema perspective, boy holding flashlight shaking looking back toward empty rows while silver screen ahead clearly shows a tall dark figure standing three rows behind him",
+                "vo": "स्क्रीन पर तीन कतार पीछे एक लंबा साया खड़ा दिखता है। तुम तुरंत पीछे मुड़ते हो — पर असली कुर्सियों के बीच कोई नहीं है।",
+                "subtitle": "Screen par peeche saya hai, par hall khali!",
+                "tone": "dread",
+                "camera": "pan_left",
+                "sfx": "heartbeat",
+                "hud": {"clock": "02:07"},
+                "protagonist": {"pose": "looking_back", "expr": "terrified", "flashlight": True},
+                "threat": {"kind": "shadow_far"},
+                "pause_after": 0.24,
+            },
+            {
+                "scene": "phone_pov",
+                "vo": "तुम ध्यान से स्क्रीन की कोने वाली घड़ी देखते हो — स्क्रीन पर समय दो बजकर आठ मिनट लिखा है, जबकि तुम्हारे फ़ोन में अभी दो सात हैं।",
+                "subtitle": "Screen 30 second aage chal rahi hai!",
+                "tone": "whisper",
+                "camera": "zoom_in",
+                "sfx": "buzz",
+                "hud": {"phone_from": "Local Time", "phone_msgs": ["Your Phone: 02:07:20", "Projection Screen: 02:07:50"]},
+                "protagonist": {"pose": "phone", "expr": "terrified"},
+                "threat": None,
+                "pause_after": 0.25,
+            },
+            {
+                "scene": "aisle_shelves",
+                "prompt": "panicked 2d cartoon boy running up narrow dark theater balcony stairs with flashlight beam toward locked iron projector booth door",
+                "vo": "वह स्क्रीन तीस सेकंड भविष्य दिखा रही थी — और अभी उसमें वह साया तुम्हारी कुर्सी तक पहुँच चुका था। तुम सीधे प्रोजेक्टर रूम की सीढ़ियाँ चढ़ते हो।",
+                "subtitle": "Projector room ki seedhiyan chadhne lage!",
+                "tone": "panic",
+                "camera": "shake",
+                "sfx": "riser",
+                "hud": {"clock": "02:08"},
+                "protagonist": {"pose": "walking", "expr": "terrified", "flashlight": True},
+                "threat": None,
+                "pause_after": 0.18,
+            },
+            {
+                "scene": "elevator_doors",
+                "prompt": "rusted metal projection booth door with tiny rectangular glass slit glowing faintly amber inside dark corridor",
+                "vo": "ऊपर प्रोजेक्टर रूम बाहर से जंजीर से बंद है, लेकिन अंदर मशीन लगातार घूम रही है — और काँच से कोई धीरे से साँस ले रहा है।",
+                "subtitle": "Darwaza bahar se lock... andar kaun hai?",
+                "tone": "whisper",
+                "camera": "zoom_in",
+                "sfx": "breath",
+                "hud": {},
+                "protagonist": {"pose": "hiding", "expr": "terrified"},
+                "threat": {"kind": "entity_near"},
+                "pause_after": 0.25,
+            },
+            {
+                "scene": "cliffhanger_end",
+                "prompt": "dramatic horror closeup, vintage projector booth tiny window lit crimson as pale eye peers out toward terrified orange beanie boy holding lock",
+                "vo": "तभी अंदर से फ़िल्म की रील अचानक रुकती है और एक भारी आवाज़ कहती है — अगला शो दो दस पर शुरू होगा, अपनी सीट पर वापस जाओ।",
+                "subtitle": "Agla show 02:10 par... -> PART 2!",
+                "tone": "shout",
+                "camera": "pulse",
+                "sfx": "sting",
+                "hud": {"clock": "02:09", "cliffhanger": "NEXT SHOW: 02:10 ->"},
+                "protagonist": {"pose": "standing", "expr": "terrified"},
+                "threat": {"kind": "entity_close"},
+                "pause_after": 0.65,
+            },
+        ],
+    },
+]
+
+
+def _series_state_path(series_id: str) -> Path:
+    safe = "".join(c if c.isalnum() or c in "-_" else "-" for c in series_id.lower()).strip("-") or "default-series"
+    return ROOT_DIR / "output" / "series" / safe / "series_state.json"
+
+
+def _load_studio_intelligence() -> dict[str, Any]:
+    """Load latest viral playbook, 21 hook formulas, and own-channel winner pattern for feedback-driven scripting."""
+    cfg = load_config()
+    playbook_path = ROOT_DIR / cfg["paths"]["viral_cache"] / "viral_playbook.json"
+    insights_path = ROOT_DIR / cfg["paths"]["analytics_dir"] / "channel_insights.json"
+    hooks_path = YT_TOOLS_DIR / "hooks.json"
+
+    playbook: dict[str, Any] = {}
+    insights: dict[str, Any] = {}
+    hook_formulas: list[dict[str, Any]] = []
+    for p, target in ((playbook_path, "playbook"), (insights_path, "insights")):
+        if p.exists():
+            try:
+                data = json.loads(p.read_text(encoding="utf-8"))
+                if target == "playbook":
+                    playbook = data
+                else:
+                    insights = data
+            except Exception:
+                pass
+    if hooks_path.exists():
+        try:
+            hook_formulas = json.loads(hooks_path.read_text(encoding="utf-8")).get("hooks", [])
+        except Exception:
+            pass
+    return {"playbook": playbook, "insights": insights, "hook_formulas": hook_formulas}
+
+
+def load_series_state(series_id: str | None) -> dict[str, Any] | None:
+    if not series_id:
+        return None
+    p = _series_state_path(series_id)
+    if p.exists():
+        try:
+            return json.loads(p.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            return None
+    return None
+
+
+def save_series_state(series_id: str | None, story: dict[str, Any], pkg: dict[str, Any]) -> None:
+    if not series_id:
+        return
+    p = _series_state_path(series_id)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    prev = load_series_state(series_id) or {"series_id": series_id, "episodes": []}
+    episodes = [e for e in prev.get("episodes", []) if e.get("part") != pkg["part"]]
+    episodes.append({
+        "part": pkg["part"],
+        "story_id": pkg["id"],
+        "title": pkg["winning_package"]["title"],
+        "next_part_hook": story.get("next_part_hook") or pkg.get("next_part_hook", ""),
+        "open_mysteries": story.get("open_mysteries", []),
+    })
+    episodes.sort(key=lambda e: int(e.get("part", 1)))
+    state = {
+        "series_id": series_id,
+        "genre": pkg["genre"],
+        "latest_part": pkg["part"],
+        "last_cliffhanger": story.get("next_part_hook") or "",
+        "open_mysteries": story.get("open_mysteries", []),
+        "episodes": episodes,
+    }
+    p.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def _gemini_story(
+    topic: str,
+    fmt: str,
+    genre: str,
+    series_id: str | None = None,
+    part: int = 1,
+    series_state: dict[str, Any] | None = None,
+) -> dict[str, Any] | None:
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return None
+    try:
+        # pyrefly: ignore[missing-import]
+        from google import genai
+        client = genai.Client(api_key=api_key)
+        voice_md = load_voice_profile()
+        intel = _load_studio_intelligence()
+        playbook = intel.get("playbook") or {}
+        insights = intel.get("insights") or {}
+        hook_formulas = intel.get("hook_formulas") or []
+
+        viral_notes = []
+        for ex in (playbook.get("viral_examples_analyzed") or [])[:3]:
+            viral_notes.append(
+                f"- Viral Inspiration: \"{ex.get('title')}\" ({ex.get('views', 0):,} views) | Hook={ex.get('inferred_hook_formula')} | Structure={ex.get('story_structure')} | Why={'; '.join(ex.get('why_viral', []))}"
+            )
+        channel_notes = ""
+        if insights.get("winning_pattern"):
+            wp = insights["winning_pattern"]
+            channel_notes = (
+                f"\nYOUR CHANNEL PROVEN WINNER PATTERN (Replicate structure with an original plot):\n"
+                f"- Top Format/Subgenre: {wp.get('winning_format')} / {wp.get('winning_subgenre')}\n"
+                f"- Directive: {wp.get('future_story_directive')}\n"
+                f"- Top Viewer Questions to Answer/Tease: {insights.get('top_viewer_questions', [])[:3]}\n"
+            )
+        formulas_block = "\n".join(f"- {hf['name']}: {hf['shape']}" for hf in hook_formulas[:21])
+
+        beat_count = 22 if fmt == "short" else 32
+        continuity_block = ""
+        if part > 1 and series_state:
+            continuity_block = (
+                f"\nCONTINUITY FROM PREVIOUS EPISODES (Series '{series_id}', picking up directly into PART {part}):\n"
+                f"- Last episode ended on this exact cliffhanger: {series_state.get('last_cliffhanger')}\n"
+                f"- Open mysteries to escalate (do NOT solve all of them yet): {series_state.get('open_mysteries')}\n"
+                f"- Beat 0 MUST be a razor-sharp 3-second In Media Res recap of Part {part - 1}'s final shock, continuing immediately!"
+            )
+        prompt = f"""You are a viral Hindi/Hinglish 2D animated mystery & survival-thriller YouTube showrunner writing binge-worthy, 100% Advertiser-Friendly (Green $) animated reels.
+Follow this exact channel voice profile:
+{voice_md[:2400]}
+
+Task: Create a 100% ORIGINAL {fmt.upper()} serialized thriller — PART {part} (series: {series_id or 'standalone'}, genre: {genre}, topic/angle: {topic}).
+Never copy Reference Reels or competitor scripts directly; invent a FRESH setting, original characters & new twist.{continuity_block}{channel_notes}
+
+LIVE VIRAL RESEARCH INTELLIGENCE (Inspire from why these win — NEVER copy):
+{chr(10).join(viral_notes) if viral_notes else '- Focus on Indian folklore loops, midnight landmark paradoxes, and psychological curiosity twists.'}
+
+21 PROVEN YOUTUBE HOOK FORMULAS (Choose the 5 best distinct shapes below for `"hooks"`):
+{formulas_block}
+
+ANTI-REPETITION & VIRAL ORIGINALITY RULES:
+1. ROTATE FRESH ARCHETYPES — NEVER reuse overused cliches (NO security guard + zombie shutter, NO Metro skip, NO Rule #1/#2/#3 checklist format, NO phone-drop ringtone!). Draw structural inspiration from top Indian horror/mystery themes: Village/Highway Chakwa loops, Abandoned Indian Landmarks/Talkies, Non-Existent Building Floors, Mirror/Photo Anomalies, Night Railway Cabin Paradoxes, Calendar/Midnight Ritual Curses.
+2. ADVERTISER-FRIENDLY GREEN ($) SAFETY — NEVER use graphic violence, gore, blood/khoon, maut/death, corpse/lash, or morgue words in titles, thumbnails, hooks, or the first 30 seconds! Build terror via uncanny paradoxes, impossible timestamps, disappearing crowds, and chills.
+3. SMOOTH NATURAL HINDI CADENCE — Keep each beat to 1 natural flowing spoken Hindi sentence (8-16 words, ZERO jagged mid-sentence ellipses) matching fast 2.5-4s cuts. Include `"tone": "dread|whisper|normal|panic|shout"` on every beat and `"pause_after": 0.12` (use `0.25` only before a major reveal).
+4. VISUAL CLUES — Put subtle environmental anomalies inside `"prompt"` so viewers rewatch the frame! Never mix anime; describe `2d thick-ink cartoon` framing cleanly.
+5. CLIFFHANGER ARC — Never conclude fully in Part 1; end on `"cliffhanger_end"` teasing Part {part + 1}!
+
+Return ONLY valid JSON with keys:
+- "id": kebab-case slug (include "-part-{part}" when serialized)
+- "series_id": "{series_id or 'standalone'}"
+- "part": {part}
+- "episode_badge": "S1 • PART {part}"
+- "genre": "{genre}"
+- "format": "{fmt}"
+- "topic": string
+- "open_mysteries": array of 2-3 unanswered mysteries carried into Part {part + 1}
+- "next_part_hook": 1 intense Hinglish sentence teasing Part {part + 1}
+- "thumb_prompt": concise <=45-word rule-of-thirds horror comic prompt (terrified boy left in blue flashlight, scary threat/silhouette right in crimson glow, empty dark bottom center, bold ink outlines, no text)
+- "hooks": array of 5 distinct Hindi/Hinglish opening hook sentences (9-24 words each, concrete numbers/stakes/you-address)
+- "titles": array of 5 [title, thumb_text] pairs (title <= 52 chars with Part {part} or S1E{part}, thumb_text <= 3 ALL-CAPS words with ZERO shared words from the title)
+- "chapters": array of {{"title": string, "beat_start": int}} (at least 3 if format=="long", starting at beat_start 0)
+- "beats": array of {beat_count} rapid objects. Final beat uses `"scene": "cliffhanger_end"`:
+  - "scene": one of ["wide_exterior_crowd","aisle_shelves","pillar_ambush","shutter_peek_low","shutter_breach_hand","whisper_two_shot","face_closeup_fear","phone_drop_impact","elevator_doors","hospital_corridor","metro_train","mountain_road","bunker_room","phone_pov","clipboard_note","cliffhanger_end"]
+  - "prompt": optional <=25-word 2D cartoon storyboard scene description for that exact cut
+  - "vo": Short punchy spoken narration in Devanagari Hindi mixed with crisp English nouns! Write numbers in Hindi words, never raw digits.
+  - "subtitle": tight Hinglish caption (<= 7 words)
+  - "camera": one of ["zoom_in","zoom_out","pan_left","pan_right","shake","pulse"]
+  - "sfx": one of ["tick","slam","buzz","heartbeat","riser","sting","breath", null]
+  - "hud": dict (only add "clock", "rule", "cliffhanger", "phone_from", "phone_msgs", "note_title", "note_lines" when strictly needed on that beat)
+  - "protagonist": {{"pose": "standing|walking|crouch|hiding|looking_back|phone", "expr": "calm|nervous|shocked|terrified|sweat", "flashlight": bool}}
+  - "threat": null or {{"kind": "shadow_far|entity_near|entity_close|horde_door|torch_far"}}
+  - "pause_after": 0.06
+"""
+        resp = client.models.generate_content(model="gemini-2.5-flash", contents=prompt)
+        raw = resp.text.strip()
+        if raw.startswith("```"):
+            raw = raw.split("\n", 1)[1].rsplit("```", 1)[0].strip()
+        data = json.loads(raw)
+        if isinstance(data, dict) and len(data.get("beats", [])) >= 5:
+            return data
+    except Exception:
+        return None
+    return None
+
+
+def generate_story_package(
+    fmt: str = "short",
+    genre: str | None = None,
+    topic: str | None = None,
+    seed: int | None = None,
+    use_llm: bool = True,
+    series_id: str | None = None,
+    part: int = 1,
+) -> dict[str, Any]:
+    """Produce a complete scored serialized story package (hooks, title+thumb, beats, chapters, continuity)."""
+    series_state = load_series_state(series_id)
+    intel = _load_studio_intelligence() if use_llm else {}
+    wp = (intel.get("insights") or {}).get("winning_pattern") or {}
+    eff_genre = genre or wp.get("winning_subgenre") or "wilderness_survival"
+    eff_topic = topic
+    if use_llm and not eff_topic and not series_id:
+        examples = (intel.get("playbook") or {}).get("viral_examples_analyzed") or []
+        if wp.get("future_story_directive"):
+            eff_topic = wp["future_story_directive"]
+        elif examples:
+            eff_topic = examples[0].get("original_adaptation_angle")
+
+    story = None
+    if use_llm and eff_topic:
+        story = _gemini_story(
+            topic=eff_topic,
+            fmt=fmt,
+            genre=eff_genre,
+            series_id=series_id,
+            part=part,
+            series_state=series_state,
+        )
+
+    if story is None:
+        pool = [s for s in ORIGINAL_STORIES if s["format"] == fmt]
+        if part > 1:
+            part_pool = [s for s in pool if int(s.get("part", 1)) == part]
+            if part_pool:
+                pool = part_pool
+        else:
+            part1_pool = [s for s in pool if int(s.get("part", 1)) == 1]
+            if part1_pool:
+                pool = part1_pool
+        if genre:
+            gpool = [s for s in pool if s["genre"] == genre]
+            if gpool:
+                pool = gpool
+        if series_id:
+            spool = [s for s in pool if s.get("series_id") == series_id]
+            if spool:
+                pool = spool
+        if not pool:
+            pool = ORIGINAL_STORIES
+        rng = random.Random(seed)
+        story = dict(rng.choice(pool))
+
+    # Score 5 hooks using yt-script hookscore.py
+    scored_hooks = score_hooks_list(story["hooks"])
+    winning_hook = scored_hooks[0]
+
+    # Lint all title + thumb pairs using yt-package title.py
+    scored_titles = []
+    for title_str, thumb_str in story["titles"]:
+        res = check_title(title_str, thumb_str)
+        scored_titles.append(res)
+    scored_titles.sort(key=lambda r: -r["score"])
+    winning_pack = scored_titles[0]
+
+    word_count = sum(len(b["vo"].split()) for b in story["beats"])
+    est_runtime_sec = round(word_count / 2.3, 1)
+    eff_series = series_id or story.get("series_id")
+    eff_part = int(story.get("part", part))
+
+    pkg = {
+        "id": story["id"],
+        "series_id": eff_series,
+        "part": eff_part,
+        "episode_badge": story.get("episode_badge") or (f"S1 • PART {eff_part}" if eff_series else None),
+        "genre": story["genre"],
+        "format": fmt,
+        "topic": story["topic"],
+        "next_part_hook": story.get("next_part_hook", ""),
+        "open_mysteries": story.get("open_mysteries", []),
+        "thumb_prompt": story.get("thumb_prompt"),
+        "scored_hooks": scored_hooks,
+        "top_two_hooks": scored_hooks[:2],
+        "winning_hook": winning_hook,
+        "scored_titles": scored_titles,
+        "top_three_titles": scored_titles[:3],
+        "winning_package": winning_pack,
+        "chapters_blueprint": story.get("chapters", []),
+        "beats": story["beats"],
+        "word_count": word_count,
+        "est_runtime_sec": est_runtime_sec,
+    }
+    save_series_state(eff_series, story, pkg)
+    return pkg

@@ -1,0 +1,11 @@
+{
+  "name": "youtube-studio",
+  "displayName": "YouTube 2D Animation Studio",
+  "version": "1.0.0",
+  "description": "End-to-end multi-agent YouTube channel studio: viral outlier scouting, 21-formula hook scoring, Hindi/Hinglish 2D animated Long & Shorts production, packaging lint, chapters, SEO, best-time auto-scheduling, retention diagnostics, and comment triage.",
+  "suggestedPrompts": [
+    "Run the daily multi-agent YouTube pipeline to scout viral animated horror topics and produce a 9:16 Short and 16:9 Long episode",
+    "Use /yt-viral and /yt-script to write an original Hindi/Hinglish zombie survival animated story",
+    "Audit my channel, triage recent comments, and analyze my retention CSV for leaks"
+  ]
+}

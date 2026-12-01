@@ -1,0 +1,1140 @@
+"""Multi-scene 24fps 2D horror/survival comic animation engine with local CUDA GPU SD + procedural fallback."""
+from functools import lru_cache
+import gc
+import math
+import os
+from pathlib import Path
+from typing import Any
+
+# pyrefly: ignore[missing-import]
+import cv2
+# pyrefly: ignore[missing-import]
+import numpy as np
+# pyrefly: ignore[missing-import]
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+from .config import ROOT_DIR, load_config
+
+_SD_STYLE_PREFIX = (
+    "2d dark horror cartoon comic panel, thick bold black ink outlines, flat muted cel shading, "
+    "round cartoon proportions, grim midnight cyan-slate shadows, zero anime shine, fully clothed"
+)
+_SD_HERO_ANCHOR = "2d thick-ink cartoon boy with round pale face, wide expressive cartoon eyes, olive hoodie, orange knit beanie"
+_SD_NEGATIVE_PROMPT = (
+    "nsfw, nude, cleavage, lingerie, bikini, shirtless, suggestive, sexy, waifu, swimsuit, anime, bishonen, spiky hair, "
+    "photorealistic, photo, 3d render, cgi, painterly, oil painting, smooth airbrush, glowing aura, cyberpunk, text, watermark, "
+    "signature, logo, speech bubble, blurry, extra limbs"
+)
+
+_SCENE_PROMPTS: dict[str, str] = {
+    "aisle_shelves": f"over-shoulder view, {_SD_HERO_ANCHOR} shining flashlight down dark hospital pharmacy shelves, eerie shadows",
+    "wide_exterior_crowd": "wide shot outside dark hospital glass gate in night fog, silhouettes of zombie horde pressing fence, red light",
+    "whisper_two_shot": f"{_SD_HERO_ANCHOR} crouching beside older uniformed hospital security guard whispering behind counter, eerie teal glow",
+    "shutter_peek_low": "low-angle close peek under half-open steel shutter, glowing red eyes in pitch black corridor",
+    "shutter_breach_hand": "dark hospital corridor, rusted steel shutter door bent open near floor, monstrous clawed creature hand reaching underneath, no people",
+    "phone_drop_impact": "top-down view, glowing cracked smartphone falling onto dark tiled corridor floor beside sneaker boot, dramatic tension, no face",
+    "elevator_doors": "dark basement hallway facing rusted metal elevator doors, glowing red -2 floor display, creeping mist",
+    "pillar_ambush": f"{_SD_HERO_ANCHOR} hiding behind concrete pillar holding breath, gaunt monster silhouette stalking past",
+    "face_closeup_fear": f"extreme close-up, {_SD_HERO_ANCHOR}, wide terrified eyes, cold sweat, harsh crimson siren light",
+    "hospital_corridor": f"dark hospital basement corridor, flickering light, overturned gurney, {_SD_HERO_ANCHOR} looking back in fear",
+    "metro_train": f"empty midnight subway car, sickly flickering green lights, {_SD_HERO_ANCHOR} staring at tall shadow at far door",
+    "mountain_road": f"foggy night mountain highway, dark pine trees, {_SD_HERO_ANCHOR} under lonely amber streetlight, mist",
+    "bunker_room": "underground concrete bunker, single swinging bulb, scratched steel blast door, glowing radio transceiver",
+    "option_choice": f"dramatic split shot, {_SD_HERO_ANCHOR} trapped between red stairs left and green bunker hatch right",
+    "cliffhanger_end": "wide shot heavy steel hospital lift doors opening in crimson siren light, silhouette of older male doctor in long lab coat holding ID card",
+}
+
+
+@lru_cache(maxsize=32)
+def _load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    candidates = (
+        ["C:/Windows/Fonts/segoeuib.ttf", "C:/Windows/Fonts/arialbd.ttf", "C:/Windows/Fonts/calibrib.ttf"]
+        if bold
+        else ["C:/Windows/Fonts/segoeui.ttf", "C:/Windows/Fonts/arial.ttf", "C:/Windows/Fonts/calibri.ttf"]
+    )
+    for p in candidates:
+        if os.path.exists(p):
+            try:
+                return ImageFont.truetype(p, size=size)
+            except OSError:
+                pass
+    return ImageFont.load_default()
+
+
+def _try_gemini_frame(
+    prompt: str,
+    out_path: Path,
+    width: int,
+    height: int,
+    ref_images: list[Path] | None = None,
+) -> bool:
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key or getattr(_try_gemini_frame, "_disabled", False):
+        return False
+    opened_refs: list[Image.Image] = []
+    try:
+        # pyrefly: ignore[missing-import]
+        from google import genai
+        # pyrefly: ignore[missing-import]
+        from google.genai import types
+        client = genai.Client(api_key=api_key)
+        aspect = "9:16" if height > width else "16:9"
+        contents: Any = prompt
+        if ref_images:
+            parts_payload: list[Any] = [prompt]
+            for rp in ref_images[:2]:
+                if rp and Path(rp).exists():
+                    with Image.open(rp) as ref_im:
+                        copy_im = ref_im.convert("RGB")
+                        copy_im.thumbnail((768, 768), Image.Resampling.LANCZOS)
+                        opened_refs.append(copy_im)
+                        parts_payload.append(copy_im)
+            if opened_refs:
+                contents = parts_payload
+        resp = client.models.generate_content(
+            model="gemini-2.5-flash-image",
+            contents=contents,
+            config=types.GenerateContentConfig(
+                response_modalities=["IMAGE"],
+                image_config=types.ImageConfig(aspect_ratio=aspect),
+            ),
+        )
+        parts = [p for p in resp.candidates[0].content.parts if getattr(p, "inline_data", None)]
+        if parts:
+            out_path.write_bytes(parts[0].inline_data.data)
+            with Image.open(out_path) as im:
+                im.convert("RGB").resize((width, height), Image.Resampling.LANCZOS).save(out_path)
+            return True
+    except Exception as exc:
+        if any(code in str(exc) for code in ("429", "RESOURCE_EXHAUSTED", "NOT_FOUND")):
+            _try_gemini_frame._disabled = True
+        return False
+    finally:
+        for im in opened_refs:
+            try:
+                im.close()
+            except Exception:
+                pass
+    return False
+
+
+def _resolve_cached_hf_snapshot(repo_id: str) -> str:
+    """Return local HF snapshot directory path when already cached, bypassing network checks."""
+    hf_home = Path(os.environ.get("HF_HOME", str(ROOT_DIR / ".cache" / "huggingface")))
+    repo_dir = hf_home / "hub" / f"models--{repo_id.replace('/', '--')}" / "snapshots"
+    if repo_dir.exists():
+        snaps = [p for p in repo_dir.iterdir() if p.is_dir() and any(p.iterdir())]
+        if snaps:
+            return str(snaps[0])
+    return repo_id
+
+
+class _LocalComicPipeline:
+    """Lazy RTX 3050 CUDA Stable Diffusion 1.5 + LCM-LoRA generator (fits in 4 GB VRAM)."""
+
+    def __init__(
+        self,
+        model_id: str,
+        lcm_lora_id: str,
+        steps: int = 8,
+        ip_adapter_id: str | None = None,
+        hero_ref_path: Path | None = None,
+        ip_scale: float = 0.68,
+    ):
+        self.model_id = model_id
+        self.lcm_lora_id = lcm_lora_id
+        self.steps = steps
+        self.ip_adapter_id = ip_adapter_id
+        self.hero_ref_path = hero_ref_path
+        self.ip_scale = ip_scale
+        self.hero_ref: Image.Image | None = None
+        self.pipe: Any = None
+        self.torch: Any = None
+
+    def load(self) -> bool:
+        if self.pipe is not None:
+            return True
+        try:
+            # pyrefly: ignore[missing-import]
+            import torch
+            if not torch.cuda.is_available():
+                return False
+            # pyrefly: ignore[missing-import]
+            from diffusers import LCMScheduler, StableDiffusionPipeline
+
+            cache_root = ROOT_DIR / ".cache" / "huggingface"
+            cache_root.mkdir(parents=True, exist_ok=True)
+            os.environ.setdefault("HF_HOME", str(cache_root))
+
+            model_src = _resolve_cached_hf_snapshot(self.model_id)
+            local_only = Path(model_src).exists()
+            pipe = StableDiffusionPipeline.from_pretrained(
+                model_src,
+                dtype=torch.float16,
+                safety_checker=None,
+                requires_safety_checker=False,
+                local_files_only=local_only,
+            )
+            if self.lcm_lora_id:
+                lora_src = _resolve_cached_hf_snapshot(self.lcm_lora_id)
+                lora_local_only = Path(lora_src).exists()
+                pipe.load_lora_weights(lora_src, local_files_only=lora_local_only)
+                pipe.fuse_lora()
+                pipe.unload_lora_weights()
+                pipe.scheduler = LCMScheduler.from_config(pipe.scheduler.config)
+
+            used_ip = False
+            if self.ip_adapter_id and self.hero_ref_path and self.hero_ref_path.exists():
+                ip_src = _resolve_cached_hf_snapshot(self.ip_adapter_id)
+                if Path(ip_src).exists():
+                    try:
+                        pipe.load_ip_adapter(
+                            ip_src, subfolder="models", weight_name="ip-adapter_sd15.bin", local_files_only=True
+                        )
+                        pipe.set_ip_adapter_scale(self.ip_scale)
+                        with Image.open(self.hero_ref_path) as ref:
+                            self.hero_ref = ref.convert("RGB")
+                        used_ip = True
+                    except Exception as exc:
+                        print(f"[local_sd] IP-Adapter skipped: {exc}")
+
+            if not used_ip:
+                pipe.enable_attention_slicing()
+            if hasattr(pipe, "vae") and hasattr(pipe.vae, "enable_slicing"):
+                pipe.vae.enable_slicing()
+            if used_ip:
+                pipe.enable_model_cpu_offload()
+            else:
+                pipe = pipe.to("cuda")
+            self.pipe = pipe
+            self.torch = torch
+            return True
+        except Exception as exc:
+            print(f"[local_sd] unavailable, using procedural renderer: {exc}")
+            self.close()
+            return False
+
+    def generate(self, prompt: str, out_path: Path, width: int, height: int, seed: int) -> bool:
+        if not self.load():
+            return False
+        assert self.pipe is not None and self.torch is not None
+        gen_w, gen_h = (512, 896) if height > width else (896, 512)
+        try:
+            gen = self.torch.Generator(device="cuda").manual_seed(seed)
+            kwargs: dict[str, Any] = {
+                "prompt": prompt,
+                "negative_prompt": _SD_NEGATIVE_PROMPT,
+                "width": gen_w,
+                "height": gen_h,
+                "num_inference_steps": self.steps,
+                "guidance_scale": 1.6,
+                "generator": gen,
+            }
+            if self.hero_ref is not None:
+                kwargs["ip_adapter_image"] = self.hero_ref
+            with self.torch.inference_mode():
+                result = self.pipe(**kwargs)
+            im = result.images[0].convert("RGB").resize((width, height), Image.Resampling.LANCZOS)
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            im.save(out_path)
+            return True
+        except Exception as exc:
+            print(f"[local_sd] frame generation failed ({out_path.name}): {exc}")
+            return False
+
+    def close(self) -> None:
+        if self.pipe is not None:
+            del self.pipe
+            self.pipe = None
+        gc.collect()
+        if self.torch is not None and self.torch.cuda.is_available():
+            self.torch.cuda.empty_cache()
+
+
+def _build_scene_prompt(beat: dict[str, Any]) -> str:
+    custom = (beat.get("prompt") or "").strip()
+    if custom:
+        return f"{custom}, {_SD_STYLE_PREFIX}"
+    scene = beat.get("scene", "hospital_corridor")
+    scene_desc = _SCENE_PROMPTS.get(
+        scene,
+        f"{_SD_HERO_ANCHOR} inside a dark tense horror survival scene ({scene})",
+    )
+    threat = beat.get("threat") or {}
+    threat_hint = {
+        "shadow_far": "shadow figure in mist",
+        "entity_near": "pale gaunt monster creeping close",
+        "entity_close": "snarling infected monster close",
+        "horde_door": "zombie hands pounding glass",
+        "torch_far": "distant flashlight in fog",
+    }.get(threat.get("kind", ""), "")
+    expr = (beat.get("protagonist") or {}).get("expr", "nervous")
+    parts = [scene_desc, f"{expr} expression", _SD_STYLE_PREFIX]
+    if threat_hint:
+        parts.insert(1, threat_hint)
+    return ", ".join(parts)
+
+
+def _vertical_gradient(w: int, h: int, top: tuple[int, int, int], bot: tuple[int, int, int]) -> Image.Image:
+    t = np.linspace(0.0, 1.0, h, dtype=np.float32)[:, None, None]
+    c0 = np.array(top, dtype=np.float32)[None, None, :]
+    c1 = np.array(bot, dtype=np.float32)[None, None, :]
+    arr = np.broadcast_to(c0 + (c1 - c0) * t, (h, w, 3)).astype(np.uint8)
+    return Image.fromarray(arr, mode="RGB")
+
+
+def _add_noise_texture(img: Image.Image, strength: int = 5) -> Image.Image:
+    rng = np.random.default_rng(17)
+    arr = np.asarray(img, dtype=np.int16)
+    noise = rng.integers(-strength, strength + 1, size=(arr.shape[0], arr.shape[1], 1), dtype=np.int16)
+    return Image.fromarray(np.clip(arr + noise, 0, 255).astype(np.uint8), mode="RGB")
+
+
+# ---------------------------------------------------------------------------
+# Reusable 2D Comic Characters (Protagonist, Authority Guard, Threats)
+# ---------------------------------------------------------------------------
+
+def _draw_animated_character(
+    draw: ImageDraw.ImageDraw,
+    cx: int,
+    cy: int,
+    scale: float,
+    pose: str,
+    expr: str,
+    t_norm: float,
+    threat_on_right: bool = True,
+) -> tuple[int, int]:
+    s = scale
+    phase = t_norm * 2.0 * math.pi
+    breathe_y = int(round(3.5 * s * math.sin(phase * 1.5)))
+    shiver_x = int(round(3.2 * s * math.sin(phase * 12.0))) if expr in ("terrified", "shocked") else 0
+    cx += shiver_x
+    cy += breathe_y
+
+    foot_base_y = cy + int((98 if pose != "crouch" else 78) * s)
+    draw.ellipse([cx - int(36 * s), foot_base_y - int(6 * s), cx + int(36 * s), foot_base_y + int(12 * s)], fill=(0, 0, 0, 125))
+
+    hip_y = cy + int(42 * s)
+    stride = int(16 * s * math.sin(phase * 3.0)) if pose == "walking" else 0
+    crouch_dx = int(16 * s) if pose == "crouch" else 0
+    lx, rx = cx - int(14 * s) - stride - crouch_dx, cx + int(14 * s) + stride + crouch_dx
+
+    draw.line([(cx - int(11 * s), hip_y), (lx, foot_base_y)], fill=(12, 12, 14, 255), width=max(5, int(8 * s)))
+    draw.line([(cx + int(11 * s), hip_y), (rx, foot_base_y)], fill=(12, 12, 14, 255), width=max(5, int(8 * s)))
+    for bx in (lx, rx):
+        draw.rounded_rectangle([bx - int(11 * s), foot_base_y - int(5 * s), bx + int(13 * s), foot_base_y + int(9 * s)], radius=int(5 * s), fill=(92, 58, 36, 255), outline=(14, 12, 10, 255), width=2)
+
+    # Backpack
+    draw.rounded_rectangle([cx - int(38 * s), cy - int(8 * s), cx - int(10 * s), cy + int(45 * s)], radius=int(9 * s), fill=(116, 98, 58, 255), outline=(14, 14, 16, 255), width=3)
+    draw.rounded_rectangle([cx - int(35 * s), cy + int(12 * s), cx - int(15 * s), cy + int(36 * s)], radius=int(5 * s), fill=(94, 78, 44, 255), outline=(14, 14, 16, 255), width=2)
+
+    # Olive hoodie
+    draw.rounded_rectangle([cx - int(27 * s), cy - int(11 * s), cx + int(27 * s), hip_y + int(7 * s)], radius=int(13 * s), fill=(52, 86, 56, 255), outline=(12, 14, 12, 255), width=3)
+    draw.chord([cx - int(24 * s), cy - int(9 * s), cx + int(24 * s), cy + int(22 * s)], start=195, end=345, fill=(74, 114, 78, 145))
+    draw.line([(cx - int(5 * s), cy - int(6 * s)), (cx - int(7 * s), cy + int(12 * s))], fill=(210, 210, 200, 210), width=max(2, int(2.5 * s)))
+    draw.line([(cx + int(5 * s), cy - int(6 * s)), (cx + int(7 * s), cy + int(12 * s))], fill=(210, 210, 200, 210), width=max(2, int(2.5 * s)))
+
+    fx, fy = cx + int(48 * s), cy + int(16 * s)
+    if pose == "phone":
+        draw.line([(cx + int(18 * s), cy + int(4 * s)), (cx + int(42 * s), cy + int(15 * s))], fill=(12, 12, 14, 255), width=max(5, int(6.5 * s)))
+        draw.rounded_rectangle([cx + int(36 * s), cy + int(1 * s), cx + int(53 * s), cy + int(27 * s)], radius=4, fill=(145, 205, 245, 255), outline=(16, 18, 22, 255), width=2)
+    elif pose == "hiding":
+        draw.line([(cx - int(20 * s), cy + int(5 * s)), (cx - int(4 * s), cy + int(24 * s))], fill=(12, 12, 14, 255), width=max(5, int(6.5 * s)))
+        draw.line([(cx + int(20 * s), cy + int(5 * s)), (cx + int(4 * s), cy + int(24 * s))], fill=(12, 12, 14, 255), width=max(5, int(6.5 * s)))
+    else:
+        arm_swing = int(8 * s * math.sin(phase * 3.0)) if pose == "walking" else 0
+        draw.line([(cx - int(22 * s), cy + int(4 * s)), (cx - int(35 * s), cy + int(34 * s) - arm_swing)], fill=(12, 12, 14, 255), width=max(5, int(6.5 * s)))
+        sweep_dy = int(10 * s * math.sin(phase * 1.2))
+        fy += sweep_dy
+        draw.line([(cx + int(20 * s), cy + int(5 * s)), (fx - int(6 * s), fy)], fill=(12, 12, 14, 255), width=max(5, int(6.5 * s)))
+        draw.rounded_rectangle([fx - int(12 * s), fy - int(6 * s), fx + int(6 * s), fy + int(6 * s)], radius=3, fill=(44, 48, 54, 255), outline=(12, 12, 14, 255), width=2)
+        draw.ellipse([fx + int(2 * s), fy - int(7 * s), fx + int(10 * s), fy + int(7 * s)], fill=(255, 236, 165, 255))
+
+    # Head + Beanie
+    hr = int(34 * s)
+    hy = cy - int(43 * s)
+    draw.ellipse([cx - hr, hy - hr, cx + hr, hy + hr], fill=(238, 234, 228, 255), outline=(14, 14, 16, 255), width=4)
+    draw.arc([cx - hr + 4, hy - hr + 4, cx + hr - 4, hy + hr - 4], start=110, end=250, fill=(205, 200, 195, 180), width=max(2, int(4 * s)))
+
+    draw.chord([cx - hr - 2, hy - hr - int(12 * s), cx + hr + 2, hy + int(10 * s)], start=180, end=360, fill=(208, 102, 34, 255), outline=(14, 14, 16, 255), width=3)
+    draw.line([(cx - int(12 * s), hy - hr - int(2 * s)), (cx - int(16 * s), hy - int(16 * s))], fill=(148, 66, 20, 190), width=2)
+    draw.line([(cx + int(12 * s), hy - hr - int(2 * s)), (cx + int(16 * s), hy - int(16 * s))], fill=(148, 66, 20, 190), width=2)
+    draw.rounded_rectangle([cx - hr - 4, hy - int(18 * s), cx + hr + 4, hy - int(2 * s)], radius=int(7 * s), fill=(226, 118, 44, 255), outline=(14, 14, 16, 255), width=3)
+
+    blink = (0.42 < (t_norm % 1.0) < 0.47) or (0.86 < (t_norm % 1.0) < 0.90)
+    look_x = int(5 * s * (1 if (threat_on_right and pose != "looking_back") else -1))
+    pupil_dart = int(2.5 * s * math.sin(phase * 2.5)) if expr in ("nervous", "terrified") else 0
+    for ex in (cx - int(11 * s) + look_x, cx + int(11 * s) + look_x):
+        ey = hy + int(4 * s)
+        if blink:
+            draw.line([(ex - int(6 * s), ey), (ex + int(6 * s), ey)], fill=(14, 14, 16, 255), width=3)
+        elif expr in ("shocked", "terrified", "nervous"):
+            er = int(6.5 * s) if expr in ("shocked", "terrified") else int(5.0 * s)
+            draw.ellipse([ex - er, ey - er, ex + er, ey + er], fill=(255, 255, 255, 255), outline=(14, 14, 16, 255), width=2)
+            draw.ellipse([ex - int(2.2 * s) + pupil_dart, ey - int(2.2 * s), ex + int(2.2 * s) + pupil_dart, ey + int(2.2 * s)], fill=(14, 14, 16, 255))
+        else:
+            er = int(4.0 * s)
+            draw.ellipse([ex - er, ey - er, ex + er, ey + er], fill=(14, 14, 16, 255))
+
+    brow_y = hy - int(4 * s)
+    if expr in ("terrified", "nervous", "shocked"):
+        draw.line([(cx - int(18 * s) + look_x, brow_y + int(2 * s)), (cx - int(6 * s) + look_x, brow_y - int(3 * s))], fill=(14, 14, 16, 255), width=max(2, int(2.5 * s)))
+        draw.line([(cx + int(6 * s) + look_x, brow_y - int(3 * s)), (cx + int(18 * s) + look_x, brow_y + int(2 * s))], fill=(14, 14, 16, 255), width=max(2, int(2.5 * s)))
+
+    my = hy + int(19 * s)
+    if expr == "terrified":
+        draw.ellipse([cx - int(9 * s), my - int(5 * s), cx + int(9 * s), my + int(7 * s)], fill=(28, 16, 20, 255), outline=(14, 14, 16, 255), width=2)
+    elif expr in ("nervous", "sweat"):
+        draw.line([(cx - int(9 * s), my), (cx - int(3 * s), my + 3), (cx + int(3 * s), my - 2), (cx + int(9 * s), my + 2)], fill=(14, 14, 16, 255), width=3)
+    else:
+        draw.line([(cx - int(8 * s), my), (cx + int(8 * s), my)], fill=(14, 14, 16, 255), width=3)
+
+    if expr in ("terrified", "sweat", "nervous"):
+        drop_y = hy + int((2 + 16 * (t_norm % 1.0)) * s)
+        sx = cx - hr + int(8 * s)
+        draw.polygon([(sx, drop_y - int(7 * s)), (sx - int(4.5 * s), drop_y + int(3 * s)), (sx + int(4.5 * s), drop_y + int(3 * s))], fill=(145, 215, 250, int(230 * (1.0 - (t_norm % 1.0)))))
+
+    return fx + int(8 * s), fy
+
+
+def _draw_guard_character(draw: ImageDraw.ImageDraw, cx: int, cy: int, scale: float, leaning_right: bool = True) -> None:
+    """Draw a security guard / officer in navy cap and uniform."""
+    s = scale
+    hip_y = cy + int(46 * s)
+    foot_y = cy + int(102 * s)
+    draw.line([(cx - int(11 * s), hip_y), (cx - int(15 * s), foot_y)], fill=(12, 12, 16, 255), width=max(5, int(7 * s)))
+    draw.line([(cx + int(11 * s), hip_y), (cx + int(15 * s), foot_y)], fill=(12, 12, 16, 255), width=max(5, int(7 * s)))
+    # Navy uniform
+    draw.rounded_rectangle([cx - int(28 * s), cy - int(10 * s), cx + int(28 * s), hip_y + int(8 * s)], radius=int(10 * s), fill=(36, 48, 72, 255), outline=(12, 14, 18, 255), width=3)
+    draw.rectangle([cx - int(28 * s), hip_y - int(8 * s), cx + int(28 * s), hip_y], fill=(22, 24, 28, 255))  # Belt
+    draw.rectangle([cx + int(10 * s), cy - int(2 * s), cx + int(22 * s), cy + int(8 * s)], fill=(210, 175, 65, 255))  # Badge
+    # Arms
+    dx = int(34 * s) if leaning_right else -int(34 * s)
+    draw.line([(cx + int(18 * s), cy + int(4 * s)), (cx + dx, cy + int(18 * s))], fill=(12, 12, 14, 255), width=max(4, int(6 * s)))
+    # Head + peaked guard cap
+    hr = int(32 * s)
+    hy = cy - int(42 * s)
+    draw.ellipse([cx - hr, hy - hr, cx + hr, hy + hr], fill=(235, 230, 224, 255), outline=(14, 14, 16, 255), width=4)
+    draw.chord([cx - hr - 3, hy - hr - int(12 * s), cx + hr + 3, hy + int(4 * s)], start=180, end=360, fill=(32, 46, 78, 255), outline=(12, 14, 18, 255), width=3)
+    draw.rectangle([cx - int(8 * s), hy - hr - int(2 * s), cx + int(36 * s), hy - int(10 * s)], fill=(22, 28, 42, 255))
+    # Worried eyes
+    for ex in (cx - int(8 * s), cx + int(12 * s)):
+        draw.ellipse([ex - int(4 * s), hy + int(2 * s), ex + int(4 * s), hy + int(10 * s)], fill=(16, 16, 20, 255))
+    draw.line([(cx - int(6 * s), hy + int(20 * s)), (cx + int(10 * s), hy + int(18 * s))], fill=(16, 16, 20, 255), width=3)
+
+
+def _draw_animated_threat(draw: ImageDraw.ImageDraw, w: int, h: int, threat: dict | None, t_norm: float) -> None:
+    if not threat:
+        return
+    kind = threat.get("kind", "shadow_far")
+    sway = int(6 * math.sin(t_norm * 2.0 * math.pi))
+    eye_pulse = 0.72 + 0.28 * math.sin(t_norm * 4.0 * math.pi)
+
+    if kind == "shadow_far":
+        ex, ey = int(w * (0.74 - 0.03 * t_norm)) + sway, int(h * 0.45)
+        draw.ellipse([ex - 16, ey - 48, ex + 16, ey - 14], fill=(4, 5, 7, 240))
+        draw.rounded_rectangle([ex - 16, ey - 16, ex + 16, ey + 72], radius=8, fill=(4, 5, 7, 235))
+        a = int(255 * eye_pulse)
+        draw.ellipse([ex - 9, ey - 35, ex - 3, ey - 29], fill=(235, 245, 255, a))
+        draw.ellipse([ex + 3, ey - 35, ex + 9, ey - 29], fill=(235, 245, 255, a))
+    elif kind == "torch_far":
+        tx, ty = int(w * (0.68 - 0.08 * t_norm)), int(h * 0.52)
+        draw.ellipse([tx - 11, ty - 30, tx + 11, ty - 8], fill=(5, 7, 10, 245))
+        draw.polygon([(tx, ty), (tx - 160, ty + 75), (tx - 125, ty + 8)], fill=(255, 230, 145, int(110 * eye_pulse)))
+    elif kind in ("entity_near", "entity_close"):
+        s = (1.15 if kind == "entity_near" else 1.55) + 0.16 * t_norm
+        ex, ey = int(w * (0.76 - 0.04 * t_norm)) + sway, int(h * 0.49)
+        r = int(34 * s)
+        draw.ellipse([ex - r, ey - r - int(55 * s), ex + r, ey + r - int(55 * s)], fill=(3, 4, 6, 250))
+        draw.rounded_rectangle([ex - int(30 * s), ey - int(22 * s), ex + int(30 * s), ey + int(125 * s)], radius=16, fill=(3, 4, 6, 250))
+        draw.line([(ex - int(26 * s), ey), (ex - int(66 * s), ey + int(22 * s))], fill=(3, 4, 6, 245), width=max(5, int(10 * s)))
+        er = int(7.5 * s)
+        col = (245, 250, 255, int(255 * eye_pulse)) if kind == "entity_near" else (255, 65, 65, int(255 * eye_pulse))
+        draw.ellipse([ex - int(14 * s) - er, ey - int(58 * s) - er, ex - int(14 * s) + er, ey - int(58 * s) + er], fill=col)
+        draw.ellipse([ex + int(14 * s) - er, ey - int(58 * s) - er, ex + int(14 * s) + er, ey - int(58 * s) + er], fill=col)
+    elif kind == "horde_door":
+        for i in range(6):
+            hx = int(w * (0.34 + i * 0.064)) + int(4 * math.sin(t_norm * 8 + i))
+            hy = int(h * 0.44) + (i % 2) * 14
+            draw.ellipse([hx - 14, hy - 14, hx + 14, hy + 14], fill=(6, 7, 10, 245))
+            draw.rectangle([hx - 12, hy + 12, hx + 12, hy + 76], fill=(6, 7, 10, 240))
+            draw.ellipse([hx - 6, hy - 4, hx - 2, hy], fill=(245, 245, 250, 240))
+            draw.ellipse([hx + 2, hy - 4, hx + 6, hy], fill=(245, 245, 250, 240))
+
+
+# ---------------------------------------------------------------------------
+# 14+ Distinct Cinematic Scene Builders (Zero Repeated Monotone Frames!)
+# ---------------------------------------------------------------------------
+
+def _build_corridor_bg(w: int, h: int, kind: str) -> Image.Image:
+    is_bunker = kind == "bunker_room"
+    img = _vertical_gradient(w, h, (14, 18, 24) if not is_bunker else (18, 17, 15), (8, 10, 13))
+    draw = ImageDraw.Draw(img, "RGBA")
+    cx, cy = w // 2, int(h * 0.45)
+    bw, bh = int(w * 0.28), int(h * 0.28)
+    x0, y0, x1, y1 = cx - bw // 2, cy - bh // 2, cx + bw // 2, cy + bh // 2
+    draw.polygon([(0, 0), (w, 0), (x1, y0), (x0, y0)], fill=(14, 17, 22, 255))
+    draw.polygon([(0, h), (w, h), (x1, y1), (x0, y1)], fill=(12, 15, 19, 255))
+    draw.polygon([(0, 0), (x0, y0), (x0, y1), (0, h)], fill=(23, 28, 34, 255))
+    draw.polygon([(w, 0), (x1, y0), (x1, y1), (w, h)], fill=(20, 25, 31, 255))
+    for i in range(1, 6):
+        t = (i / 6.0) ** 1.25
+        lx, rx = int(x0 * t), int(w - (w - x1) * t)
+        ly_top, ly_bot = int(y0 * t), int(h - (h - y1) * t)
+        pw = max(6, int(22 * (1.0 - 0.65 * t)))
+        draw.rectangle([lx - pw // 2, ly_top, lx + pw // 2, ly_bot], fill=(15, 18, 23, 220), outline=(36, 42, 50, 180))
+        draw.rectangle([rx - pw // 2, ly_top, rx + pw // 2, ly_bot], fill=(13, 16, 21, 220), outline=(34, 40, 48, 180))
+        draw.line([(0, ly_bot), (w, ly_bot)], fill=(38, 46, 54, 150), width=2)
+    door_col = (44, 48, 54, 255) if not is_bunker else (54, 48, 42, 255)
+    draw.rectangle([x0, y0, x1, y1], fill=door_col, outline=(8, 10, 12, 255), width=4)
+    for sy in range(y0 + 14, y1 - 8, 18):
+        draw.line([(x0 + 4, sy), (x1 - 4, sy)], fill=(24, 27, 31, 230), width=3)
+    draw.rounded_rectangle([cx - 56, y0 - 34, cx + 56, y0 - 10], radius=5, fill=(140, 20, 24, 255), outline=(220, 60, 60, 255), width=2)
+    return _add_noise_texture(img.convert("RGB"), strength=4)
+
+
+def _build_aisle_shelves_bg(w: int, h: int) -> Image.Image:
+    """Pharmacy / supermarket aisle lined with shelves, bottles, cans, and overhead fridge glow."""
+    img = _vertical_gradient(w, h, (20, 26, 34), (10, 13, 17))
+    draw = ImageDraw.Draw(img, "RGBA")
+    # Perspective aisle shelves left & right
+    for side in (-1, 1):
+        for tier in range(5):
+            ty0 = int(h * (0.20 + tier * 0.11))
+            ty1 = ty0 + int(h * 0.085)
+            x_outer = 0 if side == -1 else int(w * 0.66)
+            x_inner = int(w * 0.34) if side == -1 else w
+            draw.rectangle([x_outer, ty0, x_inner, ty1], fill=(28, 34, 42, 240), outline=(14, 18, 22, 255), width=3)
+            # Colorful medicine/supply boxes & bottles on shelf
+            colors = [(165, 58, 52), (56, 128, 155), (185, 145, 54), (72, 135, 82), (128, 92, 150)]
+            for bx in range(x_outer + 14, x_inner - 24, 34):
+                col = colors[(bx + tier * 7) % len(colors)]
+                bh = 26 + ((bx * 3) % 24)
+                draw.rounded_rectangle([bx, ty1 - bh - 4, bx + 22, ty1 - 4], radius=3, fill=(*col, 220), outline=(12, 14, 16, 230), width=2)
+    # Central dark far exit door + tiled floor
+    draw.rectangle([int(w * 0.36), int(h * 0.25), int(w * 0.64), int(h * 0.68)], fill=(12, 15, 19, 255), outline=(42, 48, 56, 255), width=4)
+    draw.rectangle([0, int(h * 0.68), w, h], fill=(18, 22, 26, 255))
+    for fy in range(int(h * 0.70), h, 42):
+        draw.line([(0, fy), (w, fy)], fill=(38, 44, 52, 150), width=2)
+    return _add_noise_texture(img.convert("RGB"), strength=4)
+
+
+def _build_wide_exterior_crowd_bg(w: int, h: int) -> Image.Image:
+    """Wide glass doors / gate looking out at night parking lot lit by warm streetlamps."""
+    img = _vertical_gradient(w, h, (8, 11, 18), (18, 24, 34))
+    draw = ImageDraw.Draw(img, "RGBA")
+    # Night streetlamps outside
+    for lx in (int(w * 0.22), int(w * 0.78)):
+        draw.rectangle([lx - 4, int(h * 0.14), lx + 4, int(h * 0.56)], fill=(28, 32, 38, 255))
+        draw.ellipse([lx - 90, int(h * 0.08), lx + 90, int(h * 0.28)], fill=(255, 195, 95, 48))
+        draw.ellipse([lx - 18, int(h * 0.13), lx + 18, int(h * 0.18)], fill=(255, 225, 140, 245))
+    # Asphalt parking lot outside + interior floor
+    draw.rectangle([0, int(h * 0.56), w, int(h * 0.64)], fill=(22, 26, 32, 255))
+    # Glass door frames
+    draw.rectangle([int(w * 0.10), int(h * 0.20), int(w * 0.90), int(h * 0.66)], outline=(54, 62, 72, 255), width=10)
+    draw.line([(w // 2, int(h * 0.20)), (w // 2, int(h * 0.66))], fill=(54, 62, 72, 255), width=10)
+    # Interior foreground counters
+    draw.rectangle([0, int(h * 0.66), w, h], fill=(14, 18, 22, 255))
+    draw.rounded_rectangle([int(w * 0.04), int(h * 0.72), int(w * 0.38), int(h * 0.94)], radius=12, fill=(30, 36, 42, 255), outline=(10, 12, 14, 255), width=4)
+    draw.rounded_rectangle([int(w * 0.62), int(h * 0.72), int(w * 0.96), int(h * 0.94)], radius=12, fill=(30, 36, 42, 255), outline=(10, 12, 14, 255), width=4)
+    return _add_noise_texture(img.convert("RGB"), strength=4)
+
+
+def _build_elevator_bg(w: int, h: int) -> Image.Image:
+    """Close-up hospital/metro stainless steel elevator doors with glowing red floor LED indicator."""
+    img = _vertical_gradient(w, h, (20, 24, 28), (12, 14, 18))
+    draw = ImageDraw.Draw(img, "RGBA")
+    ex0, ey0, ex1, ey1 = int(w * 0.16), int(h * 0.18), int(w * 0.84), int(h * 0.80)
+    draw.rectangle([ex0 - 16, ey0 - 16, ex1 + 16, ey1], fill=(34, 38, 44, 255), outline=(12, 14, 16, 255), width=5)
+    # Brushed steel left/right doors
+    draw.rectangle([ex0, ey0, w // 2 - 3, ey1], fill=(64, 72, 82, 255), outline=(22, 26, 30, 255), width=3)
+    draw.rectangle([w // 2 + 3, ey0, ex1, ey1], fill=(58, 66, 76, 255), outline=(22, 26, 30, 255), width=3)
+    # Dark glass slit windows on elevator doors
+    draw.rounded_rectangle([w // 2 - 110, ey0 + 48, w // 2 - 26, ey0 + 260], radius=10, fill=(8, 10, 14, 255), outline=(36, 40, 46, 255), width=4)
+    draw.rounded_rectangle([w // 2 + 26, ey0 + 48, w // 2 + 110, ey0 + 260], radius=10, fill=(8, 10, 14, 255), outline=(36, 40, 46, 255), width=4)
+    # Digital floor LED panel above doors
+    draw.rounded_rectangle([w // 2 - 135, ey0 - 82, w // 2 + 135, ey0 - 24], radius=10, fill=(10, 12, 14, 255), outline=(66, 72, 78, 255), width=3)
+    draw.text((w // 2 - 96, ey0 - 74), "B2 -> 03", fill=(245, 55, 55, 255), font=_load_font(40, bold=True))
+    return _add_noise_texture(img.convert("RGB"), strength=4)
+
+
+def _build_metro_bg(w: int, h: int) -> Image.Image:
+    img = _vertical_gradient(w, h, (16, 21, 27), (9, 12, 16))
+    draw = ImageDraw.Draw(img, "RGBA")
+    draw.rectangle([0, 0, w, int(h * 0.18)], fill=(22, 28, 34, 255))
+    win_y0, win_y1 = int(h * 0.21), int(h * 0.50)
+    for i in range(4):
+        wx0 = int(w * (0.05 + i * 0.235))
+        wx1 = wx0 + int(w * 0.195)
+        draw.rounded_rectangle([wx0 - 4, win_y0 - 4, wx1 + 4, win_y1 + 4], radius=16, fill=(44, 52, 60, 255))
+        draw.rounded_rectangle([wx0, win_y0, wx1, win_y1], radius=14, fill=(6, 8, 12, 255))
+    for i in range(5):
+        hx = int(w * (0.11 + i * 0.195))
+        draw.line([(hx, 0), (hx, int(h * 0.18))], fill=(92, 102, 112, 240), width=4)
+        draw.ellipse([hx - 14, int(h * 0.175), hx + 14, int(h * 0.175) + 28], outline=(115, 125, 135, 240), width=4)
+    seat_y0, seat_y1 = int(h * 0.54), int(h * 0.73)
+    for i in range(3):
+        sx0 = int(w * (0.06 + i * 0.305))
+        draw.rounded_rectangle([sx0, seat_y0, sx0 + int(w * 0.26), seat_y1], radius=14, fill=(28, 66, 52, 255), outline=(14, 24, 20, 255), width=4)
+    draw.rectangle([0, int(h * 0.73), w, h], fill=(16, 19, 22, 255))
+    return _add_noise_texture(img.convert("RGB"), strength=4)
+
+
+def _build_mountain_bg(w: int, h: int) -> Image.Image:
+    img = _vertical_gradient(w, int(h * 0.62), (10, 16, 26), (36, 48, 62))
+    full = Image.new("RGB", (w, h), (14, 18, 22))
+    full.paste(img, (0, 0))
+    draw = ImageDraw.Draw(full, "RGBA")
+    mx, my = int(w * 0.76), int(h * 0.16)
+    draw.ellipse([mx - 90, my - 90, mx + 90, my + 90], fill=(180, 205, 235, 22))
+    draw.ellipse([mx - 28, my - 28, mx + 28, my + 28], fill=(238, 242, 228, 255))
+    draw.ellipse([mx - 12, my - 32, mx + 36, my + 22], fill=(16, 24, 36, 255))
+    draw.polygon([(0, int(h * 0.56)), (int(w * 0.24), int(h * 0.28)), (int(w * 0.48), int(h * 0.52)),
+                  (int(w * 0.74), int(h * 0.24)), (w, int(h * 0.49)), (w, h), (0, h)], fill=(20, 27, 36, 255))
+    for px in range(15, w, 46):
+        ph = 65 + (px * 19) % 75
+        by = int(h * 0.58)
+        draw.polygon([(px, by - ph), (px - 22, by), (px + 22, by)], fill=(10, 15, 18, 245))
+    draw.polygon([(int(w * 0.42), int(h * 0.58)), (int(w * 0.58), int(h * 0.58)),
+                  (int(w * 0.96), h), (int(w * 0.04), h)], fill=(24, 27, 31, 255))
+    for i in range(6):
+        t0 = i / 6.0
+        draw.line([(w // 2, int(h * (0.60 + 0.38 * t0))), (w // 2, int(h * (0.60 + 0.38 * (t0 + 0.075))))], fill=(195, 178, 108, 200), width=4)
+    return _add_noise_texture(full, strength=4)
+
+
+# ---------------------------------------------------------------------------
+# Specialized Action & Close-Up Shot Renderers (Matching Reference Reels!)
+# ---------------------------------------------------------------------------
+
+def _render_pillar_ambush(w: int, h: int, t_norm: float, expr: str) -> Image.Image:
+    """Over-the-shoulder close-up: protagonist beside dark pillar, breathing shadow directly behind it!"""
+    img = _vertical_gradient(w, h, (12, 16, 22), (7, 9, 12)).convert("RGBA")
+    draw = ImageDraw.Draw(img, "RGBA")
+    # Dark store/corridor depth on left
+    draw.rectangle([0, int(h * 0.22), int(w * 0.48), int(h * 0.76)], fill=(16, 20, 26, 255))
+    # Huge concrete pillar dividing frame
+    px0, px1 = int(w * 0.46), int(w * 0.68)
+    draw.rectangle([px0, 0, px1, h], fill=(32, 37, 44, 255), outline=(10, 12, 15, 255), width=5)
+    # Creeping shadow entity leaning out from behind pillar!
+    lean = int(18 * math.sin(t_norm * math.pi))
+    sx = px0 - 34 - lean
+    sy = int(h * 0.38)
+    draw.ellipse([sx - 44, sy - 64, sx + 44, sy + 24], fill=(4, 5, 7, 250))
+    draw.rounded_rectangle([sx - 40, sy + 18, sx + 48, int(h * 0.85)], radius=18, fill=(4, 5, 7, 250))
+    eye_a = int(180 + 75 * math.sin(t_norm * 4 * math.pi))
+    draw.ellipse([sx - 20, sy - 28, sx - 8, sy - 16], fill=(245, 250, 255, eye_a))
+    draw.ellipse([sx + 6, sy - 28, sx + 18, sy - 16], fill=(245, 250, 255, eye_a))
+    # Protagonist large on right foreground looking forward/unaware or terrified!
+    _draw_animated_character(draw, cx=int(w * 0.72), cy=int(h * 0.56), scale=2.2 if h > w else 1.8, pose="hiding", expr=expr, t_norm=t_norm, threat_on_right=False)
+    return img
+
+
+def _render_shutter_peek_low(w: int, h: int, t_norm: float) -> Image.Image:
+    """Low-angle crouch peeking through horizontal metal shutter gap at crooked-neck zombie outside."""
+    img = _vertical_gradient(w, h, (26, 32, 40), (14, 18, 24)).convert("RGBA")
+    draw = ImageDraw.Draw(img, "RGBA")
+    # Outside foggy parking lot visible through narrow middle slit (y=36%..54%)
+    slit_y0, slit_y1 = int(h * 0.34), int(h * 0.54)
+    draw.rectangle([0, slit_y0, w, slit_y1], fill=(38, 48, 58, 255))
+    # Crooked-neck zombie standing outside in slit
+    zx = int(w * (0.38 + 0.04 * math.sin(t_norm * 2 * math.pi)))
+    zy = int(h * 0.43)
+    draw.ellipse([zx - 26, zy - 38, zx + 26, zy + 14], fill=(215, 215, 210, 240), outline=(12, 14, 16, 255), width=3)
+    draw.ellipse([zx - 12, zy - 18, zx - 4, zy - 10], fill=(12, 12, 16, 255))
+    draw.ellipse([zx + 4, zy - 14, zx + 12, zy - 6], fill=(12, 12, 16, 255))
+    draw.line([(zx, zy + 14), (zx - 6, slit_y1)], fill=(12, 14, 18, 255), width=14)
+    # Heavy metal shutter slats above and below slit
+    draw.rectangle([0, 0, w, slit_y0], fill=(42, 46, 52, 255), outline=(14, 16, 20, 255), width=6)
+    for sy in range(20, slit_y0, 32):
+        draw.line([(0, sy), (w, sy)], fill=(24, 27, 31, 230), width=4)
+    draw.rectangle([0, slit_y1, w, h], fill=(20, 23, 28, 255))
+    # Protagonist silhouette close-up on right crouching to peek
+    _draw_animated_character(draw, cx=int(w * 0.76), cy=int(h * 0.64), scale=2.3 if h > w else 1.85, pose="crouch", expr="terrified", t_norm=t_norm, threat_on_right=False)
+    return img
+
+
+def _render_shutter_breach_hand(w: int, h: int, t_norm: float) -> Image.Image:
+    """Dramatic close-up of bent shutter corner with decayed zombie hand reaching inside!"""
+    img = _vertical_gradient(w, h, (24, 27, 32), (14, 16, 20)).convert("RGBA")
+    draw = ImageDraw.Draw(img, "RGBA")
+    # Perspective tiled floor
+    draw.rectangle([0, int(h * 0.56), w, h], fill=(32, 36, 40, 255))
+    for fy in range(int(h * 0.58), h, 52):
+        draw.line([(0, fy), (w, fy)], fill=(18, 20, 24, 210), width=3)
+    # Bent metal shutter on left
+    bent_h = int(h * 0.62)
+    draw.polygon([(0, 0), (int(w * 0.52), 0), (int(w * 0.48), bent_h - 48), (0, bent_h)], fill=(54, 58, 64, 255), outline=(14, 16, 18, 255))
+    for sy in range(28, bent_h - 30, 36):
+        draw.line([(0, sy), (int(w * 0.49), sy - 10)], fill=(26, 29, 34, 220), width=4)
+    # Creeping zombie hand extending from beneath bent shutter!
+    reach = int(75 * t_norm)
+    hx = int(w * 0.25) + reach
+    hy = int(h * 0.66)
+    draw.polygon([(0, hy + 20), (hx, hy - 14), (hx + 18, hy + 22), (0, hy + 58)], fill=(96, 108, 86, 255), outline=(12, 14, 12, 255))
+    # Jagged claws
+    for f_i in range(4):
+        fy = hy - 12 + f_i * 12
+        draw.line([(hx + 8, fy), (hx + 58 + (f_i % 2) * 14, fy - 6 + f_i * 4)], fill=(86, 98, 76, 255), width=10)
+        draw.line([(hx + 8, fy), (hx + 58 + (f_i % 2) * 14, fy - 6 + f_i * 4)], fill=(14, 16, 14, 255), width=2)
+    return img
+
+
+def _render_whisper_two_shot(w: int, h: int, t_norm: float) -> Image.Image:
+    """Dramatic 2-shot: security guard leaning in whispering urgently to protagonist."""
+    img = _vertical_gradient(w, h, (20, 24, 30), (10, 12, 16)).convert("RGBA")
+    draw = ImageDraw.Draw(img, "RGBA")
+    # Overhead warm spotlight cone
+    draw.polygon([(w // 2 - 90, 0), (w // 2 + 90, 0), (int(w * 0.85), h), (int(w * 0.15), h)], fill=(240, 210, 145, 26))
+    _draw_guard_character(draw, cx=int(w * 0.34), cy=int(h * 0.56), scale=2.0 if h > w else 1.7, leaning_right=True)
+    _draw_animated_character(draw, cx=int(w * 0.68), cy=int(h * 0.57), scale=1.95 if h > w else 1.65, pose="hiding", expr="nervous", t_norm=t_norm, threat_on_right=False)
+    return img
+
+
+def _render_phone_drop_impact(w: int, h: int, t_norm: float) -> Image.Image:
+    """Dramatic low-angle floor shot: smartphone glowing & ringing on floor with shock rings!"""
+    img = _vertical_gradient(w, h, (16, 20, 26), (26, 30, 36)).convert("RGBA")
+    draw = ImageDraw.Draw(img, "RGBA")
+    draw.rectangle([0, int(h * 0.45), w, h], fill=(28, 32, 38, 255))
+    for fy in range(int(h * 0.48), h, 56):
+        draw.line([(0, fy), (w, fy)], fill=(14, 16, 20, 200), width=3)
+    # Terrified protagonist & guard in blurry far background
+    _draw_animated_character(draw, cx=int(w * 0.28), cy=int(h * 0.36), scale=1.1, pose="hiding", expr="terrified", t_norm=t_norm)
+    # Smartphone falling / vibrating on floor center
+    px, py = w // 2 + int(6 * math.sin(t_norm * 36.0)), int(h * 0.68)
+    for r_i in range(3):
+        rad = int(110 + ((t_norm * 180 + r_i * 60) % 180))
+        a = int(190 * (1.0 - (rad - 110) / 180.0))
+        draw.ellipse([px - rad, py - rad // 2, px + rad, py + rad // 2], outline=(120, 200, 255, max(0, a)), width=4)
+    draw.polygon([(px - 58, py - 24), (px + 44, py - 38), (px + 66, py + 24), (px - 38, py + 38)], fill=(165, 220, 255, 255), outline=(14, 18, 24, 255))
+    return img
+
+
+def _render_face_closeup_fear(w: int, h: int, t_norm: float, expr: str) -> Image.Image:
+    """Tight dramatic close-up of protagonist's terrified face with pulsing red/amber rim light."""
+    img = _vertical_gradient(w, h, (10, 12, 18), (6, 7, 10)).convert("RGBA")
+    draw = ImageDraw.Draw(img, "RGBA")
+    # Red emergency rim glow
+    glow_a = int(55 + 35 * math.sin(t_norm * 6 * math.pi))
+    draw.ellipse([int(w * 0.10), int(h * 0.15), int(w * 0.90), int(h * 0.85)], fill=(190, 24, 28, glow_a))
+    _draw_animated_character(draw, cx=int(w * 0.46), cy=int(h * 0.62), scale=3.4 if h > w else 2.6, pose="looking_back", expr=expr or "terrified", t_norm=t_norm, threat_on_right=True)
+    return img
+
+
+def _render_phone_pov(w: int, h: int, hud: dict, t_norm: float) -> Image.Image:
+    img = _vertical_gradient(w, h, (10, 13, 20), (5, 7, 11)).convert("RGBA")
+    draw = ImageDraw.Draw(img, "RGBA")
+    vib = int(4 * math.sin(t_norm * 36.0)) if t_norm < 0.25 else 0
+    pw, ph = int(min(w * 0.78, 620)), int(min(h * 0.76, 1040))
+    px0, py0 = (w - pw) // 2 + vib, (h - ph) // 2
+    draw.rounded_rectangle([px0 - 18, py0 - 18, px0 + pw + 18, py0 + ph + 18], radius=48, fill=(45, 95, 145, 42))
+    draw.rounded_rectangle([px0, py0, px0 + pw, py0 + ph], radius=38, fill=(18, 24, 34, 255), outline=(82, 96, 118, 255), width=6)
+    draw.rounded_rectangle([px0 + 18, py0 + 26, px0 + pw - 18, py0 + 106], radius=16, fill=(30, 40, 54, 255))
+    draw.text((px0 + 40, py0 + 48), f"<-  {hud.get('phone_from', 'UNKNOWN')}", fill=(240, 244, 250, 255), font=_load_font(34, bold=True))
+    f_msg = _load_font(28, bold=False)
+    cy = py0 + 145
+    for idx, msg in enumerate(hud.get("phone_msgs", ["..."])):
+        if idx > 0 and t_norm < 0.35:
+            continue
+        words = msg.split()
+        lines, cur = [], ""
+        for wd in words:
+            test = (cur + " " + wd).strip()
+            if len(test) > 28 and cur:
+                lines.append(cur); cur = wd
+            else:
+                cur = test
+        if cur:
+            lines.append(cur)
+        bh = 36 + len(lines) * 38
+        draw.rounded_rectangle([px0 + 34, cy, px0 + pw - 60, cy + bh], radius=18, fill=(44, 58, 74, 255), outline=(72, 92, 116, 160), width=2)
+        for li, line in enumerate(lines):
+            draw.text((px0 + 54, cy + 16 + li * 38), line, fill=(245, 245, 248, 255), font=f_msg)
+        cy += bh + 22
+    return img
+
+
+def _render_clipboard_note(w: int, h: int, hud: dict) -> Image.Image:
+    img = _vertical_gradient(w, h, (18, 15, 14), (8, 7, 7)).convert("RGBA")
+    draw = ImageDraw.Draw(img, "RGBA")
+    cw, ch = int(min(w * 0.80, 720)), int(min(h * 0.70, 900))
+    cx0, cy0 = (w - cw) // 2, (h - ch) // 2
+    draw.rounded_rectangle([cx0, cy0, cx0 + cw, cy0 + ch], radius=22, fill=(74, 48, 30, 255), outline=(22, 14, 10, 255), width=6)
+    draw.rectangle([cx0 + 26, cy0 + 44, cx0 + cw - 26, cy0 + ch - 26], fill=(224, 218, 206, 255), outline=(140, 130, 118, 255), width=3)
+    draw.rounded_rectangle([cx0 + cw // 2 - 90, cy0 - 14, cx0 + cw // 2 + 90, cy0 + 52], radius=12, fill=(130, 136, 142, 255), outline=(40, 42, 46, 255), width=4)
+    for ry in range(cy0 + 130, cy0 + ch - 50, 48):
+        draw.line([(cx0 + 44, ry), (cx0 + cw - 44, ry)], fill=(175, 195, 215, 255), width=2)
+    draw.text((cx0 + 54, cy0 + 84), hud.get("note_title", "LOG")[:26], fill=(42, 42, 46, 255), font=_load_font(38, bold=True))
+    max_text_w = cw - 108
+    cur_y = cy0 + 170
+    for ln in hud.get("note_lines", []):
+        col = (168, 22, 22, 255) if any(k in ln.upper() for k in ("2", "DO NOT", "LOCK", "RULE", "NO ")) else (24, 24, 28, 255)
+        f_size = 44
+        f_line = _load_font(f_size, bold=True)
+        while f_size > 22 and draw.textbbox((0, 0), ln, font=f_line)[2] > max_text_w:
+            f_size -= 4
+            f_line = _load_font(f_size, bold=True)
+        draw.text((cx0 + 54, cur_y), ln, fill=col, font=f_line)
+        cur_y += f_size + 34
+    return img
+
+
+def _draw_hud_and_caption(
+    draw: ImageDraw.ImageDraw,
+    w: int,
+    h: int,
+    hud: dict,
+    subtitle: str | None,
+    t_norm: float,
+    is_short: bool,
+) -> None:
+    if hud:
+        f_clk = _load_font(38 if is_short else 42, bold=True)
+        f_rule = _load_font(32 if is_short else 38, bold=True)
+        if "clock" in hud:
+            cw, ch = 175, 62
+            x0, y0 = w - cw - 60, 66
+            draw.rounded_rectangle([x0, y0, x0 + cw, y0 + ch], radius=10, fill=(10, 14, 12, 220), outline=(72, 86, 76, 255), width=3)
+            draw.text((x0 + 22, y0 + 9), hud["clock"], fill=(115, 245, 130, 255), font=f_clk)
+        if "alert" in hud:
+            aw, ah = 370, 56
+            x0, y0 = 60, 66
+            alpha_p = int(200 + 50 * math.sin(t_norm * 6 * math.pi))
+            draw.rounded_rectangle([x0, y0, x0 + aw, y0 + ah], radius=10, fill=(145, 18, 22, alpha_p), outline=(245, 90, 90, 255), width=2)
+            draw.text((x0 + 20, y0 + 10), hud["alert"], fill=(255, 245, 245, 255), font=_load_font(28, bold=True))
+        if "rule" in hud:
+            rw, rh = int(w * 0.82), 72
+            x0, y0 = (w - rw) // 2, int(h * 0.16)
+            draw.rounded_rectangle([x0, y0, x0 + rw, y0 + rh], radius=14, fill=(14, 16, 22, 225), outline=(228, 130, 50, 255), width=3)
+            draw.text((x0 + 26, y0 + 16), hud["rule"], fill=(255, 224, 175, 255), font=f_rule)
+        if "cliffhanger" in hud:
+            cw, ch = int(w * 0.84), 104
+            x0, y0 = (w - cw) // 2, int(h * 0.66)
+            pulse_c = 4 if int(t_norm * 5) % 2 == 0 else 6
+            draw.rounded_rectangle([x0, y0, x0 + cw, y0 + ch], radius=18, fill=(165, 16, 22, 240), outline=(255, 226, 110, 255), width=pulse_c)
+            draw.text((x0 + 28, y0 + 14), "TO BE CONTINUED...", fill=(255, 226, 110, 255), font=_load_font(22, bold=True))
+            draw.text((x0 + 28, y0 + 44), str(hud["cliffhanger"])[:30], fill=(255, 255, 255, 255), font=_load_font(34 if is_short else 38, bold=True))
+        if "option_a" in hud and "option_b" in hud:
+            bw, bh = int(w * 0.42), 92
+            y0 = int(h * 0.72)
+            xa, xb = int(w * 0.06), w - int(w * 0.06) - bw
+            pulse_w = 4 if int(t_norm * 4) % 2 == 0 else 6
+            draw.rounded_rectangle([xa, y0, xa + bw, y0 + bh], radius=22, fill=(192, 34, 34, 245), outline=(255, 255, 255, 255), width=pulse_w)
+            draw.rounded_rectangle([xb, y0, xb + bw, y0 + bh], radius=22, fill=(34, 148, 66, 245), outline=(255, 255, 255, 255), width=pulse_w)
+            fa = _load_font(28 if is_short else 32, bold=True)
+            opt_a = hud["option_a"].removeprefix("A:").removeprefix("Option A:").strip()
+            opt_b = hud["option_b"].removeprefix("B:").removeprefix("Option B:").strip()
+            draw.text((xa + 22, y0 + 12), "OPTION A", fill=(255, 235, 235, 255), font=fa)
+            draw.text((xa + 22, y0 + 48), opt_a[:22], fill=(255, 255, 255, 255), font=_load_font(20, bold=True))
+            draw.text((xb + 22, y0 + 12), "OPTION B", fill=(235, 255, 235, 255), font=fa)
+            draw.text((xb + 22, y0 + 48), opt_b[:22], fill=(255, 255, 255, 255), font=_load_font(20, bold=True))
+
+    if subtitle:
+        font = _load_font(38 if is_short else 38, bold=True)
+        max_chars = 30 if is_short else 48
+        words = subtitle.strip().split()
+        lines, cur = [], ""
+        for wd in words:
+            test = (cur + " " + wd).strip()
+            if len(test) > max_chars and cur:
+                lines.append(cur); cur = wd
+            else:
+                cur = test
+        if cur:
+            lines.append(cur)
+        line_h = 46 if is_short else 44
+        y_start = int(h * (0.89 if is_short else 0.91)) - len(lines) * line_h
+        for idx, ln in enumerate(lines):
+            bb = draw.textbbox((0, 0), ln, font=font)
+            lw = bb[2] - bb[0]
+            tx, ty = (w - lw) // 2, y_start + idx * line_h
+            for ox in (-3, 0, 3):
+                for oy in (-3, 0, 3):
+                    if ox or oy:
+                        draw.text((tx + ox, ty + oy), ln, fill=(0, 0, 0, 235), font=font)
+            draw.text((tx, ty), ln, fill=(252, 248, 236, 255), font=font)
+
+
+class SceneAnimationRenderer:
+    """Fast 24fps multi-scene 2D comic animation renderer with cached mist & vignette."""
+
+    def __init__(self, width: int, height: int):
+        self.w = width
+        self.h = height
+        self.is_short = height > width
+        self._bg_cache: dict[str, Image.Image] = {}
+
+        # Precompute vignette once
+        yy, xx = np.mgrid[0:height, 0:width]
+        dx = (xx - width / 2.0) / (width / 2.0)
+        dy = (yy - height / 2.0) / (height / 2.0)
+        dist = np.sqrt(dx * dx + dy * dy)
+        vig = np.clip((dist - 0.55) / 0.75, 0.0, 1.0) ** 1.6 * 0.62
+        self._vig_scale = (1.0 - vig)[:, :, None].astype(np.float32)
+
+        # Precompute soft blurred volumetric fog sprite ONCE (zero per-frame blur overhead!)
+        fog = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+        fd = ImageDraw.Draw(fog, "RGBA")
+        fd.ellipse([-120, int(height * 0.58), int(width * 0.65), int(height * 0.82)], fill=(120, 140, 160, 26))
+        fd.ellipse([int(width * 0.35), int(height * 0.64), width + 140, int(height * 0.88)], fill=(100, 120, 142, 22))
+        self._fog_arr = np.asarray(fog.filter(ImageFilter.GaussianBlur(radius=42)), dtype=np.uint8)
+        fa0 = self._fog_arr[:, :, 3:4].astype(np.float32) / 255.0
+        self._fog_rgb_f = self._fog_arr[:, :, :3].astype(np.float32) * fa0
+        self._fog_inv = 1.0 - fa0
+
+    def _get_bg(self, scene: str) -> Image.Image:
+        if scene not in self._bg_cache:
+            if scene == "metro_train":
+                self._bg_cache[scene] = _build_metro_bg(self.w, self.h)
+            elif scene == "mountain_road":
+                self._bg_cache[scene] = _build_mountain_bg(self.w, self.h)
+            elif scene == "aisle_shelves":
+                self._bg_cache[scene] = _build_aisle_shelves_bg(self.w, self.h)
+            elif scene == "wide_exterior_crowd":
+                self._bg_cache[scene] = _build_wide_exterior_crowd_bg(self.w, self.h)
+            elif scene == "elevator_doors":
+                self._bg_cache[scene] = _build_elevator_bg(self.w, self.h)
+            else:
+                self._bg_cache[scene] = _build_corridor_bg(self.w, self.h, kind=scene)
+        return self._bg_cache[scene]
+
+    def render_frame(self, beat: dict[str, Any], t_norm: float, subtitle: str | None) -> np.ndarray:
+        w, h = self.w, self.h
+        scene = beat.get("scene", "hospital_corridor")
+        hud = beat.get("hud") or {}
+        prot = beat.get("protagonist") or {}
+        expr = prot.get("expr", "nervous")
+
+        # Dedicated close-up & special POV scenes
+        if scene == "phone_pov":
+            base = _render_phone_pov(w, h, hud, t_norm)
+            _draw_hud_and_caption(ImageDraw.Draw(base, "RGBA"), w, h, {}, subtitle, t_norm, self.is_short)
+            return np.clip(np.asarray(base.convert("RGB"), dtype=np.float32) * self._vig_scale, 0, 255).astype(np.uint8)
+        if scene == "clipboard_note":
+            base = _render_clipboard_note(w, h, hud)
+            _draw_hud_and_caption(ImageDraw.Draw(base, "RGBA"), w, h, {}, subtitle, t_norm, self.is_short)
+            return np.clip(np.asarray(base.convert("RGB"), dtype=np.float32) * self._vig_scale, 0, 255).astype(np.uint8)
+
+        if scene == "pillar_ambush":
+            base = _render_pillar_ambush(w, h, t_norm, expr)
+        elif scene == "shutter_peek_low":
+            base = _render_shutter_peek_low(w, h, t_norm)
+        elif scene == "shutter_breach_hand":
+            base = _render_shutter_breach_hand(w, h, t_norm)
+        elif scene == "whisper_two_shot":
+            base = _render_whisper_two_shot(w, h, t_norm)
+        elif scene == "phone_drop_impact":
+            base = _render_phone_drop_impact(w, h, t_norm)
+        elif scene == "face_closeup_fear":
+            base = _render_face_closeup_fear(w, h, t_norm, expr)
+        else:
+            base = self._get_bg(scene).copy().convert("RGBA")
+            draw = ImageDraw.Draw(base, "RGBA")
+            cam = beat.get("camera", "zoom_in")
+            flicker = (cam in ("shake", "pulse") or beat.get("sfx") in ("sting", "slam")) and (0.30 < (t_norm % 0.5) < 0.36)
+            if scene not in ("mountain_road", "wide_exterior_crowd"):
+                tube_a = 28 if flicker else 190
+                draw.polygon([(w // 2 - 52, 8), (w // 2 + 52, 8), (w // 2 + 22, int(h * 0.28)), (w // 2 - 22, int(h * 0.28))], fill=(255, 225, 160, tube_a))
+
+            _draw_animated_threat(draw, w, h, beat.get("threat"), t_norm=t_norm)
+            scale = 1.65 if self.is_short else 1.50
+            px = int(w * (0.31 + (0.04 * t_norm if prot.get("pose") == "walking" else 0.0)))
+            py = int(h * (0.58 if self.is_short else 0.56))
+            fx, fy = _draw_animated_character(
+                draw, cx=px, cy=py, scale=scale,
+                pose=prot.get("pose", "standing"),
+                expr=expr, t_norm=t_norm,
+                threat_on_right=bool(beat.get("threat")),
+            )
+            if prot.get("flashlight", True) and prot.get("pose") not in ("hiding", "phone"):
+                cone_a = 24 if flicker else 68
+                sweep_y = int(60 * math.sin(t_norm * 2.4 * math.pi))
+                draw.polygon([(fx, fy), (w, fy - 210 + sweep_y), (w, fy + 260 + sweep_y)], fill=(255, 232, 155, cone_a))
+                for m in range(7):
+                    mt = (t_norm * 0.6 + m * 0.14) % 1.0
+                    mx = int(fx + (w - fx) * (0.15 + 0.75 * mt))
+                    my = int(fy + sweep_y * mt + 55 * math.sin(m * 2.1 + t_norm * 5))
+                    draw.ellipse([mx - 2, my - 2, mx + 2, my + 2], fill=(255, 245, 200, 150))
+
+        rgb_rgba = np.asarray(base, dtype=np.uint8)
+        return self._postprocess_motion_and_hud(rgb_rgba[:, :, :3], beat, t_norm, subtitle)
+
+    def render_ai_frame(self, ai_rgb: np.ndarray, beat: dict[str, Any], t_norm: float, subtitle: str | None) -> np.ndarray:
+        """Animate an illustrated keyframe at 24fps with impact shakes, shiver/breath FX, flashlight & HUD."""
+        scene = beat.get("scene", "hospital_corridor")
+        # Keep crisp interactive UI readability on phone POV and handwritten clipboard notes
+        if scene in ("phone_pov", "clipboard_note"):
+            return self.render_frame(beat, t_norm=t_norm, subtitle=subtitle)
+
+        rgb = ai_rgb
+        cam = beat.get("camera", "zoom_in")
+        sfx = beat.get("sfx")
+        flicker = (cam in ("shake", "pulse") or sfx in ("sting", "slam")) and (0.30 < (t_norm % 0.45) < 0.36)
+        if flicker:
+            rgb = np.clip(rgb.astype(np.float32) * 0.76, 0, 255).astype(np.uint8)
+
+        # Impact flash on sudden SLAM/sting entrance frames
+        if sfx in ("slam", "sting") and t_norm < 0.14:
+            flash = 1.0 + 0.38 * (1.0 - t_norm / 0.14)
+            rgb = np.clip(rgb.astype(np.float32) * flash, 0, 255).astype(np.uint8)
+        elif sfx == "sting" or (beat.get("hud") or {}).get("alert"):
+            pulse = 0.05 + 0.07 * (0.5 + 0.5 * math.sin(t_norm * 10.0))
+            tint = rgb.astype(np.float32)
+            tint[:, :, 0] = np.clip(tint[:, :, 0] * (1.0 + pulse * 1.6), 0, 255)
+            tint[:, :, 1] = tint[:, :, 1] * (1.0 - pulse * 0.4)
+            tint[:, :, 2] = tint[:, :, 2] * (1.0 - pulse * 0.4)
+            rgb = tint.astype(np.uint8)
+        return self._postprocess_motion_and_hud(rgb, beat, t_norm, subtitle)
+
+    def _postprocess_motion_and_hud(
+        self,
+        base_rgb: np.ndarray,
+        beat: dict[str, Any],
+        t_norm: float,
+        subtitle: str | None,
+    ) -> np.ndarray:
+        w, h = self.w, self.h
+        hud = beat.get("hud") or {}
+
+        # Fast pre-blurred drifting mist overlay (zero per-frame blur/division!)
+        shift_x = int(t_norm * 180) % w
+        fog_rgb = np.roll(self._fog_rgb_f, shift_x, axis=1)
+        fog_inv = np.roll(self._fog_inv, shift_x, axis=1)
+        rgb = np.clip(base_rgb.astype(np.float32) * fog_inv + fog_rgb, 0, 255).astype(np.uint8)
+
+        # Smooth eased camera push/pan/shake so 2.5s storyboard cuts feel kinetic
+        eased = 1.0 - (1.0 - t_norm) ** 2
+        cam = beat.get("camera", "zoom_in")
+        zoom = 1.0 + 0.12 * eased
+        dx_pan, dy_pan = 0.0, 0.0
+        if cam == "zoom_out":
+            zoom = 1.15 - 0.12 * eased
+        elif cam == "pan_left":
+            zoom = 1.13; dx_pan = (0.5 - eased) * w * 0.10
+        elif cam == "pan_right":
+            zoom = 1.13; dx_pan = (eased - 0.5) * w * 0.10
+        elif cam == "shake":
+            zoom = 1.11; dx_pan = 14.0 * math.sin(t_norm * 42.0); dy_pan = 9.0 * math.cos(t_norm * 48.0)
+        elif cam == "pulse":
+            zoom = 1.05 + 0.05 * abs(math.sin(t_norm * 4.5 * math.pi))
+        if t_norm >= 0.52 and cam in ("zoom_in", "pulse") and beat.get("threat"):
+            zoom = 1.24 + 0.06 * (t_norm - 0.52)
+            dx_pan = w * 0.04
+
+        cw, ch = w / zoom, h / zoom
+        x0 = max(0.0, min(w - cw, (w - cw) / 2.0 + dx_pan))
+        y0 = max(0.0, min(h - ch, (h - ch) / 2.0 + dy_pan))
+        crop = rgb[int(y0):int(y0 + ch), int(x0):int(x0 + cw)]
+        if crop.shape[0] != h or crop.shape[1] != w:
+            rgb = cv2.resize(crop, (w, h), interpolation=cv2.INTER_LINEAR)
+
+        rgb = np.clip(rgb.astype(np.float32) * self._vig_scale, 0, 255).astype(np.uint8)
+        final_im = Image.fromarray(rgb, mode="RGB").convert("RGBA")
+        draw = ImageDraw.Draw(final_im, "RGBA")
+
+        # Animated atmospheric dust motes / speed tension particles
+        if (beat.get("protagonist") or {}).get("flashlight"):
+            for m in range(8):
+                mt = (t_norm * 0.75 + m * 0.125) % 1.0
+                mx = int(w * (0.15 + 0.70 * mt))
+                my = int(h * (0.28 + 0.42 * ((m * 0.23 + mt * 0.25) % 1.0)) + 16 * math.sin(t_norm * 8 + m))
+                draw.ellipse([mx - 2, my - 2, mx + 2, my + 2], fill=(255, 240, 185, 130))
+
+        # Comic shiver/tension lines on scared reaction shots
+        if (beat.get("protagonist") or {}).get("expr") in ("terrified", "shocked") and beat.get("sfx") in ("slam", "sting", "breath"):
+            off = int(5 * math.sin(t_norm * 40.0))
+            for k in range(3):
+                yy_s = int(h * (0.26 + k * 0.08))
+                draw.line([(28, yy_s + off), (72, yy_s - off)], fill=(255, 255, 255, 120), width=3)
+                draw.line([(w - 28, yy_s - off), (w - 72, yy_s + off)], fill=(255, 255, 255, 120), width=3)
+
+        _draw_hud_and_caption(draw, w, h, hud, subtitle, t_norm, self.is_short)
+        return np.asarray(final_im.convert("RGB"), dtype=np.uint8)
+
+
+def _resolve_custom_frame(custom_dir: Path | None, idx: int) -> Path | None:
+    if not custom_dir or not custom_dir.exists():
+        return None
+    exts = (".png", ".jpg", ".jpeg", ".webp")
+    for pat in (f"beat_{idx:02d}*", f"{idx:02d}*", f"scene_{idx + 1}*", f"twin_scene_{idx + 1}*"):
+        hits = sorted(p for p in custom_dir.glob(pat) if p.suffix.lower() in exts)
+        if hits:
+            return hits[0]
+    # Only use positional fallback when files aren't explicitly beat_XX-indexed
+    has_named = any(p.name.lower().startswith("beat_") for p in custom_dir.iterdir() if p.is_file())
+    if has_named:
+        return None
+    all_imgs = sorted(p for p in custom_dir.iterdir() if p.is_file() and p.suffix.lower() in exts)
+    if idx < len(all_imgs):
+        return all_imgs[idx]
+    return None
+
+
+def generate_story_frames(
+    beats: list[dict[str, Any]],
+    frames_dir: Path,
+    width: int,
+    height: int,
+    visual_backend: str = "twin_only",
+    frames_per_beat: int = 1,
+    custom_frames_dir: Path | None = None,
+) -> list[list[Path]]:
+    """Generate per-beat keyframes strictly in Image-1 Twin comic style (Custom Twin dir / Gemini Image / Procedural, zero mixed DreamShaper)."""
+    frames_dir.mkdir(parents=True, exist_ok=True)
+    cfg = load_config().get("production", {})
+    renderer = SceneAnimationRenderer(width, height)
+
+    # Never load smooth DreamShaper-8 inside twin_only/hybrid; only use if local_sd explicitly requested
+    local_pipe: _LocalComicPipeline | None = None
+    if visual_backend == "local_sd":
+        hero_rel = cfg.get("hero_ref_image")
+        hero_path = (ROOT_DIR / str(hero_rel)) if hero_rel else None
+        local_pipe = _LocalComicPipeline(
+            model_id=str(cfg.get("local_sd_model", "Lykon/dreamshaper-8")),
+            lcm_lora_id=str(cfg.get("local_sd_lcm_lora", "latent-consistency/lcm-lora-sdv1-5")),
+            steps=int(cfg.get("local_sd_steps", 8)),
+            ip_adapter_id=cfg.get("local_sd_ip_adapter"),
+            hero_ref_path=hero_path,
+        )
+
+    all_paths: list[list[Path]] = []
+    try:
+        for idx, beat in enumerate(beats):
+            scene = beat.get("scene", "hospital_corridor")
+            # Keep POV phone screen and handwritten notes crisp procedural vector overlays
+            if scene in ("phone_pov", "clipboard_note"):
+                p0 = frames_dir / f"beat_{idx:02d}_f0.png"
+                arr = renderer.render_frame(beat, t_norm=0.25, subtitle=None)
+                Image.fromarray(arr).save(p0)
+                all_paths.append([p0])
+                continue
+
+            ai_path = frames_dir / f"beat_{idx:02d}_ai.png"
+            custom_src = _resolve_custom_frame(custom_frames_dir, idx)
+            if custom_src is not None:
+                with Image.open(custom_src) as im:
+                    im.convert("RGB").resize((width, height), Image.Resampling.LANCZOS).save(ai_path)
+                all_paths.append([ai_path])
+                continue
+
+            ai_prompt = _build_scene_prompt(beat)
+            used_ai = False
+
+            if visual_backend in ("twin_only", "hybrid", "gemini") and os.getenv("GEMINI_API_KEY", "").strip():
+                used_ai = _try_gemini_frame(ai_prompt, ai_path, width, height)
+
+            if not used_ai and local_pipe is not None and visual_backend == "local_sd":
+                used_ai = local_pipe.generate(ai_prompt, ai_path, width, height, seed=4200 + idx * 17)
+
+            if used_ai and ai_path.exists():
+                all_paths.append([ai_path])
+            else:
+                p0 = frames_dir / f"beat_{idx:02d}_f0.png"
+                arr = renderer.render_frame(beat, t_norm=0.25, subtitle=None)
+                Image.fromarray(arr).save(p0)
+                all_paths.append([p0])
+    finally:
+        if local_pipe is not None:
+            local_pipe.close()
+
+    return all_paths

@@ -1,0 +1,555 @@
+"""Sarvam AI / hybrid TTS voiceover synthesizer, SRT builder, and ffmpeg audio mixer."""
+import asyncio
+import base64
+import json
+import os
+import re
+import subprocess
+from pathlib import Path
+from typing import Any
+
+from .config import get_ffmpeg_exe, load_config
+from .sfx_synth import ensure_sfx_pack
+
+_HINGLISH_TO_DEVANAGARI: list[tuple[str, str]] = [
+    (r"\bminus[\s-]+two\b", "माइनस टू"),
+    (r"\bid\s*badge\b", "आईडी बैज"),
+    (r"\bsecurity\s*desk\b", "सिक्योरिटी डेस्क"),
+    (r"\bfloor\s*survivors\b", "फ़्लोर सर्वाइवर्स"),
+    (r"\bcontrol\s*room\b", "कंट्रोल रूम"),
+    (r"\bnight[\s-]+shift\b", "नाइट शिफ्ट"),
+    (r"\bemergency\b", "इमरजेंसी"),
+    (r"\bquarantine\b", "क्वारंटीन"),
+    (r"\bhospital\b", "हॉस्पिटल"),
+    (r"\bsurvivors\b", "सर्वाइवर्स"),
+    (r"\binfected\b", "इन्फेक्टेड"),
+    (r"\bcleanroom\b", "क्लीनरूम"),
+    (r"\bbackpack\b", "बैकपैक"),
+    (r"\bcapsules\b", "कैप्सूल्स"),
+    (r"\bcapsule\b", "कैप्सूल"),
+    (r"\binterns\b", "इंटर्न्स"),
+    (r"\bintern\b", "इंटर्न"),
+    (r"\btumhara\b", "तुम्हारा"),
+    (r"\bzombies\b", "ज़ॉम्बीज़"),
+    (r"\bshutter\b", "शटर"),
+    (r"\bstorage\b", "स्टोरेज"),
+    (r"\bparking\b", "पार्किंग"),
+    (r"\bringtone\b", "रिंगटोन"),
+    (r"\bvibrate\b", "वाइब्रेट"),
+    (r"\bspeaker\b", "स्पीकर"),
+    (r"\bmorgue\b", "मॉर्ग"),
+    (r"\bofficial\b", "ऑफ़िशियल"),
+    (r"\bcomment\b", "कमेंट"),
+    (r"\bmessage\b", "मैसेज"),
+    (r"\bseconds?\b", "सेकंड"),
+    (r"\blights?\b", "लाइट्स"),
+    (r"\bpocket\b", "पॉकेट"),
+    (r"\bdoctor\b", "डॉक्टर"),
+    (r"\bpillar\b", "पिलर"),
+    (r"\bbunker\b", "बंकर"),
+    (r"\bphone\b", "फ़ोन"),
+    (r"\bguard\b", "गार्ड"),
+    (r"\bglass\b", "ग्लास"),
+    (r"\bboard\b", "बोर्ड"),
+    (r"\btorch\b", "टॉर्च"),
+    (r"\bfloor\b", "फ़्लोर"),
+    (r"\bradio\b", "रेडियो"),
+    (r"\bsiren\b", "सायरन"),
+    (r"\bhatch\b", "हैच"),
+    (r"\bsorry\b", "सॉरी"),
+    (r"\bbeta\b", "बेटा"),
+    (r"\bduty\b", "ड्यूटी"),
+    (r"\block\b", "लॉक"),
+    (r"\blift\b", "लिफ़्ट"),
+    (r"\bward\b", "वार्ड"),
+    (r"\bpart\b", "पार्ट"),
+    (r"\brule\b", "रूल"),
+    (r"\blog\b", "लॉग"),
+    (r"\bpanic\b", "पैनिक"),
+    (r"\bb2\b", "बी टू"),
+    (r"\bb3\b", "बी थ्री"),
+    (r"\bthree\b", "थ्री"),
+    (r"\btwo\b", "टू"),
+    (r"\bone\b", "वन"),
+    (r"\boption\s*a\b", "ऑप्शन ए"),
+    (r"\boption\s*b\b", "ऑप्शन बी"),
+]
+
+
+def _normalize_vo_for_hindi_tts(text: str) -> str:
+    """Convert Latin Hinglish nouns to Devanagari phonetics so multilingual TTS preserves pure Hindi cadence."""
+    out = text.strip()
+    for pat, repl in _HINGLISH_TO_DEVANAGARI:
+        out = re.sub(pat, repl, out, flags=re.IGNORECASE)
+    return out
+
+
+def _beat_voice_profile(beat: dict[str, Any], base_rate: str, base_pitch: str) -> dict[str, Any]:
+    """Infer emotional horror delivery profile ('whisper', 'dread', 'panic', 'shout', or 'normal')."""
+    tone = (beat.get("tone") or "").lower().strip()
+    if not tone:
+        expr = ((beat.get("protagonist") or {}).get("expr") or "").lower()
+        sfx = beat.get("sfx")
+        vo_l = (beat.get("vo") or "").lower()
+        if sfx == "breath" or "फुसफुस" in vo_l or "सन्नाटा" in vo_l or "साँस" in vo_l:
+            tone = "whisper"
+        elif sfx == "slam" or "जल्दी" in vo_l or ("!" in vo_l and expr == "terrified"):
+            tone = "shout"
+        elif sfx in ("heartbeat", "tick", "riser"):
+            tone = "dread"
+        else:
+            tone = "normal"
+
+    profiles = {
+        "whisper": {
+            "tone": "whisper",
+            "el_stability": 0.25,
+            "el_style": 0.70,
+            "sarvam_pace": 0.87,
+            "sarvam_pitch": -0.10,
+            "sarvam_loudness": 0.90,
+            "sarvam_temp": 0.72,
+            "edge_rate": "-10%",
+            "edge_pitch": "-6Hz",
+            "vol": 0.92,
+        },
+        "dread": {
+            "tone": "dread",
+            "el_stability": 0.30,
+            "el_style": 0.62,
+            "sarvam_pace": 0.91,
+            "sarvam_pitch": -0.08,
+            "sarvam_loudness": 0.98,
+            "sarvam_temp": 0.74,
+            "edge_rate": "-5%",
+            "edge_pitch": "-4Hz",
+            "vol": 0.96,
+        },
+        "panic": {
+            "tone": "panic",
+            "el_stability": 0.26,
+            "el_style": 0.74,
+            "sarvam_pace": 1.00,
+            "sarvam_pitch": -0.02,
+            "sarvam_loudness": 1.10,
+            "sarvam_temp": 0.78,
+            "edge_rate": "+8%",
+            "edge_pitch": "+1Hz",
+            "vol": 1.06,
+        },
+        "shout": {
+            "tone": "shout",
+            "el_stability": 0.24,
+            "el_style": 0.80,
+            "sarvam_pace": 1.04,
+            "sarvam_pitch": 0.02,
+            "sarvam_loudness": 1.18,
+            "sarvam_temp": 0.80,
+            "edge_rate": "+12%",
+            "edge_pitch": "+3Hz",
+            "vol": 1.12,
+        },
+        "normal": {
+            "tone": "normal",
+            "el_stability": 0.34,
+            "el_style": 0.52,
+            "sarvam_pace": 0.94,
+            "sarvam_pitch": -0.06,
+            "sarvam_loudness": 1.02,
+            "sarvam_temp": 0.75,
+            "edge_rate": base_rate,
+            "edge_pitch": base_pitch,
+            "vol": 1.0,
+        },
+    }
+    return profiles.get(tone, profiles["normal"])
+
+
+def probe_duration(media_path: Path) -> float:
+    """Return audio/video duration in seconds using ffmpeg stderr parsing (no ffprobe binary required)."""
+    ffmpeg = get_ffmpeg_exe()
+    proc = subprocess.run([ffmpeg, "-i", str(media_path)], capture_output=True, text=True, check=False)
+    for line in proc.stderr.splitlines():
+        if "Duration:" in line:
+            part = line.split("Duration:", 1)[1].split(",", 1)[0].strip()
+            h, m, s = part.split(":")
+            return int(h) * 3600 + int(m) * 60 + float(s)
+    return 3.0
+
+
+async def _edge_tts_beat(text: str, out_mp3: Path, voice: str, rate: str, pitch: str) -> None:
+    # pyrefly: ignore[missing-import]
+    import edge_tts
+    kwargs: dict[str, str] = {"text": text, "voice": voice}
+    if rate and rate != "+0%":
+        kwargs["rate"] = rate
+    if pitch and pitch != "+0Hz":
+        kwargs["pitch"] = pitch
+    try:
+        await edge_tts.Communicate(**kwargs).save(str(out_mp3))
+    except Exception:
+        # Retry with clean defaults if rate/pitch SSML triggers service close 1006
+        await edge_tts.Communicate(text=text, voice=voice).save(str(out_mp3))
+
+
+def _windows_sapi_fallback(text: str, out_wav: Path) -> bool:
+    """Offline fallback using Windows System.Speech.Synthesis when cloud TTS is unreachable."""
+    if os.name != "nt":
+        return False
+    safe_txt = text.replace("'", "''")
+    safe_out = str(out_wav).replace("'", "''")
+    ps_script = (
+        "Add-Type -AssemblyName System.Speech; "
+        "$s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
+        "$s.Rate = -1; "
+        f"$s.SetOutputToWaveFile('{safe_out}'); "
+        f"$s.Speak('{safe_txt}'); "
+        "$s.Dispose()"
+    )
+    proc = subprocess.run(["powershell", "-NoProfile", "-Command", ps_script], capture_output=True, text=True, check=False)
+    return proc.returncode == 0 and out_wav.exists() and out_wav.stat().st_size > 1000
+
+
+def _sarvam_beat(
+    text: str,
+    out_mp3: Path,
+    api_key: str,
+    model: str = "bulbul:v4-flash",
+    speaker: str = "shubh_hi_stories_dramatic",
+    language_code: str = "hi-IN",
+    pace: float = 1.0,
+    pitch: float = 0.0,
+    loudness: float = 1.0,
+    temperature: float = 0.90,
+) -> bool:
+    """Synthesize expressive Hindi horror storytelling audio via Sarvam AI Bulbul v4 Flash."""
+    if getattr(_sarvam_beat, "_disabled", False):
+        return False
+    # pyrefly: ignore[missing-import]
+    import requests
+
+    cached_combo = getattr(_sarvam_beat, "_resolved_combo", None)
+    if cached_combo is not None:
+        candidates = [cached_combo]
+    else:
+        candidates = [
+            (model, speaker),
+            ("bulbul:v4-flash", "shubh_hi_stories_dramatic"),
+            ("bulbul:v4-flash", "mukul_hi_suspense"),
+            ("bulbul:v4-flash", "ratan_hi_latenight"),
+            ("bulbul:v4-flash", "anand_hi_documentary"),
+            ("bulbul:v3", "anand"),
+        ]
+        # Preserve caller order without duplicates
+        seen: set[tuple[str, str]] = set()
+        deduped: list[tuple[str, str]] = []
+        for pair in candidates:
+            if pair not in seen:
+                seen.add(pair)
+                deduped.append(pair)
+        candidates = deduped
+
+    url = "https://api.sarvam.ai/text-to-speech"
+    headers = {"api-subscription-key": api_key, "Content-Type": "application/json"}
+
+    for m_id, spk in candidates:
+        payload: dict[str, Any] = {
+            "text": text,
+            "language_code": language_code,
+            "model": m_id,
+            "speaker": spk,
+            "pace": round(max(0.5, min(2.0, pace)), 2),
+            "temperature": round(max(0.01, min(1.0, temperature)), 2),
+            "speech_sample_rate": 24000,
+            "output_audio_codec": "mp3",
+        }
+        if m_id.startswith("bulbul:v4"):
+            payload["pitch"] = round(max(-0.5, min(0.5, pitch)), 2)
+            payload["loudness"] = round(max(0.1, min(2.5, loudness)), 2)
+        try:
+            resp = requests.post(url, headers=headers, json=payload, timeout=60)
+            if resp.status_code == 200:
+                data = resp.json()
+                audios = data.get("audios") or []
+                if audios:
+                    out_mp3.write_bytes(base64.b64decode(audios[0]))
+                    _sarvam_beat._resolved_combo = (m_id, spk)
+                    return True
+            if resp.status_code in (401, 402, 403, 429):
+                _sarvam_beat._disabled = True
+                return False
+        except Exception:
+            return False
+    return False
+
+
+def _elevenlabs_beat(
+    text: str,
+    out_mp3: Path,
+    api_key: str,
+    voice_id: str,
+    stability: float = 0.34,
+    style: float = 0.50,
+) -> bool:
+    if getattr(_elevenlabs_beat, "_disabled", False):
+        return False
+    import requests
+    url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}"
+    try:
+        resp = requests.post(
+            url,
+            headers={"xi-api-key": api_key, "Content-Type": "application/json"},
+            json={
+                "text": text,
+                "model_id": "eleven_multilingual_v2",
+                "voice_settings": {
+                    "stability": stability,
+                    "similarity_boost": 0.78,
+                    "style": style,
+                    "use_speaker_boost": True,
+                },
+            },
+            timeout=60,
+        )
+        if resp.status_code == 200:
+            out_mp3.write_bytes(resp.content)
+            return True
+        if resp.status_code in (401, 402, 429):
+            _elevenlabs_beat._disabled = True
+    except Exception:
+        return False
+    return False
+
+
+def _fmt_srt_ts(sec: float) -> str:
+    ms = int(round(sec * 1000))
+    h, ms = divmod(ms, 3600_000)
+    m, ms = divmod(ms, 60_000)
+    s, ms = divmod(ms, 1000)
+    return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
+
+
+def synthesize_beats_audio(
+    beats: list[dict[str, Any]],
+    work_dir: Path,
+    cfg: dict | None = None,
+    tts_backend: str = "hybrid",
+    override_audio: Path | None = None,
+) -> dict[str, Any]:
+    """Synthesize voiceover per beat (or slice a custom Bunty/narration audio file), generate .srt, and mix SFX."""
+    cfg = cfg or load_config()
+    prod = cfg.get("production", {})
+    voice = prod.get("edge_tts_voice", "hi-IN-MadhurNeural")
+    rate = prod.get("edge_tts_rate", "+8%")
+    pitch = prod.get("edge_tts_pitch", "+0Hz")
+    el_key = os.getenv("ELEVENLABS_API_KEY", "").strip()
+    el_voice = os.getenv("ELEVENLABS_VOICE_ID", "").strip() or "pNInz6obpgDQGcFmaJgB"
+    sarvam_key = os.getenv("SARVAM_API_KEY", "").strip()
+    sarvam_model = os.getenv("SARVAM_MODEL", "").strip() or str(prod.get("sarvam_model", "bulbul:v4-flash"))
+    sarvam_speaker = os.getenv("SARVAM_SPEAKER", "").strip() or str(prod.get("sarvam_speaker", "shubh_hi_stories_dramatic"))
+    sarvam_lang = str(prod.get("sarvam_language_code", "hi-IN"))
+
+    audio_dir = work_dir / "audio"
+    audio_dir.mkdir(parents=True, exist_ok=True)
+    ffmpeg = get_ffmpeg_exe()
+
+    # Export clean copy-paste Hindi script for free ElevenLabs Web UI (Bunty) drop-in if desired
+    norm_lines = [_normalize_vo_for_hindi_tts(b["vo"]) for b in beats]
+    (work_dir / "bunty_elevenlabs_script.txt").write_text("\n\n".join(norm_lines) + "\n", encoding="utf-8")
+
+    # Precompute proportional slices if a single external MP3/WAV track (e.g. exported Bunty narration) is given
+    override_slices: list[tuple[float, float]] | None = None
+    if override_audio and override_audio.is_file():
+        total_ov_dur = max(1.0, probe_duration(override_audio))
+        weights = [max(1, len(ln.split())) for ln in norm_lines]
+        w_sum = sum(weights)
+        acc = 0.0
+        override_slices = []
+        for idx, wt in enumerate(weights):
+            seg_d = (total_ov_dur - acc) if idx == len(weights) - 1 else (total_ov_dur * wt / w_sum)
+            override_slices.append((round(acc, 3), round(max(0.5, seg_d), 3)))
+            acc += seg_d
+
+    beat_timings = []
+    concat_inputs = []
+    cur_t = 0.0
+    srt_lines = []
+
+    for idx, beat in enumerate(beats):
+        vo_raw = beat["vo"].strip()
+        vo_text = norm_lines[idx]
+        prof = _beat_voice_profile(beat, base_rate=rate, base_pitch=pitch)
+        raw_mp3 = audio_dir / f"beat_{idx:02d}.mp3"
+        wav_path = audio_dir / f"beat_{idx:02d}.wav"
+
+        if override_slices is not None and override_audio is not None:
+            ss, dur_s = override_slices[idx]
+            subprocess.run(
+                [ffmpeg, "-y", "-ss", f"{ss:.3f}", "-t", f"{dur_s:.3f}", "-i", str(override_audio), "-ar", "44100", "-ac", "1", str(wav_path)],
+                capture_output=True, check=True,
+            )
+            pause_after = 0.0
+            total_dur = probe_duration(wav_path)
+            speech_dur = total_dur
+        else:
+            custom_beat_audio = None
+            if override_audio and override_audio.is_dir():
+                for ext in (".mp3", ".wav", ".m4a"):
+                    cand = override_audio / f"beat_{idx:02d}{ext}"
+                    if cand.exists():
+                        custom_beat_audio = cand
+                        break
+
+            used_cloud = False
+            src_audio = custom_beat_audio or raw_mp3
+            if custom_beat_audio is None:
+                if tts_backend in ("sarvam", "hybrid") and sarvam_key:
+                    used_cloud = _sarvam_beat(
+                        vo_text,
+                        raw_mp3,
+                        sarvam_key,
+                        model=sarvam_model,
+                        speaker=sarvam_speaker,
+                        language_code=sarvam_lang,
+                        pace=float(prof["sarvam_pace"]),
+                        pitch=float(prof["sarvam_pitch"]),
+                        loudness=float(prof["sarvam_loudness"]),
+                        temperature=float(prof.get("sarvam_temp", 0.75)),
+                    )
+                if not used_cloud and tts_backend in ("hybrid", "elevenlabs") and el_key:
+                    used_cloud = _elevenlabs_beat(
+                        vo_text,
+                        raw_mp3,
+                        el_key,
+                        el_voice,
+                        stability=float(prof["el_stability"]),
+                        style=float(prof["el_style"]),
+                    )
+                if not used_cloud:
+                    try:
+                        asyncio.run(
+                            _edge_tts_beat(
+                                vo_text,
+                                raw_mp3,
+                                voice=voice,
+                                rate=str(prof["edge_rate"]),
+                                pitch=str(prof["edge_pitch"]),
+                            )
+                        )
+                    except Exception:
+                        sapi_wav = audio_dir / f"beat_{idx:02d}_sapi.wav"
+                        if not _windows_sapi_fallback(vo_text, sapi_wav):
+                            raise
+                        src_audio = sapi_wav
+
+            pause_after = float(beat.get("pause_after", 0.08))
+            if idx == len(beats) - 1:
+                pause_after = max(0.65, pause_after)
+            # Trim ONLY trailing dead air gently (preserve natural breaths & internal pauses)
+            af_parts = [
+                "areverse,silenceremove=start_periods=1:start_silence=0.10:start_threshold=-48dB,areverse",
+            ]
+            if prof["tone"] == "whisper":
+                af_parts.extend([
+                    "equalizer=f=160:t=q:w=1.2:g=2.0",
+                    "equalizer=f=4500:t=q:w=1.3:g=1.4",
+                ])
+            af_parts.extend([
+                f"volume={float(prof['vol']):.2f}",
+                f"apad=pad_dur={pause_after:.2f}",
+            ])
+            subprocess.run(
+                [
+                    ffmpeg, "-y", "-i", str(src_audio),
+                    "-af", ",".join(af_parts),
+                    "-ar", "44100", "-ac", "1", str(wav_path),
+                ],
+                capture_output=True, check=True,
+            )
+            total_dur = probe_duration(wav_path)
+            speech_dur = max(0.3, total_dur - pause_after)
+        start_t = cur_t
+        end_t = cur_t + total_dur
+        beat_timings.append({
+            "index": idx,
+            "start": round(start_t, 3),
+            "speech_end": round(start_t + speech_dur, 3),
+            "end": round(end_t, 3),
+            "duration": round(total_dur, 3),
+            "vo": vo_text,
+            "sfx": beat.get("sfx"),
+            "wav": str(wav_path),
+        })
+        srt_lines.append(f"{idx + 1}\n{_fmt_srt_ts(start_t)} --> {_fmt_srt_ts(start_t + speech_dur)}\n{vo_text}\n")
+        concat_inputs.append(wav_path)
+        cur_t = end_t
+
+    srt_path = work_dir / "transcript.srt"
+    srt_path.write_text("\n".join(srt_lines), encoding="utf-8")
+
+    # Concatenate clean VO track
+    list_txt = audio_dir / "vo_concat.txt"
+    list_txt.write_text("\n".join(f"file '{p.resolve().as_posix()}'" for p in concat_inputs), encoding="utf-8")
+    vo_master = audio_dir / "vo_master.wav"
+    subprocess.run(
+        [ffmpeg, "-y", "-f", "concat", "-safe", "0", "-i", str(list_txt), "-c", "copy", str(vo_master)],
+        capture_output=True, check=True,
+    )
+
+    # Mix ReferenceReels-matched warm baritone voice + wide stereo horror pad + foley SFX -> -14.2 LUFS
+    sfx_pack = ensure_sfx_pack(work_dir.parent.parent / "_sfx_cache", drone_duration=max(120.0, cur_t + 10.0))
+    master_wav = work_dir / "master_audio.wav"
+    amb_vol = prod.get("ambient_volume_db", -12)
+    sfx_vol = prod.get("sfx_volume_db", -6)
+
+    cmd = [ffmpeg, "-y", "-i", str(vo_master), "-stream_loop", "-1", "-i", str(sfx_pack["drone"])]
+    horror_master = bool(prod.get("horror_voice_mastering", True))
+    # Match ReferenceReels warm chest baritone (80-200Hz peak, silky rolled highs, tight studio control)
+    vo_chain = (
+        "[0:a]highpass=f=65,equalizer=f=135:t=q:w=1.0:g=3.2,equalizer=f=360:t=q:w=1.2:g=-1.6,"
+        "equalizer=f=3200:t=q:w=1.3:g=-0.8,lowpass=f=11000,"
+        "acompressor=threshold=-18dB:ratio=3.0:attack=8:release=110:makeup=2.2,"
+        "aformat=channel_layouts=stereo,asplit=2[vo_main][vo_sc]"
+        if horror_master
+        else "[0:a]aformat=channel_layouts=stereo,asplit=2[vo_main][vo_sc]"
+    )
+    filter_parts = [
+        vo_chain,
+        f"[1:a]atrim=0:{cur_t:.3f},aformat=channel_layouts=stereo,adelay=0|14,volume={amb_vol}dB[amb_raw]",
+        "[amb_raw][vo_sc]sidechaincompress=threshold=0.05:ratio=3.5:attack=25:release=400[amb_ducked]",
+    ]
+    mix_labels = ["[vo_main]", "[amb_ducked]"]
+    input_idx = 2
+    for b in beat_timings:
+        sk = b.get("sfx")
+        if sk and sk in sfx_pack:
+            cmd.extend(["-i", str(sfx_pack[sk])])
+            delay_ms = int(b["start"] * 1000)
+            lbl = f"sfx{input_idx}"
+            if sk in ("slam", "sting", "riser"):
+                filter_parts.append(
+                    f"[{input_idx}:a]aformat=channel_layouts=stereo,aecho=0.8:0.85:28|54:0.22|0.10,"
+                    f"adelay={delay_ms}|{delay_ms + 8},volume={sfx_vol}dB[{lbl}]"
+                )
+            else:
+                filter_parts.append(
+                    f"[{input_idx}:a]aformat=channel_layouts=stereo,adelay={delay_ms}|{delay_ms + 6},volume={sfx_vol}dB[{lbl}]"
+                )
+            mix_labels.append(f"[{lbl}]")
+            input_idx += 1
+
+    filter_parts.append(
+        f"{''.join(mix_labels)}amix=inputs={len(mix_labels)}:duration=first:normalize=0,"
+        "loudnorm=I=-14.2:TP=-1.2:LRA=3.2[out]"
+    )
+    cmd.extend(["-filter_complex", ";".join(filter_parts), "-map", "[out]", "-ar", "44100", "-ac", "2", str(master_wav)])
+    subprocess.run(cmd, capture_output=True, check=True)
+
+    timings_path = work_dir / "beat_timings.json"
+    timings_path.write_text(json.dumps(beat_timings, indent=2, ensure_ascii=False), encoding="utf-8")
+    return {
+        "duration": round(cur_t, 3),
+        "srt_path": str(srt_path),
+        "master_audio": str(master_wav),
+        "beat_timings": beat_timings,
+    }

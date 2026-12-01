@@ -1,0 +1,335 @@
+"""Unit & integration tests for YouTube Studio tools, scheduler, triage, and story engine."""
+import json
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src" / "yt_tools"))
+sys.path.insert(0, str(ROOT))
+
+# pyrefly: ignore[missing-import]
+from hookscore import score_hooks_list  # noqa: E402
+# pyrefly: ignore[missing-import]
+from title import check as check_title  # noqa: E402
+# pyrefly: ignore[missing-import]
+from deadair import analyze_cues, load as load_srt  # noqa: E402
+# pyrefly: ignore[missing-import]
+from chapters import build_chapters  # noqa: E402
+# pyrefly: ignore[missing-import]
+from retention import analyze_retention  # noqa: E402
+# pyrefly: ignore[missing-import]
+from swipe import rank_outliers  # noqa: E402
+from src.yt_studio.best_time import evaluate_viral_momentum, next_best_publish_at  # noqa: E402
+from src.yt_studio.story_engine import generate_story_package  # noqa: E402
+from src.yt_studio.youtube_api import triage_comments  # noqa: E402
+
+
+class TestStudioTools(unittest.TestCase):
+    def test_hookscore_hindi_and_english(self):
+        hooks = [
+            "Hey guys welcome back to my amazing channel today",
+            "Raat ke 2:14 baje tumhare hospital floor par sirf ek lifeline bachi hai — Ward -2 khul chuka hai.",
+        ]
+        res = score_hooks_list(hooks)
+        self.assertEqual(len(res), 2)
+        self.assertGreater(res[0]["verdict"], res[1]["verdict"])
+        self.assertIn("2:14", res[0]["hook"])
+
+    def test_title_linter_detects_duplication(self):
+        bad = check_title("Hospital Ward -2 Khul Gaya", thumb="HOSPITAL WARD")
+        good = check_title("2:14 AM Hospital Quarantine: 40 Seconds to Survive", thumb="LOCKED INSIDE")
+        self.assertGreater(good["score"], bad["score"])
+        self.assertTrue(any(k == "duplicate" for k, _ in bad["issues"]))
+
+    def test_deadair_and_chapters(self):
+        srt = (
+            "1\n00:00:00,000 --> 00:00:05,000\nRaat ke do baje lights band ho gayi.\n\n"
+            "2\n00:00:05,200 --> 00:00:11,000\nHospital corridor bilkul khaali hai.\n\n"
+            "3\n00:00:12,500 --> 00:00:18,000\nRule number ek bilkul chup raho.\n\n"
+            "4\n00:00:18,200 --> 00:00:25,000\nFlashlight band karke kone mein chhup jao.\n\n"
+            "5\n00:00:26,800 --> 00:00:34,000\nTabhi lift ka darwaza dheere se khulta hai.\n\n"
+            "6\n00:00:34,200 --> 00:00:42,000\nAb tumhare paas sirf do raaste hain.\n"
+        )
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "t.srt"
+            p.write_text(srt, encoding="utf-8")
+            cues = load_srt(str(p))
+            edl = analyze_cues(cues, floor=0.45)
+            self.assertGreaterEqual(len(edl["cuts"]), 2)
+            ch = build_chapters(cues, target=3)
+            self.assertTrue(ch["valid"])
+            self.assertEqual(ch["chapters"][0]["label"], "00:00")
+            self.assertGreaterEqual(len(ch["chapters"]), 3)
+
+    def test_retention_analysis(self):
+        rows = [(float(i * 10), max(20.0, 100.0 - i * 7.5)) for i in range(11)]
+        res = analyze_retention(rows, dur=100.0)
+        self.assertIn("hook_leak", res)
+        self.assertGreater(len(res["cliffs"]), 0)
+
+    def test_swipe_skips_thin_channels(self):
+        rows = [
+            {"channel": "BigHorror", "title": "7 Rules in Ward -2", "views": 10000, "url": "u1"},
+            {"channel": "BigHorror", "title": "Last Metro 11:52 PM", "views": 12000, "url": "u2"},
+            {"channel": "BigHorror", "title": "Highway Fog Trap", "views": 11000, "url": "u3"},
+            {"channel": "BigHorror", "title": "300 Zombies Outside Shutter", "views": 45000, "url": "u4"},
+            {"channel": "ThinChan", "title": "One Hit", "views": 99000, "url": "u5"},
+        ]
+        res = rank_outliers(rows, min_multiple=2.0)
+        self.assertEqual(len(res["outliers"]), 1)
+        self.assertEqual(res["outliers"][0]["channel"], "BigHorror")
+        self.assertEqual(len(res["skipped_thin_channels"]), 1)
+
+    def test_best_time_and_momentum(self):
+        now = datetime(2026, 11, 30, 12, 0, tzinfo=timezone.utc)
+        slot = next_best_publish_at(fmt="short", now_utc=now)
+        self.assertTrue(slot["publish_at_utc"].endswith("Z"))
+        vids = [
+            {"id": "1", "title": "A", "views": 1000},
+            {"id": "2", "title": "B", "views": 1200},
+            {"id": "3", "title": "C", "views": 1100},
+            {"id": "4", "title": "D", "views": 3200},
+        ]
+        mom = evaluate_viral_momentum(vids, min_multiple=2.0)
+        self.assertTrue(mom["trigger_followup"])
+        self.assertEqual(mom["viral_hits"][0]["id"] if "id" in mom["viral_hits"][0] else mom["viral_hits"][0]["video_id"], "4")
+
+    def test_comment_triage_and_story_package(self):
+        tri = triage_comments([
+            {"author": "u1", "text": "Option A! Part 2 kab aayega?"},
+            {"author": "u2", "text": "Great 2D animation bhai"},
+            {"author": "u3", "text": "Actually 11:52 ki train red line par nahi chalti"},
+            {"author": "u4", "text": "total fake clickbait"},
+        ])
+        self.assertEqual(tri["counts"]["questions"], 1)
+        self.assertEqual(tri["counts"]["praise"], 1)
+        self.assertEqual(tri["counts"]["corrections"], 1)
+        self.assertEqual(tri["counts"]["bait"], 1)
+        self.assertIsNotNone(tri["pin_candidate"])
+
+        pkg = generate_story_package(fmt="short", genre="zombie_survival", use_llm=False)
+        self.assertEqual(len(pkg["top_two_hooks"]), 2)
+        self.assertEqual(len(pkg["top_three_titles"]), 3)
+
+    def test_serialized_parts_and_cliffhanger(self):
+        p1 = generate_story_package(
+            fmt="short", genre="zombie_survival", series_id="hospital-ward-minus-two", part=1, use_llm=False
+        )
+        p2 = generate_story_package(
+            fmt="short", genre="zombie_survival", series_id="hospital-ward-minus-two", part=2, use_llm=False
+        )
+        self.assertEqual(p1["part"], 1)
+        self.assertEqual(p2["part"], 2)
+        self.assertEqual(p1["beats"][-1]["scene"], "cliffhanger_end")
+        self.assertEqual(p2["beats"][-1]["scene"], "cliffhanger_end")
+        self.assertTrue(bool(p1["next_part_hook"]))
+        self.assertIn("PART 1", p1["episode_badge"])
+        self.assertIn("PART 2", p2["episode_badge"])
+
+    def test_pro_thumbnail_render_offline(self):
+        from src.yt_studio.thumbnail_gen import generate_thumbnail
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "thumb.png"
+            res = generate_thumbnail("MAT KHOLNA", "hospital_corridor", out, use_ai=False, episode_badge="S1 • PART 1")
+            self.assertTrue(res.exists())
+            self.assertGreater(res.stat().st_size, 5000)
+
+    def test_hindi_tts_normalization_and_profiles(self):
+        from src.yt_studio.audio_engine import _beat_voice_profile, _normalize_vo_for_hindi_tts
+        norm = _normalize_vo_for_hindi_tts("Shutter girao! Guard ka phone Ward minus-two mein lock ho gaya — TUMHARA bunker B3!")
+        self.assertIn("शटर", norm)
+        self.assertIn("गार्ड", norm)
+        self.assertIn("फ़ोन", norm)
+        self.assertIn("माइनस टू", norm)
+        self.assertIn("तुम्हारा", norm)
+        self.assertIn("बंकर", norm)
+        self.assertIn("बी थ्री", norm)
+        w = _beat_voice_profile({"sfx": "breath", "vo": "saans dheemi rakho"}, "+8%", "+0Hz")
+        d = _beat_voice_profile({"tone": "dread", "vo": "raat ke do chaudah baje"}, "+8%", "+0Hz")
+        p = _beat_voice_profile({"tone": "panic", "vo": "teen sau infected"}, "+8%", "+0Hz")
+        s = _beat_voice_profile({"sfx": "slam", "vo": "Jaldi!"}, "+8%", "+0Hz")
+        self.assertEqual(w["tone"], "whisper")
+        self.assertEqual(d["tone"], "dread")
+        self.assertEqual(p["tone"], "panic")
+        self.assertEqual(s["tone"], "shout")
+        self.assertLess(w["sarvam_pace"], d["sarvam_pace"])
+        self.assertLess(w["sarvam_pitch"], 0.0)
+        self.assertGreater(s["sarvam_pitch"], 0.0)
+
+    def test_sarvam_bulbul_v4_anand_tts(self):
+        import base64
+        from unittest.mock import MagicMock, patch
+        from src.yt_studio import audio_engine as ae
+
+        ae._sarvam_beat._disabled = False
+        ae._sarvam_beat._resolved_combo = None
+        fake_mp3 = b"ID3SARVAMTEST"
+        mock_resp = MagicMock(status_code=200)
+        mock_resp.json.return_value = {"audios": [base64.b64encode(fake_mp3).decode("ascii")]}
+
+        with tempfile.TemporaryDirectory() as td, patch("requests.post", return_value=mock_resp) as post_fn:
+            out_mp3 = Path(td) / "story.mp3"
+            ok = ae._sarvam_beat(
+                "रात के दो चौदह बजे...",
+                out_mp3,
+                api_key="test_sarvam_key",
+                model="bulbul:v4-flash",
+                speaker="shubh_hi_stories_dramatic",
+                pace=0.87,
+                pitch=-0.10,
+                loudness=0.90,
+                temperature=0.75,
+            )
+            self.assertTrue(ok)
+            self.assertEqual(out_mp3.read_bytes(), fake_mp3)
+            _, kwargs = post_fn.call_args
+            self.assertEqual(kwargs["headers"]["api-subscription-key"], "test_sarvam_key")
+            self.assertEqual(kwargs["json"]["model"], "bulbul:v4-flash")
+            self.assertEqual(kwargs["json"]["speaker"], "shubh_hi_stories_dramatic")
+            self.assertEqual(kwargs["json"]["language_code"], "hi-IN")
+            self.assertGreater(kwargs["json"]["temperature"], 0.7)
+            ae._sarvam_beat._resolved_combo = None
+
+    def test_monetization_audit_and_original_stories(self):
+        from src.yt_studio.story_engine import generate_story_package
+        from src.yt_studio.monetization_guard import audit_monetization_compliance
+
+        for fmt, sid in (
+            ("short", "midnight-chakwa-bypass"),
+            ("short", "lift-floor-14-anomaly"),
+            ("long", "tara-talkies-night-show"),
+        ):
+            pkg = generate_story_package(fmt=fmt, series_id=sid, use_llm=False)
+            self.assertEqual(pkg["series_id"], sid)
+            hook_text = pkg["winning_hook"]["hook"]
+            seo = {
+                "title": pkg["winning_package"]["title"],
+                "description": (
+                    f"{hook_text}\n\n"
+                    "[Original 2D Animated Mystery & Horror Fiction — Made for Entertainment Only]"
+                ),
+            }
+            audit = audit_monetization_compliance(pkg, seo)
+            self.assertTrue(audit["ypp_ready"], msg=f"{sid} failed ypp_ready: {audit}")
+            self.assertEqual(audit["ad_suitability"], "GREEN", msg=f"{sid} failed ad_suitability: {audit}")
+            self.assertEqual(audit["early_30s_ad_flags"], [])
+            self.assertFalse(audit["synthetic_disclosure_required"])
+
+        legacy = generate_story_package(fmt="short", genre="zombie_survival", use_llm=False, seed=0)
+        legacy_audit = audit_monetization_compliance(
+            legacy,
+            {"title": legacy["winning_package"]["title"], "description": legacy["winning_hook"]["hook"]},
+        )
+        self.assertEqual(legacy_audit["ad_suitability"], "YELLOW_RISK")
+        self.assertIn("maut", legacy_audit["early_30s_ad_flags"])
+
+    def test_thumbnail_uses_respective_video_frames_and_splits_cleanly(self):
+        import numpy as np
+        from PIL import Image
+        from src.yt_studio.thumbnail_gen import generate_thumbnail, rebuild_thumbnail_for_episode
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            ep_dir = root / "ep_chakwa"
+            frames_dir = ep_dir / "frames"
+            frames_dir.mkdir(parents=True)
+
+            # Synthetic 9:16 video frames: beat_00 purple mystery highway, beat_01 orange-beanie + pale face hero closeup on right
+            f0 = frames_dir / "beat_00_ai.png"
+            f1 = frames_dir / "beat_01_ai.png"
+            img0 = Image.new("RGB", (540, 960), (22, 85, 65))
+            img1 = Image.new("RGB", (540, 960), (16, 26, 48))
+            # Draw high-contrast orange beanie + pale face on upper-right area
+            arr1 = np.array(img1)
+            arr1[180:290, 270:460] = [235, 100, 20]   # beanie
+            arr1[290:430, 270:460] = [230, 225, 225]  # pale face
+            Image.fromarray(arr1).save(f1)
+            img0.save(f0)
+
+            out_thumb = ep_dir / "direct_thumb.png"
+            beats = [
+                {"scene": "highway_dark", "threat": {"kind": "entity_near"}, "prompt": "dark eerie forest milestone"},
+                {"scene": "face_closeup_fear", "protagonist": {"expr": "terrified"}, "prompt": "closeup shocked face"},
+            ]
+            generate_thumbnail(
+                thumb_text="MAT MUDNA",
+                scene="highway_dark",
+                out_path=out_thumb,
+                use_ai=False,
+                episode_badge="EPISODE 1",
+                beats=beats,
+                video_frames=[[f0], [f1]],
+            )
+            self.assertTrue(out_thumb.exists())
+            with Image.open(out_thumb) as res_im:
+                self.assertEqual(res_im.size, (1280, 720))
+                res_arr = np.asarray(res_im.convert("RGB"))
+                # Verify left half reflects emerald/teal f0 hue rather than unrelated hospital frames
+                left_green = float(res_arr[:450, :450, 1].mean())
+                left_blue = float(res_arr[:450, :450, 2].mean())
+                self.assertGreater(left_green, left_blue)
+
+            # Verify rebuild_thumbnail_for_episode picks up episode_dir's own report & frames cleanly
+            (ep_dir / "episode_report.json").write_text(
+                json.dumps({
+                    "story_id": "midnight-chakwa-bypass",
+                    "format": "short",
+                    "episode_badge": "FOLKLORE • P1",
+                    "seo": {"title": "Chakwa Bypass Loop", "thumbnail_text": "MAT MUDNA"},
+                }),
+                encoding="utf-8",
+            )
+            rebuilt = rebuild_thumbnail_for_episode(ep_dir, use_ai=False)
+            self.assertTrue(Path(rebuilt["thumbnail_path"]).exists())
+            self.assertEqual(rebuilt["frames_used"], 2)
+
+    def test_viral_playbook_channel_monitor_and_weekly_calendar(self):
+        from datetime import datetime, timezone
+        from src.yt_studio.viral_scout import analyze_viral_playbook
+        from src.yt_studio.channel_monitor import analyze_channel_winners, draft_comment_reply
+        from src.yt_studio.weekly_planner import build_weekly_calendar
+
+        sample_rows = [
+            {
+                "channel": "Scary Pumpkin",
+                "title": "Chakwa Horror Story | Hindi Horror Stories",
+                "views": 3960535,
+                "url": "https://youtube.com/watch?v=x1",
+            },
+            {
+                "channel": "Khooni Monday",
+                "title": "Haunted Apsara Talkies E350 | Horror Story in Hindi",
+                "views": 3882899,
+                "url": "https://youtube.com/watch?v=x2",
+            },
+        ]
+        pb = analyze_viral_playbook(sample_rows, {"outliers": []})
+        self.assertEqual(len(pb["available_21_formulas"]), 21)
+        self.assertGreaterEqual(len(pb["viral_examples_analyzed"]), 2)
+        self.assertIn("why_viral", pb["viral_examples_analyzed"][0])
+        self.assertIn("thumbnail_blueprint", pb["viral_examples_analyzed"][0])
+
+        winners = analyze_channel_winners([
+            {"id": "v1", "title": "1:18 AM Chakwa Bypass: Ek Hi Tapri 3 Baar Kyun Aayi?", "format": "short", "duration_sec": 106, "views": 18500, "likes": 1200, "comments": 95},
+            {"id": "v2", "title": "Metro Train Skip", "format": "short", "duration_sec": 62, "views": 1200, "likes": 45, "comments": 4},
+        ])
+        self.assertEqual(winners["best_video"]["id"], "v1")
+        self.assertIn("open_question", winners["winning_pattern"]["winning_title_traits"])
+
+        q_rep = draft_comment_reply("Bhai Part 2 kab aayega mirror mein kaun tha?", "questions", "Chakwa Bypass")
+        self.assertIsNotNone(q_rep)
+        self.assertLessEqual(len(q_rep.split()), 30)
+        self.assertIsNone(draft_comment_reply("fake clickbait bakwas", "bait", "Chakwa Bypass"))
+
+        cal_res = build_weekly_calendar(days=7, start_utc=datetime(2026, 12, 1, 10, 0, tzinfo=timezone.utc))
+        cal = cal_res["calendar"]
+        self.assertEqual(cal["weekly_targets"]["shorts_per_week"], 7)
+        self.assertEqual(cal["weekly_targets"]["long_per_week"], 2)
+        self.assertTrue(Path(cal_res["md_path"]).exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

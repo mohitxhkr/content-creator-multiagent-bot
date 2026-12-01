@@ -1,0 +1,73 @@
+{
+  "channel": {
+    "name": "LateNight Scares",
+    "display_title": "LateNight Scares — Animated Horror",
+    "handle": "@LateNightScares",
+    "language": "hi-IN",
+    "secondary_language": "en",
+    "timezone": "Asia/Kolkata",
+    "voice_profile": "config/voice.md",
+    "niches": [
+      "zombie survival animated story hindi",
+      "2d horror story animation hindi",
+      "scary animated stories shorts",
+      "survival rules animated story",
+      "horror twist animated reel"
+    ],
+    "subgenres": [
+      "zombie_survival",
+      "night_commute_horror",
+      "wilderness_survival",
+      "locked_building_entity",
+      "rules_horror"
+    ]
+  },
+  "production": {
+    "visual_backend": "twin_only",
+    "visual_style": "twin_comic_2d",
+    "hero_ref_image": "config/hero_ref.png",
+    "tts_backend": "sarvam",
+    "sarvam_model": "bulbul:v4-flash",
+    "sarvam_speaker": "shubh_hi_stories_dramatic",
+    "sarvam_language_code": "hi-IN",
+    "edge_tts_voice": "hi-IN-MadhurNeural",
+    "edge_tts_rate": "+8%",
+    "edge_tts_pitch": "+0Hz",
+    "horror_voice_mastering": true,
+    "long_resolution": [1920, 1080],
+    "short_resolution": [1080, 1920],
+    "fps": 24,
+    "captions_enabled": true,
+    "ambient_volume_db": -12,
+    "sfx_volume_db": -6
+  },
+  "schedule": {
+    "weekly_cadence": {
+      "long_anchor_per_week": 2,
+      "shorts_per_week": 7,
+      "daily_auto_short": true
+    },
+    "best_publish_windows_ist": {
+      "long_form": ["18:30", "20:00", "21:00"],
+      "shorts": ["12:30", "18:00", "20:30", "22:00"],
+      "best_days_long": ["Friday", "Saturday", "Sunday", "Wednesday"]
+    }
+  },
+  "publishing": {
+    "default_mode": "scheduled",
+    "default_privacy_status": "private",
+    "auto_schedule_with_publish_at": true,
+    "category_id": "24",
+    "made_for_kids": false,
+    "viral_boost_repost_shorts": true
+  },
+  "paths": {
+    "reference_reels": "RefrenceReels",
+    "output_dir": "output",
+    "episodes_dir": "output/episodes",
+    "shorts_dir": "output/shorts",
+    "viral_cache": "output/viral_research",
+    "analytics_dir": "output/analytics",
+    "credentials_dir": "credentials"
+  }
+}

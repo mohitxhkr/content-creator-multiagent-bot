@@ -1,0 +1,49 @@
+# Secrets & Local Credentials (NEVER commit)
+.env
+.env.*
+!.env.example
+credentials/*
+!credentials/.gitkeep
+*client_secret*.json
+*youtube_token*.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Python Environments & Caches
+.venv/
+venv/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+
+# Generated Studio Media, Working Caches & Outputs
+output/*
+!output/.gitkeep
+!output/episodes/.gitkeep
+!output/shorts/.gitkeep
+RefrenceReels/*
+!RefrenceReels/.gitkeep
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.mp3
+*.wav
+*.aac
+
+# Logs, Temp & OS Clutter
+*.log
+*.tmp
+*.bak
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
