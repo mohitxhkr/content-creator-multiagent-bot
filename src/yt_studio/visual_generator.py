@@ -44,6 +44,13 @@ _SCENE_PROMPTS: dict[str, str] = {
     "metro_train": f"empty midnight subway car, sickly flickering green lights, {_SD_HERO_ANCHOR} staring at tall shadow at far door",
     "mountain_road": f"foggy night mountain highway, dark pine trees, {_SD_HERO_ANCHOR} under lonely amber streetlight, mist",
     "bunker_room": "underground concrete bunker, single swinging bulb, scratched steel blast door, glowing radio transceiver",
+    "lighthouse_tower": f"cyclone storm sea night, tall stone lighthouse beam piercing rain, {_SD_HERO_ANCHOR} staring down spiral iron stairs with muddy seawater footprints",
+    "apartment_peephole": f"dimly lit city apartment corridor night, {_SD_HERO_ANCHOR} looking anxiously through brass door peephole while shadow hides crowbar outside",
+    "forest_watchtower": f"blizzard pine forest wooden lookout tower at night, {_SD_HERO_ANCHOR} holding lantern spotting fresh snowy footprints under hatch",
+    "hydro_dam_tunnel": f"wet concrete hydroelectric dam service tunnel, flickering yellow bulbs, {_SD_HERO_ANCHOR} backing away from steel floodgate intercom",
+    "cold_storage_lock": f"frosted industrial cold storage warehouse aisle night, icy breath mist, {_SD_HERO_ANCHOR} pulling red emergency release valve",
+    "offshore_boat": f"dark stormy open ocean 20km offshore, rocking steel fishing boat deck, {_SD_HERO_ANCHOR} pointing beam toward blinking cabin hatch",
+    "parking_garage": f"flickering underground apartment parking garage night, concrete pillars, {_SD_HERO_ANCHOR} checking fuel can beside silent SUV",
     "option_choice": f"dramatic split shot, {_SD_HERO_ANCHOR} trapped between red stairs left and green bunker hatch right",
     "cliffhanger_end": "wide shot heavy steel hospital lift doors opening in crimson siren light, silhouette of older male doctor in long lab coat holding ID card",
 }
@@ -385,6 +392,10 @@ class _LocalComicPipeline:
 def _build_scene_prompt(beat: dict[str, Any]) -> str:
     custom = (beat.get("prompt") or "").strip()
     if custom:
+        low = custom.lower()
+        # Keep the signature hero outfit locked even when story prompts shorten to "boy" or "protagonist"
+        if any(w in low for w in ("boy", "protagonist", "hero", "teen", "caretaker")) and "beanie" not in low:
+            return f"{_SD_HERO_ANCHOR}, {custom}, {_SD_STYLE_PREFIX}"
         return f"{custom}, {_SD_STYLE_PREFIX}"
     scene = beat.get("scene", "hospital_corridor")
     scene_desc = _SCENE_PROMPTS.get(
@@ -1214,12 +1225,13 @@ def generate_story_frames(
     frames_dir.mkdir(parents=True, exist_ok=True)
     cfg = load_config().get("production", {})
     renderer = SceneAnimationRenderer(width, height)
+    hero_rel = cfg.get("hero_ref_image")
+    hero_path = (ROOT_DIR / str(hero_rel)) if hero_rel else None
+    hero_refs = [hero_path] if (hero_path and hero_path.exists()) else None
 
     # Never load smooth DreamShaper-8 inside twin_only/hybrid; only use if local_sd explicitly requested
     local_pipe: _LocalComicPipeline | None = None
     if visual_backend == "local_sd":
-        hero_rel = cfg.get("hero_ref_image")
-        hero_path = (ROOT_DIR / str(hero_rel)) if hero_rel else None
         local_pipe = _LocalComicPipeline(
             model_id=str(cfg.get("local_sd_model", "Lykon/dreamshaper-8")),
             lcm_lora_id=str(cfg.get("local_sd_lcm_lora", "latent-consistency/lcm-lora-sdv1-5")),
@@ -1252,7 +1264,14 @@ def generate_story_frames(
             used_ai = False
 
             if visual_backend in ("twin_only", "hybrid", "gemini", "cloudflare"):
-                used_ai = _try_cloud_ai_frame(ai_prompt, ai_path, width, height, seed=4200 + idx * 17)
+                used_ai = _try_cloud_ai_frame(
+                    ai_prompt,
+                    ai_path,
+                    width,
+                    height,
+                    seed=4200 + idx * 17,
+                    ref_images=hero_refs,
+                )
 
             if not used_ai and local_pipe is not None and visual_backend == "local_sd":
                 used_ai = local_pipe.generate(ai_prompt, ai_path, width, height, seed=4200 + idx * 17)

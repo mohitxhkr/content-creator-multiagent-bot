@@ -563,6 +563,20 @@ class TestStudioTools(unittest.TestCase):
                 self.assertEqual(im.size, (1080, 1920))
             self.assertIn("gen.pollinations.ai/image/", pol_get.call_args.args[0])
 
+        from src.yt_studio.visual_generator import _build_scene_prompt
+        anchored = _build_scene_prompt({"scene": "lighthouse_tower", "prompt": "boy shining flashlight down spiral storm stairs"})
+        self.assertIn("orange knit beanie", anchored)
+        self.assertIn("spiral storm stairs", anchored)
+        lh_default = _build_scene_prompt({"scene": "lighthouse_tower", "protagonist": {"expr": "terrified"}})
+        self.assertIn("lighthouse", lh_default)
+
+        with tempfile.TemporaryDirectory() as td, patch(
+            "src.yt_studio.visual_generator._try_cloud_ai_frame", return_value=False
+        ) as cloud_mock:
+            generate_story_frames(beats, Path(td) / "refcheck", width=1080, height=1920)
+            passed_refs = cloud_mock.call_args.kwargs.get("ref_images")
+            self.assertTrue(passed_refs and passed_refs[0].name == "hero_ref.png")
+
 
 if __name__ == "__main__":
     unittest.main()

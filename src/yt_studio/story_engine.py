@@ -1928,8 +1928,8 @@ Return ONLY valid JSON with keys:
 - "titles": array of 5 [title, thumb_text] pairs (title <= 52 chars with Part {part} or S1E{part}, thumb_text <= 3 ALL-CAPS words with ZERO shared words from the title)
 - "chapters": array of {{"title": string, "beat_start": int}} (at least 3 if format=="long", starting at beat_start 0)
 - "beats": array of {beat_count} rapid objects. Final beat uses `"scene": "cliffhanger_end"`:
-  - "scene": one of ["wide_exterior_crowd","aisle_shelves","pillar_ambush","shutter_peek_low","shutter_breach_hand","whisper_two_shot","face_closeup_fear","phone_drop_impact","elevator_doors","hospital_corridor","metro_train","mountain_road","bunker_room","phone_pov","clipboard_note","cliffhanger_end"]
-  - "prompt": optional <=25-word 2D cartoon storyboard scene description for that exact cut
+  - "scene": one of ["wide_exterior_crowd","aisle_shelves","pillar_ambush","shutter_peek_low","shutter_breach_hand","whisper_two_shot","face_closeup_fear","phone_drop_impact","elevator_doors","hospital_corridor","metro_train","mountain_road","bunker_room","lighthouse_tower","apartment_peephole","forest_watchtower","hydro_dam_tunnel","cold_storage_lock","offshore_boat","parking_garage","phone_pov","clipboard_note","cliffhanger_end"]
+  - "prompt": REQUIRED 18-30 word vivid 2D thick-ink horror comic storyboard description matching THAT exact beat's location, weather, lighting, physical clue, and hero appearance ("2d thick-ink cartoon boy with round pale face, orange knit beanie, olive hoodie" whenever the protagonist is visible)
   - "vo": Short punchy spoken narration in Devanagari Hindi mixed with crisp English nouns! Write numbers in Hindi words, never raw digits.
   - "subtitle": tight Hinglish caption (<= 7 words)
   - "camera": one of ["zoom_in","zoom_out","pan_left","pan_right","shake","pulse"]
