@@ -8,11 +8,11 @@
     "timezone": "Asia/Kolkata",
     "voice_profile": "config/voice.md",
     "niches": [
-      "zombie survival animated story hindi",
-      "2d horror story animation hindi",
-      "scary animated stories shorts",
-      "survival rules animated story",
-      "horror twist animated reel"
+      "zombie apocalypse survival animated story hindi",
+      "haunted lighthouse survival story animated",
+      "real life survival horror story 2d animation",
+      "locked apartment quarantine survival rules story",
+      "night highway forest cabin survival animated thriller"
     ],
     "subgenres": [
       "zombie_survival",
@@ -60,6 +60,7 @@
     "category_id": "24",
     "made_for_kids": false,
     "viral_boost_repost_shorts": true,
+    "instagram_immediate_on_schedule": true,
     "platforms": ["youtube", "instagram", "facebook"]
   },
   "social": {

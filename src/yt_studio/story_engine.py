@@ -1452,7 +1452,326 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
             },
         ],
     },
+    {
+        "id": "haunted-lighthouse-cyclone-shift",
+        "series_id": "haunted-lighthouse-cyclone-shift",
+        "part": 1,
+        "episode_badge": "SURVIVAL • P1",
+        "genre": "wilderness_survival",
+        "format": "short",
+        "topic": "Storm-Locked Lighthouse Caretaker Shift — Wet Footprints Inside Locked Tower",
+        "open_mysteries": [
+            "If the Coast Guard confirmed the island was evacuated before the cyclone, who broke the cellar lock from the inside?",
+            "Why did the intruder take only the emergency flare gun and cut the diesel breaker?",
+        ],
+        "next_part_hook": "Diesel band, radio dead aur bahar se heavy wrench darwaze par baj raha hai — chhat par jao ya storm cellar? Part 2!",
+        "thumb_prompt": "rule of thirds 2d thick-ink cartoon comic thumbnail, shocked 2d cartoon boy with round pale face olive hoodie orange knit beanie holding flashlight left side staring at muddy wet footprints leading up dark spiral iron lighthouse stairs toward glowing amber storm door right side, bold black ink outlines, flat cel shading, crisp dark bottom space, no text",
+        "hooks": [
+            "Cyclone mein tum akela lighthouse par phanse ho, par niche locked cellar se bheege kadam upar kyun aa rahe hain?",
+            "Coast Guard ne confirm kiya ki poora island khaali hai, toh tumhari kitchen ki chai abhi bhi garam kyun hai?",
+            "Tumhare paas sirf do ghante ka diesel aur ek flare bacha hai — agar light band hui toh kaun andar ghusega?",
+            "Raat 01:20 par lighthouse ka horn apne aap band hua, aur seedhiyon par kisi ke bheege jute ke nishan dikhe.",
+            "Teen din tak koi rescue boat nahi aayegi, aur radar par koi dusri naav nahi thi — toh upar chat par kaun chal raha hai?",
+        ],
+        "titles": [
+            ("01:20 AM Cyclone Lighthouse: Island Khaali Toh Footprints Kiske?", "AKELA NAHI"),
+            ("3 Din Rescue Nahi — Lighthouse Mein Kaun Chhupa Hai? | P1", "DARWAZA BAND"),
+            ("Diesel Khatam Hone Se Pehle Lighthouse Ka Asli Raaz | E1", "NEECHE MAT JA"),
+            ("Storm Cellar Ka Lock Andar Se Toota Hai — 2 Hr Left", "FLARE GAYAB"),
+            ("Haunted Lighthouse Shift: Radio Katne Ke Baad Ki Aahat", "PART 1 END"),
+        ],
+        "beats": [
+            {
+                "scene": "mountain_road",
+                "prompt": "2d thick-ink cartoon boy orange knit beanie olive hoodie standing inside high glass lighthouse lantern room watching violent storm waves at 01:20 AM",
+                "vo": "रात के एक बीस बजे समुद्री तूफ़ान के बीच तुम अकेले आइलैंड लाइटहाउस की ड्यूटी पर हो।",
+                "subtitle": "01:20 AM — Cyclone lighthouse shift.",
+                "tone": "dread",
+                "camera": "zoom_in",
+                "sfx": "tick",
+                "hud": {"clock": "01:20", "rule": "NEXT BOAT: 48 HOURS"},
+                "protagonist": {"pose": "standing", "expr": "nervous", "flashlight": True},
+                "threat": None,
+                "pause_after": 0.12,
+            },
+            {
+                "scene": "phone_pov",
+                "prompt": "over-shoulder 2d comic shot of boy holding marine VHF radio flashing LOW BATTERY and STATIC ALERT by foggy window",
+                "vo": "रेडियो पर कोस्ट गार्ड का आखिरी मैसेज गूँजता है — दो दिन तक कोई नाव नहीं आएगी, और टापू पर तुम्हारे सिवा कोई नहीं है।",
+                "subtitle": "Coast Guard: Station evacuated.",
+                "tone": "normal",
+                "camera": "zoom_in",
+                "sfx": "buzz",
+                "hud": {"phone_from": "Coast Guard VHF", "phone_msgs": ["Cyclone tide rising 48h.", "All staff evacuated. You are alone."]},
+                "protagonist": {"pose": "phone", "expr": "nervous"},
+                "threat": None,
+                "pause_after": 0.12,
+            },
+            {
+                "scene": "bunker_room",
+                "prompt": "dramatic 2d comic panel of bright lighthouse beacon beam suddenly clicking black while foghorn dies into silence",
+                "vo": "तभी अचानक छत का मुख्य बीकन और फॉगहॉर्न दोनों एक साथ बंद हो जाते हैं — मतलब नीचे जनरेटर ट्रिप हुआ है।",
+                "subtitle": "Generator aur beacon band!",
+                "tone": "panic",
+                "camera": "shake",
+                "sfx": "slam",
+                "hud": {"clock": "01:23", "alert": "MAIN POWER OFF"},
+                "protagonist": {"pose": "crouch", "expr": "shocked", "flashlight": True},
+                "threat": None,
+                "pause_after": 0.12,
+            },
+            {
+                "scene": "hospital_corridor",
+                "prompt": "2d thick-ink cartoon boy holding flashlight pointing beam down dark wet spiral iron lighthouse stairs spotting muddy seawater footprints ascending",
+                "vo": "टॉर्च लेकर नीचे उतरते ही तुम्हारी नज़र लोहे की सीढ़ियों पर पड़ती है — खारे पानी के ताज़ा जूते के निशान नीचे से ऊपर आ रहे हैं!",
+                "subtitle": "Ceedhiyon par bheege footprints?!",
+                "tone": "dread",
+                "camera": "zoom_in",
+                "sfx": "sting",
+                "hud": {},
+                "protagonist": {"pose": "looking_back", "expr": "terrified", "flashlight": True},
+                "threat": None,
+                "pause_after": 0.14,
+            },
+            {
+                "scene": "clipboard_note",
+                "prompt": "closeup open steel storm hatch padlock smashed clean with bolt marks and rusted iron handle wet with seawater",
+                "vo": "नीचे तहखाने का भारी ताला बाहर से नहीं — अंदर से लोहे की रॉड से तोड़ा गया है। कोई तूफ़ान से पहले ही अंदर छिपा था।",
+                "subtitle": "Storm cellar lock andar se toota!",
+                "tone": "whisper",
+                "camera": "zoom_in",
+                "sfx": "heartbeat",
+                "hud": {"note_title": "MAINTENANCE LOG", "note_lines": ["DIESEL LEFT: 2.0 HRS", "EMERGENCY FLARES: 1 -> 0"]},
+                "protagonist": {"pose": "crouch", "expr": "shocked"},
+                "threat": None,
+                "pause_after": 0.14,
+            },
+            {
+                "scene": "bunker_room",
+                "prompt": "2d comic panel inside diesel generator room showing main red breaker handle physically pulled down and glass emergency flare box empty",
+                "vo": "जनरेटर खराब नहीं हुआ था — किसी ने मेन स्विच जानबूझकर नीचे गिराया, और दीवार से तुम्हारी आखिरी फ्लेयर गन गायब है!",
+                "subtitle": "Breaker giraya gaya, flare gayab!",
+                "tone": "panic",
+                "camera": "shake",
+                "sfx": "riser",
+                "hud": {},
+                "protagonist": {"pose": "standing", "expr": "terrified", "flashlight": True},
+                "threat": None,
+                "pause_after": 0.12,
+            },
+            {
+                "scene": "whisper_two_shot",
+                "prompt": "boy ducking silent beside steel fuel drum listening as heavy wet boots stomp slowly across metal walkway directly overhead",
+                "vo": "रूल साफ है — जब तक दूसरी नाव न आए, अँधेरे में कोई आवाज़ मत करो। लेकिन ठीक ऊपर लोहे के फर्श पर भारी बूट चल रहे हैं!",
+                "subtitle": "Upar wale floor par heavy boots!",
+                "tone": "whisper",
+                "camera": "zoom_in",
+                "sfx": "breath",
+                "hud": {"clock": "01:27"},
+                "protagonist": {"pose": "hiding", "expr": "terrified"},
+                "threat": {"kind": "shadow_far"},
+                "pause_after": 0.14,
+            },
+            {
+                "scene": "face_closeup_fear",
+                "prompt": "extreme closeup sweating cartoon boy orange beanie pressing back against steel wall as flashlight beam catches tall raincoat silhouette peeking down stair gap",
+                "vo": "तुम टॉर्च बंद करते हो — लेकिन ऊपर की जाली से एक पीली रेनकोट वाली परछाई सीधा नीचे तुम्हारी तरफ़ झाँकती है!",
+                "subtitle": "Upar se koi neeche dekh raha hai!",
+                "tone": "whisper",
+                "camera": "zoom_in",
+                "sfx": "heartbeat",
+                "hud": {},
+                "protagonist": {"pose": "looking_back", "expr": "terrified"},
+                "threat": {"kind": "entity_near"},
+                "pause_after": 0.16,
+            },
+            {
+                "scene": "shutter_breach_hand",
+                "prompt": "heavy rusted steel generator room door slammed from outside as thick iron pipe slides through latch locking boy inside",
+                "vo": "तुम भागकर सीढ़ी तक पहुँचते हो — तभी वह बाहर से भारी लोहे का दरवाज़ा बंद कर बाहर सरिया फँसा देता है!",
+                "subtitle": "Darwaze mein bahar se sariya phasaya!",
+                "tone": "shout",
+                "camera": "shake",
+                "sfx": "slam",
+                "hud": {},
+                "protagonist": {"pose": "crouch", "expr": "terrified"},
+                "threat": {"kind": "entity_close"},
+                "pause_after": 0.12,
+            },
+            {
+                "scene": "cliffhanger_end",
+                "prompt": "terrified boy trapped inside dim diesel room holding wrench between steep storm vent shaft up to roof and dark flooded cellar tunnel below as footsteps stop outside",
+                "vo": "कमरे में धुआँ भर रहा है — ऊपर तेज़ तूफ़ान वाली छत का वेंट है या नीचे डूबा सुरंग रास्ता? अब क्या चुनोगे? पार्ट टू में!",
+                "subtitle": "Vent ya Cellar Tunnel? -> PART 2!",
+                "tone": "shout",
+                "camera": "pulse",
+                "sfx": "sting",
+                "hud": {"clock": "01:29", "cliffhanger": "VENT OR TUNNEL? -> PART 2"},
+                "protagonist": {"pose": "standing", "expr": "terrified"},
+                "threat": {"kind": "entity_close"},
+                "pause_after": 0.65,
+            },
+        ],
+    },
+    {
+        "id": "apartment-quarantine-outbreak-day1",
+        "series_id": "apartment-quarantine-outbreak-day1",
+        "part": 1,
+        "episode_badge": "OUTBREAK • P1",
+        "genre": "zombie_survival",
+        "format": "short",
+        "topic": "Day-1 Apartment Quarantine — Neighbour's Peephole Crowbar Trap",
+        "open_mysteries": [
+            "Why did neighbor Kulkarni hide an iron crowbar and wrapped forearm outside Flat 402?",
+            "Can the protagonist reach the rooftop water tank before the main stairwell gate breaks?",
+        ],
+        "next_part_hook": "Padosi ke haath mein crowbar aur chhat ke darwaze par naya taala — baahar nikloge ya balcony pipe se? Part 2!",
+        "thumb_prompt": "rule of thirds 2d thick-ink cartoon comic thumbnail, terrified 2d cartoon boy with round pale face olive hoodie orange knit beanie leaning away from apartment wooden door peephole on right side while glowing peephole fish-eye shows neighbor holding iron crowbar in dark corridor left side, bold black ink outlines, flat muted cel shading, dark empty lower center, no text",
+        "hooks": [
+            "Day 1 quarantine mein padosi bimaar bete ke liye darwaza khulwa raha hai, par peephole mein uske haath mein crowbar kyun hai?",
+            "Tumhare paas sirf 1.5 litre paani aur 24% battery bachi hai, aur neeche 3rd floor ka lock toot chuka hai.",
+            "Agar tumne raat 02:10 par padosi ke liye latch khol diya, toh poore building ka aakhri safe flat khatam ho jayega.",
+            "Bahar siren baj rahe hain aur corridor mein har aawaz par infected bheed upar chadh rahi hai — par balcony ke neeche kaun chhupa hai?",
+            "Flat 402 mein tumne fridge se darwaza block kiya hai, par abhi-abhi kitchen ki khidki par kisne dastak di?",
+        ],
+        "titles": [
+            ("Day 1 Zombie Lockdown: Peephole Mein Padosi Ki Sachai | P1", "MAT KHOLNA"),
+            ("1.5L Paani Aur 24% Battery — 4th Floor Trap | Outbreak E1", "CROWBAR THA"),
+            ("Raat 02:10 Quarantine Alert: Padosi Jhoot Kyun Bola?", "AAWAZ BAND"),
+            ("Apartment Stairwell Lock Toota — Ab Kaunsa Rasta? | P1", "BALCONY TRAP"),
+            ("Building Outbreak Survival Rule: Har Madad Sach Nahi", "PART 1 END"),
+        ],
+        "beats": [
+            {
+                "scene": "bunker_room",
+                "prompt": "2d thick-ink cartoon boy orange knit beanie olive hoodie pushing heavy wooden bookshelf against apartment front door listening to distant street sirens at 02:10 AM",
+                "vo": "आउटब्रेक के पहले दिन तुमने चौथे माले के फ्लैट को भारी अलमारी से ब्लॉक कर लिया है। बाहर इमरजेंसी सायरन गूँज रहे हैं।",
+                "subtitle": "02:10 AM — Flat 402 barricaded.",
+                "tone": "dread",
+                "camera": "zoom_in",
+                "sfx": "tick",
+                "hud": {"clock": "02:10", "rule": "WATER: 1.5L | BATTERY: 24%"},
+                "protagonist": {"pose": "crouch", "expr": "nervous"},
+                "threat": None,
+                "pause_after": 0.12,
+            },
+            {
+                "scene": "whisper_two_shot",
+                "prompt": "boy freezing in silence pressing ear close to wooden front door as urgent knocking echoes from dark apartment corridor",
+                "vo": "तभी दरवाज़े पर धीमी दस्तक होती है। बाहर से पड़ोसी कुलकर्णी फुसफुसाते हैं — जल्दी खोलो, मेरे बेटे को तेज बुखार है!",
+                "subtitle": "Neighbor: Darwaza kholo, madad chahiye!",
+                "tone": "whisper",
+                "camera": "zoom_in",
+                "sfx": "breath",
+                "hud": {},
+                "protagonist": {"pose": "hiding", "expr": "nervous"},
+                "threat": None,
+                "pause_after": 0.12,
+            },
+            {
+                "scene": "face_closeup_fear",
+                "prompt": "fish-eye peephole horror view showing neighbor man standing alone in dim flickering hallway tightly hiding steel crowbar behind back with bandaged arm",
+                "vo": "तुम बिना आवाज़ किए पीपहोल से झाँकते हो — बाहर कोई बच्चा नहीं है। और उनकी बाईं बांह पर लाल कपड़ा कसकर बंधा है!",
+                "subtitle": "Bacha nahi... haath mein crowbar!",
+                "tone": "panic",
+                "camera": "shake",
+                "sfx": "sting",
+                "hud": {"clock": "02:11"},
+                "protagonist": {"pose": "standing", "expr": "terrified"},
+                "threat": {"kind": "entity_near"},
+                "pause_after": 0.14,
+            },
+            {
+                "scene": "shutter_breach_hand",
+                "prompt": "heavy iron crowbar tip wedged violently between wooden apartment door frame cracking wood splinters inward",
+                "vo": "जैसे ही वह समझते हैं कि तुम अंदर चुप हो, खट से भारी क्रोबार दरवाज़े की दरार में फँसाकर ज़ोर लगाते हैं!",
+                "subtitle": "Crowbar se darwaza tod rahe hain!",
+                "tone": "shout",
+                "camera": "shake",
+                "sfx": "slam",
+                "hud": {"alert": "DOOR FRAME CRACKING"},
+                "protagonist": {"pose": "crouch", "expr": "terrified"},
+                "threat": {"kind": "entity_close"},
+                "pause_after": 0.12,
+            },
+            {
+                "scene": "phone_pov",
+                "prompt": "cracked smartphone alert displaying APARTMENT WATCH: 3RD FLOOR STAIR GATE BREACHED — DO NOT USE STAIRS",
+                "vo": "उसी पल सोसाइटी ग्रुप पर अलर्ट चमकता है — तीसरे माले का लोहे का गेट टूट चुका है, सीढ़ियों से भागना नामुमकिन है!",
+                "subtitle": "Alert: 3rd floor stairs unsafe!",
+                "tone": "panic",
+                "camera": "pulse",
+                "sfx": "buzz",
+                "hud": {"phone_from": "Society Watch", "phone_msgs": ["3rd floor gate broken!", "Infected climbing stairs — stay off!"]},
+                "protagonist": {"pose": "phone", "expr": "terrified"},
+                "threat": None,
+                "pause_after": 0.12,
+            },
+            {
+                "scene": "hospital_corridor",
+                "prompt": "cartoon boy tying bedsheet around waist rushing onto narrow rainy 4th floor balcony looking up toward roof tank ladder vs down rain drainpipe",
+                "vo": "शोर सुनकर भीड़ अब ऊपर की ओर दौड़ रही है। तुम चप्पल उतारकर पीछे की संकरी बालकनी में निकलते हो।",
+                "subtitle": "Chappal utaaro — aawaz mat karo!",
+                "tone": "whisper",
+                "camera": "pan_left",
+                "sfx": "heartbeat",
+                "hud": {},
+                "protagonist": {"pose": "walking", "expr": "nervous", "flashlight": True},
+                "threat": {"kind": "horde_door"},
+                "pause_after": 0.12,
+            },
+            {
+                "scene": "cliffhanger_end",
+                "prompt": "dramatic split 2d comic shot, boy gripping metal balcony rail peering down at heavy rusted metal gate lock on empty car alley vs rusted roof ladder above while wooden door crashes open behind",
+                "vo": "पीछे फ्लैट की अलमारी चरमराकर गिरती है — नीचे गली में एक खुली गाड़ी है या ऊपर छत पर ताला लगा है? किधर कूदोगे? पार्ट टू!",
+                "subtitle": "Neeche gaadi ya upar roof? -> PART 2!",
+                "tone": "shout",
+                "camera": "pulse",
+                "sfx": "sting",
+                "hud": {"clock": "02:13", "cliffhanger": "ALLEY OR ROOFTOP? -> PART 2"},
+                "protagonist": {"pose": "looking_back", "expr": "terrified"},
+                "threat": {"kind": "entity_close"},
+                "pause_after": 0.65,
+            },
+        ],
+    },
 ]
+
+_REALISTIC_SURVIVAL_TOPICS: list[dict[str, str]] = [
+    {"genre": "zombie_survival", "topic": "Day-1 City Outbreak Roof Rescue — Helicopter Weight Limit & Stairwell Lockdown"},
+    {"genre": "wilderness_survival", "topic": "Cyclone-Isolated Island Lighthouse — Jammed Beacon & Intruder From Locked Storm Cellar"},
+    {"genre": "night_commute_horror", "topic": "01:30 AM Highway Breakdown — Fake Unmarked Checkpost Barricade & Dashcam Clues"},
+    {"genre": "wilderness_survival", "topic": "Blizzard Forest Watchtower Night Shift — Fresh Snow Footprints Leading Under Floorboards"},
+    {"genre": "locked_building_entity", "topic": "Night-Shift Hydro Dam Turbine Tunnel — False Control Room Intercom & Floodgate Timer"},
+    {"genre": "zombie_survival", "topic": "Quarantined Underground Parking Garage — Last Generator Fuel Can & Motion Sensor Corridor"},
+    {"genre": "night_commute_horror", "topic": "Last Night Metro Maintenance Shutdown — Locked Compartment & Third-Rail Power Cut"},
+    {"genre": "rules_horror", "topic": "Automated Cold-Storage Warehouse Lock-In — Emergency Override Rules & Oxygen Countdown"},
+    {"genre": "wilderness_survival", "topic": "Drifting Fishing Boat 20 KM Offshore — Dead GPS & Signal Light Blinking From Inside Hold"},
+    {"genre": "locked_building_entity", "topic": "Monsoon Landslide Mountain Hostel — Cut Phone Lines & Missing Caretaker Keys"},
+]
+
+
+def _pick_daily_grounded_topic(genre: str | None = None) -> tuple[str, str]:
+    """Select a non-repeating real-life plausible survival/horror topic and persist topic history."""
+    cfg = load_config()
+    hist_path = ROOT_DIR / cfg["paths"]["analytics_dir"] / "published_horror_topics.json"
+    hist_path.parent.mkdir(parents=True, exist_ok=True)
+    recent: list[str] = []
+    if hist_path.exists():
+        try:
+            recent = list(json.loads(hist_path.read_text(encoding="utf-8")))
+        except Exception:
+            recent = []
+
+    pool = [item for item in _REALISTIC_SURVIVAL_TOPICS if (not genre or item["genre"] == genre)]
+    if not pool:
+        pool = list(_REALISTIC_SURVIVAL_TOPICS)
+    fresh = [item for item in pool if item["topic"] not in recent]
+    chosen = fresh[0] if fresh else pool[len(recent) % len(pool)]
+
+    recent.append(chosen["topic"])
+    hist_path.write_text(json.dumps(recent[-25:], indent=2, ensure_ascii=False), encoding="utf-8")
+    return chosen["genre"], chosen["topic"]
 
 
 def _series_state_path(series_id: str) -> Path:
@@ -1563,7 +1882,7 @@ def _gemini_story(
             )
         formulas_block = "\n".join(f"- {hf['name']}: {hf['shape']}" for hf in hook_formulas[:21])
 
-        beat_count = 22 if fmt == "short" else 32
+        beat_count = 12 if fmt == "short" else 28
         continuity_block = ""
         if part > 1 and series_state:
             continuity_block = (
@@ -1580,17 +1899,17 @@ Task: Create a 100% ORIGINAL {fmt.upper()} serialized thriller — PART {part} (
 Never copy Reference Reels or competitor scripts directly; invent a FRESH setting, original characters & new twist.{continuity_block}{channel_notes}
 
 LIVE VIRAL RESEARCH INTELLIGENCE (Inspire from why these win — NEVER copy):
-{chr(10).join(viral_notes) if viral_notes else '- Focus on Indian folklore loops, midnight landmark paradoxes, and psychological curiosity twists.'}
+{chr(10).join(viral_notes) if viral_notes else '- Focus on grounded real-life survival traps (outbreak lockdowns, storm-isolated lighthouses, midnight breakdowns, flooded stations) with tight physical logic.'}
 
 21 PROVEN YOUTUBE HOOK FORMULAS (Choose the 5 best distinct shapes below for `"hooks"`):
 {formulas_block}
 
-ANTI-REPETITION & VIRAL ORIGINALITY RULES:
-1. ROTATE FRESH ARCHETYPES — NEVER reuse overused cliches (NO security guard + zombie shutter, NO Metro skip, NO Rule #1/#2/#3 checklist format, NO phone-drop ringtone!). Draw structural inspiration from top Indian horror/mystery themes: Village/Highway Chakwa loops, Abandoned Indian Landmarks/Talkies, Non-Existent Building Floors, Mirror/Photo Anomalies, Night Railway Cabin Paradoxes, Calendar/Midnight Ritual Curses.
-2. ADVERTISER-FRIENDLY GREEN ($) SAFETY — NEVER use graphic violence, gore, blood/khoon, maut/death, corpse/lash, or morgue words in titles, thumbnails, hooks, or the first 30 seconds! Build terror via uncanny paradoxes, impossible timestamps, disappearing crowds, and chills.
-3. SMOOTH NATURAL HINDI CADENCE — Keep each beat to 1 natural flowing spoken Hindi sentence (8-16 words, ZERO jagged mid-sentence ellipses) matching fast 2.5-4s cuts. Include `"tone": "dread|whisper|normal|panic|shout"` on every beat and `"pause_after": 0.12` (use `0.25` only before a major reveal).
-4. VISUAL CLUES — Put subtle environmental anomalies inside `"prompt"` so viewers rewatch the frame! Never mix anime; describe `2d thick-ink cartoon` framing cleanly.
-5. CLIFFHANGER ARC — Never conclude fully in Part 1; end on `"cliffhanger_end"` teasing Part {part + 1}!
+REAL-WORLD CAUSE & EFFECT + ANTI-REPETITION RULES:
+1. LOGICAL REALISM FIRST — Every single clue, threat, and survival step MUST obey real-world physics and cause-and-effect so the audience thinks "could this actually happen?". NEVER write random nonsense magic (no disappearing limbs, no self-writing floating pens, no unexplained time portals). Anchor fear in concrete physical constraints (diesel hours left, 1.5L water, wet seawater footprints from a locked cellar, crowbar behind a neighbor's back, carbon monoxide / tide timer, broken radio).
+2. ROTATE REAL-LIFE SURVIVAL SETTINGS — Vary across Outbreak Quarantine Containment, Cyclone-Locked Lighthouses, Desolate Highway Checkposts, Blizzard Forest Watchtowers, Flooded Dam/Metro Tunnels, Cold Storage Lock-Ins, and Offshore Storm Boats.
+3. ADVERTISER-FRIENDLY GREEN ($) SAFETY — NEVER use graphic violence, gore, blood/khoon, maut/death, corpse/lash, or morgue words in titles, thumbnails, hooks, or the first 30 seconds! Build terror via real survival stakes, impossible-to-ignore physical evidence, and smart dilemmas.
+4. SMOOTH NATURAL HINDI CADENCE — Keep each beat to 1 natural flowing spoken Hindi sentence (8-14 words, ZERO jagged mid-sentence ellipses) keeping total Short duration <= 85s. Include `"tone": "dread|whisper|normal|panic|shout"` on every beat and `"pause_after": 0.12`.
+5. CLIFFHANGER / DILEMMA ENDING — End on `"cliffhanger_end"` forcing a sharp tactical survival choice (Option A vs Option B) teasing Part {part + 1}!
 
 Return ONLY valid JSON with keys:
 - "id": kebab-case slug (include "-part-{part}" when serialized)
@@ -1647,10 +1966,10 @@ def generate_story_package(
     eff_topic = topic
     if use_llm and not eff_topic and not series_id:
         examples = (intel.get("playbook") or {}).get("viral_examples_analyzed") or []
-        if wp.get("future_story_directive"):
-            eff_topic = wp["future_story_directive"]
-        elif examples:
-            eff_topic = examples[0].get("original_adaptation_angle")
+        picked_genre, picked_topic = _pick_daily_grounded_topic(genre=genre)
+        eff_genre = picked_genre
+        scout_angle = examples[0].get("original_adaptation_angle") if examples else ""
+        eff_topic = f"{picked_topic} (inspired by trend: {scout_angle})" if scout_angle else picked_topic
 
     story = None
     if use_llm and eff_topic:

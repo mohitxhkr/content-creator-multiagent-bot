@@ -219,7 +219,7 @@ class TestStudioTools(unittest.TestCase):
             self.assertEqual(audit["early_30s_ad_flags"], [])
             self.assertFalse(audit["synthetic_disclosure_required"])
 
-        legacy = generate_story_package(fmt="short", genre="zombie_survival", use_llm=False, seed=0)
+        legacy = generate_story_package(fmt="short", series_id="hospital-ward-minus-two", use_llm=False, seed=0)
         legacy_audit = audit_monetization_compliance(
             legacy,
             {"title": legacy["winning_package"]["title"], "description": legacy["winning_hook"]["hook"]},
@@ -454,6 +454,51 @@ class TestStudioTools(unittest.TestCase):
                 self.assertTrue(res_hd["uploaded"])
                 self.assertEqual(res_hd["transport"], "video_url")
                 self.assertEqual(url_post.call_args_list[0].kwargs["data"]["video_url"], "https://cdn.example.com/reels/test_reel.mp4")
+
+    def test_grounded_stories_and_ig_immediate_on_schedule(self):
+        from unittest.mock import patch
+        from src.yt_studio.story_engine import generate_story_package
+        from src.yt_studio.team_runner import _distribute_multi_platform
+        from src.yt_studio.config import load_config
+
+        lh = generate_story_package(fmt="short", series_id="haunted-lighthouse-cyclone-shift", use_llm=False)
+        zb = generate_story_package(fmt="short", series_id="apartment-quarantine-outbreak-day1", use_llm=False)
+        self.assertEqual(lh["genre"], "wilderness_survival")
+        self.assertEqual(zb["genre"], "zombie_survival")
+
+        cfg = load_config()
+        self.assertTrue(cfg["publishing"].get("instagram_immediate_on_schedule"))
+
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td)
+            dummy_vid = p / "dummy.mp4"
+            dummy_vid.write_bytes(b"MP4")
+            dummy_thumb = p / "thumb.png"
+            dummy_thumb.write_bytes(b"PNG")
+            with patch("src.yt_studio.team_runner.prepare_reel_mp4", side_effect=lambda s, o, **k: (Path(o).write_bytes(b"REEL"), {"reel_path": str(o), "duration_sec": 60.0})[1]), patch(
+                "src.yt_studio.team_runner.upload_video_package", return_value={"mode": "scheduled", "uploaded": False}
+            ) as yt_m, patch(
+                "src.yt_studio.team_runner.upload_instagram_reel", return_value={"mode": "public", "uploaded": True}
+            ) as ig_m, patch(
+                "src.yt_studio.team_runner.upload_facebook_reel", return_value={"mode": "scheduled", "uploaded": True}
+            ) as fb_m:
+                _distribute_multi_platform(
+                    work_dir=p,
+                    fmt="short",
+                    pkg=lh,
+                    seo={"title": lh["winning_package"]["title"], "description": lh["winning_hook"]["hook"], "tags": ["horror"]},
+                    primary_mp4=dummy_vid,
+                    thumb_path=dummy_thumb,
+                    repurposed_shorts=[],
+                    beats_timings=None,
+                    frame_paths=None,
+                    publish_mode="scheduled",
+                    platforms=["youtube", "instagram", "facebook"],
+                    cfg=cfg,
+                )
+            self.assertEqual(yt_m.call_args.kwargs["mode"], "scheduled")
+            self.assertEqual(fb_m.call_args.kwargs["mode"], "scheduled")
+            self.assertEqual(ig_m.call_args.kwargs["mode"], "public")
 
 
 if __name__ == "__main__":

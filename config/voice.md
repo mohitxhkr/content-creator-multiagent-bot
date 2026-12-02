@@ -10,6 +10,7 @@ Hindi/Hinglish-speaking late-night thrill-seekers (16-34) who scroll Shorts/YouT
 ## How I actually talk
 
 - **Second-person immersion ("tum")**: Pull the viewer straight into the scene. Use "tum", "tumhara", "tumhe", never distant third-person narration when first-frame tension is higher.
+- **Real-world cause-and-effect logic**: Every threat, clue, and survival decision MUST feel grounded, physically possible, and relatable (quarantine apartment lockdowns, stormy isolated lighthouses, broken-down highway nights, locked metro/cabins, flooded tunnels). No random nonsense magic or unexplained portals — show concrete physical constraints (`1.5L water`, `diesel 2 hours`, `14% phone battery`, wet footprints from a locked storm cellar) so viewers argue what *they* would actually do.
 - **Concrete micro-details**: Exact clock times (`04:07`, `10:40`), exact distances (`40 km petrol`, `90 km pump`), exact counts (`HEAD COUNT: 1 -> 2`), exact sensory cues (`saanson ka dhuan`, `tooti headlight`, `shutter ke neeche ek ungli jitni jagah`).
 - **Short, rhythmic Hindi/Hinglish sentences**: Mix natural Hindi prose with crisp everyday English nouns/UI terms (`shutter`, `headlight`, `red light`, `network`, `Rule number 1`, `Option A`, `Option B`, `clipboard`).
 - **Scene-first storytelling**: Every 3-6 seconds brings a new visual beat — a zoom, a POV phone screen, a flashlight reveal, a shadow behind a pillar, or a rule card.

@@ -42,25 +42,25 @@ def _extract_viral_breakdown(row: dict[str, Any]) -> dict[str, Any]:
         why_drivers.append("High-contrast mystery premise with clear visual threat in feed")
 
     if subgenre == "wilderness_survival":
-        thumb_blueprint = "Split foggy road anomaly vs close-up wide-eyed hero + bold <=3-word warning plaque"
-        structure = "0-5s Loop/Time Hook -> Repeating Milestone Climax -> Folklore Rule Card -> Shadow Twist"
-        adaptation_angle = "Midnight Indian bypass / misty ghat landmark repeating infinitely with a surreal memory twist"
+        thumb_blueprint = "Split foggy coastline/lighthouse storm light vs close-up wide-eyed caretaker + warning plaque"
+        structure = "0-5s Physical Constraint Hook -> Storm/Lockdown Isolation -> Unexplained Physical Clue -> Earned Escape Twist"
+        adaptation_angle = "Isolated stormy lighthouse or snowbound forest watchtower where physical evidence proves another person is inside"
     elif subgenre == "night_commute_horror":
-        thumb_blueprint = "Dark cabin interior window reflection vs startled passenger + crimson signal alert"
-        structure = "Late-Night Station Entry -> Missing Stop Escalation -> Empty Carriage Paradox -> Final Reveal"
-        adaptation_angle = "Last night train/bus route where timestamps run backwards and one seat refuses to stay empty"
+        thumb_blueprint = "Dark highway/cabin interior window reflection vs startled traveler + dashboard warning light"
+        structure = "Late-Night Breakdown -> Fuel/Signal Constraint -> Unmarked Checkpost/Passenger Clue -> Logical Escape Move"
+        adaptation_angle = "Desolate midnight highway breakdown or locked last-train car with realistic human betrayal stakes"
     elif subgenre == "rules_horror":
-        thumb_blueprint = "Glowing red instruction note/board on left vs trembling eyes on right + 'MAT KARNA'"
-        structure = "Cold Open Consequence -> 3 Visual Anomaly Moments -> Broken Intuition Trap -> Switcheroo Cliffhanger"
-        adaptation_angle = "Unwritten caretaker/projection booth rules where following Rule 1 protects you from the wrong trap"
+        thumb_blueprint = "Glowing station rule/safety board on left vs trembling eyes on right + 'MAT KHOLNA'"
+        structure = "Cold Open Emergency Rule -> Real Physical Reason Behind Rule #1 -> Forced Dilemma -> Smart Twist"
+        adaptation_angle = "Dam/substation or hostel night-duty protocol where each rule hides a practical survival hazard"
     elif subgenre == "locked_building_entity":
-        thumb_blueprint = "Red glowing corridor/lift button mismatch (Floor 14) + shadowy doorway silhouette"
-        structure = "Entry Timestamp Anomaly -> Locked Door/Elevator Trap -> Impossible Reflection -> Duplicate Confrontation"
-        adaptation_angle = "12-floor building/old talkies with an impossible extra floor or future-predicting CCTV feed"
+        thumb_blueprint = "Red emergency lock indicator on cold storage/basement door vs flashlight beam"
+        structure = "Shift Lock-In -> Oxygen/Temperature Countdown -> Footprints/Camera Clue -> Earned Survival Escape"
+        adaptation_angle = "Trapped overnight inside a locked warehouse, cellar, or multi-floor building during an emergency shutdown"
     else:
-        thumb_blueprint = "Looming silhouette behind unaware hero + stark cyan-vs-crimson split divider"
-        structure = "Rapid In-Media-Res Danger -> Radio/Phone Warning -> Tight Shelter Tension -> Betrayal Twist"
-        adaptation_angle = "Atmospheric lockdown quarantine mystery solved via acoustic clues without graphic violence"
+        thumb_blueprint = "Apartment peephole/barricaded door vs hallway silhouette + stark cyan-vs-crimson divider"
+        structure = "Rapid Outbreak Containment -> Resource Rationing (Water/Battery) -> Neighbor Peephole Deception -> Escalation Climax"
+        adaptation_angle = "Grounded Day-1 quarantine apartment or roof rescue survival where trust & acoustic discipline decide survival"
 
     return {
         "channel": row.get("channel", ""),
@@ -172,7 +172,7 @@ def infer_subgenre(title: str) -> str:
         return "zombie_survival"
     if any(k in t for k in ("bus", "train", "metro", "cab", "uber", "drive", "highway")):
         return "night_commute_horror"
-    if any(k in t for k in ("mountain", "forest", "snow", "bike", "fuel", "survival", "island", "chakwa", "bypass", "tapri", "dhaba", "folklore")):
+    if any(k in t for k in ("lighthouse", "cyclone", "storm", "mountain", "forest", "snow", "bike", "fuel", "survival", "island", "cabin", "chakwa", "bypass", "tapri", "dhaba", "folklore")):
         return "wilderness_survival"
     if any(k in t for k in ("rule", "rules", "niyam", "mat dekhna")):
         return "rules_horror"

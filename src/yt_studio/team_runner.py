@@ -217,11 +217,13 @@ def _distribute_multi_platform(
         )
 
     if "instagram" in enabled_platforms and reel_mp4 and reel_mp4.exists():
+        ig_immediate = bool(cfg.get("publishing", {}).get("instagram_immediate_on_schedule", True))
+        ig_mode = "public" if (publish_mode == "scheduled" and ig_immediate) else publish_mode
         manifests["instagram"] = upload_instagram_reel(
             video_path=reel_mp4,
             caption=social_packages["instagram"]["caption"],
             publish_at_utc=slots["instagram"]["publish_at_utc"],
-            mode=publish_mode,
+            mode=ig_mode,
             manifest_out=work_dir / "ig_publish_manifest.json",
             share_to_feed=bool(cfg.get("social", {}).get("instagram", {}).get("share_to_feed", True)),
         )
