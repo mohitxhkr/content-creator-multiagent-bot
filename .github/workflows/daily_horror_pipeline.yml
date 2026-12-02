@@ -35,7 +35,7 @@ jobs:
           cache-dependency-path: "requirements-cloud.txt"
 
       - name: Install lightweight cloud pipeline dependencies
-        run: pip install --no-cache-dir -r requirements-cloud.txt
+        run: pip install -r requirements-cloud.txt
 
       - name: Restore persistent topic rotation, series state & analytics
         uses: actions/cache@v4
@@ -74,6 +74,8 @@ jobs:
           META_FB_PAGE_ID: ${{ secrets.META_FB_PAGE_ID }}
           META_GRAPH_VERSION: ${{ secrets.META_GRAPH_VERSION || 'v22.0' }}
           CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
+          YOUTUBE_CLIENT_SECRETS: credentials/client_secret.json
+          YOUTUBE_TOKEN_FILE: credentials/youtube_token.json
         run: python -m src.yt_studio.channel_monitor --auto-reply
 
       - name: Scout viral trends, generate grounded Short & publish across YT/FB/IG
