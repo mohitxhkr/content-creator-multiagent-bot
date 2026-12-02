@@ -22,7 +22,9 @@ from .visual_generator import (
     _draw_animated_character,
     _draw_animated_threat,
     _load_font,
+    _try_cloudflare_flux_frame,
     _try_gemini_frame,
+    _try_pollinations_frame,
 )
 
 _REACTION_SCENES = {"face_closeup_fear", "cliffhanger_end", "phone_pov", "flashlight_beam"}
@@ -493,8 +495,16 @@ def generate_thumbnail(
             img.save(out_path)
             return out_path
 
-        # 3. Local SD fallback ONLY if the episode provided zero usable frames and zero video
+        # 3. Cloud AI (Cloudflare Flux / Pollinations) or Local SD fallback if zero split frames existed
         if use_ai:
+            if _try_cloudflare_flux_frame(base_prompt, out_path, w, h, seed=9104) or _try_pollinations_frame(
+                base_prompt, out_path, w, h, seed=9104
+            ):
+                with Image.open(out_path) as base:
+                    img = _enhance_horror_contrast(base.convert("RGB"))
+                    _stamp_thumb_text(img, words_3, episode_badge=episode_badge)
+                    img.save(out_path)
+                return out_path
             cfg = load_config().get("production", {})
             if cfg.get("visual_backend") == "local_sd":
                 local_pipe = _LocalComicPipeline(

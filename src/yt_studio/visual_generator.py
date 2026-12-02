@@ -1,17 +1,21 @@
-"""Multi-scene 24fps 2D horror/survival comic animation engine with local CUDA GPU SD + procedural fallback."""
+"""Multi-scene 24fps 2D horror/survival comic animation engine with cloud AI + local CUDA GPU SD + procedural fallback."""
+import base64
 from functools import lru_cache
 import gc
+import io
 import math
 import os
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 # pyrefly: ignore[missing-import]
 import cv2
 # pyrefly: ignore[missing-import]
 import numpy as np
 # pyrefly: ignore[missing-import]
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
+import requests
 
 from .config import ROOT_DIR, load_config
 
@@ -120,6 +124,7 @@ def _try_gemini_frame(
     except Exception as exc:
         if any(code in str(exc) for code in ("429", "RESOURCE_EXHAUSTED", "NOT_FOUND")):
             _try_gemini_frame._disabled = True
+            print(f"[visual_generator] Gemini image disabled for run: {str(exc)[:180]}")
         return False
     finally:
         for im in opened_refs:
@@ -127,6 +132,120 @@ def _try_gemini_frame(
                 im.close()
             except Exception:
                 pass
+    return False
+
+
+def _fit_image_to_canvas(raw_bytes: bytes, out_path: Path, width: int, height: int) -> None:
+    """Decode generated image bytes and cleanly center-fit to exact target canvas dimensions."""
+    with Image.open(io.BytesIO(raw_bytes)) as im:
+        fitted = ImageOps.fit(im.convert("RGB"), (width, height), method=Image.Resampling.LANCZOS, centering=(0.5, 0.45))
+        fitted.save(out_path)
+
+
+def _try_cloudflare_flux_frame(
+    prompt: str,
+    out_path: Path,
+    width: int,
+    height: int,
+    seed: int = 42,
+) -> bool:
+    """Generate a crisp 2D comic panel via Cloudflare Workers AI free tier (@cf/black-forest-labs/flux-1-schnell)."""
+    account_id = os.getenv("CLOUDFLARE_ACCOUNT_ID", "").strip()
+    api_token = os.getenv("CLOUDFLARE_API_TOKEN", "").strip()
+    if not account_id or not api_token or getattr(_try_cloudflare_flux_frame, "_disabled", False):
+        return False
+    framing = (
+        "vertical 9:16 portrait comic framing, keep character centered"
+        if height > width
+        else "wide 16:9 horizontal cinematic comic framing"
+    )
+    payload = {
+        "prompt": f"{prompt}, {framing}, dramatic high-contrast cartoon shadows, clean sharp ink art",
+        "steps": 6,
+    }
+    url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/@cf/black-forest-labs/flux-1-schnell"
+    try:
+        resp = requests.post(
+            url,
+            headers={"Authorization": f"Bearer {api_token}", "Content-Type": "application/json"},
+            json=payload,
+            timeout=90,
+        )
+        if resp.status_code in (401, 403):
+            _try_cloudflare_flux_frame._disabled = True
+            print(f"[visual_generator] Cloudflare AI auth failed ({resp.status_code}); disabling for run.")
+            return False
+        if resp.status_code == 429:
+            _try_cloudflare_flux_frame._disabled = True
+            print("[visual_generator] Cloudflare AI daily quota reached (429); disabling for run.")
+            return False
+        if resp.status_code != 200:
+            print(f"[visual_generator] Cloudflare AI returned HTTP {resp.status_code}: {resp.text[:160]}")
+            return False
+        data = resp.json()
+        b64_img = ((data.get("result") or {}).get("image") or "").strip()
+        if not b64_img:
+            return False
+        raw = base64.b64decode(b64_img)
+        _fit_image_to_canvas(raw, out_path, width, height)
+        return out_path.exists()
+    except Exception as exc:
+        print(f"[visual_generator] Cloudflare AI error: {exc}")
+        return False
+
+
+def _try_pollinations_frame(
+    prompt: str,
+    out_path: Path,
+    width: int,
+    height: int,
+    seed: int = 42,
+) -> bool:
+    """Generate a 2D comic panel via authenticated Pollinations API (gen.pollinations.ai)."""
+    api_key = os.getenv("POLLINATIONS_API_KEY", "").strip()
+    if not api_key or getattr(_try_pollinations_frame, "_disabled", False):
+        return False
+    gen_w, gen_h = (768, 1344) if height > width else (1344, 768)
+    url = (
+        f"https://gen.pollinations.ai/image/{quote(prompt, safe='')}"
+        f"?model=flux&width={gen_w}&height={gen_h}&nologo=true&seed={seed}"
+    )
+    try:
+        resp = requests.get(url, headers={"Authorization": f"Bearer {api_key}"}, timeout=90)
+        if resp.status_code in (401, 402, 403):
+            _try_pollinations_frame._disabled = True
+            print(f"[visual_generator] Pollinations auth/quota failed ({resp.status_code}); disabling for run.")
+            return False
+        if resp.status_code == 200 and len(resp.content) > 4096:
+            ctype = resp.headers.get("Content-Type", "image/jpeg").lower()
+            if "image" in ctype or resp.content[:4] in (b"\x89PNG", b"\xff\xd8\xff\xe0", b"\xff\xd8\xff\xe1", b"RIFF"):
+                _fit_image_to_canvas(resp.content, out_path, width, height)
+                return out_path.exists()
+        print(f"[visual_generator] Pollinations returned HTTP {resp.status_code}")
+        return False
+    except Exception as exc:
+        print(f"[visual_generator] Pollinations error: {exc}")
+        return False
+
+
+def _try_cloud_ai_frame(
+    prompt: str,
+    out_path: Path,
+    width: int,
+    height: int,
+    seed: int = 42,
+    ref_images: list[Path] | None = None,
+) -> bool:
+    """Try free/configured cloud AI image generators in priority order: Gemini -> Cloudflare Flux -> Pollinations."""
+    if os.getenv("GEMINI_API_KEY", "").strip():
+        if _try_gemini_frame(prompt, out_path, width, height, ref_images=ref_images):
+            return True
+    if os.getenv("CLOUDFLARE_ACCOUNT_ID", "").strip() and os.getenv("CLOUDFLARE_API_TOKEN", "").strip():
+        if _try_cloudflare_flux_frame(prompt, out_path, width, height, seed=seed):
+            return True
+    if os.getenv("POLLINATIONS_API_KEY", "").strip():
+        if _try_pollinations_frame(prompt, out_path, width, height, seed=seed):
+            return True
     return False
 
 
@@ -1132,8 +1251,8 @@ def generate_story_frames(
             ai_prompt = _build_scene_prompt(beat)
             used_ai = False
 
-            if visual_backend in ("twin_only", "hybrid", "gemini") and os.getenv("GEMINI_API_KEY", "").strip():
-                used_ai = _try_gemini_frame(ai_prompt, ai_path, width, height)
+            if visual_backend in ("twin_only", "hybrid", "gemini", "cloudflare"):
+                used_ai = _try_cloud_ai_frame(ai_prompt, ai_path, width, height, seed=4200 + idx * 17)
 
             if not used_ai and local_pipe is not None and visual_backend == "local_sd":
                 used_ai = local_pipe.generate(ai_prompt, ai_path, width, height, seed=4200 + idx * 17)
@@ -1141,6 +1260,11 @@ def generate_story_frames(
             if used_ai and ai_path.exists():
                 all_paths.append([ai_path])
             else:
+                if idx == 0:
+                    print(
+                        "[visual_generator] No cloud AI image key succeeded (Gemini/Cloudflare/Pollinations); "
+                        "falling back to procedural 2D renderer."
+                    )
                 p0 = frames_dir / f"beat_{idx:02d}_f0.png"
                 arr = renderer.render_frame(beat, t_norm=0.25, subtitle=None)
                 Image.fromarray(arr).save(p0)

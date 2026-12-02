@@ -508,6 +508,61 @@ class TestStudioTools(unittest.TestCase):
             self.assertEqual(fb_m.call_args.kwargs["mode"], "scheduled")
             self.assertEqual(ig_m.call_args.kwargs["mode"], "public")
 
+    def test_cloud_ai_frame_fallbacks(self):
+        import base64
+        import io
+        from unittest.mock import MagicMock, patch
+        from PIL import Image
+        from src.yt_studio.visual_generator import (
+            _try_cloudflare_flux_frame,
+            _try_pollinations_frame,
+            generate_story_frames,
+        )
+
+        # Build valid 1024x1024 sample image bytes matching Cloudflare flux-1-schnell output
+        buf = io.BytesIO()
+        Image.new("RGB", (1024, 1024), (24, 34, 48)).save(buf, format="PNG")
+        img_bytes = buf.getvalue()
+        b64_img = base64.b64encode(img_bytes).decode("ascii")
+
+        cf_resp = MagicMock(status_code=200)
+        cf_resp.json.return_value = {"success": True, "result": {"image": b64_img}}
+
+        beats = [{"scene": "hospital_corridor", "hud": {"battery": 45}, "protagonist": {"expr": "scared"}}]
+        with tempfile.TemporaryDirectory() as td, patch.dict(
+            os.environ,
+            {
+                "GEMINI_API_KEY": "",
+                "CLOUDFLARE_ACCOUNT_ID": "cf_acct_123",
+                "CLOUDFLARE_API_TOKEN": "cf_tok_456",
+                "POLLINATIONS_API_KEY": "",
+            },
+            clear=False,
+        ), patch("src.yt_studio.visual_generator.requests.post", return_value=cf_resp) as cf_post:
+            _try_cloudflare_flux_frame._disabled = False
+            frame_groups = generate_story_frames(beats, Path(td) / "frames", width=1080, height=1920)
+            self.assertEqual(len(frame_groups), 1)
+            out_file = frame_groups[0][0]
+            self.assertTrue(out_file.name.endswith("_ai.png"))
+            with Image.open(out_file) as im:
+                self.assertEqual(im.size, (1080, 1920))
+            self.assertIn("@cf/black-forest-labs/flux-1-schnell", cf_post.call_args.args[0])
+            self.assertNotIn("width", cf_post.call_args.kwargs["json"])
+
+        pol_resp = MagicMock(status_code=200, content=img_bytes + b"0" * 5000, headers={"Content-Type": "image/png"})
+        with tempfile.TemporaryDirectory() as td, patch.dict(
+            os.environ,
+            {"POLLINATIONS_API_KEY": "pk_test_123"},
+            clear=False,
+        ), patch("src.yt_studio.visual_generator.requests.get", return_value=pol_resp) as pol_get:
+            _try_pollinations_frame._disabled = False
+            pol_out = Path(td) / "pol.png"
+            ok = _try_pollinations_frame("dark lighthouse stairwell", pol_out, 1080, 1920, seed=99)
+            self.assertTrue(ok)
+            with Image.open(pol_out) as im:
+                self.assertEqual(im.size, (1080, 1920))
+            self.assertIn("gen.pollinations.ai/image/", pol_get.call_args.args[0])
+
 
 if __name__ == "__main__":
     unittest.main()
