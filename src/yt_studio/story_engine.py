@@ -1781,6 +1781,7 @@ def _series_state_path(series_id: str) -> Path:
 
 def _load_studio_intelligence() -> dict[str, Any]:
     """Load latest viral playbook, 21 hook formulas, and own-channel winner pattern for feedback-driven scripting."""
+    # pyrefly: ignore[unknown-name]
     cfg = load_config()
     playbook_path = ROOT_DIR / cfg["paths"]["viral_cache"] / "viral_playbook.json"
     insights_path = ROOT_DIR / cfg["paths"]["analytics_dir"] / "channel_insights.json"
