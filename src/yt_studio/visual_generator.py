@@ -1236,7 +1236,7 @@ def generate_story_frames(
             model_id=str(cfg.get("local_sd_model", "Lykon/dreamshaper-8")),
             lcm_lora_id=str(cfg.get("local_sd_lcm_lora", "latent-consistency/lcm-lora-sdv1-5")),
             steps=int(cfg.get("local_sd_steps", 8)),
-            ip_adapter_id=cfg.get("local_sd_ip_adapter"),
+            ip_adapter_id=cfg.get("local_sd_ip_adapter", "h94/IP-Adapter"),
             hero_ref_path=hero_path,
         )
 

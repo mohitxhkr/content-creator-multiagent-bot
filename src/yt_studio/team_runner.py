@@ -1,6 +1,7 @@
 """End-to-end Multi-Agent YouTube 2D Animation Pipeline Runner."""
 import argparse
 import json
+import os
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -307,12 +308,13 @@ def run_production_pipeline(
         if default_twin.exists():
             custom_frames_dir = default_twin
     w, h = prod["short_resolution"] if fmt == "short" else prod["long_resolution"]
+    eff_visual_backend = os.getenv("YT_VISUAL_BACKEND", "").strip() or prod.get("visual_backend", "hybrid")
     beat_frames = generate_story_frames(
         pkg["beats"],
         frames_dir=work_dir / "frames",
         width=w,
         height=h,
-        visual_backend="procedural" if custom_clips_dir else prod.get("visual_backend", "hybrid"),
+        visual_backend="procedural" if custom_clips_dir else eff_visual_backend,
         frames_per_beat=2,
         custom_frames_dir=custom_frames_dir,
     )
@@ -338,7 +340,7 @@ def run_production_pipeline(
         thumb_text=pkg["winning_package"]["thumb"] or "MAT KHOLNA",
         scene=pkg["beats"][0].get("scene", "hospital_corridor"),
         out_path=thumb_path,
-        use_ai=(prod.get("visual_backend", "twin_only") in ("twin_only", "hybrid", "gemini", "local_sd")),
+        use_ai=(eff_visual_backend in ("twin_only", "hybrid", "gemini", "local_sd", "cloudflare")),
         episode_badge=pkg.get("episode_badge"),
         thumb_prompt=pkg.get("thumb_prompt"),
         beats=pkg["beats"],

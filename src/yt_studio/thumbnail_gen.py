@@ -506,11 +506,14 @@ def generate_thumbnail(
                     img.save(out_path)
                 return out_path
             cfg = load_config().get("production", {})
-            if cfg.get("visual_backend") == "local_sd":
+            eff_vb = os.getenv("YT_VISUAL_BACKEND", "").strip() or cfg.get("visual_backend")
+            if eff_vb == "local_sd":
                 local_pipe = _LocalComicPipeline(
                     model_id=str(cfg.get("local_sd_model", "Lykon/dreamshaper-8")),
                     lcm_lora_id=str(cfg.get("local_sd_lcm_lora", "latent-consistency/lcm-lora-sdv1-5")),
                     steps=int(cfg.get("local_sd_steps", 8)),
+                    ip_adapter_id=cfg.get("local_sd_ip_adapter", "h94/IP-Adapter"),
+                    hero_ref_path=(ROOT_DIR / str(cfg.get("hero_ref_image"))) if cfg.get("hero_ref_image") else None,
                 )
                 try:
                     if local_pipe.generate(base_prompt, out_path, w, h, seed=9104):

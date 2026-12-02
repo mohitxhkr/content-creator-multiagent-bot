@@ -3,6 +3,9 @@ $ErrorActionPreference = "Continue"
 $Root = "D:\Project\Content-Creator-Agents"
 Set-Location $Root
 
+# Use local RTX 3050 CUDA + DreamShaper-8 + IP-Adapter (hero_ref.png) for 2D comic frames
+$env:YT_VISUAL_BACKEND = "local_sd"
+
 $Py = Join-Path $Root ".venv\Scripts\python.exe"
 $LogDir = Join-Path $Root "output\analytics"
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
