@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from .config import ROOT_DIR, load_voice_profile
+from .config import ROOT_DIR, load_config, load_voice_profile
 
 YT_TOOLS_DIR = ROOT_DIR / "src" / "yt_tools"
 if str(YT_TOOLS_DIR) not in sys.path:
@@ -1753,6 +1753,7 @@ _REALISTIC_SURVIVAL_TOPICS: list[dict[str, str]] = [
 
 def _pick_daily_grounded_topic(genre: str | None = None) -> tuple[str, str]:
     """Select a non-repeating real-life plausible survival/horror topic and persist topic history."""
+    # pyrefly: ignore[unknown-name]
     cfg = load_config()
     hist_path = ROOT_DIR / cfg["paths"]["analytics_dir"] / "published_horror_topics.json"
     hist_path.parent.mkdir(parents=True, exist_ok=True)

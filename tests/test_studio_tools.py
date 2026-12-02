@@ -466,6 +466,14 @@ class TestStudioTools(unittest.TestCase):
         self.assertEqual(lh["genre"], "wilderness_survival")
         self.assertEqual(zb["genre"], "zombie_survival")
 
+        # Exercise use_llm=True intelligence + grounded topic selection path cleanly in temp dir
+        with tempfile.TemporaryDirectory() as tmp_story, patch.dict(
+            os.environ, {"GEMINI_API_KEY": ""}, clear=False
+        ), patch("src.yt_studio.story_engine.ROOT_DIR", Path(tmp_story)):
+            auto_pkg = generate_story_package(fmt="short", use_llm=True)
+            self.assertIn("winning_hook", auto_pkg)
+            self.assertIn("winning_package", auto_pkg)
+
         cfg = load_config()
         self.assertTrue(cfg["publishing"].get("instagram_immediate_on_schedule"))
 
