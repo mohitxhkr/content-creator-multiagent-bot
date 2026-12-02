@@ -1,5 +1,7 @@
 """Official Meta Graph API integration for Instagram Reels & Facebook Page Reels publishing, queue scheduling, and comments."""
 from datetime import datetime, timezone
+import hashlib
+import hmac
 import json
 import os
 from pathlib import Path
@@ -7,6 +9,8 @@ import shutil
 import subprocess
 import time
 from typing import Any
+from urllib.parse import quote, urlparse
+import uuid
 
 # pyrefly: ignore[missing-import]
 import cv2
@@ -54,8 +58,178 @@ def _probe_duration_sec(video_path: Path) -> float:
     return 0.0
 
 
-def prepare_reel_mp4(src_mp4: Path, out_mp4: Path, max_duration_sec: float = 89.0) -> dict[str, Any]:
-    """Produce a clean, watermark-free H.264/AAC-LC 9:16 MP4 compliant with Instagram & Facebook Reels (<=89s)."""
+def has_ig_video_hosting() -> bool:
+    """Return True when a public HTTPS host (Cloudinary, Cloudflare R2/S3, or base URL) is configured for full 1080p video_url Reels."""
+    if os.getenv("IG_PUBLIC_VIDEO_BASE_URL", "").strip():
+        return True
+    if os.getenv("CLOUDINARY_URL", "").strip() or (
+        os.getenv("CLOUDINARY_CLOUD_NAME", "").strip() and os.getenv("CLOUDINARY_UPLOAD_PRESET", "").strip()
+    ):
+        return True
+    if all(
+        os.getenv(k, "").strip()
+        for k in ("R2_ENDPOINT_URL", "R2_BUCKET", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_PUBLIC_BASE_URL")
+    ):
+        return True
+    return False
+
+
+def _upload_cloudinary_video(video_path: Path) -> str:
+    """Upload full-HD MP4 to Cloudinary (unsigned preset or signed CLOUDINARY_URL) and return public HTTPS URL."""
+    c_url = os.getenv("CLOUDINARY_URL", "").strip()
+    cloud = os.getenv("CLOUDINARY_CLOUD_NAME", "").strip()
+    preset = os.getenv("CLOUDINARY_UPLOAD_PRESET", "").strip()
+    api_key = os.getenv("CLOUDINARY_API_KEY", "").strip()
+    api_secret = os.getenv("CLOUDINARY_API_SECRET", "").strip()
+
+    if c_url:
+        parsed = urlparse(c_url)
+        cloud = parsed.hostname or cloud
+        api_key = parsed.username or api_key
+        api_secret = parsed.password or api_secret
+
+    if not cloud:
+        raise RuntimeError("Missing Cloudinary cloud name in CLOUDINARY_URL or CLOUDINARY_CLOUD_NAME.")
+
+    endpoint = f"https://api.cloudinary.com/v1_1/{cloud}/video/upload"
+    public_id = f"reels/{Path(video_path).stem}_{int(time.time())}"
+    file_size = Path(video_path).stat().st_size
+    chunk_size = 5 * 1024 * 1024
+    upload_id = str(uuid.uuid4())
+
+    def _signed_fields() -> dict[str, Any]:
+        fields: dict[str, Any] = {"public_id": public_id}
+        if preset and not (api_key and api_secret):
+            fields["upload_preset"] = preset
+        elif api_key and api_secret:
+            ts = int(time.time())
+            to_sign = "&".join(f"{k}={fields[k]}" for k in sorted(fields)) + f"&timestamp={ts}" + api_secret
+            fields["timestamp"] = str(ts)
+            fields["api_key"] = api_key
+            fields["signature"] = hashlib.sha1(to_sign.encode("utf-8")).hexdigest()
+        else:
+            raise RuntimeError("Set CLOUDINARY_URL (signed) or CLOUDINARY_CLOUD_NAME + CLOUDINARY_UPLOAD_PRESET.")
+        return fields
+
+    if file_size <= chunk_size:
+        with open(video_path, "rb") as fh:
+            resp = requests.post(endpoint, data=_signed_fields(), files={"file": (Path(video_path).name, fh, "video/mp4")}, timeout=180)
+        resp.raise_for_status()
+        sec_url = resp.json().get("secure_url")
+    else:
+        sec_url = None
+        with open(video_path, "rb") as fh:
+            while True:
+                start_byte = fh.tell()
+                chunk = fh.read(chunk_size)
+                if not chunk:
+                    break
+                end_byte = start_byte + len(chunk) - 1
+                resp = requests.post(
+                    endpoint,
+                    headers={
+                        "X-Unique-Upload-Id": upload_id,
+                        "Content-Range": f"bytes {start_byte}-{end_byte}/{file_size}",
+                    },
+                    data=_signed_fields(),
+                    files={"file": (Path(video_path).name, chunk, "application/octet-stream")},
+                    timeout=180,
+                )
+                resp.raise_for_status()
+                payload = resp.json()
+                if payload.get("secure_url"):
+                    sec_url = payload.get("secure_url")
+    if not sec_url:
+        raise RuntimeError("Cloudinary upload completed without returning secure_url.")
+    return str(sec_url)
+
+
+def _upload_r2_video(video_path: Path) -> str:
+    """Upload full-HD MP4 directly to Cloudflare R2 / S3-compatible bucket via AWS SigV4 PUT (zero extra deps)."""
+    endpoint = os.getenv("R2_ENDPOINT_URL", "").strip().rstrip("/")
+    bucket = os.getenv("R2_BUCKET", "").strip()
+    access_key = os.getenv("R2_ACCESS_KEY_ID", "").strip()
+    secret_key = os.getenv("R2_SECRET_ACCESS_KEY", "").strip()
+    public_base = os.getenv("R2_PUBLIC_BASE_URL", "").strip().rstrip("/")
+    region = os.getenv("R2_REGION", "auto").strip() or "auto"
+
+    obj_key = f"reels/{int(time.time())}_{Path(video_path).name}"
+    raw = Path(video_path).read_bytes()
+    payload_hash = hashlib.sha256(raw).hexdigest()
+
+    now = datetime.now(timezone.utc)
+    amz_date = now.strftime("%Y%m%dT%H%M%SZ")
+    date_stamp = now.strftime("%Y%m%d")
+    parsed_ep = urlparse(endpoint)
+    host = parsed_ep.netloc
+    base_prefix = parsed_ep.path.rstrip("/")
+    canonical_uri = quote(f"{base_prefix}/{bucket}/{obj_key}", safe="/-_.~")
+    canonical_headers = f"host:{host}\nx-amz-content-sha256:{payload_hash}\nx-amz-date:{amz_date}\n"
+    signed_headers = "host;x-amz-content-sha256;x-amz-date"
+    canonical_req = f"PUT\n{canonical_uri}\n\n{canonical_headers}\n{signed_headers}\n{payload_hash}"
+
+    scope = f"{date_stamp}/{region}/s3/aws4_request"
+    str_to_sign = f"AWS4-HMAC-SHA256\n{amz_date}\n{scope}\n{hashlib.sha256(canonical_req.encode()).hexdigest()}"
+
+    def _hmac(key: bytes, msg: str) -> bytes:
+        return hmac.new(key, msg.encode("utf-8"), hashlib.sha256).digest()
+
+    k_signing = _hmac(_hmac(_hmac(_hmac(f"AWS4{secret_key}".encode("utf-8"), date_stamp), region), "s3"), "aws4_request")
+    sig = hmac.new(k_signing, str_to_sign.encode("utf-8"), hashlib.sha256).hexdigest()
+    auth = f"AWS4-HMAC-SHA256 Credential={access_key}/{scope}, SignedHeaders={signed_headers}, Signature={sig}"
+
+    put_url = f"{endpoint}/{bucket}/{quote(obj_key, safe='/')}"
+    resp = requests.put(
+        put_url,
+        data=raw,
+        headers={
+            "Authorization": auth,
+            "Content-Type": "video/mp4",
+            "x-amz-content-sha256": payload_hash,
+            "x-amz-date": amz_date,
+        },
+        timeout=300,
+    )
+    resp.raise_for_status()
+    return f"{public_base}/{quote(obj_key, safe='/')}"
+
+
+def _resolve_instagram_video_url(video_path: Path, explicit_video_url: str | None = None) -> str | None:
+    """Resolve a public HTTPS video_url for Meta's async full-1080p container pull, or None for rupload fallback."""
+    if explicit_video_url and explicit_video_url.strip().startswith(("http://", "https://")):
+        return explicit_video_url.strip()
+
+    base_url = os.getenv("IG_PUBLIC_VIDEO_BASE_URL", "").strip().rstrip("/")
+    if base_url:
+        root = Path(os.getenv("IG_PUBLIC_VIDEO_ROOT", str(ROOT_DIR / "output"))).resolve()
+        resolved = Path(video_path).resolve()
+        try:
+            rel = resolved.relative_to(root).as_posix()
+        except ValueError:
+            rel = resolved.name
+        return f"{base_url}/{quote(rel, safe='/')}"
+
+    if os.getenv("CLOUDINARY_URL", "").strip() or (
+        os.getenv("CLOUDINARY_CLOUD_NAME", "").strip() and os.getenv("CLOUDINARY_UPLOAD_PRESET", "").strip()
+    ):
+        return _upload_cloudinary_video(Path(video_path))
+
+    if all(
+        os.getenv(k, "").strip()
+        for k in ("R2_ENDPOINT_URL", "R2_BUCKET", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_PUBLIC_BASE_URL")
+    ):
+        return _upload_r2_video(Path(video_path))
+
+    return None
+
+
+def prepare_reel_mp4(
+    src_mp4: Path,
+    out_mp4: Path,
+    max_duration_sec: float = 89.0,
+    full_hd: bool = False,
+) -> dict[str, Any]:
+    """Produce a clean watermark-free H.264/AAC MP4 (full 1080x1920 when video_url host is set, or compact for rupload)."""
     src_mp4 = Path(src_mp4)
     out_mp4 = Path(out_mp4)
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
@@ -63,10 +237,26 @@ def prepare_reel_mp4(src_mp4: Path, out_mp4: Path, max_duration_sec: float = 89.
     dur = _probe_duration_sec(src_mp4)
     ffmpeg = get_ffmpeg_exe()
 
-    # Preserve complete narrative inside <=89s AND encode crisp 720x1280 Meta-compliant stream (<~6MB so rupload never hits 35s timeout)
     factor = min(1.38, max(1.02, round(dur / max(15.0, max_duration_sec - 1.5), 3))) if dur > max_duration_sec else 1.0
+    if full_hd:
+        target_res = "scale=1080:1920:flags=lanczos"
+        target_fps = "fps=24"
+        crf = "22"
+        maxrate = "1200k"
+        bufsize = "2400k"
+        audio_br = "96k"
+        gop = "48"
+    else:
+        compact_for_duration = (dur / factor) > 55.0
+        target_res = "scale=540:960:flags=lanczos" if compact_for_duration else "scale=720:1280:flags=lanczos"
+        target_fps = "fps=20" if compact_for_duration else "fps=24"
+        crf = "29" if compact_for_duration else "28"
+        maxrate = "90k" if compact_for_duration else "200k"
+        bufsize = "180k" if compact_for_duration else "400k"
+        audio_br = "48k" if compact_for_duration else "64k"
+        gop = "40" if compact_for_duration else "48"
     vf_parts = [f"setpts=PTS/{factor:.4f}"] if factor > 1.0 else []
-    vf_parts.extend(["fps=30", "scale=720:1280:flags=lanczos"])
+    vf_parts.extend([target_fps, target_res])
     cmd = [
         ffmpeg,
         "-y",
@@ -87,23 +277,24 @@ def prepare_reel_mp4(src_mp4: Path, out_mp4: Path, max_duration_sec: float = 89.
         "-preset",
         "medium",
         "-crf",
-        "25",
+        crf,
         "-maxrate",
-        "550k",
+        maxrate,
         "-bufsize",
-        "1100k",
+        bufsize,
         "-g",
-        "60",
+        gop,
         "-pix_fmt",
         "yuv420p",
         "-c:a",
         "aac",
         "-b:a",
-        "96k",
+        audio_br,
         "-ar",
         "48000",
         "-ac",
         "2",
+        "-shortest",
         "-movflags",
         "+faststart",
         str(out_mp4),
@@ -200,44 +391,69 @@ def upload_facebook_reel(
     return manifest
 
 
-def _instagram_publish_now(video_path: Path, caption: str, share_to_feed: bool = True) -> str:
-    """Execute 3-step resumable Instagram Graph API Reels container upload + media_publish."""
+def _instagram_publish_now(
+    video_path: Path,
+    caption: str,
+    share_to_feed: bool = True,
+    video_url: str | None = None,
+) -> tuple[str, str]:
+    """Execute 3-step Instagram Reels publish (prefer async full-1080p video_url pull when hosted, else rupload)."""
     c = _meta_creds()
     base = f"https://graph.facebook.com/{c['graph_version']}/{c['ig_user_id']}"
-    init_resp = requests.post(
-        f"{base}/media",
-        data={
-            "media_type": "REELS",
-            "upload_type": "resumable",
-            "caption": caption,
-            "share_to_feed": "true" if share_to_feed else "false",
-            "access_token": c["access_token"],
-        },
-        timeout=30,
-    )
-    init_resp.raise_for_status()
-    init_data = init_resp.json()
-    container_id = init_data["id"]
-    upload_uri = init_data.get("uri") or f"https://rupload.facebook.com/ig-api-upload/{c['graph_version']}/{container_id}"
+    resolved_url = _resolve_instagram_video_url(Path(video_path), explicit_video_url=video_url)
 
-    file_size = Path(video_path).stat().st_size
-    raw_bytes = Path(video_path).read_bytes()
-    up_resp = requests.post(
-        upload_uri,
-        headers={
-            "Authorization": f"OAuth {c['access_token']}",
-            "offset": "0",
-            "file_size": str(file_size),
-            "Content-Type": "application/octet-stream",
-        },
-        data=raw_bytes,
-        timeout=180,
-    )
-    if not up_resp.ok:
-        raise RuntimeError(f"Instagram rupload HTTP {up_resp.status_code}: {up_resp.text}")
+    if resolved_url:
+        init_resp = requests.post(
+            f"{base}/media",
+            data={
+                "media_type": "REELS",
+                "video_url": resolved_url,
+                "caption": caption,
+                "share_to_feed": "true" if share_to_feed else "false",
+                "access_token": c["access_token"],
+            },
+            timeout=30,
+        )
+        init_resp.raise_for_status()
+        container_id = init_resp.json()["id"]
+        transport = "video_url"
+    else:
+        init_resp = requests.post(
+            f"{base}/media",
+            data={
+                "media_type": "REELS",
+                "upload_type": "resumable",
+                "caption": caption,
+                "share_to_feed": "true" if share_to_feed else "false",
+                "access_token": c["access_token"],
+            },
+            timeout=30,
+        )
+        init_resp.raise_for_status()
+        init_data = init_resp.json()
+        container_id = init_data["id"]
+        upload_uri = init_data.get("uri") or f"https://rupload.facebook.com/ig-api-upload/{c['graph_version']}/{container_id}"
+
+        file_size = Path(video_path).stat().st_size
+        raw_bytes = Path(video_path).read_bytes()
+        up_resp = requests.post(
+            upload_uri,
+            headers={
+                "Authorization": f"OAuth {c['access_token']}",
+                "offset": "0",
+                "file_size": str(file_size),
+                "Content-Type": "application/octet-stream",
+            },
+            data=raw_bytes,
+            timeout=180,
+        )
+        if not up_resp.ok:
+            raise RuntimeError(f"Instagram rupload HTTP {up_resp.status_code}: {up_resp.text}")
+        transport = "resumable"
 
     status_url = f"https://graph.facebook.com/{c['graph_version']}/{container_id}"
-    for _ in range(18):
+    polls = 40 if resolved_url else 18
+    for _ in range(polls):
         st = requests.get(
             status_url,
             params={"fields": "status_code", "access_token": c["access_token"]},
@@ -257,7 +473,7 @@ def _instagram_publish_now(video_path: Path, caption: str, share_to_feed: bool =
         timeout=30,
     )
     pub_resp.raise_for_status()
-    return str(pub_resp.json()["id"])
+    return str(pub_resp.json()["id"]), transport
 
 
 def upload_instagram_reel(
@@ -268,6 +484,7 @@ def upload_instagram_reel(
     manifest_out: Path | None = None,
     queue_dir: Path | None = None,
     share_to_feed: bool = True,
+    video_url: str | None = None,
 ) -> dict[str, Any]:
     """Queue for peak-time Instagram Reel publishing (scheduled) or publish live now (public)."""
     ok_creds, missing = has_meta_credentials("instagram")
@@ -277,6 +494,7 @@ def upload_instagram_reel(
         "platform": "instagram",
         "mode": mode,
         "video_path": str(video_path),
+        "video_url": video_url,
         "caption": caption,
         "publish_at_utc": publish_at_utc,
         "uploaded": False,
@@ -301,6 +519,7 @@ def upload_instagram_reel(
         q_payload = {
             "platform": "instagram",
             "video_path": str(video_path),
+            "video_url": video_url,
             "caption": caption,
             "publish_at_utc": publish_at_utc,
             "share_to_feed": share_to_feed,
@@ -317,8 +536,14 @@ def upload_instagram_reel(
             manifest_out.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
         return manifest
 
-    ig_media_id = _instagram_publish_now(video_path=video_path, caption=caption, share_to_feed=share_to_feed)
+    ig_media_id, transport = _instagram_publish_now(
+        video_path=video_path,
+        caption=caption,
+        share_to_feed=share_to_feed,
+        video_url=video_url,
+    )
     manifest["uploaded"] = True
+    manifest["transport"] = transport
     manifest["instagram_media_id"] = ig_media_id
     manifest["instagram_url"] = f"https://www.instagram.com/reel/{ig_media_id}/"
     # Mark any matching scheduled queue job as published so background cron never double-posts it
@@ -363,10 +588,11 @@ def flush_instagram_queue(now_utc: datetime | None = None, queue_dir: Path | Non
             continue
         if now >= target_dt and ok_creds:
             try:
-                mid = _instagram_publish_now(
+                mid, _ = _instagram_publish_now(
                     Path(job["video_path"]),
                     job["caption"],
                     share_to_feed=bool(job.get("share_to_feed", True)),
+                    video_url=job.get("video_url"),
                 )
                 job["status"] = "published"
                 job["instagram_media_id"] = mid

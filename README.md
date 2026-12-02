@@ -319,7 +319,7 @@ python src/yt_tools/swipe.py output/viral_research/collected_raw.json --min 1.5
 
 ## Verification & Tests
 
-Run the full automated unit test suite to verify hook scoring, title linting, Hindi TTS normalization, Sarvam Bulbul payload generation, High-CTR per-video thumbnail splitting, YPP monetization audits, and weekly calendar generation:
+Run the full automated unit test suite to verify the studio pipeline:
 
 ```bash
 python -m unittest discover -s tests -v

@@ -9,7 +9,7 @@ from typing import Any
 from .audio_engine import synthesize_beats_audio
 from .best_time import evaluate_viral_momentum, next_best_publish_at, next_best_social_slots
 from .config import ROOT_DIR, ensure_dirs, load_config
-from .meta_api import prepare_reel_mp4, upload_facebook_reel, upload_instagram_reel
+from .meta_api import has_ig_video_hosting, prepare_reel_mp4, upload_facebook_reel, upload_instagram_reel
 from .monetization_guard import audit_cross_platform_monetization, audit_monetization_compliance
 from .story_engine import generate_story_package
 from .thumbnail_gen import generate_thumbnail
@@ -139,7 +139,7 @@ def _build_social_packages(pkg: dict[str, Any], seo: dict[str, Any], cfg: dict[s
     base_story_body = (
         f"{hook}\n\n"
         f"{next_tease}\n"
-        "Aap kya karte? Comment mein likho aur Part 2 ke liye Follow karo!\n\n"
+        f"Aap kya karte? Comment mein likho aur Part {int(pkg.get('part', 1)) + 1} ke liye Follow karo!\n\n"
         "[Original 2D Animated Mystery Fiction]"
     )
     return {
@@ -186,7 +186,7 @@ def _distribute_multi_platform(
     if need_meta and reel_src and reel_src.exists():
         max_sec = float(cfg.get("social", {}).get("instagram", {}).get("max_duration_sec", 89))
         reel_mp4 = work_dir / f"{pkg['id']}_reel_clean.mp4"
-        reel_info = prepare_reel_mp4(reel_src, reel_mp4, max_duration_sec=max_sec)
+        reel_info = prepare_reel_mp4(reel_src, reel_mp4, max_duration_sec=max_sec, full_hd=has_ig_video_hosting())
 
     monetization_audit = audit_cross_platform_monetization(
         pkg=pkg,

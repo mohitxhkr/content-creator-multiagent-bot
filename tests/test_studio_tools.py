@@ -1,5 +1,6 @@
 """Unit & integration tests for YouTube Studio tools, scheduler, triage, and story engine."""
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -374,7 +375,16 @@ class TestStudioTools(unittest.TestCase):
         # Test Meta Graph API Facebook native schedule & Instagram queue -> flush publish with mocked HTTP
         with tempfile.TemporaryDirectory() as td, patch.dict(
             "os.environ",
-            {"META_ACCESS_TOKEN": "meta_tok", "META_FB_PAGE_ID": "111", "META_IG_USER_ID": "222"},
+            {
+                "META_ACCESS_TOKEN": "meta_tok",
+                "META_FB_PAGE_ID": "111",
+                "META_IG_USER_ID": "222",
+                "CLOUDINARY_URL": "",
+                "CLOUDINARY_CLOUD_NAME": "",
+                "CLOUDINARY_UPLOAD_PRESET": "",
+                "R2_ENDPOINT_URL": "",
+                "IG_PUBLIC_VIDEO_BASE_URL": "",
+            },
         ):
             mp4 = Path(td) / "test_reel.mp4"
             mp4.write_bytes(b"FAKE_MP4_BYTES")
@@ -420,6 +430,30 @@ class TestStudioTools(unittest.TestCase):
                 flushed = meta_api.flush_instagram_queue(now_utc=now, queue_dir=q_dir)
                 self.assertEqual(len(flushed["published"]), 1)
                 self.assertEqual(flushed["published"][0]["instagram_media_id"], "ig_med_99")
+
+            # Verify full-1080p video_url async pull mode skips rupload when hosting URL is configured
+            with patch.dict(
+                os.environ,
+                {
+                    "META_ACCESS_TOKEN": "tok",
+                    "META_IG_USER_ID": "ig_1",
+                    "IG_PUBLIC_VIDEO_BASE_URL": "https://cdn.example.com/reels",
+                    "IG_PUBLIC_VIDEO_ROOT": str(Path(td)),
+                },
+                clear=False,
+            ):
+                self.assertTrue(meta_api.has_ig_video_hosting())
+                url_init = MagicMock(status_code=200)
+                url_init.json.return_value = {"id": "cont_url_1"}
+                url_pub = MagicMock(status_code=200)
+                url_pub.json.return_value = {"id": "ig_url_77"}
+                with patch("src.yt_studio.meta_api.requests.post", side_effect=[url_init, url_pub]) as url_post, patch(
+                    "src.yt_studio.meta_api.requests.get", return_value=ig_stat
+                ):
+                    res_hd = meta_api.upload_instagram_reel(mp4, "Full HD Reel", mode="public", queue_dir=q_dir)
+                self.assertTrue(res_hd["uploaded"])
+                self.assertEqual(res_hd["transport"], "video_url")
+                self.assertEqual(url_post.call_args_list[0].kwargs["data"]["video_url"], "https://cdn.example.com/reels/test_reel.mp4")
 
 
 if __name__ == "__main__":
