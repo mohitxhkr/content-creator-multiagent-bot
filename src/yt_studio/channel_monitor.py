@@ -236,17 +236,31 @@ def run_channel_monitor(
 
     replied_log_path.write_text(json.dumps(sorted(replied_ids), indent=2), encoding="utf-8")
 
+    meta_summary = None
+    try:
+        from .meta_api import monitor_meta_social
+        meta_summary = monitor_meta_social(auto_reply=auto_reply, max_replies=max_replies)
+    except Exception as exc:
+        meta_summary = {"status": "error", "error": str(exc)}
+
     top_questions = [q.get("text", "") for q in triaged["piles"]["questions"][:5]]
+    for iq in (meta_summary or {}).get("top_ig_questions", []) or []:
+        if iq and iq not in top_questions:
+            top_questions.append(iq)
+    top_ig_reels = (meta_summary or {}).get("top_ig_reels") or []
+
     insights = {
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "channel_video_count": winner_report["total_videos"],
         "best_video": winner_report.get("best_video"),
         "top_videos": winner_report.get("top_videos", []),
+        "best_ig_reel": top_ig_reels[0] if top_ig_reels else None,
+        "top_ig_reels": top_ig_reels,
         "momentum": winner_report.get("momentum"),
         "winning_pattern": winner_report.get("winning_pattern"),
         "comment_counts": triaged["counts"],
         "pin_candidate": triaged.get("pin_candidate"),
-        "top_viewer_questions": top_questions,
+        "top_viewer_questions": top_questions[:8],
         "drafted_or_posted_replies": drafted_actions,
         "posted_count": len(posted_replies),
     }
@@ -259,13 +273,6 @@ def run_channel_monitor(
             calendar_summary = build_weekly_calendar()
         except Exception:
             calendar_summary = None
-
-    meta_summary = None
-    try:
-        from .meta_api import monitor_meta_social
-        meta_summary = monitor_meta_social(auto_reply=auto_reply, max_replies=max_replies)
-    except Exception as exc:
-        meta_summary = {"status": "error", "error": str(exc)}
 
     return {
         "status": "ok",

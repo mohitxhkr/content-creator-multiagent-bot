@@ -2,6 +2,7 @@
 import json
 import os
 import random
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -1748,6 +1749,12 @@ _REALISTIC_SURVIVAL_TOPICS: list[dict[str, str]] = [
     {"genre": "rules_horror", "topic": "Automated Cold-Storage Warehouse Lock-In — Emergency Override Rules & Oxygen Countdown"},
     {"genre": "wilderness_survival", "topic": "Drifting Fishing Boat 20 KM Offshore — Dead GPS & Signal Light Blinking From Inside Hold"},
     {"genre": "locked_building_entity", "topic": "Monsoon Landslide Mountain Hostel — Cut Phone Lines & Missing Caretaker Keys"},
+    {"genre": "night_commute_horror", "topic": "02:40 AM Empty 3AC Sleeper Coach — Emergency Chain Pulled & Vestibule Door Latching From Outside"},
+    {"genre": "locked_building_entity", "topic": "Solo 24-Hour ATM Booth Night Duty — Rolling Shutter Jammed Halfway & Mirror Reflection Delay"},
+    {"genre": "wilderness_survival", "topic": "Abandoned Monsoon Highway Toll Plaza — 2 Hot Tea Cups Inside Unstaffed Cabin"},
+    {"genre": "rules_horror", "topic": "High-Rise Apartment Service Lift — Stuck Between Closed Floors 11 & 13 During Blackout"},
+    {"genre": "zombie_survival", "topic": "24-Hour Pharmacy Night Shift Outbreak — Glass Door Holding Back Infected Crowd & Emergency Roof Ladder"},
+    {"genre": "night_commute_horror", "topic": "Late-Night Highway Ambulance False Call — Foggy Forest Bypass & Flashing Dashcam Timestamp"},
 ]
 
 
@@ -1768,11 +1775,103 @@ def _pick_daily_grounded_topic(genre: str | None = None) -> tuple[str, str]:
     if not pool:
         pool = list(_REALISTIC_SURVIVAL_TOPICS)
     fresh = [item for item in pool if item["topic"] not in recent]
+    if not fresh:
+        fresh = [item for item in _REALISTIC_SURVIVAL_TOPICS if item["topic"] not in recent]
     chosen = fresh[0] if fresh else pool[len(recent) % len(pool)]
 
     recent.append(chosen["topic"])
     hist_path.write_text(json.dumps(recent[-25:], indent=2, ensure_ascii=False), encoding="utf-8")
     return chosen["genre"], chosen["topic"]
+
+
+def _title_tokens(text: str) -> set[str]:
+    return {t for t in re.findall(r"[a-z0-9]{3,}", text.lower()) if t not in {"part", "the", "and", "mein", "aur", "kyun", "kya", "hindi", "story"}}
+
+
+def select_next_story_plan(
+    fmt: str = "short",
+    genre: str | None = None,
+) -> dict[str, Any]:
+    """Auto-learn from YT/IG winners & trending outliers: advance viral stories to Part 2/3 or pick top trend topic."""
+    intel = _load_studio_intelligence()
+    insights = intel.get("insights") or {}
+    playbook = intel.get("playbook") or {}
+    momentum = insights.get("momentum") or {}
+    winning = insights.get("winning_pattern") or {}
+
+    best_yt = insights.get("best_video") or {}
+    best_ig = insights.get("best_ig_reel") or {}
+    top_vids = list(insights.get("top_videos") or [])
+    viral_hits = list(momentum.get("viral_hits") or [])
+    questions_text = " ".join(insights.get("top_viewer_questions") or []).lower()
+    wants_sequel = any(k in questions_text for k in ("part 2", "part 3", "next", "aage"))
+
+    median_views = max(1, int(momentum.get("channel_median") or (top_vids[len(top_vids) // 2].get("views", 50) if top_vids else 50)))
+    strong_titles: list[tuple[int, str]] = []
+    for v in top_vids:
+        vw = int(v.get("views", 0))
+        if vw >= max(250, int(median_views * 1.5)) or any(h.get("video_id") == v.get("id") for h in viral_hits):
+            strong_titles.append((vw, str(v.get("title", ""))))
+    if best_yt.get("title") and all(str(best_yt.get("title")) != t for _, t in strong_titles):
+        if int(best_yt.get("views", 0)) >= 250 or momentum.get("trigger_followup"):
+            strong_titles.append((int(best_yt.get("views", 0)), str(best_yt.get("title", ""))))
+    if best_ig and (int(best_ig.get("plays", 0)) >= 300 or int(best_ig.get("likes", 0)) >= 20):
+        strong_titles.append((max(int(best_ig.get("plays", 0)), int(best_ig.get("likes", 0)) * 20), str(best_ig.get("caption", ""))))
+
+    # 1. Check active series (Part 1 or Part 2 -> advance to Part 2 or Part 3 cleanly when backed by viral reach or sequel demand)
+    series_root = ROOT_DIR / "output" / "series"
+    sequel_match: tuple[int, str, dict[str, Any]] | None = None
+    if series_root.exists():
+        for sp in sorted(series_root.glob("*/series_state.json")):
+            sid = sp.parent.name
+            if sid == "standalone":
+                continue
+            try:
+                st = json.loads(sp.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            latest_part = int(st.get("latest_part", 1))
+            if latest_part >= 3 or not st.get("last_cliffhanger"):
+                continue
+            eps = st.get("episodes") or []
+            ep_tokens = _title_tokens(sid + " " + " ".join(str(e.get("title", "")) for e in eps))
+            best_score = 0
+            for score_vw, title_txt in strong_titles:
+                overlap = len(ep_tokens & _title_tokens(title_txt))
+                if overlap >= 2 or (overlap >= 1 and wants_sequel):
+                    best_score = max(best_score, score_vw + overlap * 100)
+            if best_score > 0 and (sequel_match is None or best_score > sequel_match[0]):
+                sequel_match = (best_score, sid, st)
+
+    if sequel_match is not None:
+        _, sid, st = sequel_match
+        next_part = int(st.get("latest_part", 1)) + 1
+        ep_title = (st.get("episodes") or [{}])[-1].get("title", sid)
+        return {
+            "mode": "auto_sequel",
+            "reason": f"Matched top performer '{ep_title}' — continuing {sid} Part {next_part}",
+            "series_id": sid,
+            "part": next_part,
+            "genre": genre or st.get("genre") or winning.get("winning_subgenre") or "wilderness_survival",
+            "topic": f"{ep_title} — Part {next_part} Direct Cliffhanger Continuation",
+        }
+
+    # 2. Fresh high-reach topic mined from YouTube viral trends + own channel winning pattern
+    hot_sg = ((playbook.get("hot_subgenres") or [[winning.get("winning_subgenre") or "wilderness_survival"]])[0][0])
+    chosen_genre = genre or winning.get("winning_subgenre") or hot_sg
+    top_ex = (playbook.get("viral_examples_analyzed") or [None])[0]
+    picked_genre, picked_topic = _pick_daily_grounded_topic(genre=chosen_genre)
+    trend_note = ""
+    if top_ex and top_ex.get("title"):
+        trend_note = f" (inspired by viral YT outlier '{top_ex['title'][:60]}' + channel winner '{best_yt.get('title', '')[:45]}')"
+    return {
+        "mode": "trend_grounded_new",
+        "reason": f"Picked fresh real-life incident aligned with channel winner '{winning.get('winning_subgenre', picked_genre)}' & live YT trends",
+        "series_id": None,
+        "part": 1,
+        "genre": picked_genre,
+        "topic": f"{picked_topic}{trend_note}",
+    }
 
 
 def _series_state_path(series_id: str) -> Path:
@@ -1893,29 +1992,34 @@ def _gemini_story(
                 f"- Open mysteries to escalate (do NOT solve all of them yet): {series_state.get('open_mysteries')}\n"
                 f"- Beat 0 MUST be a razor-sharp 3-second In Media Res recap of Part {part - 1}'s final shock, continuing immediately!"
             )
-        prompt = f"""You are a viral Hindi/Hinglish 2D animated mystery & survival-thriller YouTube showrunner writing binge-worthy, 100% Advertiser-Friendly (Green $) animated reels.
+        prompt = f"""You are a viral Hindi/Hinglish 2D animated mystery & survival-thriller YouTube showrunner writing high-retention, 100% Advertiser-Friendly (Green $) real-life-incident horror reels.
 Follow this exact channel voice profile:
 {voice_md[:2400]}
 
-Task: Create a 100% ORIGINAL {fmt.upper()} serialized thriller — PART {part} (series: {series_id or 'standalone'}, genre: {genre}, topic/angle: {topic}).
-Never copy Reference Reels or competitor scripts directly; invent a FRESH setting, original characters & new twist.{continuity_block}{channel_notes}
+Task: Create a 100% ORIGINAL {fmt.upper()} serialized real-life-incident thriller — PART {part} (series: {series_id or 'auto'}, genre: {genre}, topic/angle: {topic}).
+Never copy Reference Reels or competitor scripts directly; invent a grounded, ultra-relatable everyday incident & fresh twist.{continuity_block}{channel_notes}
 
-LIVE VIRAL RESEARCH INTELLIGENCE (Inspire from why these win — NEVER copy):
-{chr(10).join(viral_notes) if viral_notes else '- Focus on grounded real-life survival traps (outbreak lockdowns, storm-isolated lighthouses, midnight breakdowns, flooded stations) with tight physical logic.'}
+LIVE VIRAL RESEARCH INTELLIGENCE (Learn what gets maximum reach on YT & IG — NEVER copy):
+{chr(10).join(viral_notes) if viral_notes else '- Anchor in gripping real-life Indian night-shift, highway, train, ATM, or quarantine incidents that viewers feel could genuinely happen to them tonight.'}
 
 21 PROVEN YOUTUBE HOOK FORMULAS (Choose the 5 best distinct shapes below for `"hooks"`):
 {formulas_block}
 
-REAL-WORLD CAUSE & EFFECT + ANTI-REPETITION RULES:
-1. LOGICAL REALISM FIRST — Every single clue, threat, and survival step MUST obey real-world physics and cause-and-effect so the audience thinks "could this actually happen?". NEVER write random nonsense magic (no disappearing limbs, no self-writing floating pens, no unexplained time portals). Anchor fear in concrete physical constraints (diesel hours left, 1.5L water, wet seawater footprints from a locked cellar, crowbar behind a neighbor's back, carbon monoxide / tide timer, broken radio).
-2. ROTATE REAL-LIFE SURVIVAL SETTINGS — Vary across Outbreak Quarantine Containment, Cyclone-Locked Lighthouses, Desolate Highway Checkposts, Blizzard Forest Watchtowers, Flooded Dam/Metro Tunnels, Cold Storage Lock-Ins, and Offshore Storm Boats.
-3. ADVERTISER-FRIENDLY GREEN ($) SAFETY — NEVER use graphic violence, gore, blood/khoon, maut/death, corpse/lash, or morgue words in titles, thumbnails, hooks, or the first 30 seconds! Build terror via real survival stakes, impossible-to-ignore physical evidence, and smart dilemmas.
-4. SMOOTH NATURAL HINDI CADENCE — Keep each beat to 1 natural flowing spoken Hindi sentence (8-14 words, ZERO jagged mid-sentence ellipses) keeping total Short duration <= 85s. Include `"tone": "dread|whisper|normal|panic|shout"` on every beat and `"pause_after": 0.12`.
-5. CLIFFHANGER / DILEMMA ENDING — End on `"cliffhanger_end"` forcing a sharp tactical survival choice (Option A vs Option B) teasing Part {part + 1}!
+STRICT RETENTION, JUMPSCARE, CLIMAX & PRONUNCIATION RULES:
+1. REAL-LIFE PLAUSIBILITY — Every clue, danger, and twist MUST obey real-world physics and feel like a true survival incident that happened to someone tonight (jammed deadbolt, 14-sec CCTV delay, lukewarm tea in an empty room, wet boot prints inside a locked dam, unmarked checkpost). ZERO absurd fantasy or floating ghosts.
+2. ZERO MIDDLE DROP-OFF + MANDATORY JUMPSCARE + PAYOFF CLIMAX — Pace beats dynamically (~95-130 total spoken words, 45-62s total runtime):
+   - Beats 0-1 (0-7s): Instant alarming real contradiction right in the moment (`pause_after: 0.04`).
+   - Beats 2-4 (8-21s): Tight survival stakes + physical proof someone else is nearby.
+   - Beat 5 (22-26s): Eerie calm `whisper` tension build (`"tone": "whisper"`, `"pause_after": 0.28` — near-silence pause right before shock!).
+   - Beat 6 (27-32s): SUDDEN JUMPSCARE BEAT (`"jumpscare": true`, `"tone": "shout"`, `"sfx": "sting"` or `"slam"`, `"camera": "shake"`, `"threat": {{"kind": "entity_close"}}`) right in the middle so viewers never skip!
+   - Beats 7-10 (33-50s): Fast survival scramble + SMART CLIMAX REVEAL connecting back to Beat 0-2.
+   - Beat 11 (51-60s): `"scene": "cliffhanger_end"` intense Option A vs Option B comment trap teasing Part {part + 1} (or chilling resolution twist if Part 3).
+3. 100% PURE DEVANAGARI `"vo"` FOR CRISP TTS PRONUNCIATION — Write ALL spoken narration `"vo"` strictly in natural Devanagari Hindi (देवनागरी लिपि ONLY)! Even English loanwords MUST be written phonetically in Devanagari (e.g., इंटरकॉम, जनरेटर, क्लिपबोर्ड, फ़्लैशलाइट, पीपहोल, ओवरराइड, डैशकैम, हाइड्रो डैम, जूते, अकेले — NEVER write Roman Hinglish words inside `"vo"`, NEVER write digits like `2` or `%`, write `दो`, `बीस परसेंट`).
+4. ADVERTISER-FRIENDLY GREEN ($) SAFETY — Zero gore, blood/khoon, maut/death, corpse/lash, or morgue words in titles, thumbnails, hooks, or first 30s!
 
 Return ONLY valid JSON with keys:
-- "id": kebab-case slug (include "-part-{part}" when serialized)
-- "series_id": "{series_id or 'standalone'}"
+- "id": clean kebab-case slug derived from the story (include "-part-{part}" when serialized)
+- "series_id": "{series_id or 'auto-from-id'}"
 - "part": {part}
 - "episode_badge": "S1 • PART {part}"
 - "genre": "{genre}"
@@ -1923,21 +2027,23 @@ Return ONLY valid JSON with keys:
 - "topic": string
 - "open_mysteries": array of 2-3 unanswered mysteries carried into Part {part + 1}
 - "next_part_hook": 1 intense Hinglish sentence teasing Part {part + 1}
-- "thumb_prompt": concise <=45-word rule-of-thirds horror comic prompt (terrified boy left in blue flashlight, scary threat/silhouette right in crimson glow, empty dark bottom center, bold ink outlines, no text)
+- "thumb_prompt": concise <=45-word rule-of-thirds horror comic prompt (terrified 2d cartoon boy orange knit beanie olive hoodie left in cyan flashlight, scary threat/silhouette right in crimson glow, empty dark bottom corner, thick black ink outlines, no text)
 - "hooks": array of 5 distinct Hindi/Hinglish opening hook sentences (9-24 words each, concrete numbers/stakes/you-address)
 - "titles": array of 5 [title, thumb_text] pairs (title <= 52 chars with Part {part} or S1E{part}, thumb_text <= 3 ALL-CAPS words with ZERO shared words from the title)
 - "chapters": array of {{"title": string, "beat_start": int}} (at least 3 if format=="long", starting at beat_start 0)
 - "beats": array of {beat_count} rapid objects. Final beat uses `"scene": "cliffhanger_end"`:
   - "scene": one of ["wide_exterior_crowd","aisle_shelves","pillar_ambush","shutter_peek_low","shutter_breach_hand","whisper_two_shot","face_closeup_fear","phone_drop_impact","elevator_doors","hospital_corridor","metro_train","mountain_road","bunker_room","lighthouse_tower","apartment_peephole","forest_watchtower","hydro_dam_tunnel","cold_storage_lock","offshore_boat","parking_garage","phone_pov","clipboard_note","cliffhanger_end"]
-  - "prompt": REQUIRED 18-30 word vivid 2D thick-ink horror comic storyboard description matching THAT exact beat's location, weather, lighting, physical clue, and hero appearance ("2d thick-ink cartoon boy with round pale face, orange knit beanie, olive hoodie" whenever the protagonist is visible)
-  - "vo": Short punchy spoken narration in Devanagari Hindi mixed with crisp English nouns! Write numbers in Hindi words, never raw digits.
+  - "prompt": REQUIRED 18-30 word vivid 2D thick-ink horror comic storyboard description matching THAT exact beat's location, weather, lighting, physical clue, and hero appearance ("2d thick-ink cartoon boy with round pale face, orange knit beanie, olive hoodie" whenever protagonist is visible)
+  - "vo": Natural punchy spoken Hindi STRICTLY in pure Devanagari script (8-12 words per beat, zero Roman letters, numbers in Hindi words)!
   - "subtitle": tight Hinglish caption (<= 7 words)
+  - "tone": one of ["dread","whisper","normal","panic","shout"]
+  - "jumpscare": optional boolean (true on beat 6 sudden shock beat)
   - "camera": one of ["zoom_in","zoom_out","pan_left","pan_right","shake","pulse"]
   - "sfx": one of ["tick","slam","buzz","heartbeat","riser","sting","breath", null]
   - "hud": dict (only add "clock", "rule", "cliffhanger", "phone_from", "phone_msgs", "note_title", "note_lines" when strictly needed on that beat)
   - "protagonist": {{"pose": "standing|walking|crouch|hiding|looking_back|phone", "expr": "calm|nervous|shocked|terrified|sweat", "flashlight": bool}}
   - "threat": null or {{"kind": "shadow_far|entity_near|entity_close|horde_door|torch_far"}}
-  - "pause_after": 0.06
+  - "pause_after": float (0.04 on fast beats, 0.28 on whisper beat right before jumpscare, 0.14 after jumpscare)
 """
         resp = client.models.generate_content(model="gemini-2.5-flash", contents=prompt)
         raw = resp.text.strip()
@@ -2021,7 +2127,10 @@ def generate_story_package(
 
     word_count = sum(len(b["vo"].split()) for b in story["beats"])
     est_runtime_sec = round(word_count / 2.3, 1)
-    eff_series = series_id or story.get("series_id")
+    raw_series = series_id or story.get("series_id")
+    if not raw_series or raw_series in ("standalone", "auto-from-id"):
+        raw_series = re.sub(r"-part-\d+$", "", str(story["id"])).strip("-") or str(story["id"])
+    eff_series = raw_series
     eff_part = int(story.get("part", part))
 
     pkg = {

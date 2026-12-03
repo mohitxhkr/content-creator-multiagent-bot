@@ -12,7 +12,7 @@ from .best_time import evaluate_viral_momentum, next_best_publish_at, next_best_
 from .config import ROOT_DIR, ensure_dirs, load_config
 from .meta_api import has_ig_video_hosting, prepare_reel_mp4, upload_facebook_reel, upload_instagram_reel
 from .monetization_guard import audit_cross_platform_monetization, audit_monetization_compliance
-from .story_engine import generate_story_package
+from .story_engine import generate_story_package, select_next_story_plan
 from .thumbnail_gen import generate_thumbnail
 from .video_composer import compose_video, extract_short_from_long
 from .viral_scout import scan_viral_niches
@@ -268,12 +268,24 @@ def run_production_pipeline(
     dirs = ensure_dirs(cfg)
     prod = cfg.get("production", {})
 
-    # 1. Viral Niche Scout
+    # 1. Viral Niche Scout + Own-Channel Feedback Sequel Planner
     viral_report = None
     if run_scout:
         viral_report = scan_viral_niches(out_dir=dirs["viral_cache"])
-        if not genre:
-            genre = viral_report.get("recommended_subgenre")
+
+    if use_llm and series_id is None and topic is None and part == 1:
+        plan = select_next_story_plan(
+            fmt=fmt,
+            genre=genre or (viral_report.get("recommended_subgenre") if viral_report else None),
+        )
+        genre = plan.get("genre") or genre
+        topic = plan.get("topic") or topic
+        if plan.get("series_id"):
+            series_id = str(plan["series_id"])
+            part = int(plan.get("part", 1))
+        print(f"[team_runner] Auto-story plan ({plan.get('mode')}): {plan.get('reason')}")
+    elif run_scout and not genre and viral_report:
+        genre = viral_report.get("recommended_subgenre")
 
     # 2. Story & Hook Scoring (/yt-script + /yt-package)
     pkg = generate_story_package(

@@ -650,6 +650,67 @@ class TestStudioTools(unittest.TestCase):
                 with self.assertRaises(RuntimeError):
                     generate_story_frames(beats, Path(td) / "strictcheck", width=1080, height=1920)
 
+    def test_auto_sequel_pronunciation_and_momentum(self):
+        from unittest.mock import patch
+        from src.yt_studio.audio_engine import _normalize_vo_for_hindi_tts
+        from src.yt_studio.story_engine import select_next_story_plan
+
+        # 1. Momentum triggers cleanly even on a 3-video channel with one viral hit
+        vids_3 = [
+            {"id": "v1", "title": "Monsoon Hostel Lockdown", "views": 4},
+            {"id": "v2", "title": "Gate 1984 Mystery", "views": 107},
+            {"id": "v3", "title": "1:18 AM Chakwa Bypass: Ek Hi Tapri 3 Baar Kyun Aayi?", "views": 1237},
+        ]
+        mom_3 = evaluate_viral_momentum(vids_3, min_multiple=2.0)
+        self.assertTrue(mom_3["trigger_followup"])
+        self.assertEqual(mom_3["viral_hits"][0]["video_id"], "v3")
+
+        # 2. Expanded Hindi/Hinglish pronunciation normalization + typo cleanup
+        spoken = _normalize_vo_for_hindi_tts("Hydro dam ke turbine intercom par 20% battery aur judeote dekh kar akkele bhaago")
+        for expected in ("हाइड्रो", "डैम", "टर्बाइन", "इंटरकॉम", "20 परसेंट", "बैटरी", "जूते", "अकेले"):
+            self.assertIn(expected, spoken)
+
+        # 3. Auto-sequel advances viral Part 1/Part 2 up to Part 3, then picks fresh trend topics
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "output" / "analytics").mkdir(parents=True)
+            (root / "output" / "viral_research").mkdir(parents=True)
+            (root / "output" / "series" / "midnight-chakwa-bypass").mkdir(parents=True)
+            (root / "output" / "series" / "midnight-chakwa-bypass" / "series_state.json").write_text(
+                json.dumps({
+                    "series_id": "midnight-chakwa-bypass",
+                    "genre": "wilderness_survival",
+                    "latest_part": 2,
+                    "last_cliffhanger": "Maa ka message — bike par kaun gaya? Part 3!",
+                    "episodes": [{"part": 1, "title": "1:18 AM Chakwa Bypass: Ek Hi Tapri 3 Baar Kyun Aayi?"}],
+                }),
+                encoding="utf-8",
+            )
+            (root / "output" / "analytics" / "channel_insights.json").write_text(
+                json.dumps({
+                    "best_video": {"id": "v3", "title": "1:18 AM Chakwa Bypass: Ek Hi Tapri 3 Baar Kyun Aayi?", "views": 1237},
+                    "top_videos": [{"id": "v3", "title": "1:18 AM Chakwa Bypass: Ek Hi Tapri 3 Baar Kyun Aayi?", "views": 1237}],
+                    "momentum": mom_3,
+                    "winning_pattern": {"winning_subgenre": "wilderness_survival"},
+                }),
+                encoding="utf-8",
+            )
+            with patch("src.yt_studio.story_engine.ROOT_DIR", root):
+                plan = select_next_story_plan(fmt="short")
+                self.assertEqual(plan["mode"], "auto_sequel")
+                self.assertEqual(plan["series_id"], "midnight-chakwa-bypass")
+                self.assertEqual(plan["part"], 3)
+
+                # Once Part 3 is done, switch automatically to fresh trend-grounded topic
+                (root / "output" / "series" / "midnight-chakwa-bypass" / "series_state.json").write_text(
+                    json.dumps({"series_id": "midnight-chakwa-bypass", "latest_part": 3, "last_cliffhanger": "End", "episodes": []}),
+                    encoding="utf-8",
+                )
+                plan_new = select_next_story_plan(fmt="short")
+                self.assertEqual(plan_new["mode"], "trend_grounded_new")
+                self.assertIsNone(plan_new["series_id"])
+                self.assertEqual(plan_new["part"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -73,15 +73,120 @@ _HINGLISH_TO_DEVANAGARI: list[tuple[str, str]] = [
     (r"\bone\b", "वन"),
     (r"\boption\s*a\b", "ऑप्शन ए"),
     (r"\boption\s*b\b", "ऑप्शन बी"),
+    (r"\bcoast\s*guard\b", "कोस्ट गार्ड"),
+    (r"\bturbine\b", "टर्बाइन"),
+    (r"\bhydro\b", "हाइड्रो"),
+    (r"\bdam\b", "डैम"),
+    (r"\bgenerator\b", "जनरेटर"),
+    (r"\bclipboard\b", "क्लिपबोर्ड"),
+    (r"\bsupervisor\b", "सुपरवाइज़र"),
+    (r"\bintercom\b", "इंटरकॉम"),
+    (r"\boverride\b", "ओवरराइड"),
+    (r"\butility\b", "यूटिलिटी"),
+    (r"\bshaft\b", "शाफ़्ट"),
+    (r"\bhandle\b", "हैंडल"),
+    (r"\bheavy\b", "हैवी"),
+    (r"\bsteel\b", "स्टील"),
+    (r"\btimer\b", "टाइमर"),
+    (r"\bsharp\b", "शार्प"),
+    (r"\bbeeps?\b", "बीप"),
+    (r"\bwet\b", "वेट"),
+    (r"\brubber\b", "रबर"),
+    (r"\bboots?\b", "बूट्स"),
+    (r"\bjudeote\b", "जूते"),
+    (r"\bjooto[n]?\b", "जूतों"),
+    (r"\bakkele\b", "अकेले"),
+    (r"\blighthouse\b", "लाइटहाउस"),
+    (r"\bcyclone\b", "साइक्लोन"),
+    (r"\bflares?\b", "फ़्लेयर"),
+    (r"\bpeephole\b", "पीपहोल"),
+    (r"\bcrowbar\b", "क्रोबार"),
+    (r"\bbalcony\b", "बालकनी"),
+    (r"\bcorridor\b", "कॉरिडोर"),
+    (r"\bwatchtower\b", "वॉचटावर"),
+    (r"\bbasement\b", "बेसमेंट"),
+    (r"\bstairwell\b", "स्टेयरवेल"),
+    (r"\boutbreak\b", "आउटब्रेक"),
+    (r"\bhelicopter\b", "हेलीकॉप्टर"),
+    (r"\bsecurity\b", "सिक्योरिटी"),
+    (r"\bcctv\b", "सीसीटीवी"),
+    (r"\bgps\b", "जीपीएस"),
+    (r"\bvhf\b", "वीएचएफ"),
+    (r"\bhostel\b", "हॉस्टल"),
+    (r"\bdashcam\b", "डैशकैम"),
+    (r"\bbattery\b", "बैटरी"),
+    (r"\bsignals?\b", "सिग्नल"),
+    (r"\bpercent\b", "परसेंट"),
+    (r"\bnumbers?\b", "नंबर"),
+    (r"\boxygen\b", "ऑक्सीजन"),
+    (r"\bgarage\b", "गैराज"),
+    (r"\bhighway\b", "हाईवे"),
+    (r"\bgates?\b", "गेट"),
+    (r"\bdoors?\b", "डोर"),
+    (r"\bwindows?\b", "विंडो"),
+    (r"\bwarning\b", "वॉर्निंग"),
+    (r"\balerts?\b", "अलर्ट"),
+    (r"\bminutes?\b", "मिनट"),
+    (r"\bhours?\b", "घंटे"),
+    (r"\bflashlight\b", "फ़्लैशलाइट"),
+    (r"\bcellar\b", "सेलर"),
+    (r"\bfloodgates?\b", "फ़्लडगेट"),
+    (r"\bflood\b", "फ़्लड"),
+    (r"\bspillway\b", "स्पिलवे"),
+    (r"\btunnel\b", "टनल"),
+    (r"\bunderground\b", "अंडरग्राउंड"),
+    (r"\bdiesel\b", "डीज़ल"),
+    (r"\bcabin\b", "केबिन"),
+    (r"\bladder\b", "लैडर"),
+    (r"\bcheckpost\b", "चेकपोस्ट"),
+    (r"\bmetro\b", "मेट्रो"),
+    (r"\bcompartment\b", "कंपार्टमेंट"),
+    (r"\blockdown\b", "लॉकडाउन"),
+    (r"\brooftop\b", "रूफ़टॉप"),
+    (r"\broof\b", "रूफ़"),
+    (r"\bsensors?\b", "सेंसर"),
+    (r"\bengine\b", "इंजन"),
+    (r"\bmonitor\b", "मॉनिटर"),
+    (r"\bwarehouse\b", "वेयरहाउस"),
+    (r"\bfuel\b", "फ़्यूल"),
+    (r"\btank\b", "टैंक"),
+    (r"\bexit\b", "एग्ज़िट"),
+    (r"\bmanual\b", "मैनुअल"),
+    (r"\bdeadbolt\b", "डेडबोल्ट"),
+    (r"\bplatform\b", "प्लेटफ़ॉर्म"),
+    (r"\brailway\b", "रेलवे"),
+    (r"\belevator\b", "एलिवेटर"),
+    (r"\bcaretaker\b", "केयरटेकर"),
+    (r"\bwatchman\b", "वॉचमैन"),
+    (r"\bswitch\b", "स्विच"),
+    (r"\bbreaker\b", "ब्रेकर"),
+    (r"\batm\b", "एटीएम"),
+    (r"\bclock\b", "क्लॉक"),
+    (r"\bbike\b", "बाइक"),
+    (r"\bhelmet\b", "हेलमेट"),
+    (r"\bmirror\b", "मिरर"),
+    (r"\bpower\b", "पावर"),
+    (r"\brescue\b", "रेस्क्यू"),
+    (r"\bsubscribe\b", "सब्सक्राइब"),
+    (r"\bfollow\b", "फ़ॉलो"),
+    (r"\bvideo\b", "वीडियो"),
+    (r"\bkilometres?\b|\bkilometers?\b|\bkm\b", "किलोमीटर"),
+    (r"\bmeters?\b", "मीटर"),
+    (r"\bam\b", "ए एम"),
+    (r"\bpm\b", "पी एम"),
+    (r"\boption\b", "ऑप्शन"),
 ]
 
 
 def _normalize_vo_for_hindi_tts(text: str) -> str:
-    """Convert Latin Hinglish nouns to Devanagari phonetics so multilingual TTS preserves pure Hindi cadence."""
+    """Convert Latin Hinglish nouns, typos, numbers & punctuation to natural Devanagari for crisp Hindi TTS."""
     out = text.strip()
+    out = re.sub(r"(\d+)\s*%", r"\1 परसेंट", out)
+    out = re.sub(r"\s*&\s*", " और ", out)
+    out = re.sub(r"\.\.\.+", ", ", out)
     for pat, repl in _HINGLISH_TO_DEVANAGARI:
         out = re.sub(pat, repl, out, flags=re.IGNORECASE)
-    return out
+    return re.sub(r"\s{2,}", " ", out).strip()
 
 
 def _beat_voice_profile(beat: dict[str, Any], base_rate: str, base_pitch: str) -> dict[str, Any]:
@@ -522,6 +627,9 @@ def synthesize_beats_audio(
     input_idx = 2
     for b in beat_timings:
         sk = b.get("sfx")
+        tone_b = (b.get("tone") or "").lower().strip()
+        is_jump = (sk in ("slam", "sting")) and (tone_b in ("panic", "shout") or bool(b.get("jumpscare")))
+        eff_sfx_vol = float(sfx_vol) + (3.0 if is_jump else 0.0)
         if sk and sk in sfx_pack:
             cmd.extend(["-i", str(sfx_pack[sk])])
             delay_ms = int(b["start"] * 1000)
@@ -529,11 +637,11 @@ def synthesize_beats_audio(
             if sk in ("slam", "sting", "riser"):
                 filter_parts.append(
                     f"[{input_idx}:a]aformat=channel_layouts=stereo,aecho=0.8:0.85:28|54:0.22|0.10,"
-                    f"adelay={delay_ms}|{delay_ms + 8},volume={sfx_vol}dB[{lbl}]"
+                    f"adelay={delay_ms}|{delay_ms + 8},volume={eff_sfx_vol:.1f}dB[{lbl}]"
                 )
             else:
                 filter_parts.append(
-                    f"[{input_idx}:a]aformat=channel_layouts=stereo,adelay={delay_ms}|{delay_ms + 6},volume={sfx_vol}dB[{lbl}]"
+                    f"[{input_idx}:a]aformat=channel_layouts=stereo,adelay={delay_ms}|{delay_ms + 6},volume={eff_sfx_vol:.1f}dB[{lbl}]"
                 )
             mix_labels.append(f"[{lbl}]")
             input_idx += 1

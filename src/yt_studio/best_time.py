@@ -78,8 +78,8 @@ def next_best_social_slots(
 
 def evaluate_viral_momentum(channel_videos: list[dict[str, Any]], min_multiple: float = 2.0) -> dict[str, Any]:
     """Detect if any recent channel upload has crossed >=2.0x channel median and trigger follow-up Shorts/Part-2."""
-    if len(channel_videos) < 4:
-        return {"viral_hits": [], "trigger_followup": False, "reason": "Fewer than 4 channel videos available"}
+    if len(channel_videos) < 2:
+        return {"viral_hits": [], "trigger_followup": False, "reason": "Fewer than 2 channel videos available"}
     views_sorted = sorted(int(v.get("views", 0)) for v in channel_videos)
     mid = len(views_sorted) // 2
     median_views = views_sorted[mid] if len(views_sorted) % 2 else (views_sorted[mid - 1] + views_sorted[mid]) / 2.0

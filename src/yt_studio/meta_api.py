@@ -653,16 +653,39 @@ def monitor_meta_social(auto_reply: bool = True, max_replies: int = 5) -> dict[s
         }
 
     collected_comments: list[dict[str, str]] = []
-    # 1. Fetch Instagram Reels comments
+    ig_reels: list[dict[str, Any]] = []
+    # 1. Fetch Instagram Reels metrics + comments
     if c["ig_user_id"]:
         try:
             mr = requests.get(
                 f"https://graph.facebook.com/{c['graph_version']}/{c['ig_user_id']}/media",
-                params={"fields": "id,caption,media_type", "limit": 6, "access_token": c["access_token"]},
+                params={"fields": "id,caption,media_type,like_count,comments_count,timestamp", "limit": 8, "access_token": c["access_token"]},
                 timeout=20,
             ).json()
             for m in mr.get("data", []):
                 mid = m.get("id")
+                plays = 0
+                try:
+                    ins = requests.get(
+                        f"https://graph.facebook.com/{c['graph_version']}/{mid}/insights",
+                        params={"metric": "plays,reach", "access_token": c["access_token"]},
+                        timeout=15,
+                    ).json()
+                    for row in ins.get("data", []):
+                        if row.get("name") in ("plays", "views"):
+                            vals = row.get("values") or []
+                            if vals:
+                                plays = int(vals[0].get("value", 0))
+                except Exception:
+                    plays = 0
+                ig_reels.append({
+                    "id": str(mid or ""),
+                    "caption": str(m.get("caption", "")).splitlines()[0][:110],
+                    "plays": plays,
+                    "likes": int(m.get("like_count", 0) or 0),
+                    "comments": int(m.get("comments_count", 0) or 0),
+                    "timestamp": m.get("timestamp", ""),
+                })
                 cr = requests.get(
                     f"https://graph.facebook.com/{c['graph_version']}/{mid}/comments",
                     params={"fields": "id,text,username,timestamp", "limit": 15, "access_token": c["access_token"]},
@@ -677,6 +700,7 @@ def monitor_meta_social(auto_reply: bool = True, max_replies: int = 5) -> dict[s
                     })
         except Exception:
             pass
+    ig_reels.sort(key=lambda r: (-r["plays"], -(r["likes"] + r["comments"] * 3)))
 
     # 2. Fetch Facebook Page Reels comments
     if c["fb_page_id"]:
@@ -729,4 +753,6 @@ def monitor_meta_social(auto_reply: bool = True, max_replies: int = 5) -> dict[s
         "comment_counts": triaged["counts"],
         "posted_replies": len(posted),
         "replies": posted,
+        "top_ig_reels": ig_reels[:5],
+        "top_ig_questions": [q.get("text", "") for q in triaged["piles"]["questions"][:5]],
     }
