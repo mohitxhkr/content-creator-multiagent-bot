@@ -540,6 +540,7 @@ class TestStudioTools(unittest.TestCase):
             clear=False,
         ), patch("src.yt_studio.visual_generator.requests.post", return_value=cf_resp) as cf_post:
             _try_cloudflare_flux_frame._disabled = False
+            _try_cloudflare_flux_frame._resolved_account_id = ""
             frame_groups = generate_story_frames(beats, Path(td) / "frames", width=1080, height=1920)
             self.assertEqual(len(frame_groups), 1)
             out_file = frame_groups[0][0]
@@ -550,6 +551,39 @@ class TestStudioTools(unittest.TestCase):
             self.assertEqual(cf_post.call_args.kwargs["data"]["width"], "576")
             self.assertEqual(cf_post.call_args.kwargs["data"]["height"], "1024")
             self.assertEqual(cf_post.call_args.kwargs["files"][0][0], "input_image_0")
+
+        from src.yt_studio.visual_generator import _normalize_cloudflare_creds
+        acct_u, tok_u = _normalize_cloudflare_creds(
+            "https://dash.cloudflare.com/0123456789ABCDEF0123456789abcdef/workers-and-pages",
+            "tok_secret_value_here",
+        )
+        self.assertEqual(acct_u, "0123456789abcdef0123456789abcdef")
+        self.assertEqual(tok_u, "tok_secret_value_here")
+
+        acct_s, tok_s = _normalize_cloudflare_creds("very_long_cf_api_token_over_36_chars_1234", "fedcba9876543210fedcba9876543210")
+        self.assertEqual(acct_s, "fedcba9876543210fedcba9876543210")
+        self.assertEqual(tok_s, "very_long_cf_api_token_over_36_chars_1234")
+
+        err_7003 = MagicMock(status_code=404, text='{"success":false,"errors":[{"code":7003,"message":"Could not route"}]}')
+        accts_ok = MagicMock(status_code=200)
+        accts_ok.json.return_value = {"success": True, "result": [{"id": "fedcba9876543210fedcba9876543210"}]}
+        with tempfile.TemporaryDirectory() as td, patch.dict(
+            os.environ,
+            {
+                "CLOUDFLARE_ACCOUNT_ID": "00000000000000000000000000000000",
+                "CLOUDFLARE_API_TOKEN": "cf_tok_valid_1234567890",
+            },
+            clear=False,
+        ), patch("src.yt_studio.visual_generator.requests.post", side_effect=[err_7003, cf_resp]) as cf_retry, patch(
+            "src.yt_studio.visual_generator.requests.get", return_value=accts_ok
+        ):
+            _try_cloudflare_flux_frame._disabled = False
+            _try_cloudflare_flux_frame._resolved_account_id = ""
+            ok_retry = _try_cloudflare_flux_frame(
+                "storm lighthouse stairwell", Path(td) / "retry.png", 1080, 1920, ref_images=[Path("config/hero_ref.png")]
+            )
+            self.assertTrue(ok_retry)
+            self.assertIn("fedcba9876543210fedcba9876543210", cf_retry.call_args_list[-1].args[0])
 
         # Verify fallback cascade to flux-1-schnell without width/height when FLUX.2/img2img return 400
         err_400 = MagicMock(status_code=400, text="bad req")
@@ -562,6 +596,7 @@ class TestStudioTools(unittest.TestCase):
             clear=False,
         ), patch("src.yt_studio.visual_generator.requests.post", side_effect=[err_400, err_400, err_400, cf_resp]) as cf_fb:
             _try_cloudflare_flux_frame._disabled = False
+            _try_cloudflare_flux_frame._resolved_account_id = ""
             ok_fb = _try_cloudflare_flux_frame(
                 "dark hallway", Path(td) / "fb.png", 1080, 1920, ref_images=[Path("config/hero_ref.png")]
             )

@@ -6,6 +6,7 @@ import io
 import math
 import os
 from pathlib import Path
+import re
 from typing import Any
 from urllib.parse import quote
 
@@ -170,6 +171,42 @@ def _select_beat_character_refs(beat: dict[str, Any], hero_path: Path | None = N
     return [hero], hero
 
 
+def _normalize_cloudflare_creds(raw_account_id: str, raw_api_token: str) -> tuple[str, str]:
+    """Sanitize Cloudflare Account ID & API Token, extracting 32-hex ID from URLs and auto-fixing swaps."""
+    acct = raw_account_id.strip().strip('"').strip("'")
+    tok = raw_api_token.strip().strip('"').strip("'")
+    m_acct = re.search(r"(?<![0-9a-fA-F])[0-9a-fA-F]{32}(?![0-9a-fA-F])", acct)
+    m_tok_exact = re.fullmatch(r"[0-9a-fA-F]{32}", tok)
+    # If token looks like a pure 32-hex ID while account_id does not, they were swapped in secrets
+    if not m_acct and m_tok_exact and len(acct) >= 36:
+        acct, tok = tok.lower(), acct
+        m_acct = re.fullmatch(r"[0-9a-fA-F]{32}", acct)
+    if m_acct:
+        acct = m_acct.group(0).lower()
+    return acct, tok
+
+
+def _discover_cloudflare_account_id(api_token: str) -> str | None:
+    """Query Cloudflare /accounts using the API token to resolve the true 32-char Account ID on 7003 routing errors."""
+    try:
+        resp = requests.get(
+            "https://api.cloudflare.com/client/v4/accounts",
+            headers={"Authorization": f"Bearer {api_token}"},
+            timeout=20,
+        )
+        if resp.status_code == 200:
+            rows = resp.json().get("result") or []
+            for row in rows:
+                aid = str((row or {}).get("id") or "").strip()
+                if re.fullmatch(r"[0-9a-fA-F]{32}", aid):
+                    return aid.lower()
+        else:
+            print(f"[visual_generator] Cloudflare /accounts lookup HTTP {resp.status_code}: {resp.text[:160]}")
+    except Exception as exc:
+        print(f"[visual_generator] Cloudflare /accounts lookup error: {exc}")
+    return None
+
+
 def _try_cloudflare_flux_frame(
     prompt: str,
     out_path: Path,
@@ -179,10 +216,16 @@ def _try_cloudflare_flux_frame(
     ref_images: list[Path] | None = None,
 ) -> bool:
     """Generate a hero-consistent 2D comic panel via Cloudflare Workers AI (FLUX.2 multi-ref -> SD img2img -> FLUX.1)."""
-    account_id = os.getenv("CLOUDFLARE_ACCOUNT_ID", "").strip()
-    api_token = os.getenv("CLOUDFLARE_API_TOKEN", "").strip()
-    if not account_id or not api_token or getattr(_try_cloudflare_flux_frame, "_disabled", False):
+    raw_acct = os.getenv("CLOUDFLARE_ACCOUNT_ID", "")
+    raw_tok = os.getenv("CLOUDFLARE_API_TOKEN", "")
+    if not raw_acct.strip() or not raw_tok.strip() or getattr(_try_cloudflare_flux_frame, "_disabled", False):
         return False
+
+    account_id = getattr(_try_cloudflare_flux_frame, "_resolved_account_id", "") or ""
+    if account_id:
+        _, api_token = _normalize_cloudflare_creds(raw_acct, raw_tok)
+    else:
+        account_id, api_token = _normalize_cloudflare_creds(raw_acct, raw_tok)
 
     valid_refs = [Path(r) for r in (ref_images or []) if r and Path(r).exists()][:2]
     framing = (
@@ -193,32 +236,48 @@ def _try_cloudflare_flux_frame(
     gen_w, gen_h = (576, 1024) if height > width else (1024, 576)
 
     def _post_and_save(model_id: str, **req_kwargs: Any) -> tuple[bool, int]:
-        url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/{model_id}"
-        resp = requests.post(url, headers={"Authorization": f"Bearer {api_token}"}, timeout=90, **req_kwargs)
-        if resp.status_code in (401, 403):
-            _try_cloudflare_flux_frame._disabled = True
-            print(f"[visual_generator] Cloudflare AI auth failed ({resp.status_code}); disabling for run.")
-            return False, resp.status_code
-        if resp.status_code != 200:
-            print(f"[visual_generator] Cloudflare {model_id} HTTP {resp.status_code}: {resp.text[:160]}")
-            return False, resp.status_code
-        data = resp.json()
-        b64_img = ((data.get("result") or {}).get("image") or "").strip()
-        if not b64_img:
-            return False, 200
-        raw = base64.b64decode(b64_img)
-        _fit_image_to_canvas(raw, out_path, width, height)
-        return out_path.exists(), 200
+        nonlocal account_id
+        for attempt in range(2):
+            url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/{model_id}"
+            resp = requests.post(url, headers={"Authorization": f"Bearer {api_token}"}, timeout=90, **req_kwargs)
+            if resp.status_code in (401, 403):
+                _try_cloudflare_flux_frame._disabled = True
+                print(f"[visual_generator] Cloudflare AI auth failed ({resp.status_code}); disabling for run.")
+                return False, resp.status_code
+            if resp.status_code == 404 and "7003" in resp.text and attempt == 0:
+                print(
+                    f"[visual_generator] Cloudflare 7003 route error "
+                    f"(id_len={len(account_id)}, is_32hex={bool(re.fullmatch(r'[0-9a-fA-F]{32}', account_id))}); "
+                    "attempting /accounts auto-discovery..."
+                )
+                discovered = _discover_cloudflare_account_id(api_token)
+                if discovered and discovered != account_id:
+                    account_id = discovered
+                    _try_cloudflare_flux_frame._resolved_account_id = discovered
+                    print("[visual_generator] Auto-discovered valid Cloudflare Account ID from token; retrying.")
+                    continue
+            if resp.status_code != 200:
+                print(f"[visual_generator] Cloudflare {model_id} HTTP {resp.status_code}: {resp.text[:260]}")
+                return False, resp.status_code
+            data = resp.json()
+            b64_img = ((data.get("result") or {}).get("image") or "").strip()
+            if not b64_img:
+                return False, 200
+            raw = base64.b64decode(b64_img)
+            _fit_image_to_canvas(raw, out_path, width, height)
+            return out_path.exists(), 200
+        return False, 404
 
     try:
         if valid_refs:
             ref_jpegs = [_prepare_ref_jpeg(r, max_side=512) for r in valid_refs]
             ref_prompt = (
-                "Strictly match the exact 2D thick-ink dark horror cartoon style, paper-white round cartoon face, "
-                "big expressive black-outlined eyes, flat muted cel shading, olive hoodie, orange knit beanie, and "
-                "gritty charcoal ink cross-hatching of reference input_image_0"
+                "Keep the EXACT 2D dark horror hand-drawn comic illustration style and exact boy protagonist from "
+                "reference input_image_0 (stark paper-white round cartoon head, big black-outlined worried eyes, "
+                "orange ribbed knit beanie, olive hoodie, dark pants, bold black ink pen outlines and ink cross-hatching), "
+                f"placing him into a completely new background scene: {prompt}. "
+                f"{framing}, midnight teal-slate & crimson shadows, flat cel shading, zero text, zero speech bubbles"
             )
-            ref_prompt = f"{ref_prompt}. Draw every character in this scene using that exact paper-white round cartoon head & thick-ink style. Scene: {prompt}, {framing}, dark cyan-slate & crimson shadows, no text, no speech bubbles"
 
             pref = os.getenv("CLOUDFLARE_FLUX_MODEL", "").strip()
             flux2_models = [pref] if pref else []
@@ -270,7 +329,7 @@ def _try_cloudflare_flux_frame(
             if code in (401, 403):
                 return False
 
-        # Final text-to-image fallback
+        # Final text-to-image fallback (not ref-locked; skipped only if all ref models fail)
         schnell_payload = {
             "prompt": f"{prompt}, {framing}, dramatic high-contrast cartoon shadows, clean sharp ink art",
             "steps": 6,
