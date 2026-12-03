@@ -149,53 +149,170 @@ def _fit_image_to_canvas(raw_bytes: bytes, out_path: Path, width: int, height: i
         fitted.save(out_path)
 
 
+def _prepare_ref_jpeg(ref_path: Path, max_side: int = 512) -> bytes:
+    """Resize reference character image cleanly to <=max_side JPEG bytes for Cloud AI inputs."""
+    with Image.open(ref_path) as im:
+        copy_im = im.convert("RGB")
+        copy_im.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
+        buf = io.BytesIO()
+        copy_im.save(buf, format="JPEG", quality=90)
+        return buf.getvalue()
+
+
+def _select_beat_character_refs(beat: dict[str, Any], hero_path: Path | None = None) -> tuple[list[Path], Path | None]:
+    """Pick consistent hero + companion character reference images matching the beat's scene and threat."""
+    chars_dir = ROOT_DIR / "config" / "characters"
+    hero = next(
+        (p for p in (hero_path, ROOT_DIR / "config" / "hero_ref.png", chars_dir / "hero_ref.png") if p and p.exists()),
+        None,
+    )
+    guard_ref = chars_dir / "security_guard.png"
+    doctor_ref = chars_dir / "neighbor_doctor.png"
+    entity_ref = chars_dir / "entity_stalker.png"
+
+    scene = str(beat.get("scene") or "")
+    prompt_low = str(beat.get("prompt") or "").lower()
+    threat_kind = str((beat.get("threat") or {}).get("kind") or "")
+
+    companion: Path | None = None
+    if guard_ref.exists() and (
+        scene == "whisper_two_shot" or any(k in prompt_low for k in ("guard", "caretaker", "watchman", "officer", "station"))
+    ):
+        companion = guard_ref
+    elif doctor_ref.exists() and (
+        scene in ("apartment_peephole", "cliffhanger_end")
+        or any(k in prompt_low for k in ("doctor", "neighbor", "peephole", "crowbar", "lab coat", "padosi"))
+    ):
+        companion = doctor_ref
+    elif entity_ref.exists() and (
+        threat_kind in ("shadow_far", "entity_near", "entity_close", "horde_door")
+        or scene in ("shutter_breach_hand", "shutter_peek_low", "pillar_ambush", "wide_exterior_crowd")
+        or any(k in prompt_low for k in ("monster", "creature", "zombie", "entity", "stalker", "shadow", "claw", "infected"))
+    ):
+        companion = entity_ref
+
+    cloud_refs: list[Path] = []
+    for p in (hero, companion):
+        if p and p.exists() and p not in cloud_refs:
+            cloud_refs.append(p)
+
+    # For local single-image IP-Adapter, focus on companion ONLY when hero is explicitly absent from frame
+    boy_present = any(k in prompt_low for k in ("boy", "protagonist", "hero", "teen", "beanie", "hoodie"))
+    if companion and companion.exists() and (
+        "no people" in prompt_low or (not boy_present and scene in ("shutter_breach_hand", "shutter_peek_low"))
+    ):
+        local_ref = companion
+    else:
+        local_ref = hero
+    return cloud_refs, local_ref
+
+
 def _try_cloudflare_flux_frame(
     prompt: str,
     out_path: Path,
     width: int,
     height: int,
     seed: int = 42,
+    ref_images: list[Path] | None = None,
 ) -> bool:
-    """Generate a crisp 2D comic panel via Cloudflare Workers AI free tier (@cf/black-forest-labs/flux-1-schnell)."""
+    """Generate a hero-consistent 2D comic panel via Cloudflare Workers AI (FLUX.2 multi-ref -> SD img2img -> FLUX.1)."""
     account_id = os.getenv("CLOUDFLARE_ACCOUNT_ID", "").strip()
     api_token = os.getenv("CLOUDFLARE_API_TOKEN", "").strip()
     if not account_id or not api_token or getattr(_try_cloudflare_flux_frame, "_disabled", False):
         return False
+
+    valid_refs = [Path(r) for r in (ref_images or []) if r and Path(r).exists()][:2]
     framing = (
         "vertical 9:16 portrait comic framing, keep character centered"
         if height > width
         else "wide 16:9 horizontal cinematic comic framing"
     )
-    payload = {
-        "prompt": f"{prompt}, {framing}, dramatic high-contrast cartoon shadows, clean sharp ink art",
-        "steps": 6,
-    }
-    url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/@cf/black-forest-labs/flux-1-schnell"
-    try:
-        resp = requests.post(
-            url,
-            headers={"Authorization": f"Bearer {api_token}", "Content-Type": "application/json"},
-            json=payload,
-            timeout=90,
-        )
+    gen_w, gen_h = (576, 1024) if height > width else (1024, 576)
+
+    def _post_and_save(model_id: str, **req_kwargs: Any) -> tuple[bool, int]:
+        url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/{model_id}"
+        resp = requests.post(url, headers={"Authorization": f"Bearer {api_token}"}, timeout=90, **req_kwargs)
         if resp.status_code in (401, 403):
             _try_cloudflare_flux_frame._disabled = True
             print(f"[visual_generator] Cloudflare AI auth failed ({resp.status_code}); disabling for run.")
-            return False
-        if resp.status_code == 429:
-            _try_cloudflare_flux_frame._disabled = True
-            print("[visual_generator] Cloudflare AI daily quota reached (429); disabling for run.")
-            return False
+            return False, resp.status_code
         if resp.status_code != 200:
-            print(f"[visual_generator] Cloudflare AI returned HTTP {resp.status_code}: {resp.text[:160]}")
-            return False
+            print(f"[visual_generator] Cloudflare {model_id} HTTP {resp.status_code}: {resp.text[:160]}")
+            return False, resp.status_code
         data = resp.json()
         b64_img = ((data.get("result") or {}).get("image") or "").strip()
         if not b64_img:
-            return False
+            return False, 200
         raw = base64.b64decode(b64_img)
         _fit_image_to_canvas(raw, out_path, width, height)
-        return out_path.exists()
+        return out_path.exists(), 200
+
+    try:
+        if valid_refs:
+            ref_jpegs = [_prepare_ref_jpeg(r, max_side=512) for r in valid_refs]
+            ref_prompt = (
+                "Strictly match the exact 2D thick-ink dark horror cartoon style, paper-white round cartoon face, "
+                "big expressive black-outlined eyes, flat muted cel shading, olive hoodie, orange knit beanie, and "
+                "gritty charcoal ink cross-hatching of reference input_image_0"
+            )
+            if len(valid_refs) >= 2:
+                ref_prompt += " and companion design from input_image_1"
+            ref_prompt = f"{ref_prompt}. Scene: {prompt}, {framing}, dark cyan-slate & crimson shadows, no text, no speech bubbles"
+
+            pref = os.getenv("CLOUDFLARE_FLUX_MODEL", "").strip()
+            flux2_models = [pref] if pref else []
+            for m in ("@cf/black-forest-labs/flux-2-klein-4b", "@cf/black-forest-labs/flux-2-dev"):
+                if m not in flux2_models:
+                    flux2_models.append(m)
+
+            for model_id in flux2_models:
+                if "flux-2" not in model_id:
+                    continue
+                form_data: dict[str, str] = {
+                    "prompt": ref_prompt,
+                    "width": str(gen_w),
+                    "height": str(gen_h),
+                }
+                if "flux-2-dev" in model_id:
+                    form_data.update({"steps": "14", "guidance": "4.5", "seed": str(seed)})
+                files = [
+                    (f"input_image_{i}", (f"ref_{i}.jpg", jb, "image/jpeg"))
+                    for i, jb in enumerate(ref_jpegs)
+                ]
+                ok, code = _post_and_save(model_id, data=form_data, files=files)
+                if ok:
+                    return True
+                if code in (401, 403):
+                    return False
+
+            # Fallback 1: SD 1.5 img2img conditioned on hero_ref pixels
+            img2img_payload = {
+                "prompt": ref_prompt[:450],
+                "negative_prompt": _SD_NEGATIVE_PROMPT,
+                "image_b64": base64.b64encode(ref_jpegs[0]).decode("ascii"),
+                "strength": 0.72,
+                "num_steps": 20,
+                "guidance": 7.5,
+                "width": gen_w,
+                "height": gen_h,
+                "seed": seed,
+            }
+            ok, code = _post_and_save("@cf/runwayml/stable-diffusion-v1-5-img2img", json=img2img_payload)
+            if ok:
+                return True
+            if code in (401, 403):
+                return False
+
+        # Final text-to-image fallback
+        schnell_payload = {
+            "prompt": f"{prompt}, {framing}, dramatic high-contrast cartoon shadows, clean sharp ink art",
+            "steps": 6,
+        }
+        ok, code = _post_and_save("@cf/black-forest-labs/flux-1-schnell", json=schnell_payload)
+        if code == 429:
+            _try_cloudflare_flux_frame._disabled = True
+            print("[visual_generator] Cloudflare AI daily quota reached (429); disabling for run.")
+        return ok
     except Exception as exc:
         print(f"[visual_generator] Cloudflare AI error: {exc}")
         return False
@@ -248,7 +365,7 @@ def _try_cloud_ai_frame(
         if _try_gemini_frame(prompt, out_path, width, height, ref_images=ref_images):
             return True
     if os.getenv("CLOUDFLARE_ACCOUNT_ID", "").strip() and os.getenv("CLOUDFLARE_API_TOKEN", "").strip():
-        if _try_cloudflare_flux_frame(prompt, out_path, width, height, seed=seed):
+        if _try_cloudflare_flux_frame(prompt, out_path, width, height, seed=seed, ref_images=ref_images):
             return True
     if os.getenv("POLLINATIONS_API_KEY", "").strip():
         if _try_pollinations_frame(prompt, out_path, width, height, seed=seed):
@@ -352,11 +469,20 @@ class _LocalComicPipeline:
             self.close()
             return False
 
-    def generate(self, prompt: str, out_path: Path, width: int, height: int, seed: int) -> bool:
+    def generate(
+        self,
+        prompt: str,
+        out_path: Path,
+        width: int,
+        height: int,
+        seed: int,
+        ref_image: Path | None = None,
+    ) -> bool:
         if not self.load():
             return False
         assert self.pipe is not None and self.torch is not None
         gen_w, gen_h = (512, 896) if height > width else (896, 512)
+        extra_ref: Image.Image | None = None
         try:
             gen = self.torch.Generator(device="cuda").manual_seed(seed)
             kwargs: dict[str, Any] = {
@@ -368,7 +494,11 @@ class _LocalComicPipeline:
                 "guidance_scale": 1.6,
                 "generator": gen,
             }
-            if self.hero_ref is not None:
+            if ref_image and Path(ref_image).exists() and self.hero_ref is not None:
+                with Image.open(ref_image) as ref_im:
+                    extra_ref = ref_im.convert("RGB")
+                kwargs["ip_adapter_image"] = extra_ref
+            elif self.hero_ref is not None:
                 kwargs["ip_adapter_image"] = self.hero_ref
             with self.torch.inference_mode():
                 result = self.pipe(**kwargs)
@@ -379,6 +509,12 @@ class _LocalComicPipeline:
         except Exception as exc:
             print(f"[local_sd] frame generation failed ({out_path.name}): {exc}")
             return False
+        finally:
+            if extra_ref is not None:
+                try:
+                    extra_ref.close()
+                except Exception:
+                    pass
 
     def close(self) -> None:
         if self.pipe is not None:
@@ -1261,6 +1397,7 @@ def generate_story_frames(
                 continue
 
             ai_prompt = _build_scene_prompt(beat)
+            beat_refs, local_char_ref = _select_beat_character_refs(beat, hero_path)
             used_ai = False
 
             if visual_backend in ("twin_only", "hybrid", "gemini", "cloudflare"):
@@ -1270,11 +1407,18 @@ def generate_story_frames(
                     width,
                     height,
                     seed=4200 + idx * 17,
-                    ref_images=hero_refs,
+                    ref_images=beat_refs or hero_refs,
                 )
 
             if not used_ai and local_pipe is not None and visual_backend == "local_sd":
-                used_ai = local_pipe.generate(ai_prompt, ai_path, width, height, seed=4200 + idx * 17)
+                used_ai = local_pipe.generate(
+                    ai_prompt,
+                    ai_path,
+                    width,
+                    height,
+                    seed=4200 + idx * 17,
+                    ref_image=local_char_ref,
+                )
 
             if used_ai and ai_path.exists():
                 all_paths.append([ai_path])

@@ -546,8 +546,28 @@ class TestStudioTools(unittest.TestCase):
             self.assertTrue(out_file.name.endswith("_ai.png"))
             with Image.open(out_file) as im:
                 self.assertEqual(im.size, (1080, 1920))
-            self.assertIn("@cf/black-forest-labs/flux-1-schnell", cf_post.call_args.args[0])
-            self.assertNotIn("width", cf_post.call_args.kwargs["json"])
+            self.assertIn("@cf/black-forest-labs/flux-2-klein-4b", cf_post.call_args.args[0])
+            self.assertEqual(cf_post.call_args.kwargs["data"]["width"], "576")
+            self.assertEqual(cf_post.call_args.kwargs["data"]["height"], "1024")
+            self.assertEqual(cf_post.call_args.kwargs["files"][0][0], "input_image_0")
+
+        # Verify fallback cascade to flux-1-schnell without width/height when FLUX.2/img2img return 400
+        err_400 = MagicMock(status_code=400, text="bad req")
+        with tempfile.TemporaryDirectory() as td, patch.dict(
+            os.environ,
+            {
+                "CLOUDFLARE_ACCOUNT_ID": "cf_acct_123",
+                "CLOUDFLARE_API_TOKEN": "cf_tok_456",
+            },
+            clear=False,
+        ), patch("src.yt_studio.visual_generator.requests.post", side_effect=[err_400, err_400, err_400, cf_resp]) as cf_fb:
+            _try_cloudflare_flux_frame._disabled = False
+            ok_fb = _try_cloudflare_flux_frame(
+                "dark hallway", Path(td) / "fb.png", 1080, 1920, ref_images=[Path("config/hero_ref.png")]
+            )
+            self.assertTrue(ok_fb)
+            self.assertIn("@cf/black-forest-labs/flux-1-schnell", cf_fb.call_args_list[-1].args[0])
+            self.assertNotIn("width", cf_fb.call_args_list[-1].kwargs["json"])
 
         pol_resp = MagicMock(status_code=200, content=img_bytes + b"0" * 5000, headers={"Content-Type": "image/png"})
         with tempfile.TemporaryDirectory() as td, patch.dict(
@@ -563,12 +583,25 @@ class TestStudioTools(unittest.TestCase):
                 self.assertEqual(im.size, (1080, 1920))
             self.assertIn("gen.pollinations.ai/image/", pol_get.call_args.args[0])
 
-        from src.yt_studio.visual_generator import _build_scene_prompt
+        from src.yt_studio.visual_generator import _build_scene_prompt, _select_beat_character_refs
         anchored = _build_scene_prompt({"scene": "lighthouse_tower", "prompt": "boy shining flashlight down spiral storm stairs"})
         self.assertIn("orange knit beanie", anchored)
         self.assertIn("spiral storm stairs", anchored)
         lh_default = _build_scene_prompt({"scene": "lighthouse_tower", "protagonist": {"expr": "terrified"}})
         self.assertIn("lighthouse", lh_default)
+
+        g_refs, g_local = _select_beat_character_refs({"scene": "whisper_two_shot", "prompt": "boy and security guard"})
+        self.assertEqual([p.name for p in g_refs], ["hero_ref.png", "security_guard.png"])
+        self.assertEqual(g_local.name, "hero_ref.png")
+
+        d_refs, _ = _select_beat_character_refs({"scene": "apartment_peephole", "prompt": "neighbor holding crowbar"})
+        self.assertEqual([p.name for p in d_refs], ["hero_ref.png", "neighbor_doctor.png"])
+
+        e_refs, e_local = _select_beat_character_refs(
+            {"scene": "shutter_breach_hand", "prompt": "clawed monster hand reaching, no people", "threat": {"kind": "entity_close"}}
+        )
+        self.assertEqual([p.name for p in e_refs], ["hero_ref.png", "entity_stalker.png"])
+        self.assertEqual(e_local.name, "entity_stalker.png")
 
         with tempfile.TemporaryDirectory() as td, patch(
             "src.yt_studio.visual_generator._try_cloud_ai_frame", return_value=False

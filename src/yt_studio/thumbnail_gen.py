@@ -495,17 +495,20 @@ def generate_thumbnail(
             img.save(out_path)
             return out_path
 
-        # 3. Cloud AI (Cloudflare Flux / Pollinations) or Local SD fallback if zero split frames existed
+        # 3. Cloud AI (Cloudflare FLUX.2 / Pollinations) or Local SD fallback if zero split frames existed
         if use_ai:
-            if _try_cloudflare_flux_frame(base_prompt, out_path, w, h, seed=9104) or _try_pollinations_frame(
-                base_prompt, out_path, w, h, seed=9104
-            ):
+            cfg = load_config().get("production", {})
+            hero_rel = cfg.get("hero_ref_image")
+            hero_ref = (ROOT_DIR / str(hero_rel)) if hero_rel else (ROOT_DIR / "config" / "hero_ref.png")
+            thumb_refs = unique_refs or ([hero_ref] if hero_ref.exists() else None)
+            if _try_cloudflare_flux_frame(
+                base_prompt, out_path, w, h, seed=9104, ref_images=thumb_refs
+            ) or _try_pollinations_frame(base_prompt, out_path, w, h, seed=9104):
                 with Image.open(out_path) as base:
                     img = _enhance_horror_contrast(base.convert("RGB"))
                     _stamp_thumb_text(img, words_3, episode_badge=episode_badge)
                     img.save(out_path)
                 return out_path
-            cfg = load_config().get("production", {})
             eff_vb = os.getenv("YT_VISUAL_BACKEND", "").strip() or cfg.get("visual_backend")
             if eff_vb == "local_sd":
                 local_pipe = _LocalComicPipeline(
