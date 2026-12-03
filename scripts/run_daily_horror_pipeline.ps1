@@ -5,6 +5,7 @@ Set-Location $Root
 
 # Use local RTX 3050 CUDA + DreamShaper-8 + IP-Adapter (hero_ref.png) for 2D comic frames
 $env:YT_VISUAL_BACKEND = "local_sd"
+$env:REQUIRE_AI_VISUALS = "1"
 
 $Py = Join-Path $Root ".venv\Scripts\python.exe"
 $LogDir = Join-Path $Root "output\analytics"

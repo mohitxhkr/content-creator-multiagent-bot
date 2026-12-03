@@ -80,6 +80,7 @@ jobs:
 
       - name: Scout viral trends, generate grounded Short & publish across YT/FB/IG
         env:
+          REQUIRE_AI_VISUALS: "1"
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

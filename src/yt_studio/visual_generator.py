@@ -160,51 +160,14 @@ def _prepare_ref_jpeg(ref_path: Path, max_side: int = 512) -> bytes:
 
 
 def _select_beat_character_refs(beat: dict[str, Any], hero_path: Path | None = None) -> tuple[list[Path], Path | None]:
-    """Pick consistent hero + companion character reference images matching the beat's scene and threat."""
-    chars_dir = ROOT_DIR / "config" / "characters"
+    """Always use canonical config/hero_ref.png as the sole character and style reference."""
     hero = next(
-        (p for p in (hero_path, ROOT_DIR / "config" / "hero_ref.png", chars_dir / "hero_ref.png") if p and p.exists()),
+        (p for p in (hero_path, ROOT_DIR / "config" / "hero_ref.png") if p and p.exists()),
         None,
     )
-    guard_ref = chars_dir / "security_guard.png"
-    doctor_ref = chars_dir / "neighbor_doctor.png"
-    entity_ref = chars_dir / "entity_stalker.png"
-
-    scene = str(beat.get("scene") or "")
-    prompt_low = str(beat.get("prompt") or "").lower()
-    threat_kind = str((beat.get("threat") or {}).get("kind") or "")
-
-    companion: Path | None = None
-    if guard_ref.exists() and (
-        scene == "whisper_two_shot" or any(k in prompt_low for k in ("guard", "caretaker", "watchman", "officer", "station"))
-    ):
-        companion = guard_ref
-    elif doctor_ref.exists() and (
-        scene in ("apartment_peephole", "cliffhanger_end")
-        or any(k in prompt_low for k in ("doctor", "neighbor", "peephole", "crowbar", "lab coat", "padosi"))
-    ):
-        companion = doctor_ref
-    elif entity_ref.exists() and (
-        threat_kind in ("shadow_far", "entity_near", "entity_close", "horde_door")
-        or scene in ("shutter_breach_hand", "shutter_peek_low", "pillar_ambush", "wide_exterior_crowd")
-        or any(k in prompt_low for k in ("monster", "creature", "zombie", "entity", "stalker", "shadow", "claw", "infected"))
-    ):
-        companion = entity_ref
-
-    cloud_refs: list[Path] = []
-    for p in (hero, companion):
-        if p and p.exists() and p not in cloud_refs:
-            cloud_refs.append(p)
-
-    # For local single-image IP-Adapter, focus on companion ONLY when hero is explicitly absent from frame
-    boy_present = any(k in prompt_low for k in ("boy", "protagonist", "hero", "teen", "beanie", "hoodie"))
-    if companion and companion.exists() and (
-        "no people" in prompt_low or (not boy_present and scene in ("shutter_breach_hand", "shutter_peek_low"))
-    ):
-        local_ref = companion
-    else:
-        local_ref = hero
-    return cloud_refs, local_ref
+    if hero is None:
+        return [], None
+    return [hero], hero
 
 
 def _try_cloudflare_flux_frame(
@@ -255,9 +218,7 @@ def _try_cloudflare_flux_frame(
                 "big expressive black-outlined eyes, flat muted cel shading, olive hoodie, orange knit beanie, and "
                 "gritty charcoal ink cross-hatching of reference input_image_0"
             )
-            if len(valid_refs) >= 2:
-                ref_prompt += " and companion design from input_image_1"
-            ref_prompt = f"{ref_prompt}. Scene: {prompt}, {framing}, dark cyan-slate & crimson shadows, no text, no speech bubbles"
+            ref_prompt = f"{ref_prompt}. Draw every character in this scene using that exact paper-white round cartoon head & thick-ink style. Scene: {prompt}, {framing}, dark cyan-slate & crimson shadows, no text, no speech bubbles"
 
             pref = os.getenv("CLOUDFLARE_FLUX_MODEL", "").strip()
             flux2_models = [pref] if pref else []
@@ -281,6 +242,9 @@ def _try_cloudflare_flux_frame(
                 ]
                 ok, code = _post_and_save(model_id, data=form_data, files=files)
                 if ok:
+                    if not getattr(_try_cloudflare_flux_frame, "_logged_model", False):
+                        _try_cloudflare_flux_frame._logged_model = True
+                        print(f"[visual_generator] Cloudflare rendering via {model_id} (hero_ref_locked=True)")
                     return True
                 if code in (401, 403):
                     return False
@@ -299,6 +263,9 @@ def _try_cloudflare_flux_frame(
             }
             ok, code = _post_and_save("@cf/runwayml/stable-diffusion-v1-5-img2img", json=img2img_payload)
             if ok:
+                if not getattr(_try_cloudflare_flux_frame, "_logged_model", False):
+                    _try_cloudflare_flux_frame._logged_model = True
+                    print("[visual_generator] Cloudflare rendering via sd-v1-5-img2img (hero_ref_locked=True)")
                 return True
             if code in (401, 403):
                 return False
@@ -1380,8 +1347,8 @@ def generate_story_frames(
     try:
         for idx, beat in enumerate(beats):
             scene = beat.get("scene", "hospital_corridor")
-            # Keep POV phone screen and handwritten notes crisp procedural vector overlays
-            if scene in ("phone_pov", "clipboard_note"):
+            # Keep POV phone screen and handwritten notes procedural ONLY when explicitly running offline procedural backend
+            if visual_backend == "procedural" and scene in ("phone_pov", "clipboard_note"):
                 p0 = frames_dir / f"beat_{idx:02d}_f0.png"
                 arr = renderer.render_frame(beat, t_norm=0.25, subtitle=None)
                 Image.fromarray(arr).save(p0)
@@ -1423,6 +1390,12 @@ def generate_story_frames(
             if used_ai and ai_path.exists():
                 all_paths.append([ai_path])
             else:
+                if visual_backend != "procedural" and os.getenv("REQUIRE_AI_VISUALS", "").strip().lower() in ("1", "true", "yes"):
+                    raise RuntimeError(
+                        "AI visual generation with config/hero_ref.png failed across Gemini, Cloudflare FLUX.2, and "
+                        "Pollinations (REQUIRE_AI_VISUALS=1). Refusing procedural Image-1 fallback — check "
+                        "CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN or GEMINI_API_KEY secrets."
+                    )
                 if idx == 0:
                     print(
                         "[visual_generator] No cloud AI image key succeeded (Gemini/Cloudflare/Pollinations); "

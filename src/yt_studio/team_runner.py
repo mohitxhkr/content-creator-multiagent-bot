@@ -302,11 +302,7 @@ def run_production_pipeline(
     cues = load_srt(audio_info["srt_path"])
     edl = analyze_cues(cues, floor=0.45)
 
-    # 5. Generate 2D animated frames (defaulting Part 1 to canonical Twin comic frames)
-    if custom_frames_dir is None and pkg.get("id") == "hospital-ward-minus-two":
-        default_twin = ROOT_DIR / "output" / "twin_part1_frames"
-        if default_twin.exists():
-            custom_frames_dir = default_twin
+    # 5. Generate 2D animated frames conditioned on config/hero_ref.png
     w, h = prod["short_resolution"] if fmt == "short" else prod["long_resolution"]
     eff_visual_backend = os.getenv("YT_VISUAL_BACKEND", "").strip() or prod.get("visual_backend", "hybrid")
     beat_frames = generate_story_frames(

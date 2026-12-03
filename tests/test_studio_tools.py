@@ -591,17 +591,18 @@ class TestStudioTools(unittest.TestCase):
         self.assertIn("lighthouse", lh_default)
 
         g_refs, g_local = _select_beat_character_refs({"scene": "whisper_two_shot", "prompt": "boy and security guard"})
-        self.assertEqual([p.name for p in g_refs], ["hero_ref.png", "security_guard.png"])
+        self.assertEqual([p.name for p in g_refs], ["hero_ref.png"])
         self.assertEqual(g_local.name, "hero_ref.png")
 
-        d_refs, _ = _select_beat_character_refs({"scene": "apartment_peephole", "prompt": "neighbor holding crowbar"})
-        self.assertEqual([p.name for p in d_refs], ["hero_ref.png", "neighbor_doctor.png"])
+        d_refs, d_local = _select_beat_character_refs({"scene": "apartment_peephole", "prompt": "neighbor holding crowbar"})
+        self.assertEqual([p.name for p in d_refs], ["hero_ref.png"])
+        self.assertEqual(d_local.name, "hero_ref.png")
 
         e_refs, e_local = _select_beat_character_refs(
             {"scene": "shutter_breach_hand", "prompt": "clawed monster hand reaching, no people", "threat": {"kind": "entity_close"}}
         )
-        self.assertEqual([p.name for p in e_refs], ["hero_ref.png", "entity_stalker.png"])
-        self.assertEqual(e_local.name, "entity_stalker.png")
+        self.assertEqual([p.name for p in e_refs], ["hero_ref.png"])
+        self.assertEqual(e_local.name, "hero_ref.png")
 
         with tempfile.TemporaryDirectory() as td, patch(
             "src.yt_studio.visual_generator._try_cloud_ai_frame", return_value=False
@@ -609,6 +610,10 @@ class TestStudioTools(unittest.TestCase):
             generate_story_frames(beats, Path(td) / "refcheck", width=1080, height=1920)
             passed_refs = cloud_mock.call_args.kwargs.get("ref_images")
             self.assertTrue(passed_refs and passed_refs[0].name == "hero_ref.png")
+
+            with patch.dict(os.environ, {"REQUIRE_AI_VISUALS": "1"}, clear=False):
+                with self.assertRaises(RuntimeError):
+                    generate_story_frames(beats, Path(td) / "strictcheck", width=1080, height=1920)
 
 
 if __name__ == "__main__":
