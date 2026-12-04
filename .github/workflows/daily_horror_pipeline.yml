@@ -96,6 +96,7 @@ jobs:
 
       - name: Monitor channel, learn winners & reply to comments
         if: steps.daily_guard.outputs.skip != 'true'
+        continue-on-error: true
         env:
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
