@@ -2,8 +2,10 @@ name: LateNight Scares 24/7 Cloud Pipeline
 
 on:
   schedule:
-    # Runs daily at 12:00 UTC (17:30 IST) on GitHub's cloud servers even when your PC is OFF
-    - cron: "0 12 * * *"
+    # Off-peak minutes avoid GitHub's congested :00 top-of-hour queue drops; backup slots skip if today IST already succeeded
+    - cron: "17 12 * * *" # 17:47 IST primary
+    - cron: "43 12 * * *" # 18:13 IST backup 1
+    - cron: "19 13 * * *" # 18:49 IST backup 2
   workflow_dispatch:
     inputs:
       publish_mode:
@@ -48,7 +50,33 @@ jobs:
           restore-keys: |
             horror-cloud-state-
 
+      - name: Check once-per-day IST schedule lock
+        id: daily_guard
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          GH_REPO: ${{ github.repository }}
+          GH_RUN_ID: ${{ github.run_id }}
+        run: |
+          python - << 'PY'
+          import os
+          from pathlib import Path
+          from src.yt_studio.best_time import should_skip_daily_schedule
+          skip, reason = should_skip_daily_schedule(
+              event_name=os.environ.get("EVENT_NAME", ""),
+              analytics_dir=Path("output/analytics"),
+              repo=os.environ.get("GH_REPO", ""),
+              current_run_id=os.environ.get("GH_RUN_ID", ""),
+              gh_token=os.environ.get("GH_TOKEN", ""),
+          )
+          print(f"[daily_guard] skip={skip}: {reason}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"skip={'true' if skip else 'false'}\n")
+          PY
+
       - name: Restore YouTube OAuth credentials from GitHub Secrets
+        if: steps.daily_guard.outputs.skip != 'true'
         shell: bash
         env:
           YOUTUBE_CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
@@ -63,9 +91,11 @@ jobs:
           fi
 
       - name: Run unit tests sanity check
+        if: steps.daily_guard.outputs.skip != 'true'
         run: python -m unittest discover -s tests -v
 
       - name: Monitor channel, learn winners & reply to comments
+        if: steps.daily_guard.outputs.skip != 'true'
         env:
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -79,6 +109,7 @@ jobs:
         run: python -m src.yt_studio.channel_monitor --auto-reply
 
       - name: Scout viral trends, generate grounded Short & publish across YT/FB/IG
+        if: steps.daily_guard.outputs.skip != 'true'
         env:
           REQUIRE_AI_VISUALS: "1"
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
@@ -96,9 +127,12 @@ jobs:
         run: |
           MODE="${{ github.event.inputs.publish_mode || 'scheduled' }}"
           python -m src.yt_studio.team_runner --format short --scout --publish "$MODE" --platforms all
+          if [ "$MODE" = "scheduled" ]; then
+            python -c "from pathlib import Path; from src.yt_studio.best_time import mark_daily_cloud_published; print('Marked IST publish date:', mark_daily_cloud_published(Path('output/analytics')))"
+          fi
 
       - name: Upload rendered Reel & logs artifact
-        if: always()
+        if: always() && steps.daily_guard.outputs.skip != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: horror-reel-${{ github.run_id }}

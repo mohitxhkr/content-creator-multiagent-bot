@@ -711,6 +711,31 @@ class TestStudioTools(unittest.TestCase):
                 self.assertIsNone(plan_new["series_id"])
                 self.assertEqual(plan_new["part"], 1)
 
+    def test_daily_cloud_schedule_dedup_guard(self):
+        from src.yt_studio.best_time import mark_daily_cloud_published, should_skip_daily_schedule
+
+        now = datetime(2026, 12, 4, 12, 43, tzinfo=timezone.utc)  # 18:13 IST on 2026-12-04
+        with tempfile.TemporaryDirectory() as td:
+            adir = Path(td)
+            skip0, _ = should_skip_daily_schedule("schedule", adir, now_utc=now)
+            self.assertFalse(skip0)
+
+            marked = mark_daily_cloud_published(adir, now_utc=now)
+            self.assertEqual(marked, "2026-12-04")
+
+            skip1, reason1 = should_skip_daily_schedule("schedule", adir, now_utc=now)
+            self.assertTrue(skip1)
+            self.assertIn("2026-12-04", reason1)
+
+            # Manual workflow_dispatch always runs even if scheduled already succeeded today
+            skip_manual, _ = should_skip_daily_schedule("workflow_dispatch", adir, now_utc=now)
+            self.assertFalse(skip_manual)
+
+            # Next day IST does not skip
+            tomorrow = datetime(2026, 12, 5, 12, 17, tzinfo=timezone.utc)
+            skip_next, _ = should_skip_daily_schedule("schedule", adir, now_utc=tomorrow)
+            self.assertFalse(skip_next)
+
 
 if __name__ == "__main__":
     unittest.main()

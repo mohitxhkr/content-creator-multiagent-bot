@@ -1,6 +1,9 @@
 """Best-time YouTube publish scheduler & viral-momentum detector."""
 from datetime import datetime, timedelta, timezone
+import json
+from pathlib import Path
 from typing import Any
+from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
 from .config import load_config
@@ -106,3 +109,71 @@ def evaluate_viral_momentum(channel_videos: list[dict[str, Any]], min_multiple: 
             else "Continue regular daily Shorts + 2x/week Long cadence."
         ),
     }
+
+
+def should_skip_daily_schedule(
+    event_name: str,
+    analytics_dir: Path,
+    repo: str = "",
+    current_run_id: str = "",
+    gh_token: str = "",
+    now_utc: datetime | None = None,
+    tz_name: str = "Asia/Kolkata",
+) -> tuple[bool, str]:
+    """Prevent duplicate daily cloud uploads when backup cron slots fire after an earlier slot already succeeded."""
+    if str(event_name or "").strip().lower() != "schedule":
+        return False, f"event={event_name or 'manual'} bypasses daily duplicate lock"
+
+    tz = ZoneInfo(tz_name)
+    now_dt = now_utc or datetime.now(timezone.utc)
+    today_local = now_dt.astimezone(tz).strftime("%Y-%m-%d")
+
+    marker = analytics_dir / "last_cloud_publish_ist.txt"
+    if marker.exists():
+        saved_date = marker.read_text(encoding="utf-8", errors="ignore").strip()
+        if saved_date == today_local:
+            return True, f"Daily cache marker already recorded publish for {today_local} ({tz_name})"
+
+    if repo and gh_token:
+        try:
+            url = (
+                f"https://api.github.com/repos/{repo}/actions/workflows/"
+                "daily_horror_pipeline.yml/runs?event=schedule&status=completed&per_page=10"
+            )
+            req = Request(
+                url,
+                headers={
+                    "Authorization": f"Bearer {gh_token}",
+                    "Accept": "application/vnd.github+json",
+                    "User-Agent": "Content-Creator-Agents",
+                },
+            )
+            with urlopen(req, timeout=15) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            for r in data.get("workflow_runs", []):
+                if str(r.get("id", "")) == str(current_run_id):
+                    continue
+                if r.get("conclusion") != "success":
+                    continue
+                ts = str(r.get("created_at") or "").replace("Z", "+00:00")
+                if ts:
+                    r_date = datetime.fromisoformat(ts).astimezone(tz).strftime("%Y-%m-%d")
+                    if r_date == today_local:
+                        return True, f"GitHub Actions run {r.get('id')} already succeeded today ({today_local} {tz_name})"
+        except Exception:
+            pass
+
+    return False, f"Ready to publish scheduled Reel for {today_local} ({tz_name})"
+
+
+def mark_daily_cloud_published(
+    analytics_dir: Path,
+    now_utc: datetime | None = None,
+    tz_name: str = "Asia/Kolkata",
+) -> str:
+    """Persist today's local IST publish date marker into analytics_dir for actions/cache."""
+    analytics_dir.mkdir(parents=True, exist_ok=True)
+    tz = ZoneInfo(tz_name)
+    today_local = (now_utc or datetime.now(timezone.utc)).astimezone(tz).strftime("%Y-%m-%d")
+    (analytics_dir / "last_cloud_publish_ist.txt").write_text(today_local + "\n", encoding="utf-8")
+    return today_local
