@@ -1966,6 +1966,8 @@ def _gemini_story(
     try:
         # pyrefly: ignore[missing-import]
         from google import genai
+        # pyrefly: ignore[missing-import]
+        from google.genai import types
         client = genai.Client(api_key=api_key)
         voice_md = load_voice_profile()
         intel = _load_studio_intelligence()
@@ -2072,14 +2074,25 @@ Return ONLY valid JSON with keys:
   - "threat": null or {{"kind": "shadow_far|entity_near|entity_close|horde_door|torch_far"}}
   - "pause_after": float (0.04 on fast beats, 0.28 on whisper beat right before jumpscare, 0.14 after jumpscare)
 """
-        resp = client.models.generate_content(model="gemini-2.5-flash", contents=prompt)
-        raw = resp.text.strip()
-        if raw.startswith("```"):
-            raw = raw.split("\n", 1)[1].rsplit("```", 1)[0].strip()
-        data = json.loads(raw)
-        if isinstance(data, dict) and len(data.get("beats", [])) >= 5:
-            return data
-    except Exception:
+        for attempt in range(2):
+            try:
+                resp = client.models.generate_content(
+                    model="gemini-2.5-flash",
+                    contents=prompt,
+                    config=types.GenerateContentConfig(response_mime_type="application/json"),
+                )
+                raw = (resp.text or "").strip()
+                if raw.startswith("```"):
+                    raw = raw.split("\n", 1)[1].rsplit("```", 1)[0].strip()
+                if not raw.startswith("{") and "{" in raw and "}" in raw:
+                    raw = raw[raw.find("{") : raw.rfind("}") + 1]
+                data = json.loads(raw)
+                if isinstance(data, dict) and len(data.get("beats", [])) >= 5:
+                    return data
+            except Exception as inner_exc:
+                print(f"[story_engine] Gemini story attempt {attempt + 1} failed: {inner_exc}")
+    except Exception as exc:
+        print(f"[story_engine] Gemini story setup error: {exc}")
         return None
     return None
 
