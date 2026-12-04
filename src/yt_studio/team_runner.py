@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import re
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -31,17 +32,74 @@ from deadair import analyze_cues, load as load_srt  # noqa: E402
 from hookscore import score_hooks_list  # noqa: E402
 
 
+_DEVANAGARI_MAP: dict[str, str] = {
+    "अ": "a", "आ": "aa", "इ": "i", "ई": "ee", "उ": "u", "ऊ": "oo", "ऋ": "ri",
+    "ए": "e", "ऐ": "ai", "ओ": "o", "औ": "au", "अं": "am", "ः": "h",
+    "क": "k", "ख": "kh", "ग": "g", "घ": "gh", "ङ": "ng",
+    "च": "ch", "छ": "chh", "ज": "j", "झ": "jh", "ञ": "ny",
+    "ट": "t", "ठ": "th", "ड": "d", "ढ": "dh", "ण": "n",
+    "त": "t", "थ": "th", "द": "d", "ध": "dh", "न": "n",
+    "प": "p", "फ": "ph", "ब": "b", "भ": "bh", "म": "m",
+    "य": "y", "र": "r", "ल": "l", "व": "v", "श": "sh", "ष": "sh", "स": "s", "ह": "h",
+    "क़": "q", "ख़": "kh", "ग़": "gh", "ज़": "z", "ड़": "r", "ढ़": "rh", "फ़": "f",
+    "ा": "a", "ि": "i", "ी": "ee", "ु": "u", "ू": "oo", "ृ": "ri",
+    "े": "e", "ै": "ai", "ो": "o", "ौ": "au", "ं": "n", "ँ": "n", "़": "", "्": "",
+    "।": ".", "॥": ".",
+}
+_MATRA_CHARS = set("ािीुूृेैोौ्ंँः")
+_CONSONANTS = set("कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसह")
+
+
+def _ensure_hinglish_text(text: str) -> str:
+    """Guarantee Reels captions and YouTube descriptions are clean Roman Hinglish (no Devanagari script)."""
+    if not text or not re.search(r"[\u0900-\u097F]", text):
+        return text.strip()
+    out: list[str] = []
+    n = len(text)
+    i = 0
+    while i < n:
+        ch = text[i]
+        nxt = text[i + 1] if i + 1 < n else ""
+        # Handle nukta digraphs first (e.g. फ़, ज़, ड़)
+        if nxt == "़" and (ch + nxt) in _DEVANAGARI_MAP:
+            base = _DEVANAGARI_MAP[ch + nxt]
+            i += 2
+            nxt_after = text[i] if i < n else ""
+            out.append(base)
+            if nxt_after not in _MATRA_CHARS and nxt_after in _CONSONANTS:
+                out.append("a")
+            continue
+        if ch in _CONSONANTS:
+            out.append(_DEVANAGARI_MAP[ch])
+            # Add inherent 'a' unless followed by matra/halant or end of word
+            if nxt not in _MATRA_CHARS and re.match(r"[\u0900-\u097F]", nxt or ""):
+                out.append("a")
+            i += 1
+            continue
+        if ch in _DEVANAGARI_MAP:
+            out.append(_DEVANAGARI_MAP[ch])
+            i += 1
+            continue
+        if "\u0900" <= ch <= "\u097F":
+            i += 1
+            continue
+        out.append(ch)
+        i += 1
+    res = re.sub(r"\s{2,}", " ", "".join(out)).strip()
+    return res
+
+
 def _build_seo_package(pkg: dict[str, Any], chapters_data: dict[str, Any] | None) -> dict[str, Any]:
-    title = pkg["winning_package"]["title"]
+    title = _ensure_hinglish_text(pkg["winning_package"]["title"])
     genre_key = str(pkg.get("genre", "horror"))
     genre_tag = genre_key.replace("_", " ")
     story_slug = str(pkg.get("id", "")).replace("-", " ")
     fmt = str(pkg.get("format", "short"))
-    next_tease = pkg.get("next_part_hook") or f"Aage kya hua Part {int(pkg.get('part', 1)) + 1} mein dekho!"
-    first_two = (
-        f"{pkg['winning_hook']['hook']} "
-        f"{next_tease}"
+    raw_hook = _ensure_hinglish_text(str(pkg["winning_hook"]["hook"]))
+    next_tease = _ensure_hinglish_text(
+        str(pkg.get("next_part_hook") or f"Aage kya hua Part {int(pkg.get('part', 1)) + 1} mein dekho!")
     )
+    first_two = f"{raw_hook} {next_tease}".strip()
     chap_lines = ""
     if chapters_data and chapters_data.get("valid"):
         chap_lines = "\n\nChapters:\n" + "\n".join(f"{c['label']} {c['draft_title']}" for c in chapters_data["chapters"])
@@ -120,9 +178,11 @@ def _build_seo_package(pkg: dict[str, Any], chapters_data: dict[str, Any] | None
 
 
 def _build_social_packages(pkg: dict[str, Any], seo: dict[str, Any], cfg: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    """Build Meta-compliant Instagram & Facebook Reels captions (3-5 hashtags, zero YouTube/Subscribe leaks)."""
-    hook = pkg["winning_hook"]["hook"]
-    next_tease = pkg.get("next_part_hook") or f"Aage kya hua Part {int(pkg.get('part', 1)) + 1} mein dekho!"
+    """Build Meta-compliant Instagram & Facebook Reels captions strictly in Hinglish (3-5 hashtags, zero Devanagari/YT leaks)."""
+    hook = _ensure_hinglish_text(str(pkg["winning_hook"]["hook"]))
+    next_tease = _ensure_hinglish_text(
+        str(pkg.get("next_part_hook") or f"Aage kya hua Part {int(pkg.get('part', 1)) + 1} mein dekho!")
+    )
     ch_name = cfg.get("channel", {}).get("name", "LateNight Scares")
     brand_hash = "#" + "".join(c for c in ch_name.lower() if c.isalnum())
     story_slug = str(pkg.get("id", "")).lower()
@@ -143,13 +203,14 @@ def _build_social_packages(pkg: dict[str, Any], seo: dict[str, Any], cfg: dict[s
         f"Aap kya karte? Comment mein likho aur Part {int(pkg.get('part', 1)) + 1} ke liye Follow karo!\n\n"
         "[Original 2D Animated Mystery Fiction]"
     )
+    fb_title = _ensure_hinglish_text(str(seo["title"]))
     return {
         "instagram": {
             "caption": f"{base_story_body}\n\n{' '.join(ig_tags)}",
             "hashtags": ig_tags,
         },
         "facebook": {
-            "caption": f"{seo['title']}\n\n{base_story_body}\n\n{' '.join(fb_tags)}",
+            "caption": f"{fb_title}\n\n{base_story_body}\n\n{' '.join(fb_tags)}",
             "hashtags": fb_tags,
         },
     }

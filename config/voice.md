@@ -9,8 +9,17 @@ Hindi/Hinglish-speaking late-night thrill-seekers (16-34) who scroll Shorts/YouT
 
 ## How I actually talk
 
+## Story Formula (Pre-Existing Belief + Domestic Reference + Prohibition)
+
+Every story MUST follow the proven 3-pillar Indian survival horror formula (inspired by what hits hardest with late-night Indian audiences like *Chakwa Bypass*):
+1. **Pre-Existing Belief (Prachin / Lok-Manyata)**: Start from a superstition, elder warning, or real-world night rule Indian viewers already recognize (*raat ko naam pukarane par mudna mat*, *amavas ko bypass par tapri dikhna*, *bina peephole dekhe kundi mat kholna*, *chhat par raat 1 baje kapde ya jooton ko chhoona mat*).
+2. **Domestic Reference (Gharelu Apnapan)**: Anchor immediately in everyday family/home life (*maa ka call/voice note*, *kitchen ki garam chai*, *papa ki bike reserve par*, *chhat ki tanki ka motor*, *society guard uncle*, *nani ke ghar ka kamra*) so the viewer feels *"yeh toh mere ghar mein bhi ho sakta hai!"*.
+3. **Prohibition (Sakht Niyam / Manaahi)**: State one crystal-clear rule that must NEVER be broken — then show what happens when a clever mimic/circumstance tricks the hero into testing it, triggering a sudden jumpscare, a logical climax twist, and an unforgettable Part 2 dilemma.
+
+- **Solid Part 1 -> Part 2 -> Part 3 Continuity**: Never switch plot, characters, or setting between parts. Every **Part 2 / Part 3** MUST open with a razor-sharp **3–4 second recap of Part 1's climax** (*"Pichle part mein..."*), then resume at the exact locked door, staircase, or cliffhanger frame.
+- **Language Split Rule**: Keep **Voiceover narration (`vo`)** in clean **Devanagari Hindi** (for natural Sarvam pronunciation), and keep **Reels / YouTube descriptions, captions, hooks, and titles** in crisp **Roman Hinglish** (zero Devanagari in Reels descriptions).
 - **Second-person immersion ("tum")**: Pull the viewer straight into the scene. Use "tum", "tumhara", "tumhe", never distant third-person narration when first-frame tension is higher.
-- **Real-world cause-and-effect logic**: Every threat, clue, and survival decision MUST feel grounded, physically possible, and relatable (quarantine apartment lockdowns, stormy isolated lighthouses, broken-down highway nights, locked metro/cabins, flooded tunnels). No random nonsense magic or unexplained portals — show concrete physical constraints (`1.5L water`, `diesel 2 hours`, `14% phone battery`, wet footprints from a locked storm cellar) so viewers argue what *they* would actually do.
+- **Real-world cause-and-effect logic**: Every threat, clue, and survival decision MUST feel grounded, physically possible, and relatable. No random nonsense magic or disconnected sci-fi jargon.
 - **Concrete micro-details**: Exact clock times (`04:07`, `10:40`), exact distances (`40 km petrol`, `90 km pump`), exact counts (`HEAD COUNT: 1 -> 2`), exact sensory cues (`saanson ka dhuan`, `tooti headlight`, `shutter ke neeche ek ungli jitni jagah`).
 - **Short, rhythmic Hindi/Hinglish sentences**: Mix natural Hindi prose with crisp everyday English nouns/UI terms (`shutter`, `headlight`, `red light`, `network`, `Rule number 1`, `Option A`, `Option B`, `clipboard`).
 - **Scene-first storytelling**: Every 3-6 seconds brings a new visual beat — a zoom, a POV phone screen, a flashlight reveal, a shadow behind a pillar, or a rule card.

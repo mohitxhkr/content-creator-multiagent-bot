@@ -1739,22 +1739,16 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
 ]
 
 _REALISTIC_SURVIVAL_TOPICS: list[dict[str, str]] = [
-    {"genre": "zombie_survival", "topic": "Day-1 City Outbreak Roof Rescue — Helicopter Weight Limit & Stairwell Lockdown"},
-    {"genre": "wilderness_survival", "topic": "Cyclone-Isolated Island Lighthouse — Jammed Beacon & Intruder From Locked Storm Cellar"},
-    {"genre": "night_commute_horror", "topic": "01:30 AM Highway Breakdown — Fake Unmarked Checkpost Barricade & Dashcam Clues"},
-    {"genre": "wilderness_survival", "topic": "Blizzard Forest Watchtower Night Shift — Fresh Snow Footprints Leading Under Floorboards"},
-    {"genre": "locked_building_entity", "topic": "Night-Shift Hydro Dam Turbine Tunnel — False Control Room Intercom & Floodgate Timer"},
-    {"genre": "zombie_survival", "topic": "Quarantined Underground Parking Garage — Last Generator Fuel Can & Motion Sensor Corridor"},
-    {"genre": "night_commute_horror", "topic": "Last Night Metro Maintenance Shutdown — Locked Compartment & Third-Rail Power Cut"},
-    {"genre": "rules_horror", "topic": "Automated Cold-Storage Warehouse Lock-In — Emergency Override Rules & Oxygen Countdown"},
-    {"genre": "wilderness_survival", "topic": "Drifting Fishing Boat 20 KM Offshore — Dead GPS & Signal Light Blinking From Inside Hold"},
-    {"genre": "locked_building_entity", "topic": "Monsoon Landslide Mountain Hostel — Cut Phone Lines & Missing Caretaker Keys"},
-    {"genre": "night_commute_horror", "topic": "02:40 AM Empty 3AC Sleeper Coach — Emergency Chain Pulled & Vestibule Door Latching From Outside"},
-    {"genre": "locked_building_entity", "topic": "Solo 24-Hour ATM Booth Night Duty — Rolling Shutter Jammed Halfway & Mirror Reflection Delay"},
-    {"genre": "wilderness_survival", "topic": "Abandoned Monsoon Highway Toll Plaza — 2 Hot Tea Cups Inside Unstaffed Cabin"},
-    {"genre": "rules_horror", "topic": "High-Rise Apartment Service Lift — Stuck Between Closed Floors 11 & 13 During Blackout"},
-    {"genre": "zombie_survival", "topic": "24-Hour Pharmacy Night Shift Outbreak — Glass Door Holding Back Infected Crowd & Emergency Roof Ladder"},
-    {"genre": "night_commute_horror", "topic": "Late-Night Highway Ambulance False Call — Foggy Forest Bypass & Flashing Dashcam Timestamp"},
+    {"genre": "locked_building_entity", "topic": "01:15 AM Chhat Ki Tanki Motor Rule — Maa Ke Room Se Aati Aawaz Par Chaukhat Ke Bahar Ulte Jooton Ka Niyam (Belief + Domestic + Prohibition)"},
+    {"genre": "rules_horror", "topic": "Amavas Ki Raat Flat 304 Ki Kundi — Haldi-Namak Line Aur Society Guard Ki Nakli Aawaz (Belief + Domestic + Prohibition)"},
+    {"genre": "night_commute_horror", "topic": "Sunsaan Bypass Par Raat 1 Baje Naam Pukarne Par Na Mudne Ka Niyam — Papa Ki Reserve Bike Aur 2 Garam Chai (Belief + Domestic + Prohibition)"},
+    {"genre": "wilderness_survival", "topic": "Nani Ke Gaon Ki Pichhwadi Almirah — Raat 12 Baje Payal Ki Chhanak Aur Batti Jalane Ki Manaahi (Belief + Domestic + Prohibition)"},
+    {"genre": "night_commute_horror", "topic": "02:40 AM Akhri Sleeper Coach Rule — Mummy Ka Band Tiffin Aur Khali Berth Par Chain Khichne Se Pehle Jali Check Karna (Belief + Domestic + Prohibition)"},
+    {"genre": "zombie_survival", "topic": "Day-1 Quarantine Flat Lockdown — Padosi Ki Nakli Madad Aur Peephole Mein Dono Haath Dekhe Bina Latch Na Kholna (Belief + Domestic + Prohibition)"},
+    {"genre": "locked_building_entity", "topic": "24-Hour ATM Booth Shutter Jam — Maa Ki Dawai Laate Waqt 01:40 AM Par Mirror Mein 2 Second Late Hildi Parchhaai (Belief + Domestic + Prohibition)"},
+    {"genre": "wilderness_survival", "topic": "Cyclone Lighthouse Caretaker Shift — Sookhi Chai Garam Milna Aur Storm Cellar Ka Tala Andar Se Toota Hona (Belief + Domestic + Prohibition)"},
+    {"genre": "rules_horror", "topic": "High-Rise Apartment Service Lift — Raat 11:55 Par Floor 13 Button Bina Dabaye Rukne Par Mirror Se Aankh Na Milana (Belief + Domestic + Prohibition)"},
+    {"genre": "zombie_survival", "topic": "Late-Night Medical Store Outbreak — Shutter Aadha Girne Par Andar Chhupe Patient Ki Awaz Aur Rooftop Pipe Escape (Belief + Domestic + Prohibition)"},
 ]
 
 
@@ -1831,7 +1825,7 @@ def select_next_story_plan(
             except Exception:
                 continue
             latest_part = int(st.get("latest_part", 1))
-            if latest_part >= 3 or not st.get("last_cliffhanger"):
+            if st.get("completed") or latest_part >= 3 or not st.get("last_cliffhanger"):
                 continue
             eps = st.get("episodes") or []
             ep_tokens = _title_tokens(sid + " " + " ".join(str(e.get("title", "")) for e in eps))
@@ -1927,20 +1921,32 @@ def save_series_state(series_id: str | None, story: dict[str, Any], pkg: dict[st
     p.parent.mkdir(parents=True, exist_ok=True)
     prev = load_series_state(series_id) or {"series_id": series_id, "episodes": []}
     episodes = [e for e in prev.get("episodes", []) if e.get("part") != pkg["part"]]
+    beats = story.get("beats") or pkg.get("beats") or []
+    recap_lines = " | ".join(str(b.get("subtitle") or "") for b in beats[-3:] if b.get("subtitle"))
     episodes.append({
         "part": pkg["part"],
         "story_id": pkg["id"],
         "title": pkg["winning_package"]["title"],
         "next_part_hook": story.get("next_part_hook") or pkg.get("next_part_hook", ""),
         "open_mysteries": story.get("open_mysteries", []),
+        "beat_recap": recap_lines,
     })
     episodes.sort(key=lambda e: int(e.get("part", 1)))
+    prev_bible = prev.get("story_bible") or {}
+    story_bible = {
+        "belief": story.get("belief") or prev_bible.get("belief", ""),
+        "domestic_reference": story.get("domestic_reference") or prev_bible.get("domestic_reference", ""),
+        "prohibition": story.get("prohibition") or prev_bible.get("prohibition", ""),
+        "setting": story.get("setting") or story.get("topic") or prev_bible.get("setting", ""),
+    }
     state = {
         "series_id": series_id,
         "genre": pkg["genre"],
         "latest_part": pkg["part"],
+        "completed": bool(prev.get("completed", False)) or int(pkg["part"]) >= 3,
         "last_cliffhanger": story.get("next_part_hook") or "",
         "open_mysteries": story.get("open_mysteries", []),
+        "story_bible": story_bible,
         "episodes": episodes,
     }
     p.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -1986,36 +1992,53 @@ def _gemini_story(
         beat_count = 12 if fmt == "short" else 28
         continuity_block = ""
         if part > 1 and series_state:
+            bible = series_state.get("story_bible") or {}
+            prev_eps = series_state.get("episodes") or []
+            last_recap = prev_eps[-1].get("beat_recap", "") if prev_eps else ""
+            prev_title = prev_eps[-1].get("title", "") if prev_eps else ""
             continuity_block = (
-                f"\nCONTINUITY FROM PREVIOUS EPISODES (Series '{series_id}', picking up directly into PART {part}):\n"
-                f"- Last episode ended on this exact cliffhanger: {series_state.get('last_cliffhanger')}\n"
-                f"- Open mysteries to escalate (do NOT solve all of them yet): {series_state.get('open_mysteries')}\n"
-                f"- Beat 0 MUST be a razor-sharp 3-second In Media Res recap of Part {part - 1}'s final shock, continuing immediately!"
+                f"\nMANDATORY PART-{part - 1} -> PART-{part} LINKED CONTINUITY (NEVER START AN UNRELATED NEW STORY!):\n"
+                f"- Previous Episode: '{prev_title}'\n"
+                f"- Exact Setting & Props (MUST STAY IDENTICAL): {bible.get('setting') or topic}\n"
+                f"- Pre-Existing Belief: {bible.get('belief', 'Continue Part 1 belief')}\n"
+                f"- Domestic Reference: {bible.get('domestic_reference', 'Continue same home/family/commute anchor')}\n"
+                f"- Prohibition Rule: {bible.get('prohibition', 'Same strict rule from Part 1')}\n"
+                f"- Final Scenes Recap: {last_recap}\n"
+                f"- Exact Cliffhanger Where Part {part - 1} Ended: {series_state.get('last_cliffhanger')}\n"
+                f"- Open Mysteries To Solve/Escalate Now: {series_state.get('open_mysteries')}\n"
+                f"- CRITICAL RULE FOR BEATS 0-1: Beat 0 MUST open with a crisp 3-second spoken recap ('पिछले पार्ट में तुमने देखा...' in Devanagari VO, 'Pichle part mein...' in subtitle), then Beat 1 resumes IMMEDIATELY at that exact locked door, staircase, or trap!"
             )
-        prompt = f"""You are a viral Hindi/Hinglish 2D animated mystery & survival-thriller YouTube showrunner writing high-retention, 100% Advertiser-Friendly (Green $) real-life-incident horror reels.
+        prompt = f"""You are an Indian late-night 2D animated survival-horror showrunner writing high-retention, logical, 100% Advertiser-Friendly (Green $) stories.
 Follow this exact channel voice profile:
 {voice_md[:2400]}
 
-Task: Create a 100% ORIGINAL {fmt.upper()} serialized real-life-incident thriller — PART {part} (series: {series_id or 'auto'}, genre: {genre}, topic/angle: {topic}).
-Never copy Reference Reels or competitor scripts directly; invent a grounded, ultra-relatable everyday incident & fresh twist.{continuity_block}{channel_notes}
+Task: Create a 100% ORIGINAL {fmt.upper()} story — PART {part} (series: {series_id or 'auto'}, genre: {genre}, topic/angle: {topic}).
+Never copy Reference Reels; build an ultra-relatable original Indian night story.{continuity_block}{channel_notes}
 
-LIVE VIRAL RESEARCH INTELLIGENCE (Learn what gets maximum reach on YT & IG — NEVER copy):
-{chr(10).join(viral_notes) if viral_notes else '- Anchor in gripping real-life Indian night-shift, highway, train, ATM, or quarantine incidents that viewers feel could genuinely happen to them tonight.'}
+CORE 3-PART HORROR FORMULA (REQUIRED IN EVERY STORY):
+1. PRE-EXISTING BELIEF — Start from a superstition, elder warning, or common night rule Indian audiences already believe (e.g., raat 1 baje peeche se naam pukaarne par mudna mat, amavas ki chaukhat, chhat par sookhe kapde/jooton ki manaahi, bypass par garm chai).
+2. DOMESTIC REFERENCE — Root the hero in everyday Indian home/family life (maa ka call/voice note, kitchen ki chai, papa ki bike, society guard kaka, chhat ki tanki, nani ke ghar ka kamra) so viewers immediately think "yeh mere ghar/raaste par bhi ho sakta hai!".
+3. PROHIBITION — State 1 crisp unbreakable rule early, show a logical physical clue tricking the hero into testing it, build suffocating silence, hit a sudden JUMPSCARE, deliver a smart climax twist, and end on a direct cliffhanger!
+
+LIVE VIRAL RESEARCH INTELLIGENCE:
+{chr(10).join(viral_notes) if viral_notes else '- Replicate why Chakwa Bypass went viral: Pre-existing belief + familiar Indian roadside/home setting + prohibition rule + Option A/B cliffhanger.'}
 
 21 PROVEN YOUTUBE HOOK FORMULAS (Choose the 5 best distinct shapes below for `"hooks"`):
 {formulas_block}
 
-STRICT RETENTION, JUMPSCARE, CLIMAX & PRONUNCIATION RULES:
-1. REAL-LIFE PLAUSIBILITY — Every clue, danger, and twist MUST obey real-world physics and feel like a true survival incident that happened to someone tonight (jammed deadbolt, 14-sec CCTV delay, lukewarm tea in an empty room, wet boot prints inside a locked dam, unmarked checkpost). ZERO absurd fantasy or floating ghosts.
-2. ZERO MIDDLE DROP-OFF + MANDATORY JUMPSCARE + PAYOFF CLIMAX — Pace beats dynamically (~95-130 total spoken words, 45-62s total runtime):
-   - Beats 0-1 (0-7s): Instant alarming real contradiction right in the moment (`pause_after: 0.04`).
-   - Beats 2-4 (8-21s): Tight survival stakes + physical proof someone else is nearby.
-   - Beat 5 (22-26s): Eerie calm `whisper` tension build (`"tone": "whisper"`, `"pause_after": 0.28` — near-silence pause right before shock!).
-   - Beat 6 (27-32s): SUDDEN JUMPSCARE BEAT (`"jumpscare": true`, `"tone": "shout"`, `"sfx": "sting"` or `"slam"`, `"camera": "shake"`, `"threat": {{"kind": "entity_close"}}`) right in the middle so viewers never skip!
-   - Beats 7-10 (33-50s): Fast survival scramble + SMART CLIMAX REVEAL connecting back to Beat 0-2.
-   - Beat 11 (51-60s): `"scene": "cliffhanger_end"` intense Option A vs Option B comment trap teasing Part {part + 1} (or chilling resolution twist if Part 3).
-3. 100% PURE DEVANAGARI `"vo"` FOR CRISP TTS PRONUNCIATION — Write ALL spoken narration `"vo"` strictly in natural Devanagari Hindi (देवनागरी लिपि ONLY)! Even English loanwords MUST be written phonetically in Devanagari (e.g., इंटरकॉम, जनरेटर, क्लिपबोर्ड, फ़्लैशलाइट, पीपहोल, ओवरराइड, डैशकैम, हाइड्रो डैम, जूते, अकेले — NEVER write Roman Hinglish words inside `"vo"`, NEVER write digits like `2` or `%`, write `दो`, `बीस परसेंट`).
-4. ADVERTISER-FRIENDLY GREEN ($) SAFETY — Zero gore, blood/khoon, maut/death, corpse/lash, or morgue words in titles, thumbnails, hooks, or first 30s!
+STRICT RETENTION, JUMPSCARE, CLIMAX & LANGUAGE SPLIT RULES:
+1. REAL-LIFE LOGIC — Zero nonsensical fantasy magic or disconnected random locations. Every clue obeys physical reality.
+2. ZERO MIDDLE DROP-OFF + JUMPSCARE + PAYOFF CLIMAX (~95-125 words total, 45-60s):
+   - Beats 0-1 (0-7s): {('Quick Part ' + str(part - 1) + ' recap + immediate cliffhanger pickup') if part > 1 else 'Belief + Domestic hook + immediate anomaly'} (`pause_after: 0.04`).
+   - Beats 2-4 (8-21s): Clear Prohibition rule + familiar domestic proof that something is wrong.
+   - Beat 5 (22-26s): Eerie calm `whisper` silence (`"tone": "whisper"`, `"pause_after": 0.28` right before shock!).
+   - Beat 6 (27-32s): SUDDEN JUMPSCARE BEAT (`"jumpscare": true`, `"tone": "shout"`, `"sfx": "sting"` or `"slam"`, `"camera": "shake"`, `"threat": {{"kind": "entity_close"}}`).
+   - Beats 7-10 (33-50s): Intense survival move + SMART CLIMAX TWIST explaining the opening anomaly.
+   - Beat 11 (51-60s): `"scene": "cliffhanger_end"` sharp Option A vs Option B dilemma teasing Part {part + 1} (or chilling resolution if Part 3).
+3. LANGUAGE SPLIT RULE (CRITICAL!):
+   - `"vo"` MUST be 100% pure Devanagari Hindi (देवनागरी लिपि ONLY) for crisp TTS pronunciation (write English words phonetically in Devanagari like इंटरकॉम, फ़्लैशलाइट, पीपहोल, जूते; write numbers in Hindi words).
+   - `"hooks"`, `"titles"`, `"subtitle"`, and `"next_part_hook"` MUST be 100% crisp ROMAN HINGLISH (Latin alphabet ONLY — ZERO Devanagari characters!) so Instagram/Facebook Reels & YouTube descriptions are clean readable Hinglish!
+4. GREEN ($) SAFETY — Zero gore, blood/khoon, maut/death, corpse/lash, or morgue words anywhere.
 
 Return ONLY valid JSON with keys:
 - "id": clean kebab-case slug derived from the story (include "-part-{part}" when serialized)
@@ -2025,17 +2048,21 @@ Return ONLY valid JSON with keys:
 - "genre": "{genre}"
 - "format": "{fmt}"
 - "topic": string
+- "belief": concise sentence naming the Pre-Existing Belief used
+- "domestic_reference": concise sentence naming the Domestic Reference used
+- "prohibition": concise sentence naming the exact Prohibition rule
+- "setting": exact consistent location description
 - "open_mysteries": array of 2-3 unanswered mysteries carried into Part {part + 1}
-- "next_part_hook": 1 intense Hinglish sentence teasing Part {part + 1}
+- "next_part_hook": 1 intense ROMAN HINGLISH sentence teasing Part {part + 1} (ZERO Devanagari)
 - "thumb_prompt": concise <=45-word rule-of-thirds horror comic prompt (terrified 2d cartoon boy orange knit beanie olive hoodie left in cyan flashlight, scary threat/silhouette right in crimson glow, empty dark bottom corner, thick black ink outlines, no text)
-- "hooks": array of 5 distinct Hindi/Hinglish opening hook sentences (9-24 words each, concrete numbers/stakes/you-address)
-- "titles": array of 5 [title, thumb_text] pairs (title <= 52 chars with Part {part} or S1E{part}, thumb_text <= 3 ALL-CAPS words with ZERO shared words from the title)
+- "hooks": array of 5 distinct ROMAN HINGLISH opening hook sentences (ZERO Devanagari, 9-24 words each)
+- "titles": array of 5 [title, thumb_text] pairs in ROMAN HINGLISH (title <= 52 chars with Part {part} or S1E{part}, thumb_text <= 3 ALL-CAPS words with ZERO shared words from the title)
 - "chapters": array of {{"title": string, "beat_start": int}} (at least 3 if format=="long", starting at beat_start 0)
 - "beats": array of {beat_count} rapid objects. Final beat uses `"scene": "cliffhanger_end"`:
   - "scene": one of ["wide_exterior_crowd","aisle_shelves","pillar_ambush","shutter_peek_low","shutter_breach_hand","whisper_two_shot","face_closeup_fear","phone_drop_impact","elevator_doors","hospital_corridor","metro_train","mountain_road","bunker_room","lighthouse_tower","apartment_peephole","forest_watchtower","hydro_dam_tunnel","cold_storage_lock","offshore_boat","parking_garage","phone_pov","clipboard_note","cliffhanger_end"]
-  - "prompt": REQUIRED 18-30 word vivid 2D thick-ink horror comic storyboard description matching THAT exact beat's location, weather, lighting, physical clue, and hero appearance ("2d thick-ink cartoon boy with round pale face, orange knit beanie, olive hoodie" whenever protagonist is visible)
+  - "prompt": REQUIRED 18-30 word vivid 2D thick-ink horror comic storyboard description matching THAT exact story's location, domestic objects, lighting, and protagonist ("2d thick-ink cartoon boy with round pale face, orange knit beanie, olive hoodie" whenever visible)
   - "vo": Natural punchy spoken Hindi STRICTLY in pure Devanagari script (8-12 words per beat, zero Roman letters, numbers in Hindi words)!
-  - "subtitle": tight Hinglish caption (<= 7 words)
+  - "subtitle": tight ROMAN HINGLISH caption (<= 7 words, ZERO Devanagari)
   - "tone": one of ["dread","whisper","normal","panic","shout"]
   - "jumpscare": optional boolean (true on beat 6 sudden shock beat)
   - "camera": one of ["zoom_in","zoom_out","pan_left","pan_right","shake","pulse"]

@@ -736,6 +736,52 @@ class TestStudioTools(unittest.TestCase):
             skip_next, _ = should_skip_daily_schedule("schedule", adir, now_utc=tomorrow)
             self.assertFalse(skip_next)
 
+    def test_hinglish_social_descriptions_and_series_recap_continuity(self):
+        import re
+        from src.yt_studio.story_engine import save_series_state
+        from src.yt_studio.team_runner import _build_seo_package, _build_social_packages, _ensure_hinglish_text
+        from src.yt_studio.config import load_config
+
+        hing = _ensure_hinglish_text("रात के दो बजे दरवाज़ा मत खोलना")
+        self.assertFalse(bool(re.search(r"[\u0900-\u097F]", hing)))
+        self.assertIn("dar", hing.lower())
+
+        pkg = {
+            "id": "chhat-tanki-rule-part-1",
+            "part": 1,
+            "genre": "rules_horror",
+            "format": "short",
+            "winning_package": {"title": "01:15 AM Chhat Ki Tanki Rule | P1", "thumb": "MAT MUDNA"},
+            "winning_hook": {"hook": "रात के एक बजे छत पर माँ की आवाज़ आई"},
+            "next_part_hook": "नीचे कमरे में माँ सो रही थीं — फिर ऊपर किसने बुलाया?",
+            "beats": [{"subtitle": "Chhat par ulte joote?"}],
+        }
+        seo = _build_seo_package(pkg, None)
+        social = _build_social_packages(pkg, seo, load_config())
+        self.assertFalse(bool(re.search(r"[\u0900-\u097F]", seo["description"])))
+        self.assertFalse(bool(re.search(r"[\u0900-\u097F]", social["instagram"]["caption"])))
+        self.assertFalse(bool(re.search(r"[\u0900-\u097F]", social["facebook"]["caption"])))
+
+        with tempfile.TemporaryDirectory() as td:
+            from unittest.mock import patch
+            root = Path(td)
+            story = {
+                "id": "chhat-tanki-rule-part-1",
+                "belief": "Raat 1 baje chhat par naam sunne par mudna mat",
+                "domestic_reference": "Maa ka room aur chhat ki tanki",
+                "prohibition": "Motor band kiye bina peeche mat dekhna",
+                "setting": "Middle-class 3-floor home staircase at 01:15 AM",
+                "next_part_hook": "Darwaze par ulte joote — Part 2!",
+                "open_mysteries": ["Maa room mein hain toh chhat par kaun tha?"],
+                "beats": [{"subtitle": "Ulte joote chaukhat par"}, {"subtitle": "Piche se maa ki awaz"}],
+            }
+            with patch("src.yt_studio.story_engine.ROOT_DIR", root):
+                save_series_state("chhat-tanki-rule", story, pkg)
+                st = json.loads((root / "output" / "series" / "chhat-tanki-rule" / "series_state.json").read_text(encoding="utf-8"))
+                self.assertEqual(st["story_bible"]["prohibition"], "Motor band kiye bina peeche mat dekhna")
+                self.assertIn("Ulte joote", st["episodes"][0]["beat_recap"])
+                self.assertFalse(st["completed"])
+
 
 if __name__ == "__main__":
     unittest.main()
