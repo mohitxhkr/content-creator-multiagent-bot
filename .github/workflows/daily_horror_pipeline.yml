@@ -2,10 +2,10 @@ name: LateNight Scares 24/7 Cloud Pipeline
 
 on:
   schedule:
-    # Off-peak minutes avoid GitHub's congested :00 top-of-hour queue drops; backup slots skip if today IST already succeeded
-    - cron: "17 12 * * *" # 17:47 IST primary
-    - cron: "43 12 * * *" # 18:13 IST backup 1
-    - cron: "19 13 * * *" # 18:49 IST backup 2
+    # Off-peak UTC crons (17:47 IST, 18:13 IST, 18:49 IST) without inline comments
+    - cron: "17 12 * * *"
+    - cron: "43 12 * * *"
+    - cron: "19 13 * * *"
   workflow_dispatch:
     inputs:
       publish_mode:

@@ -1,7 +1,6 @@
-"""Multi-scene 24fps 2D horror/survival comic animation engine with cloud AI + local CUDA GPU SD + procedural fallback."""
+"""Multi-scene 24fps 2D horror/survival comic animation engine conditioned on hero_ref.png via Cloud AI."""
 import base64
 from functools import lru_cache
-import gc
 import io
 import math
 import os
@@ -397,158 +396,6 @@ def _try_cloud_ai_frame(
         if _try_pollinations_frame(prompt, out_path, width, height, seed=seed):
             return True
     return False
-
-
-def _resolve_cached_hf_snapshot(repo_id: str) -> str:
-    """Return local HF snapshot directory path when already cached, bypassing network checks."""
-    hf_home = Path(os.environ.get("HF_HOME", str(ROOT_DIR / ".cache" / "huggingface")))
-    repo_dir = hf_home / "hub" / f"models--{repo_id.replace('/', '--')}" / "snapshots"
-    if repo_dir.exists():
-        snaps = [p for p in repo_dir.iterdir() if p.is_dir() and any(p.iterdir())]
-        if snaps:
-            return str(snaps[0])
-    return repo_id
-
-
-class _LocalComicPipeline:
-    """Lazy RTX 3050 CUDA Stable Diffusion 1.5 + LCM-LoRA generator (fits in 4 GB VRAM)."""
-
-    def __init__(
-        self,
-        model_id: str,
-        lcm_lora_id: str,
-        steps: int = 8,
-        ip_adapter_id: str | None = None,
-        hero_ref_path: Path | None = None,
-        ip_scale: float = 0.68,
-    ):
-        self.model_id = model_id
-        self.lcm_lora_id = lcm_lora_id
-        self.steps = steps
-        self.ip_adapter_id = ip_adapter_id
-        self.hero_ref_path = hero_ref_path
-        self.ip_scale = ip_scale
-        self.hero_ref: Image.Image | None = None
-        self.pipe: Any = None
-        self.torch: Any = None
-
-    def load(self) -> bool:
-        if self.pipe is not None:
-            return True
-        try:
-            # pyrefly: ignore[missing-import]
-            import torch
-            if not torch.cuda.is_available():
-                return False
-            # pyrefly: ignore[missing-import]
-            from diffusers import LCMScheduler, StableDiffusionPipeline
-
-            cache_root = ROOT_DIR / ".cache" / "huggingface"
-            cache_root.mkdir(parents=True, exist_ok=True)
-            os.environ.setdefault("HF_HOME", str(cache_root))
-
-            model_src = _resolve_cached_hf_snapshot(self.model_id)
-            local_only = Path(model_src).exists()
-            pipe = StableDiffusionPipeline.from_pretrained(
-                model_src,
-                dtype=torch.float16,
-                safety_checker=None,
-                requires_safety_checker=False,
-                local_files_only=local_only,
-            )
-            if self.lcm_lora_id:
-                lora_src = _resolve_cached_hf_snapshot(self.lcm_lora_id)
-                lora_local_only = Path(lora_src).exists()
-                pipe.load_lora_weights(lora_src, local_files_only=lora_local_only)
-                pipe.fuse_lora()
-                pipe.unload_lora_weights()
-                pipe.scheduler = LCMScheduler.from_config(pipe.scheduler.config)
-
-            used_ip = False
-            if self.ip_adapter_id and self.hero_ref_path and self.hero_ref_path.exists():
-                ip_src = _resolve_cached_hf_snapshot(self.ip_adapter_id)
-                if Path(ip_src).exists():
-                    try:
-                        pipe.load_ip_adapter(
-                            ip_src, subfolder="models", weight_name="ip-adapter_sd15.bin", local_files_only=True
-                        )
-                        pipe.set_ip_adapter_scale(self.ip_scale)
-                        with Image.open(self.hero_ref_path) as ref:
-                            self.hero_ref = ref.convert("RGB")
-                        used_ip = True
-                    except Exception as exc:
-                        print(f"[local_sd] IP-Adapter skipped: {exc}")
-
-            if not used_ip:
-                pipe.enable_attention_slicing()
-            if hasattr(pipe, "vae") and hasattr(pipe.vae, "enable_slicing"):
-                pipe.vae.enable_slicing()
-            if used_ip:
-                pipe.enable_model_cpu_offload()
-            else:
-                pipe = pipe.to("cuda")
-            self.pipe = pipe
-            self.torch = torch
-            return True
-        except Exception as exc:
-            print(f"[local_sd] unavailable, using procedural renderer: {exc}")
-            self.close()
-            return False
-
-    def generate(
-        self,
-        prompt: str,
-        out_path: Path,
-        width: int,
-        height: int,
-        seed: int,
-        ref_image: Path | None = None,
-    ) -> bool:
-        if not self.load():
-            return False
-        assert self.pipe is not None and self.torch is not None
-        gen_w, gen_h = (512, 896) if height > width else (896, 512)
-        extra_ref: Image.Image | None = None
-        try:
-            gen = self.torch.Generator(device="cuda").manual_seed(seed)
-            kwargs: dict[str, Any] = {
-                "prompt": prompt,
-                "negative_prompt": _SD_NEGATIVE_PROMPT,
-                "width": gen_w,
-                "height": gen_h,
-                "num_inference_steps": self.steps,
-                "guidance_scale": 1.6,
-                "generator": gen,
-            }
-            if ref_image and Path(ref_image).exists() and self.hero_ref is not None:
-                with Image.open(ref_image) as ref_im:
-                    extra_ref = ref_im.convert("RGB")
-                kwargs["ip_adapter_image"] = extra_ref
-            elif self.hero_ref is not None:
-                kwargs["ip_adapter_image"] = self.hero_ref
-            with self.torch.inference_mode():
-                result = self.pipe(**kwargs)
-            im = result.images[0].convert("RGB").resize((width, height), Image.Resampling.LANCZOS)
-            out_path.parent.mkdir(parents=True, exist_ok=True)
-            im.save(out_path)
-            return True
-        except Exception as exc:
-            print(f"[local_sd] frame generation failed ({out_path.name}): {exc}")
-            return False
-        finally:
-            if extra_ref is not None:
-                try:
-                    extra_ref.close()
-                except Exception:
-                    pass
-
-    def close(self) -> None:
-        if self.pipe is not None:
-            del self.pipe
-            self.pipe = None
-        gc.collect()
-        if self.torch is not None and self.torch.cuda.is_available():
-            self.torch.cuda.empty_cache()
 
 
 def _build_scene_prompt(beat: dict[str, Any]) -> str:
@@ -1383,7 +1230,7 @@ def generate_story_frames(
     frames_per_beat: int = 1,
     custom_frames_dir: Path | None = None,
 ) -> list[list[Path]]:
-    """Generate per-beat keyframes strictly in Image-1 Twin comic style (Custom Twin dir / Gemini Image / Procedural, zero mixed DreamShaper)."""
+    """Generate per-beat keyframes strictly conditioned on hero_ref.png via Cloud AI (same output locally & in cloud)."""
     frames_dir.mkdir(parents=True, exist_ok=True)
     cfg = load_config().get("production", {})
     renderer = SceneAnimationRenderer(width, height)
@@ -1391,81 +1238,55 @@ def generate_story_frames(
     hero_path = (ROOT_DIR / str(hero_rel)) if hero_rel else None
     hero_refs = [hero_path] if (hero_path and hero_path.exists()) else None
 
-    # Never load smooth DreamShaper-8 inside twin_only/hybrid; only use if local_sd explicitly requested
-    local_pipe: _LocalComicPipeline | None = None
-    if visual_backend == "local_sd":
-        local_pipe = _LocalComicPipeline(
-            model_id=str(cfg.get("local_sd_model", "Lykon/dreamshaper-8")),
-            lcm_lora_id=str(cfg.get("local_sd_lcm_lora", "latent-consistency/lcm-lora-sdv1-5")),
-            steps=int(cfg.get("local_sd_steps", 8)),
-            ip_adapter_id=cfg.get("local_sd_ip_adapter", "h94/IP-Adapter"),
-            hero_ref_path=hero_path,
-        )
-
     all_paths: list[list[Path]] = []
-    try:
-        for idx, beat in enumerate(beats):
-            scene = beat.get("scene", "hospital_corridor")
-            # Keep POV phone screen and handwritten notes procedural ONLY when explicitly running offline procedural backend
-            if visual_backend == "procedural" and scene in ("phone_pov", "clipboard_note"):
-                p0 = frames_dir / f"beat_{idx:02d}_f0.png"
-                arr = renderer.render_frame(beat, t_norm=0.25, subtitle=None)
-                Image.fromarray(arr).save(p0)
-                all_paths.append([p0])
-                continue
+    for idx, beat in enumerate(beats):
+        scene = beat.get("scene", "hospital_corridor")
+        if visual_backend == "procedural" and scene in ("phone_pov", "clipboard_note"):
+            p0 = frames_dir / f"beat_{idx:02d}_f0.png"
+            arr = renderer.render_frame(beat, t_norm=0.25, subtitle=None)
+            Image.fromarray(arr).save(p0)
+            all_paths.append([p0])
+            continue
 
-            ai_path = frames_dir / f"beat_{idx:02d}_ai.png"
-            custom_src = _resolve_custom_frame(custom_frames_dir, idx)
-            if custom_src is not None:
-                with Image.open(custom_src) as im:
-                    im.convert("RGB").resize((width, height), Image.Resampling.LANCZOS).save(ai_path)
-                all_paths.append([ai_path])
-                continue
+        ai_path = frames_dir / f"beat_{idx:02d}_ai.png"
+        custom_src = _resolve_custom_frame(custom_frames_dir, idx)
+        if custom_src is not None:
+            with Image.open(custom_src) as im:
+                im.convert("RGB").resize((width, height), Image.Resampling.LANCZOS).save(ai_path)
+            all_paths.append([ai_path])
+            continue
 
-            ai_prompt = _build_scene_prompt(beat)
-            beat_refs, local_char_ref = _select_beat_character_refs(beat, hero_path)
-            used_ai = False
+        ai_prompt = _build_scene_prompt(beat)
+        beat_refs, _ = _select_beat_character_refs(beat, hero_path)
+        used_ai = False
 
-            if visual_backend in ("twin_only", "hybrid", "gemini", "cloudflare"):
-                used_ai = _try_cloud_ai_frame(
-                    ai_prompt,
-                    ai_path,
-                    width,
-                    height,
-                    seed=4200 + idx * 17,
-                    ref_images=beat_refs or hero_refs,
+        if visual_backend != "procedural":
+            used_ai = _try_cloud_ai_frame(
+                ai_prompt,
+                ai_path,
+                width,
+                height,
+                seed=4200 + idx * 17,
+                ref_images=beat_refs or hero_refs,
+            )
+
+        if used_ai and ai_path.exists():
+            all_paths.append([ai_path])
+        else:
+            if visual_backend != "procedural" and os.getenv("REQUIRE_AI_VISUALS", "").strip().lower() in ("1", "true", "yes"):
+                raise RuntimeError(
+                    "AI visual generation with config/hero_ref.png failed across Gemini, Cloudflare FLUX.2, and "
+                    "Pollinations (REQUIRE_AI_VISUALS=1). Refusing procedural Image-1 fallback — check "
+                    "CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN or GEMINI_API_KEY secrets."
                 )
-
-            if not used_ai and local_pipe is not None and visual_backend == "local_sd":
-                used_ai = local_pipe.generate(
-                    ai_prompt,
-                    ai_path,
-                    width,
-                    height,
-                    seed=4200 + idx * 17,
-                    ref_image=local_char_ref,
+            if idx == 0:
+                print(
+                    "[visual_generator] No cloud AI image key succeeded (Gemini/Cloudflare/Pollinations); "
+                    "falling back to procedural 2D renderer."
                 )
-
-            if used_ai and ai_path.exists():
-                all_paths.append([ai_path])
-            else:
-                if visual_backend != "procedural" and os.getenv("REQUIRE_AI_VISUALS", "").strip().lower() in ("1", "true", "yes"):
-                    raise RuntimeError(
-                        "AI visual generation with config/hero_ref.png failed across Gemini, Cloudflare FLUX.2, and "
-                        "Pollinations (REQUIRE_AI_VISUALS=1). Refusing procedural Image-1 fallback — check "
-                        "CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN or GEMINI_API_KEY secrets."
-                    )
-                if idx == 0:
-                    print(
-                        "[visual_generator] No cloud AI image key succeeded (Gemini/Cloudflare/Pollinations); "
-                        "falling back to procedural 2D renderer."
-                    )
-                p0 = frames_dir / f"beat_{idx:02d}_f0.png"
-                arr = renderer.render_frame(beat, t_norm=0.25, subtitle=None)
-                Image.fromarray(arr).save(p0)
-                all_paths.append([p0])
-    finally:
-        if local_pipe is not None:
-            local_pipe.close()
+            p0 = frames_dir / f"beat_{idx:02d}_f0.png"
+            arr = renderer.render_frame(beat, t_norm=0.25, subtitle=None)
+            Image.fromarray(arr).save(p0)
+            all_paths.append([p0])
 
     return all_paths

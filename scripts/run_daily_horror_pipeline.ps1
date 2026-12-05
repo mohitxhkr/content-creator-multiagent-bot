@@ -3,8 +3,8 @@ $ErrorActionPreference = "Continue"
 $Root = "D:\Project\Content-Creator-Agents"
 Set-Location $Root
 
-# Use local RTX 3050 CUDA + DreamShaper-8 + IP-Adapter (hero_ref.png) for 2D comic frames
-$env:YT_VISUAL_BACKEND = "local_sd"
+# Always generate strictly via Cloud AI (Cloudflare FLUX.2 / Gemini) locked to config/hero_ref.png (never local SD anime)
+$env:YT_VISUAL_BACKEND = "twin_only"
 $env:REQUIRE_AI_VISUALS = "1"
 
 $Py = Join-Path $Root ".venv\Scripts\python.exe"

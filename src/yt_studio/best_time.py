@@ -138,7 +138,7 @@ def should_skip_daily_schedule(
         try:
             url = (
                 f"https://api.github.com/repos/{repo}/actions/workflows/"
-                "daily_horror_pipeline.yml/runs?event=schedule&status=completed&per_page=10"
+                "daily_horror_pipeline.yml/runs?status=completed&per_page=10"
             )
             req = Request(
                 url,
@@ -159,7 +159,7 @@ def should_skip_daily_schedule(
                 if ts:
                     r_date = datetime.fromisoformat(ts).astimezone(tz).strftime("%Y-%m-%d")
                     if r_date == today_local:
-                        return True, f"GitHub Actions run {r.get('id')} already succeeded today ({today_local} {tz_name})"
+                        return True, f"GitHub Actions run {r.get('id')} ({r.get('event')}) already succeeded today ({today_local} {tz_name})"
         except Exception:
             pass
 

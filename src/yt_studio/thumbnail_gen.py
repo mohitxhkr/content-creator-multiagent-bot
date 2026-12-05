@@ -15,7 +15,6 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
 from .config import ROOT_DIR, load_config
 from .visual_generator import (
-    _LocalComicPipeline,
     _build_corridor_bg,
     _build_metro_bg,
     _build_mountain_bg,
@@ -495,7 +494,7 @@ def generate_thumbnail(
             img.save(out_path)
             return out_path
 
-        # 3. Cloud AI (Cloudflare FLUX.2 / Pollinations) or Local SD fallback if zero split frames existed
+        # 3. Cloud AI (Cloudflare FLUX.2 / Pollinations) conditioned on hero_ref if zero split frames existed
         if use_ai:
             cfg = load_config().get("production", {})
             hero_rel = cfg.get("hero_ref_image")
@@ -509,24 +508,6 @@ def generate_thumbnail(
                     _stamp_thumb_text(img, words_3, episode_badge=episode_badge)
                     img.save(out_path)
                 return out_path
-            eff_vb = os.getenv("YT_VISUAL_BACKEND", "").strip() or cfg.get("visual_backend")
-            if eff_vb == "local_sd":
-                local_pipe = _LocalComicPipeline(
-                    model_id=str(cfg.get("local_sd_model", "Lykon/dreamshaper-8")),
-                    lcm_lora_id=str(cfg.get("local_sd_lcm_lora", "latent-consistency/lcm-lora-sdv1-5")),
-                    steps=int(cfg.get("local_sd_steps", 8)),
-                    ip_adapter_id=cfg.get("local_sd_ip_adapter", "h94/IP-Adapter"),
-                    hero_ref_path=(ROOT_DIR / str(cfg.get("hero_ref_image"))) if cfg.get("hero_ref_image") else None,
-                )
-                try:
-                    if local_pipe.generate(base_prompt, out_path, w, h, seed=9104):
-                        with Image.open(out_path) as base:
-                            img = _enhance_horror_contrast(base.convert("RGB"))
-                            _stamp_thumb_text(img, words_3, episode_badge=episode_badge)
-                            img.save(out_path)
-                        return out_path
-                finally:
-                    local_pipe.close()
 
     # 4. Deterministic procedural scene fallback framed specifically for the requested scene (hero on right, clue/threat on left)
     if scene == "metro_train":
