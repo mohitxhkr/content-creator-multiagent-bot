@@ -271,11 +271,12 @@ def _try_cloudflare_flux_frame(
         if valid_refs:
             ref_jpegs = [_prepare_ref_jpeg(r, max_side=512) for r in valid_refs]
             ref_prompt = (
-                "Keep the EXACT 2D dark horror hand-drawn comic illustration style and exact boy protagonist from "
-                "reference input_image_0 (stark paper-white round cartoon head, big black-outlined worried eyes, "
-                "orange ribbed knit beanie, olive hoodie, dark pants, bold black ink pen outlines and ink cross-hatching), "
-                f"placing him into a completely new background scene: {prompt}. "
-                f"{framing}, midnight teal-slate & crimson shadows, flat cel shading, zero text, zero speech bubbles"
+                "STRICTLY preserve ONLY the single character design and art style from reference input_image_0: "
+                "stark paper-white circular cartoon head, huge black-outlined eyes, ribbed burnt-orange knit beanie, "
+                "olive-drab hoodie, dark pants, bold hand-drawn black comic pen outlines and charcoal ink cross-hatching. "
+                "ZERO anime hair, ZERO blue hair, ZERO glossy shading, ZERO realistic faces. Any background figure must match "
+                "this exact chalk-white round cartoon head ink style. Full-bleed edge-to-edge borderless vertical art, NO white frame margins. "
+                f"Scene: {prompt}. {framing}, midnight teal-slate & crimson shadows, zero text, zero speech bubbles"
             )
 
             pref = os.getenv("CLOUDFLARE_FLUX_MODEL", "").strip()

@@ -782,6 +782,14 @@ class TestStudioTools(unittest.TestCase):
                 self.assertIn("Ulte joote", st["episodes"][0]["beat_recap"])
                 self.assertFalse(st["completed"])
 
+        from src.yt_studio.audio_engine import _normalize_vo_for_hindi_tts
+        fluent = _normalize_vo_for_hindi_tts("raat ke do baje kitchen ki meja par chai thandi ho gayi")
+        self.assertIn("रात", fluent)
+        self.assertIn("किचन", fluent)
+        self.assertIn("मेज़", fluent)
+        self.assertIn("चाय", fluent)
+        self.assertTrue(fluent.endswith("।"))
+
 
 if __name__ == "__main__":
     unittest.main()

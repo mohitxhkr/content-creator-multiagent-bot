@@ -2038,7 +2038,10 @@ STRICT RETENTION, JUMPSCARE, CLIMAX & LANGUAGE SPLIT RULES:
    - Beats 7-10 (33-50s): Intense survival move + SMART CLIMAX TWIST explaining the opening anomaly.
    - Beat 11 (51-60s): `"scene": "cliffhanger_end"` sharp Option A vs Option B dilemma teasing Part {part + 1} (or chilling resolution if Part 3).
 3. LANGUAGE SPLIT RULE (CRITICAL!):
-   - `"vo"` MUST be 100% pure Devanagari Hindi (देवनागरी लिपि ONLY) for crisp TTS pronunciation (write English words phonetically in Devanagari like इंटरकॉम, फ़्लैशलाइट, पीपहोल, जूते; write numbers in Hindi words).
+   - `"vo"` MUST be 100% pure Devanagari Hindi (देवनागरी लिपि ONLY) for fluent Hindi TTS pronunciation!
+     WRONG "vo": "raat ke do baje kitchen ki meja par chai thandi ho gayi"
+     RIGHT "vo": "रात के दो बजे किचन की मेज़ पर रखी चाय ठंडी हो गई।"
+     Write EVERY English loanword phonetically in Devanagari (बिल्डिंग, लैच, इंटरकॉम, फ़्लैशलाइट, पीपहोल, गार्ड, जूते) and numbers in Hindi words — ZERO Roman A-Z letters inside `"vo"`! End every sentence with पूर्णविराम `।` or `?` cleanly.
    - `"hooks"`, `"titles"`, `"subtitle"`, and `"next_part_hook"` MUST be 100% crisp ROMAN HINGLISH (Latin alphabet ONLY — ZERO Devanagari characters!) so Instagram/Facebook Reels & YouTube descriptions are clean readable Hinglish!
 4. GREEN ($) SAFETY — Zero gore, blood/khoon, maut/death, corpse/lash, or morgue words anywhere.
 
@@ -2088,6 +2091,32 @@ Return ONLY valid JSON with keys:
                     raw = raw[raw.find("{") : raw.rfind("}") + 1]
                 data = json.loads(raw)
                 if isinstance(data, dict) and len(data.get("beats", [])) >= 5:
+                    beats = data.get("beats", [])
+                    has_roman = any(re.search(r"[A-Za-z]{2,}", str(b.get("vo") or "")) for b in beats)
+                    if has_roman:
+                        try:
+                            vo_list = [str(b.get("vo") or "") for b in beats]
+                            fix_prompt = (
+                                "Rewrite every Hindi narration line below into fluent, natural spoken Hindi written "
+                                "100% in pure Devanagari script (देवनागरी ONLY, ZERO Latin A-Z letters). "
+                                "Transliterate all English nouns cleanly (e.g. building->बिल्डिंग, latch->लैच, curfew->कर्फ़्यू, "
+                                "kitchen->किचन, coffee/chai->चाय), fix Roman spelling mistakes (meja->मेज़, kahti->कहती, "
+                                "poori->पूरी), convert any digits to Hindi words, and end sentences naturally with '।' or '?'. "
+                                f"Return ONLY a JSON array of exactly {len(vo_list)} strings matching this input list:\n"
+                                + json.dumps(vo_list, ensure_ascii=False)
+                            )
+                            fix_resp = client.models.generate_content(
+                                model="gemini-2.5-flash",
+                                contents=fix_prompt,
+                                config=types.GenerateContentConfig(response_mime_type="application/json"),
+                            )
+                            fixed = json.loads((fix_resp.text or "").strip())
+                            if isinstance(fixed, list) and len(fixed) == len(beats):
+                                for b_item, clean_vo in zip(beats, fixed):
+                                    if isinstance(clean_vo, str) and clean_vo.strip():
+                                        b_item["vo"] = clean_vo.strip()
+                        except Exception as fix_exc:
+                            print(f"[story_engine] Devanagari VO polish skipped: {fix_exc}")
                     return data
             except Exception as inner_exc:
                 print(f"[story_engine] Gemini story attempt {attempt + 1} failed: {inner_exc}")
