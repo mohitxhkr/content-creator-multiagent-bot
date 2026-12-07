@@ -46,9 +46,9 @@ jobs:
             output/analytics
             output/series
             output/viral_research
-          key: horror-cloud-state-${{ github.run_id }}
+          key: horror-v2-state-${{ github.run_id }}
           restore-keys: |
-            horror-cloud-state-
+            horror-v2-state-
 
       - name: Check once-per-day IST schedule lock
         id: daily_guard

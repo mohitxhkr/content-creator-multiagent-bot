@@ -287,9 +287,20 @@ def _distribute_multi_platform(
                 mode=publish_mode,
                 manifest_out=work_dir / "publish_manifest.json",
             )
+            if publish_mode != "dry-run" and not manifests["youtube"].get("uploaded"):
+                reason = manifests["youtube"].get("note") or "YouTube upload returned uploaded=False"
+                manifests["youtube"]["error"] = reason
+                print(f"[team_runner] YouTube NOT uploaded: {reason}")
         except Exception as exc:
-            print(f"[team_runner] YouTube upload error (continuing other platforms): {exc}")
-            manifests["youtube"] = {"platform": "youtube", "mode": publish_mode, "uploaded": False, "error": str(exc)}
+            err_msg = str(exc)
+            if "invalid_grant" in err_msg:
+                err_msg = (
+                    "YouTube OAuth token expired/revoked (invalid_grant). "
+                    "Re-auth locally (python -m src.yt_studio.youtube_api) & update GitHub Secret YOUTUBE_TOKEN_JSON. "
+                    f"Detail: {exc}"
+                )
+            print(f"[team_runner] YouTube upload error (continuing other platforms): {err_msg}")
+            manifests["youtube"] = {"platform": "youtube", "mode": publish_mode, "uploaded": False, "error": err_msg}
 
     if "instagram" in enabled_platforms and reel_mp4 and reel_mp4.exists():
         ig_immediate = bool(cfg.get("publishing", {}).get("instagram_immediate_on_schedule", True))
@@ -654,6 +665,38 @@ def main() -> None:
         )
         results.append(res)
     print(json.dumps(results, indent=2, ensure_ascii=False))
+
+    # Emit clear per-platform status to GitHub Actions Step Summary & fail visibly on partial platform failures
+    failed_platforms: list[str] = []
+    summary_lines = ["## Multi-Platform Publish Report", ""]
+    for res in results:
+        summary_lines.append(f"- **Story ID:** `{res.get('story_id')}` | **Title:** {res.get('title')}")
+        for plat, mf in (res.get("social_manifests") or {}).items():
+            ok = bool(mf.get("uploaded")) or bool(mf.get("queued"))
+            err = mf.get("error") or mf.get("note") or ""
+            url = mf.get("youtube_url") or mf.get("instagram_url") or mf.get("facebook_url") or ""
+            sched = mf.get("publish_at_utc") or mf.get("scheduled_publish_time") or ""
+            if ok:
+                summary_lines.append(f"- **{plat.upper()}**: OK ({url or sched})")
+            else:
+                summary_lines.append(f"- **{plat.upper()}**: FAILED — `{err}`")
+                if args.publish != "dry-run":
+                    failed_platforms.append(f"{plat}: {err}")
+                    if os.getenv("GITHUB_ACTIONS") == "true":
+                        print(f"::error title={plat.upper()} publish failed::{err}")
+
+    summary_path = os.getenv("GITHUB_STEP_SUMMARY", "").strip()
+    if summary_path:
+        try:
+            with open(summary_path, "a", encoding="utf-8") as sf:
+                sf.write("\n".join(summary_lines) + "\n")
+        except Exception:
+            pass
+
+    if failed_platforms and os.getenv("GITHUB_ACTIONS") == "true":
+        raise SystemExit(
+            "One or more enabled platforms failed in cloud run -> " + " | ".join(failed_platforms)
+        )
 
 
 if __name__ == "__main__":

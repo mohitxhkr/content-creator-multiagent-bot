@@ -1736,6 +1736,280 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
             },
         ],
     },
+    {
+        "id": "rahasyami-kuan-dadi-rule-part-1",
+        "series_id": "rahasyami-kuan-dadi-rule",
+        "part": 1,
+        "episode_badge": "FOLKLORE • P1",
+        "genre": "village_folklore_prohibition",
+        "format": "short",
+        "topic": "Gaon Ka Rahasyami Kuan — Amavasya Ko Kuan Mein Jhankne Ki Manaahi (Belief + Domestic + Prohibition)",
+        "open_mysteries": [
+            "Why was Dadi's brass bucket rope swaying tightly when there was zero wind inside the dry well?",
+            "Whose white chalk handprint appeared inside the courtyard threshold after midnight?",
+        ],
+        "next_part_hook": "Kuan ke andar se Dadi ki hi jaisi awaaz ne tumhara naam pukara — Part 2 mein neeche kya mila?",
+        "thumb_prompt": "rule of thirds 2d thick-ink cartoon horror comic, mossy stone village well under dark peepal tree glowing cyan mist on left, terrified round pale cartoon face olive hoodie orange beanie right, bold charcoal ink outlines, dark bottom corner, zero text",
+        "hooks": [
+            "Daadi ne kaha tha amavasya ki raat purane kuan mein mat jhankna — par rassi apne aap kyun khich gayi?",
+            "Gaon ke us sookhe kuan se raat 1 baje paani bharne ki aawaz aa rahi thi jab pura gaon so raha tha?",
+            "Kya tum jante ho peepal ke neeche bane kuan mein raat ko parchhaai kyun nahi dikhti?",
+            "Raat barah baje aangan ke kuan par Dadi ki chappal mili, par Dadi toh kamre mein so rahi thi?",
+            "Agar purane kuan ke paas zameen par tooti choodiyan milen, toh peeche mudkar mat dekhna!",
+        ],
+        "titles": [
+            ("Rahasyami Kuan: Dadi Ne Raat Ko Jhankne Se Kyun Roka? | P1", "JHANKNA MAT"),
+            ("Amavasya Ka Sookha Kuan Aur Peepal Ki Chudail | Part 1", "RASSI HILGAYI"),
+            ("01:12 AM Gaon Ke Kuan Mein Kaun Rassi Khinch Raha Tha?", "PAAS MAT JAO"),
+            ("Peepal Ke Kuan Ka Asli Raaz: Dadi Ka Aakhri Niyam | S1E1", "NIYAM TOOTA"),
+            ("Sookhe Kuan Se Paani Ki Awaaz Kyun Aayi? | Part 1", "PART 1 END"),
+        ],
+        "beats": [
+            {
+                "scene": "village_dadi_room",
+                "cast": "other_character",
+                "shot": "wide_establishing",
+                "prompt": "dimly lit Indian village verandah night, trembling elderly Indian grandmother Dadi in simple cotton saree sitting on wooden cot under hanging lantern pointing finger warning",
+                "vo": "गाँव जाने से पहले दादी ने साफ़ कहा था — अमावस्या की रात पीपल वाले पुराने कुएँ में भूलकर भी मत झाँकना।",
+                "subtitle": "Dadi rule: Kuan mein mat jhankna!",
+                "tone": "dread",
+                "camera": "zoom_in",
+                "sfx": "tick",
+                "hud": {"clock": "00:45"},
+                "protagonist": {"pose": "standing", "expr": "calm"},
+                "threat": None,
+                "pause_after": 0.04,
+            },
+            {
+                "scene": "village_well_kuan",
+                "cast": "scene_only",
+                "shot": "top_down",
+                "prompt": "ancient moss-covered stone village well under gnarled peepal tree in misty moonlight with brass pot beside well edge and stretched taut rope, no people",
+                "vo": "रात पौने एक बजे आँगन में अचानक बाल्टी की तेज़ खनक गूँजती है और कुएँ की रस्सी बिना हवा के खिंचने लगती है।",
+                "subtitle": "Bina hawa ke rassi khinch rahi hai!",
+                "tone": "normal",
+                "camera": "pan_left",
+                "sfx": "buzz",
+                "hud": {},
+                "protagonist": {"pose": "walking", "expr": "nervous"},
+                "threat": {"kind": "shadow_far"},
+                "pause_after": 0.04,
+            },
+            {
+                "scene": "village_well_kuan",
+                "cast": "hero",
+                "shot": "over_shoulder",
+                "prompt": "over-shoulder shot of 2d thick-ink cartoon boy orange beanie olive hoodie holding brass torch cautiously approaching misty stone well",
+                "vo": "तुम्हें लगा कोई बिल्ली फँसी है, इसलिए तुम टॉर्च जलाकर कुएँ के पत्थर तक जाते हो।",
+                "subtitle": "Tum torch lekar kuan ke paas gaye.",
+                "tone": "normal",
+                "camera": "zoom_in",
+                "sfx": "breath",
+                "hud": {},
+                "protagonist": {"pose": "walking", "expr": "nervous", "flashlight": True},
+                "threat": None,
+                "pause_after": 0.06,
+            },
+            {
+                "scene": "peepal_chudail",
+                "cast": "other_character",
+                "shot": "low_angle",
+                "prompt": "low-angle moonlit peepal tree trunk covered in red threads showing eerie backwards bare footprints in damp courtyard mud leading toward well wall",
+                "vo": "टॉर्च की रोशनी ज़मीन पर पड़ती है — मिट्टी में उल्टे पैरों के ताज़ा गीले निशान सीधे कुएँ की मुंडेर पर खत्म होते हैं।",
+                "subtitle": "Mitti mein ulte pairon ke nishaan!",
+                "tone": "dread",
+                "camera": "zoom_in",
+                "sfx": "heartbeat",
+                "hud": {"rule": "RULE #1: KUAN MEIN MAT JHANKNA"},
+                "protagonist": {"pose": "crouch", "expr": "shocked"},
+                "threat": {"kind": "shadow_far"},
+                "pause_after": 0.06,
+            },
+            {
+                "scene": "village_dadi_room",
+                "cast": "hero",
+                "shot": "extreme_closeup",
+                "prompt": "close-up hand shaking over stone well rim illuminated by dim moonlight as faint cold whisper echoes upward from dark water",
+                "vo": "तभी कुएँ की गहराई से बिल्कुल दादी जैसी धीमी फुसफुसाहट आती है — बेटा, जरा नीचे तो देख...",
+                "subtitle": "Kuan ke andar se Dadi ki aawaz?!",
+                "tone": "whisper",
+                "camera": "zoom_in",
+                "sfx": "riser",
+                "hud": {},
+                "protagonist": {"pose": "standing", "expr": "sweat"},
+                "threat": None,
+                "pause_after": 0.28,
+            },
+            {
+                "scene": "face_closeup_fear",
+                "cast": "other_character",
+                "shot": "low_angle",
+                "prompt": "terrifying pale backwards-footed witch Chudail silhouette with disheveled long dark hair gripping stone well rim with bright crimson eyes glowing inside pit, not the boy",
+                "vo": "अचानक टॉर्च नीचे गिरती है — और पीली रोशनी में पानी के ऊपर लटके दो बड़े लाल चेहरे ऊपर झपटते हैं!",
+                "subtitle": "Paani ke upar do laal aankhein!",
+                "tone": "shout",
+                "camera": "shake",
+                "jumpscare": True,
+                "sfx": "sting",
+                "hud": {"clock": "01:12"},
+                "protagonist": {"pose": "looking_back", "expr": "terrified"},
+                "threat": {"kind": "entity_close"},
+                "pause_after": 0.14,
+            },
+            {
+                "scene": "village_dadi_room",
+                "cast": "hero_and_other",
+                "shot": "two_shot",
+                "prompt": "dramatic two-shot at carved wooden village door as terrified boy orange beanie olive hoodie sprints back meeting trembling elderly Dadi holding iron lamp",
+                "vo": "तुम उल्टे कदम पीछे भागकर चौखट के अंदर कूदते हो — सामने असली दादी कमरा बंद करके खड़ी काँप रही हैं!",
+                "subtitle": "Asli Dadi toh ghar ke andar thin!",
+                "tone": "panic",
+                "camera": "pan_right",
+                "sfx": "slam",
+                "hud": {},
+                "protagonist": {"pose": "standing", "expr": "terrified"},
+                "threat": {"kind": "entity_near"},
+                "pause_after": 0.08,
+            },
+            {
+                "scene": "cliffhanger_end",
+                "cast": "scene_only",
+                "shot": "wide_establishing",
+                "prompt": "eerie wide comic shot from inside open wooden door looking out at foggy courtyard well rope slowly snapping tight while chalk handprints climb steps",
+                "vo": "तभी बाहर आँगन में रस्सी खुद ब खुद खुलती है — चौखट पर पीतल का लोटा लुढ़क आया, अब गेट पर कुंडी लगाओगे या लालटेन बुझाओगे? पार्ट टू!",
+                "subtitle": "Kundi lagaoge ya batti bujhaoge? -> P2",
+                "tone": "shout",
+                "camera": "pulse",
+                "sfx": "sting",
+                "hud": {"cliffhanger": "KUNDI YA LALTEEN? -> PART 2"},
+                "protagonist": {"pose": "looking_back", "expr": "terrified"},
+                "threat": {"kind": "entity_close"},
+                "pause_after": 0.65,
+            },
+        ],
+    },
+    {
+        "id": "haunted-pine-forest-job-rules-part-1",
+        "series_id": "haunted-pine-forest-job-rules",
+        "part": 1,
+        "episode_badge": "JOB RULES • P1",
+        "genre": "haunted_job_rules",
+        "format": "short",
+        "topic": "Haunted Pine Forest Night Ranger Job (Rs 35,000/Night) — 3 Rules You Must Never Break",
+        "open_mysteries": [
+            "Why did camera #3 outside the pine cabin show someone wearing your orange beanie standing on the misty road?",
+            "Who wrote Rule #4 in red marker underneath the dusty timber desk drawer?",
+        ],
+        "next_part_hook": "CCTV screen #2 par jab wohi shaks cabin ke darwaze par aaya — toh bahar kaun khada tha? Part 2!",
+        "thumb_prompt": "rule of thirds 2d thick-ink horror comic thumbnail, wooden pine forest watchtower CCTV screen glowing green on left showing tall dark silhouette in mist, terrified round pale cartoon guard orange beanie olive hoodie right, charcoal ink linework, zero text",
+        "hooks": [
+            "Pachhatis hazaar ek raat ki job — bas jungle ke is wooden cabin ke teen niyam kabhi mat todna.",
+            "Raat 2 baje CCTV camera teen par tum khud cabin ke bahar khade dikho, toh kundi kyun mat kholna?",
+            "Is haunted forest ranger shift mein pichhle teeno guards subah tak gayab kyun ho gaye?",
+            "Jungle checkpost par agar koi tumhara naam lekar madad maange, toh pehle yeh do kaam zaroor check karna!",
+            "Duty sheet par teen rules likhe the — par raat 1:40 par drawer ke neeche chautha rule kisne likha?",
+        ],
+        "titles": [
+            ("Night Forest Ranger Job: Never Break Rule #3 | Part 1", "RULE #3 TOOTA"),
+            ("35,000/Night Haunted Jungle Job — CCTV Par Kaun Tha? | P1", "MAT KHOLNA"),
+            ("Haunted Pine Forest Night Shift Rules | S1E1 Hindi", "NIYAM NO. 2"),
+            ("Cabin CCTV Mein Bahar Meri Shakal Kaise Dikhi? | P1", "BAHAR KAUN?"),
+            ("Haunted Jungle Cabin Mein 2 AM Ka Asli Khatra | Part 1", "PART 1 END"),
+        ],
+        "beats": [
+            {
+                "scene": "forest_cabin_cctv",
+                "cast": "other_character",
+                "shot": "wide_establishing",
+                "prompt": "old timber forest checkpost cabin interior with glowing 4-grid monochrome CCTV monitor, older mustachioed forest supervisor handing laminated rule sheet",
+                "vo": "पैंतीस हज़ार प्रति रात की इस जंगल चेकपोस्ट जॉब में पुराना रेंजर जाते वक्त सिर्फ तीन नियम थमा कर चला गया।",
+                "subtitle": "35,000/night jungle job — 3 rules!",
+                "tone": "dread",
+                "camera": "zoom_in",
+                "sfx": "tick",
+                "hud": {"clock": "01:15"},
+                "protagonist": {"pose": "standing", "expr": "calm"},
+                "threat": None,
+                "pause_after": 0.04,
+            },
+            {
+                "scene": "clipboard_note",
+                "cast": "scene_only",
+                "shot": "top_down",
+                "prompt": "top-down wooden desk under green desk lamp showing handwritten night duty rules notepad beside brass bell and radio handset, no people",
+                "vo": "नियम एक — रात दो से चार के बीच दरवाज़ा बंद रहेगा। नियम दो — रेडियो बंद हो जाए तो खिड़की का पर्दा मत हटाना।",
+                "subtitle": "Rule 1 & 2: Parda kabhi mat hatana!",
+                "tone": "normal",
+                "camera": "pulse",
+                "sfx": "buzz",
+                "hud": {"note_title": "FOREST SHIFT RULES", "note_lines": ["1. Keep door bolted 2-4 AM", "2. Never open curtain if radio dies", "3. Ignore anyone calling your name"]},
+                "protagonist": {"pose": "reading", "expr": "nervous"},
+                "threat": None,
+                "pause_after": 0.04,
+            },
+            {
+                "scene": "forest_cabin_cctv",
+                "cast": "hero",
+                "shot": "over_shoulder",
+                "prompt": "over-shoulder shot of 2d cartoon boy orange beanie olive hoodie leaning closely at glowing green CCTV monitor showing tall shadow near pine road gate",
+                "vo": "ठीक दो बजकर दस मिनट पर रेडियो में तेज़ सीटी बजती है — और कैमरा नंबर तीन की स्क्रीन पर घने कोहरे में कोई हिलता है।",
+                "subtitle": "02:10 AM — Radio dies, Cam 3 moves!",
+                "tone": "dread",
+                "camera": "zoom_in",
+                "sfx": "heartbeat",
+                "hud": {"clock": "02:10"},
+                "protagonist": {"pose": "crouch", "expr": "nervous"},
+                "threat": {"kind": "shadow_far"},
+                "pause_after": 0.06,
+            },
+            {
+                "scene": "mountain_fog_trail",
+                "cast": "other_character",
+                "shot": "low_angle",
+                "prompt": "low-angle eerie monochrome pine trail outside frosted cabin glass window where gaunt tall shadow figure in hooded coat slowly raises lantern",
+                "vo": "तुम्हारे हाथ काँपते हैं — बाहर से बिल्कुल तुम्हारे दोस्त जैसी घबराई आवाज़ आती है, जल्दी खोलो, मेरी कार खराब हो गई है!",
+                "subtitle": "Bahar dost ki aawaz madad maang rahi!",
+                "tone": "whisper",
+                "camera": "zoom_in",
+                "sfx": "riser",
+                "hud": {},
+                "protagonist": {"pose": "hiding", "expr": "sweat"},
+                "threat": {"kind": "entity_near"},
+                "pause_after": 0.28,
+            },
+            {
+                "scene": "face_closeup_fear",
+                "cast": "hero",
+                "shot": "extreme_closeup",
+                "prompt": "extreme close-up terrified 2d cartoon boy eyes wide in red emergency cabin strobe light staring at frosted window glass",
+                "vo": "पर तभी तुम्हारी नज़र सीसीटीवी ज़ूम पर जाती है — बाहर खड़े उस शख्स के पीछे कोई परछाई ही नहीं है, और मुँह तक खिंची मुस्कान है!",
+                "subtitle": "CCTV par uski parchhaai hi nahi!",
+                "tone": "shout",
+                "camera": "shake",
+                "jumpscare": True,
+                "sfx": "sting",
+                "hud": {"clock": "02:14"},
+                "protagonist": {"pose": "terrified", "expr": "terrified"},
+                "threat": {"kind": "entity_close"},
+                "pause_after": 0.14,
+            },
+            {
+                "scene": "cliffhanger_end",
+                "cast": "scene_only",
+                "shot": "wide_establishing",
+                "prompt": "wide eerie pine checkpost interior as steel door handle begins rattling violently from outside while hidden Rule 4 card slides from desk edge",
+                "vo": "अचानक हैंडल तेज़ी से हिलता है और मेज़ के नीचे से चौथा लाल कार्ड सरकता है — लाइट बंद करोगे या सरकती खिड़की लॉक करोगे? पार्ट टू!",
+                "subtitle": "Rule #4 nikla! Light off ya lock window? -> P2",
+                "tone": "shout",
+                "camera": "pulse",
+                "sfx": "sting",
+                "hud": {"cliffhanger": "RULE 4: LIGHTS OR WINDOW? -> PART 2"},
+                "protagonist": {"pose": "looking_back", "expr": "terrified"},
+                "threat": {"kind": "entity_close"},
+                "pause_after": 0.65,
+            },
+        ],
+    },
 ]
 
 _REALISTIC_SURVIVAL_TOPICS: list[dict[str, str]] = [
@@ -1776,6 +2050,9 @@ def _pick_daily_grounded_topic(genre: str | None = None) -> tuple[str, str]:
     return chosen["genre"], chosen["topic"]
 
 
+_RETIRED_SERIES_IDS = {"midnight-chakwa-bypass", "midnight-chakwa-bypass-part-2"}
+
+
 def _title_tokens(text: str) -> set[str]:
     return {t for t in re.findall(r"[a-z0-9]{3,}", text.lower()) if t not in {"part", "the", "and", "mein", "aur", "kyun", "kya", "hindi", "story"}}
 
@@ -1810,6 +2087,14 @@ def select_next_story_plan(
     if best_ig and (int(best_ig.get("plays", 0)) >= 300 or int(best_ig.get("likes", 0)) >= 20):
         strong_titles.append((max(int(best_ig.get("plays", 0)), int(best_ig.get("likes", 0)) * 20), str(best_ig.get("caption", ""))))
 
+    published_blob = " ".join(
+        str(t).lower()
+        for t in (
+            [v.get("title", "") for v in top_vids]
+            + [best_yt.get("title", ""), best_ig.get("caption", "")]
+        )
+    )
+
     # 1. Check active series (Part 1 or Part 2 -> advance to Part 2 or Part 3 cleanly when backed by viral reach or sequel demand)
     series_root = ROOT_DIR / "output" / "series"
     sequel_match: tuple[int, str, dict[str, Any]] | None = None
@@ -1824,6 +2109,9 @@ def select_next_story_plan(
                 continue
             latest_part = int(st.get("latest_part", 1))
             if st.get("completed") or latest_part >= 3 or not st.get("last_cliffhanger"):
+                continue
+            # Never loop Chakwa Bypass / Gate 1984 if Part 2/Gate 1984 is already published on YT/IG
+            if sid in _RETIRED_SERIES_IDS and any(k in published_blob for k in ("1984", "part 2", "p2", "s1e2")):
                 continue
             eps = st.get("episodes") or []
             ep_tokens = _title_tokens(sid + " " + " ".join(str(e.get("title", "")) for e in eps))
@@ -1948,6 +2236,55 @@ def save_series_state(series_id: str | None, story: dict[str, Any], pkg: dict[st
         "episodes": episodes,
     }
     p.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def _cloudflare_llama_story(prompt: str) -> dict[str, Any] | None:
+    """Fallback story JSON generator via Cloudflare Workers AI Llama-3.3-70B when Gemini hits 503/429."""
+    raw_acct = os.getenv("CLOUDFLARE_ACCOUNT_ID", "").strip()
+    raw_tok = os.getenv("CLOUDFLARE_API_TOKEN", "").strip()
+    if not raw_acct or not raw_tok:
+        return None
+    try:
+        from .visual_generator import _discover_cloudflare_account_id, _normalize_cloudflare_creds
+
+        acct, tok = _normalize_cloudflare_creds(raw_acct, raw_tok)
+        import requests
+
+        model_id = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+        for attempt in range(2):
+            url = f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/{model_id}"
+            resp = requests.post(
+                url,
+                headers={"Authorization": f"Bearer {tok}"},
+                json={
+                    "messages": [
+                        {"role": "system", "content": "Return ONLY a valid JSON object matching the exact schema requested. No markdown fences."},
+                        {"role": "user", "content": prompt},
+                    ],
+                    "max_tokens": 3500,
+                },
+                timeout=90,
+            )
+            if resp.status_code == 404 and "7003" in resp.text and attempt == 0:
+                disc = _discover_cloudflare_account_id(tok)
+                if disc:
+                    acct = disc
+                    continue
+            if resp.status_code != 200:
+                print(f"[story_engine] Cloudflare Llama fallback HTTP {resp.status_code}: {resp.text[:200]}")
+                return None
+            raw = str(((resp.json().get("result") or {}).get("response")) or "").strip()
+            if raw.startswith("```"):
+                raw = raw.split("\n", 1)[1].rsplit("```", 1)[0].strip()
+            if not raw.startswith("{") and "{" in raw and "}" in raw:
+                raw = raw[raw.find("{") : raw.rfind("}") + 1]
+            data = json.loads(raw)
+            if isinstance(data, dict) and len(data.get("beats", [])) >= 5:
+                print("[story_engine] Generated fresh AI story via Cloudflare Llama-3.3-70B fallback.")
+                return data
+    except Exception as exc:
+        print(f"[story_engine] Cloudflare Llama fallback failed: {exc}")
+    return None
 
 
 def _gemini_story(
@@ -2081,12 +2418,14 @@ Return ONLY valid JSON with keys:
   - "threat": null or {{"kind": "shadow_far|entity_near|entity_close|horde_door|torch_far"}}
   - "pause_after": float (0.04 on fast beats, 0.28 on whisper beat right before jumpscare, 0.14 after jumpscare)
 """
-        for attempt in range(2):
+        gemini_models = ("gemini-2.5-flash", "gemini-2.5-flash-lite")
+        for g_model in gemini_models:
             try:
+                gen_cfg = types.GenerateContentConfig(response_mime_type="application/json") if "lite" not in g_model else None
                 resp = client.models.generate_content(
-                    model="gemini-2.5-flash",
+                    model=g_model,
                     contents=prompt,
-                    config=types.GenerateContentConfig(response_mime_type="application/json"),
+                    config=gen_cfg,
                 )
                 raw = (resp.text or "").strip()
                 if raw.startswith("```"):
@@ -2109,12 +2448,16 @@ Return ONLY valid JSON with keys:
                                 f"Return ONLY a JSON array of exactly {len(vo_list)} strings matching this input list:\n"
                                 + json.dumps(vo_list, ensure_ascii=False)
                             )
+                            polish_cfg = types.GenerateContentConfig(response_mime_type="application/json") if "lite" not in g_model else None
                             fix_resp = client.models.generate_content(
-                                model="gemini-2.5-flash",
+                                model=g_model,
                                 contents=fix_prompt,
-                                config=types.GenerateContentConfig(response_mime_type="application/json"),
+                                config=polish_cfg,
                             )
-                            fixed = json.loads((fix_resp.text or "").strip())
+                            fix_raw = (fix_resp.text or "").strip()
+                            if fix_raw.startswith("```"):
+                                fix_raw = fix_raw.split("\n", 1)[1].rsplit("```", 1)[0].strip()
+                            fixed = json.loads(fix_raw)
                             if isinstance(fixed, list) and len(fixed) == len(beats):
                                 for b_item, clean_vo in zip(beats, fixed):
                                     if isinstance(clean_vo, str) and clean_vo.strip():
@@ -2123,11 +2466,10 @@ Return ONLY valid JSON with keys:
                             print(f"[story_engine] Devanagari VO polish skipped: {fix_exc}")
                     return data
             except Exception as inner_exc:
-                print(f"[story_engine] Gemini story attempt {attempt + 1} failed: {inner_exc}")
+                print(f"[story_engine] Gemini ({g_model}) failed: {inner_exc}")
     except Exception as exc:
         print(f"[story_engine] Gemini story setup error: {exc}")
-        return None
-    return None
+    return _cloudflare_llama_story(prompt)
 
 
 def generate_story_package(
@@ -2165,6 +2507,10 @@ def generate_story_package(
 
     if story is None:
         pool = [s for s in ORIGINAL_STORIES if s["format"] == fmt]
+        if not series_id:
+            non_retired = [s for s in pool if s.get("series_id") not in _RETIRED_SERIES_IDS and s.get("id") not in _RETIRED_SERIES_IDS]
+            if non_retired:
+                pool = non_retired
         if part > 1:
             part_pool = [s for s in pool if int(s.get("part", 1)) == part]
             if part_pool:
@@ -2182,17 +2528,31 @@ def generate_story_package(
             if spool:
                 pool = spool
         if not pool:
-            pool = ORIGINAL_STORIES
+            pool = [s for s in ORIGINAL_STORIES if s.get("series_id") not in _RETIRED_SERIES_IDS] or ORIGINAL_STORIES
         rng = random.Random(seed)
         story = dict(rng.choice(pool))
 
     # Score 5 hooks using yt-script hookscore.py
-    scored_hooks = score_hooks_list(story["hooks"])
+    norm_hooks = [
+        str(h.get("hook") or h.get("text") or h) if isinstance(h, dict) else str(h)
+        for h in (story.get("hooks") or [])
+        if h
+    ] or ["Raat ko yeh niyam mat todna warna pachtaaoge!"]
+    scored_hooks = score_hooks_list(norm_hooks)
     winning_hook = scored_hooks[0]
 
-    # Lint all title + thumb pairs using yt-package title.py
+    # Lint all title + thumb pairs using yt-package title.py (handle both [title, thumb] pairs and dicts)
     scored_titles = []
-    for title_str, thumb_str in story["titles"]:
+    for entry in (story.get("titles") or []):
+        if isinstance(entry, dict):
+            title_str = str(entry.get("title") or "").strip()
+            thumb_str = str(entry.get("thumb_text") or entry.get("thumb") or "MAT DEKHNA").strip()
+        elif isinstance(entry, (list, tuple)) and len(entry) >= 2:
+            title_str, thumb_str = str(entry[0]), str(entry[1])
+        else:
+            title_str, thumb_str = str(entry), "MAT DEKHNA"
+        if not title_str:
+            continue
         res = check_title(title_str, thumb_str)
         scored_titles.append(res)
     scored_titles.sort(key=lambda r: -r["score"])

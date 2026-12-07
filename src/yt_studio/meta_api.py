@@ -348,7 +348,8 @@ def upload_facebook_reel(
         data={"upload_phase": "start", "access_token": c["access_token"]},
         timeout=30,
     )
-    start_resp.raise_for_status()
+    if not start_resp.ok:
+        raise RuntimeError(f"Facebook video_reels start HTTP {start_resp.status_code}: {start_resp.text}")
     start_data = start_resp.json()
     vid_id = start_data["video_id"]
     upload_url = start_data["upload_url"]
@@ -366,7 +367,8 @@ def upload_facebook_reel(
             data=fh,
             timeout=180,
         )
-    up_resp.raise_for_status()
+    if not up_resp.ok:
+        raise RuntimeError(f"Facebook rupload HTTP {up_resp.status_code}: {up_resp.text}")
 
     finish_payload: dict[str, Any] = {
         "upload_phase": "finish",
@@ -381,7 +383,21 @@ def upload_facebook_reel(
         finish_payload["video_state"] = "PUBLISHED"
 
     fin_resp = requests.post(base, data=finish_payload, timeout=30)
-    fin_resp.raise_for_status()
+    if not fin_resp.ok and finish_payload.get("video_state") == "SCHEDULED":
+        print(
+            f"[meta_api] Facebook SCHEDULED finish HTTP {fin_resp.status_code}: {fin_resp.text[:250]} "
+            "— retrying as immediate PUBLISHED reel."
+        )
+        finish_payload.pop("scheduled_publish_time", None)
+        finish_payload["video_state"] = "PUBLISHED"
+        finish_payload["published"] = "true"
+        fin_resp = requests.post(base, data=finish_payload, timeout=30)
+        manifest["scheduled_fallback_published"] = True
+    if not fin_resp.ok:
+        raise RuntimeError(f"Facebook finish HTTP {fin_resp.status_code}: {fin_resp.text}")
+    fin_data = fin_resp.json() if fin_resp.text else {}
+    if isinstance(fin_data, dict) and (fin_data.get("error") or fin_data.get("success") is False):
+        raise RuntimeError(f"Facebook finish rejected: {fin_data}")
 
     manifest["uploaded"] = True
     manifest["facebook_video_id"] = vid_id

@@ -868,6 +868,64 @@ class TestStudioTools(unittest.TestCase):
             self.assertIn('"LateNight Scares"', body_ch["keywords"])
             self.assertEqual(body_ch["country"], "IN")
 
+    def test_retired_chakwa_exclusion_and_fb_schedule_fallback(self):
+        from unittest.mock import MagicMock, patch
+        from src.yt_studio.meta_api import upload_facebook_reel
+        from src.yt_studio.story_engine import generate_story_package, select_next_story_plan
+
+        # Never pick Chakwa Part 2 / Gate 1984 in offline fallback when series_id is unset
+        for sd in range(10):
+            pkg = generate_story_package(fmt="short", seed=sd, use_llm=False)
+            self.assertNotIn("chakwa", pkg["id"])
+            self.assertNotIn("1984", pkg["topic"].lower())
+
+        # select_next_story_plan skips retired Chakwa when Part 2 / 1984 is already published
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "output" / "series" / "midnight-chakwa-bypass").mkdir(parents=True)
+            (root / "output" / "series" / "midnight-chakwa-bypass" / "series_state.json").write_text(
+                json.dumps({
+                    "series_id": "midnight-chakwa-bypass",
+                    "genre": "wilderness_survival",
+                    "latest_part": 1,
+                    "last_cliffhanger": "Gate 1984",
+                    "episodes": [{"part": 1, "title": "1:18 AM Chakwa Bypass"}],
+                }),
+                encoding="utf-8",
+            )
+            (root / "output" / "analytics").mkdir(parents=True)
+            (root / "output" / "analytics" / "channel_insights.json").write_text(
+                json.dumps({
+                    "best_video": {"id": "v3", "title": "1:18 AM Chakwa Bypass", "views": 1237},
+                    "top_videos": [
+                        {"id": "v3", "title": "1:18 AM Chakwa Bypass", "views": 1237},
+                        {"id": "v4", "title": "Gate 1984 Chakwa Part 2", "views": 400},
+                    ],
+                }),
+                encoding="utf-8",
+            )
+            with patch("src.yt_studio.story_engine.ROOT_DIR", root):
+                plan = select_next_story_plan(fmt="short")
+                self.assertNotEqual(plan.get("series_id"), "midnight-chakwa-bypass")
+
+        # Facebook upload_facebook_reel falls back cleanly to PUBLISHED if SCHEDULED HTTP 400 occurs
+        with tempfile.TemporaryDirectory() as td:
+            mp4 = Path(td) / "reel.mp4"
+            mp4.write_bytes(b"00" * 64)
+            r_start = MagicMock(ok=True, status_code=200)
+            r_start.json.return_value = {"video_id": "fb_123", "upload_url": "https://rupload.facebook.com/test"}
+            r_up = MagicMock(ok=True, status_code=200)
+            r_fin_bad = MagicMock(ok=False, status_code=400, text="Invalid scheduled_publish_time")
+            r_fin_ok = MagicMock(ok=True, status_code=200, text='{"success":true}')
+            r_fin_ok.json.return_value = {"success": True}
+            with patch.dict(
+                "os.environ",
+                {"META_ACCESS_TOKEN": "tok", "META_FB_PAGE_ID": "page123", "META_IG_USER_ID": "ig123"},
+            ), patch("src.yt_studio.meta_api.requests.post", side_effect=[r_start, r_up, r_fin_bad, r_fin_ok]):
+                mf = upload_facebook_reel(mp4, "Test caption", publish_at_unix=1800000000, mode="scheduled")
+                self.assertTrue(mf["uploaded"])
+                self.assertTrue(mf["scheduled_fallback_published"])
+
 
 if __name__ == "__main__":
     unittest.main()
