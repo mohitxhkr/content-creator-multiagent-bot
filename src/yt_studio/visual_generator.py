@@ -329,7 +329,7 @@ def _try_cloudflare_flux_frame(
 
             pref = os.getenv("CLOUDFLARE_FLUX_MODEL", "").strip()
             flux2_models = [pref] if pref else []
-            for m in ("@cf/black-forest-labs/flux-2-dev", "@cf/black-forest-labs/flux-2-klein-4b"):
+            for m in ("@cf/black-forest-labs/flux-2-klein-4b", "@cf/black-forest-labs/flux-2-dev"):
                 if m not in flux2_models:
                     flux2_models.append(m)
 
@@ -353,6 +353,10 @@ def _try_cloudflare_flux_frame(
                         _try_cloudflare_flux_frame._logged_model = True
                         print(f"[visual_generator] Cloudflare rendering via {model_id} (hero_ref_locked=True)")
                     return True
+                if code == 429:
+                    _try_cloudflare_flux_frame._disabled = True
+                    print("[visual_generator] Cloudflare AI daily 10k neuron limit reached (429); disabling for run.")
+                    return False
                 if code in (401, 403):
                     return False
 
@@ -1447,7 +1451,8 @@ def generate_story_frames(
     all_paths: list[list[Path]] = []
     for idx, beat in enumerate(beats):
         scene = beat.get("scene", "hospital_corridor")
-        if visual_backend == "procedural" and scene in ("phone_pov", "clipboard_note"):
+        # Keep phone POV and handwritten clipboard beats as crisp procedural UI cards without wasting Cloud AI quota
+        if scene in ("phone_pov", "clipboard_note"):
             p0 = frames_dir / f"beat_{idx:02d}_f0.png"
             arr = renderer.render_frame(beat, t_norm=0.25, subtitle=None)
             Image.fromarray(arr).save(p0)

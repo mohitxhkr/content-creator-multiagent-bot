@@ -547,7 +547,7 @@ class TestStudioTools(unittest.TestCase):
             self.assertTrue(out_file.name.endswith("_ai.png"))
             with Image.open(out_file) as im:
                 self.assertEqual(im.size, (1080, 1920))
-            self.assertIn("@cf/black-forest-labs/flux-2-dev", cf_post.call_args.args[0])
+            self.assertIn("@cf/black-forest-labs/flux-2-klein-4b", cf_post.call_args.args[0])
             self.assertEqual(cf_post.call_args.kwargs["data"]["width"], "576")
             self.assertEqual(cf_post.call_args.kwargs["data"]["height"], "1024")
             self.assertEqual(cf_post.call_args.kwargs["files"][0][0], "input_image_0")
