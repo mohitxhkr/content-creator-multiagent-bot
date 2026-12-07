@@ -643,6 +643,8 @@ def synthesize_beats_audio(
             "duration": round(total_dur, 3),
             "vo": vo_text,
             "sfx": beat.get("sfx"),
+            "tone": beat.get("tone"),
+            "jumpscare": bool(beat.get("jumpscare")),
             "wav": str(wav_path),
         })
         srt_lines.append(f"{idx + 1}\n{_fmt_srt_ts(start_t)} --> {_fmt_srt_ts(start_t + speech_dur)}\n{vo_text}\n")
@@ -688,13 +690,15 @@ def synthesize_beats_audio(
     for b in beat_timings:
         sk = b.get("sfx")
         tone_b = (b.get("tone") or "").lower().strip()
-        is_jump = (sk in ("slam", "sting")) and (tone_b in ("panic", "shout") or bool(b.get("jumpscare")))
-        eff_sfx_vol = float(sfx_vol) + (3.0 if is_jump else 0.0)
+        is_jump = bool(b.get("jumpscare")) or ((sk in ("slam", "sting", "shriek")) and (tone_b in ("panic", "shout")))
+        if bool(b.get("jumpscare")) and sk in (None, "sting"):
+            sk = "shriek"
+        eff_sfx_vol = float(sfx_vol) + (5.0 if is_jump else (1.5 if sk in ("riser", "creak", "sting") else 0.0))
         if sk and sk in sfx_pack:
             cmd.extend(["-i", str(sfx_pack[sk])])
             delay_ms = int(b["start"] * 1000)
             lbl = f"sfx{input_idx}"
-            if sk in ("slam", "sting", "riser"):
+            if sk in ("slam", "sting", "riser", "shriek", "creak"):
                 filter_parts.append(
                     f"[{input_idx}:a]aformat=channel_layouts=stereo,aecho=0.8:0.85:28|54:0.22|0.10,"
                     f"adelay={delay_ms}|{delay_ms + 8},volume={eff_sfx_vol:.1f}dB[{lbl}]"
@@ -708,7 +712,7 @@ def synthesize_beats_audio(
 
     filter_parts.append(
         f"{''.join(mix_labels)}amix=inputs={len(mix_labels)}:duration=first:normalize=0,"
-        "loudnorm=I=-14.2:TP=-1.2:LRA=3.2[out]"
+        "loudnorm=I=-14.0:TP=-1.0:LRA=6.0[out]"
     )
     cmd.extend(["-filter_complex", ";".join(filter_parts), "-map", "[out]", "-ar", "44100", "-ac", "2", str(master_wav)])
     subprocess.run(cmd, capture_output=True, check=True)

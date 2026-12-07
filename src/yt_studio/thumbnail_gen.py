@@ -461,14 +461,14 @@ def generate_thumbnail(
 
         base_prompt = thumb_prompt or (
             f"high CTR YouTube 16:9 widescreen 2d thick-ink horror cartoon comic thumbnail for '{topic or scene}', "
-            "same round pale cartoon hero wearing olive hoodie and orange knit beanie on RIGHT side with huge terrified wide eyes, "
-            "ominous dark threat/mystery silhouette looming on LEFT side under crimson warning rim light, "
-            "clear dark negative space in bottom-left corner, crisp cel shading, bold ink lines, zero anime, no text"
+            "terrified SCREAMING round pale cartoon boy from input_image_0 (orange knit beanie, olive hoodie, clutching face, wide bulging bulging eyes) on RIGHT side, "
+            "giant looming terrifying horror ghost/chudail/monster silhouette with glowing red eyes emerging from eerie mist on LEFT side in crimson warning rim light, "
+            "haunted dead trees, creepy shadows, clear dark negative space in bottom-left corner, bold charcoal comic outlines, zero anime, no text"
         )
         if threat_ref and react_ref:
             base_prompt = (
-                f"{base_prompt}. MATCH the exact 2D thick-ink cartoon character design, colors, and eerie setting from these reference video frames "
-                "recomposed into a punchy 16:9 widescreen high-CTR split-curiosity YouTube thumbnail with wide uncropped terrified eyes and clean dark lower-left space for typography. NO text or letters."
+                f"{base_prompt}. Match the exact 2D thick-ink cartoon universe and story setting from these reference video frames "
+                "recomposed into a spine-chilling 16:9 high-CTR horror thumbnail with a dynamic terrified screaming pose (NEVER standing calmly) and clean dark lower-left corner for text."
             )
 
         ref_list = [p for p in (react_ref, threat_ref) if p and p.exists()]
@@ -476,6 +476,10 @@ def generate_thumbnail(
         for p in ref_list:
             if p not in unique_refs:
                 unique_refs.append(p)
+
+        cfg = load_config().get("production", {})
+        hero_rel = cfg.get("hero_ref_image")
+        hero_ref = (ROOT_DIR / str(hero_rel)) if hero_rel else (ROOT_DIR / "config" / "hero_ref.png")
 
         # 1. Try Gemini multimodal recomposition conditioned directly on THIS video's key frames
         if use_ai and os.getenv("GEMINI_API_KEY", "").strip():
@@ -486,28 +490,32 @@ def generate_thumbnail(
                     img.save(out_path)
                 return out_path
 
-        # 2. High-CTR Respective-Video Dual-Frame Split Compositor (strictly from THIS video's frames)
-        if threat_ref and react_ref and threat_ref.exists() and react_ref.exists():
-            split_img = _compose_split_high_ctr(threat_ref, react_ref, w=w, h=h)
-            img = _enhance_horror_contrast(split_img)
-            _stamp_thumb_text(img, words_3, episode_badge=episode_badge)
-            img.save(out_path)
-            return out_path
-
-        # 3. Cloud AI (Cloudflare FLUX.2 / Pollinations) conditioned on hero_ref if zero split frames existed
+        # 2. Dedicated 16:9 Cloudflare FLUX.2-dev scary horror thumbnail conditioned strictly on hero_ref.png
         if use_ai:
-            cfg = load_config().get("production", {})
-            hero_rel = cfg.get("hero_ref_image")
-            hero_ref = (ROOT_DIR / str(hero_rel)) if hero_rel else (ROOT_DIR / "config" / "hero_ref.png")
-            thumb_refs = unique_refs or ([hero_ref] if hero_ref.exists() else None)
+            thumb_refs = ([hero_ref] if hero_ref.exists() else unique_refs) or None
             if _try_cloudflare_flux_frame(
-                base_prompt, out_path, w, h, seed=9104, ref_images=thumb_refs
+                base_prompt,
+                out_path,
+                w,
+                h,
+                seed=9104,
+                ref_images=thumb_refs,
+                cast_mode="hero_and_other",
+                shot_type="two_shot",
             ) or _try_pollinations_frame(base_prompt, out_path, w, h, seed=9104):
                 with Image.open(out_path) as base:
                     img = _enhance_horror_contrast(base.convert("RGB"))
                     _stamp_thumb_text(img, words_3, episode_badge=episode_badge)
                     img.save(out_path)
                 return out_path
+
+        # 3. Offline High-CTR Respective-Video Dual-Frame Split Compositor fallback
+        if threat_ref and react_ref and threat_ref.exists() and react_ref.exists():
+            split_img = _compose_split_high_ctr(threat_ref, react_ref, w=w, h=h)
+            img = _enhance_horror_contrast(split_img)
+            _stamp_thumb_text(img, words_3, episode_badge=episode_badge)
+            img.save(out_path)
+            return out_path
 
     # 4. Deterministic procedural scene fallback framed specifically for the requested scene (hero on right, clue/threat on left)
     if scene == "metro_train":

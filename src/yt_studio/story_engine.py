@@ -2371,11 +2371,11 @@ STRICT RETENTION, SCENE DIVERSITY, CAST VARIETY & LANGUAGE SPLIT RULES:
    - Alternate `"shot"` across beats: `"wide_establishing"`, `"over_shoulder"`, `"low_angle"`, `"extreme_closeup"`, `"top_down"`, `"two_shot"`.
 3. ZERO MIDDLE DROP-OFF + JUMPSCARE + PAYOFF CLIMAX (~95-125 words total, 45-60s):
    - Beats 0-1 (0-7s): {('Quick Part ' + str(part - 1) + ' recap + immediate cliffhanger pickup') if part > 1 else 'Belief + Domestic hook + immediate anomaly'} (`pause_after: 0.04`).
-   - Beats 2-4 (8-21s): Clear Prohibition rule + familiar domestic proof that something is wrong.
-   - Beat 5 (22-26s): Eerie calm `whisper` silence (`"tone": "whisper"`, `"pause_after": 0.28` right before shock!).
-   - Beat 6 (27-32s): SUDDEN JUMPSCARE BEAT (`"jumpscare": true`, `"tone": "shout"`, `"sfx": "sting"` or `"slam"`, `"camera": "shake"`, `"threat": {{"kind": "entity_close"}}`).
-   - Beats 7-10 (33-50s): Intense survival move + SMART CLIMAX TWIST explaining the opening anomaly.
-   - Beat 11 (51-60s): `"scene": "cliffhanger_end"` sharp Option A vs Option B dilemma teasing Part {part + 1} (or chilling resolution if Part 3).
+   - Beats 2-4 (8-21s): Clear Prohibition rule + eerie haunted cue (`"sfx": "creak"` or `"heartbeat"`) where physical horror begins creeping in.
+   - Beat 5 (22-26s): Eerie calm `whisper` silence (`"tone": "whisper"`, `"sfx": "riser"`, `"pause_after": 0.28` right before shock!).
+   - Beat 6 (27-32s): SUDDEN JUMPSCARE BEAT (`"jumpscare": true`, `"tone": "shout"`, `"sfx": "shriek"`, `"camera": "shake"`, `"threat": {{"kind": "entity_close"}}`).
+   - Beats 7-10 (33-50s): Intense panicked escape + SMART CLIMAX TWIST explaining the opening anomaly (`"sfx": "slam"` / `"heartbeat"`).
+   - Beat 11 (51-60s): `"scene": "cliffhanger_end"`, `"sfx": "sting"` sharp Option A vs Option B dilemma teasing Part {part + 1} (or chilling resolution if Part 3).
 3. LANGUAGE SPLIT RULE (CRITICAL!):
    - `"vo"` MUST be 100% pure Devanagari Hindi (देवनागरी लिपि ONLY) for fluent Hindi TTS pronunciation!
      WRONG "vo": "raat ke do baje kitchen ki meja par chai thandi ho gayi"
@@ -2398,23 +2398,23 @@ Return ONLY valid JSON with keys:
 - "setting": exact consistent location description
 - "open_mysteries": array of 2-3 unanswered mysteries carried into Part {part + 1}
 - "next_part_hook": 1 intense ROMAN HINGLISH sentence teasing Part {part + 1} (ZERO Devanagari)
-- "thumb_prompt": concise <=45-word rule-of-thirds horror comic prompt (terrified 2d cartoon boy orange knit beanie olive hoodie left in cyan flashlight, scary threat/silhouette right in crimson glow, empty dark bottom corner, thick black ink outlines, no text)
+- "thumb_prompt": concise <=45-word rule-of-thirds horror comic prompt (TERRIFIED wide-mouthed screaming 2d cartoon boy orange knit beanie olive hoodie clutching face on RIGHT, giant looming scary ghost/chudail silhouette with glowing red eyes on LEFT in crimson fog, haunted dead trees, dark lower-left space, bold ink outlines, zero text)
 - "hooks": array of 5 distinct ROMAN HINGLISH opening hook sentences (ZERO Devanagari, 9-24 words each)
 - "titles": array of 5 [title, thumb_text] pairs in ROMAN HINGLISH (title <= 52 chars with Part {part} or S1E{part}, thumb_text <= 3 ALL-CAPS words with ZERO shared words from the title)
 - "chapters": array of {{"title": string, "beat_start": int}} (at least 3 if format=="long", starting at beat_start 0)
-- "beats": array of {beat_count} rapid objects with VARIED scenes, shots, and cast. Final beat uses `"scene": "cliffhanger_end"`:
+- "beats": array of {beat_count} rapid objects tightly SYNCED line-by-line to `"vo"` with UNIQUE poses, expressions, haunted horror visuals, shots & cast. Final beat uses `"scene": "cliffhanger_end"`:
   - "scene": one of ["village_well_kuan","village_dadi_room","peepal_chudail","forest_cabin_cctv","haunted_mall","mountain_fog_trail","kala_jadu_chowk","zombie_mall_glass","wide_exterior_crowd","aisle_shelves","pillar_ambush","shutter_peek_low","shutter_breach_hand","whisper_two_shot","face_closeup_fear","phone_drop_impact","elevator_doors","hospital_corridor","metro_train","mountain_road","bunker_room","lighthouse_tower","apartment_peephole","forest_watchtower","hydro_dam_tunnel","cold_storage_lock","offshore_boat","parking_garage","phone_pov","clipboard_note","cliffhanger_end"]
   - "cast": one of ["hero","other_character","hero_and_other","scene_only"] (Mix all four across beats! Include at least 3 beats without the hero so Dadi/Chudail/Guard/Zombies & pure eerie scenes shine!)
   - "shot": one of ["wide_establishing","over_shoulder","low_angle","extreme_closeup","top_down","two_shot"] (Never repeat the same shot twice in a row!)
-  - "prompt": REQUIRED 18-30 word vivid 2D thick-ink horror comic visual description matching THAT beat's unique environment, camera shot & cast. Only name the orange-beanie olive-hoodie boy when "cast" is "hero" or "hero_and_other"; for "other_character" describe Dadi/Chudail/Guard/Zombie cleanly without mentioning the boy; for "scene_only" describe the empty creepy object/place with zero people.
+  - "prompt": REQUIRED 20-32 word vivid HAUNTED 2D comic visual matching THAT EXACT `"vo"` action (name exact pose like leaning over well/crouching/sprinting/hiding/screaming, creepy haunted fog, dead trees, spectral hands/glowing eyes; only mention orange-beanie boy if cast is hero/hero_and_other).
   - "vo": Natural punchy spoken Hindi STRICTLY in pure Devanagari script (8-12 words per beat, zero Roman letters, numbers in Hindi words)!
   - "subtitle": tight ROMAN HINGLISH caption (<= 7 words, ZERO Devanagari)
   - "tone": one of ["dread","whisper","normal","panic","shout"]
   - "jumpscare": optional boolean (true on beat 6 sudden shock beat)
   - "camera": one of ["zoom_in","zoom_out","pan_left","pan_right","shake","pulse"]
-  - "sfx": one of ["tick","slam","buzz","heartbeat","riser","sting","breath", null]
+  - "sfx": one of ["tick","slam","buzz","heartbeat","riser","sting","breath","creak","shriek", null]
   - "hud": dict (only add "clock", "rule", "cliffhanger", "phone_from", "phone_msgs", "note_title", "note_lines" when strictly needed on that beat)
-  - "protagonist": {{"pose": "standing|walking|crouch|hiding|looking_back|phone", "expr": "calm|nervous|shocked|terrified|sweat", "flashlight": bool}}
+  - "protagonist": {{"pose": "walking|crouching|hiding_peeking|looking_back|leaning_over|sprinting_away|fallen_backward|reaching_out|screaming_closeup|phone", "expr": "uneasy|suspicious|nervous|trembling|shocked|terrified|screaming|sweat", "flashlight": bool}} (CHANGE pose and expr scene-by-scene matching `"vo"` — NEVER repeat the same pose!)
   - "threat": null or {{"kind": "shadow_far|entity_near|entity_close|horde_door|torch_far"}}
   - "pause_after": float (0.04 on fast beats, 0.28 on whisper beat right before jumpscare, 0.14 after jumpscare)
 """

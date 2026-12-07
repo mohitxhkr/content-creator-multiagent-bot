@@ -547,7 +547,7 @@ class TestStudioTools(unittest.TestCase):
             self.assertTrue(out_file.name.endswith("_ai.png"))
             with Image.open(out_file) as im:
                 self.assertEqual(im.size, (1080, 1920))
-            self.assertIn("@cf/black-forest-labs/flux-2-klein-4b", cf_post.call_args.args[0])
+            self.assertIn("@cf/black-forest-labs/flux-2-dev", cf_post.call_args.args[0])
             self.assertEqual(cf_post.call_args.kwargs["data"]["width"], "576")
             self.assertEqual(cf_post.call_args.kwargs["data"]["height"], "1024")
             self.assertEqual(cf_post.call_args.kwargs["files"][0][0], "input_image_0")
@@ -925,6 +925,42 @@ class TestStudioTools(unittest.TestCase):
                 mf = upload_facebook_reel(mp4, "Test caption", publish_at_unix=1800000000, mode="scheduled")
                 self.assertTrue(mf["uploaded"])
                 self.assertTrue(mf["scheduled_fallback_published"])
+
+    def test_pose_rotation_horror_sfx_and_fb_page_id_resolution(self):
+        from unittest.mock import MagicMock, patch
+        from src.yt_studio import meta_api
+        from src.yt_studio.sfx_synth import ensure_sfx_pack
+        from src.yt_studio.visual_generator import _build_scene_prompt
+
+        b0 = {"scene": "village_well_kuan", "cast": "hero", "subtitle": "Kuan ke paas gaye", "protagonist": {"pose": "leaning_over", "expr": "suspicious"}}
+        b1 = {"scene": "village_well_kuan", "cast": "hero", "subtitle": "Achanak haath nikla!", "jumpscare": True, "protagonist": {"pose": "screaming_closeup", "expr": "screaming"}}
+        p0 = _build_scene_prompt(b0, idx=0)
+        p1 = _build_scene_prompt(b1, idx=1)
+        self.assertIn("leaning", p0.lower())
+        self.assertIn("screaming", p1.lower())
+        self.assertIn("jumpscare horror shock", p1.lower())
+        self.assertNotEqual(p0, p1)
+
+        with tempfile.TemporaryDirectory() as td:
+            pack = ensure_sfx_pack(Path(td), drone_duration=2.0)
+            self.assertIn("creak", pack)
+            self.assertIn("shriek", pack)
+            self.assertTrue(pack["creak"].exists())
+            self.assertTrue(pack["shriek"].exists())
+
+        mock_me = MagicMock(ok=True)
+        mock_me.json.return_value = {"id": "346716281860917", "category": "Entertainment Website"}
+        meta_api._RESOLVED_FB_PAGE_ID = None
+        try:
+            with patch.dict("os.environ", {"META_ACCESS_TOKEN": "EAB_long_page_token_string_123456", "META_FB_PAGE_ID": ""}, clear=False), patch(
+                "src.yt_studio.meta_api.requests.get", return_value=mock_me
+            ):
+                ok_fb, missing = meta_api.has_meta_credentials("facebook")
+                self.assertTrue(ok_fb)
+                self.assertEqual(missing, [])
+                self.assertEqual(meta_api._meta_creds()["fb_page_id"], "346716281860917")
+        finally:
+            meta_api._RESOLVED_FB_PAGE_ID = None
 
 
 if __name__ == "__main__":

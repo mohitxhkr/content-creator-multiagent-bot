@@ -150,34 +150,64 @@ def generate_sfx(kind: str, path: Path) -> Path:
         air = _bandpass(raw, 9, 48) + 0.45 * _bandpass(raw, 16, 80)
         sig = air * env * 0.65
 
+    elif kind == "creak":
+        # Eerie slow wooden door / floorboard horror creak (stick-slip pulses in dark room)
+        dur = 1.45
+        t = np.linspace(0, dur, int(dur * SAMPLE_RATE), endpoint=False)
+        env = np.sin(math.pi * (t / dur)) ** 0.8
+        pulse_f = 34.0 - 16.0 * (t / dur) + 4.0 * np.sin(2 * math.pi * 3.1 * t)
+        grain = np.sin(2 * math.pi * np.cumsum(pulse_f) / SAMPLE_RATE)
+        spikes = np.maximum(0.0, grain) ** 6
+        res = (
+            spikes * (0.55 * np.sin(2 * math.pi * 410.0 * t) + 0.45 * np.sin(2 * math.pi * 620.0 * t))
+            + 0.25 * _bandpass(rng.normal(0.0, 0.7, len(t)), 8, 42)
+        )
+        sig = _add_echo(res * env, (0.11, 0.24), (0.38, 0.20))
+
+    elif kind == "shriek":
+        # Intense sudden jumpscare psycho-string cluster screech + deep sub-bass body slam
+        dur = 1.55
+        t = np.linspace(0, dur, int(dur * SAMPLE_RATE), endpoint=False)
+        slam_f = 135.0 * np.exp(-t * 9.0) + 36.0
+        boom = np.sin(2 * math.pi * np.cumsum(slam_f) / SAMPLE_RATE) * np.exp(-t * 2.5) * 0.85
+        dissonant = (
+            0.34 * np.sin(2 * math.pi * (880.0 + 45.0 * np.exp(-t * 5.0)) * t)
+            + 0.34 * np.sin(2 * math.pi * (932.33 - 25.0 * t) * t)
+            + 0.28 * np.sin(2 * math.pi * 1244.5 * t)
+            + 0.24 * np.sin(2 * math.pi * 1760.0 * t)
+        ) * np.exp(-t * 2.3)
+        hiss = _bandpass(rng.normal(0.0, 0.9, len(t)), 4, 22) * np.exp(-t * 3.2) * 0.55
+        sig = _add_echo(boom + _lowpass(dissonant + hiss, 6), (0.14, 0.32), (0.40, 0.22))
+
     else:  # sting
-        # Cinema horror bass drop (BWAAM) + eerie reverberant dark tension swell
+        # Cinema horror bass drop (BWAAM) + sharp dissonant eerie violin sting
         dur = 1.65
         t = np.linspace(0, dur, int(dur * SAMPLE_RATE), endpoint=False)
-        drop_f = 105.0 * np.exp(-t * 3.8) + 38.0
+        drop_f = 120.0 * np.exp(-t * 4.5) + 38.0
         drop_ph = 2 * math.pi * np.cumsum(drop_f) / SAMPLE_RATE
-        boom = np.sin(drop_ph) * np.exp(-t * 2.1) * 0.82
+        boom = np.sin(drop_ph) * np.exp(-t * 2.0) * 0.86
         pad_hit = (
             0.35 * np.sin(2 * math.pi * 110.0 * t)
-            + 0.28 * np.sin(2 * math.pi * 116.54 * t)
-            + 0.22 * np.sin(2 * math.pi * 164.81 * t)
-        ) * np.exp(-t * 2.6)
-        whoosh = _bandpass(rng.normal(0.0, 0.6, len(t)), 14, 75) * np.exp(-t * 4.0)
-        sig = _add_echo(_lowpass(boom + pad_hit + whoosh, 14), (0.22, 0.48), (0.36, 0.18))
+            + 0.30 * np.sin(2 * math.pi * 233.08 * t)
+            + 0.25 * np.sin(2 * math.pi * 466.16 * t)
+            + 0.20 * np.sin(2 * math.pi * 493.88 * t)
+        ) * np.exp(-t * 2.4)
+        whoosh = _bandpass(rng.normal(0.0, 0.7, len(t)), 10, 65) * np.exp(-t * 3.6)
+        sig = _add_echo(_lowpass(boom + pad_hit + whoosh, 10), (0.18, 0.42), (0.40, 0.20))
 
     return _write_wav(path, sig)
 
 
 def ensure_sfx_pack(sfx_dir: Path, drone_duration: float = 120.0, force_regen: bool = False) -> dict[str, Path]:
     sfx_dir.mkdir(parents=True, exist_ok=True)
-    score_ver = sfx_dir / ".score_v3_refclone"
+    score_ver = sfx_dir / ".score_v4_horror"
     if not score_ver.exists():
         force_regen = True
-        score_ver.write_text("v3_refclone_foley", encoding="utf-8")
+        score_ver.write_text("v4_horror_jumpscare", encoding="utf-8")
     pack = {"drone": sfx_dir / "ambient_drone.wav"}
     if force_regen or not pack["drone"].exists():
         generate_ambient_drone(pack["drone"], duration=drone_duration)
-    for k in ("tick", "slam", "buzz", "heartbeat", "riser", "sting", "breath"):
+    for k in ("tick", "slam", "buzz", "heartbeat", "riser", "sting", "breath", "creak", "shriek"):
         p = sfx_dir / f"{k}.wav"
         if force_regen or not p.exists():
             generate_sfx(k, p)

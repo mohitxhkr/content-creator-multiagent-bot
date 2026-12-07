@@ -21,12 +21,56 @@ from .config import ROOT_DIR, ensure_dirs, get_ffmpeg_exe, load_config
 from .youtube_api import triage_comments
 
 
+_RESOLVED_FB_PAGE_ID: str | None = None
+
+
+def _resolve_fb_page_id(access_token: str, graph_version: str) -> str:
+    """Resolve Facebook Page ID automatically from a Page Access Token (/me) or User Token (/me/accounts) if env unset."""
+    global _RESOLVED_FB_PAGE_ID
+    if _RESOLVED_FB_PAGE_ID:
+        return _RESOLVED_FB_PAGE_ID
+    if not access_token:
+        return ""
+    try:
+        r = requests.get(
+            f"https://graph.facebook.com/{graph_version}/me",
+            params={"fields": "id,category", "access_token": access_token},
+            timeout=10,
+        )
+        if r.ok:
+            data = r.json() if isinstance(r.json(), dict) else {}
+            if data.get("category") and data.get("id"):
+                _RESOLVED_FB_PAGE_ID = str(data["id"])
+                return _RESOLVED_FB_PAGE_ID
+        acc = requests.get(
+            f"https://graph.facebook.com/{graph_version}/me/accounts",
+            params={"fields": "id", "limit": "1", "access_token": access_token},
+            timeout=10,
+        )
+        if acc.ok:
+            rows = (acc.json() or {}).get("data") or []
+            if rows and rows[0].get("id"):
+                _RESOLVED_FB_PAGE_ID = str(rows[0]["id"])
+                return _RESOLVED_FB_PAGE_ID
+        if r.ok and (r.json() or {}).get("id"):
+            _RESOLVED_FB_PAGE_ID = str(r.json()["id"])
+            return _RESOLVED_FB_PAGE_ID
+    except Exception:
+        pass
+    return ""
+
+
 def _meta_creds() -> dict[str, str]:
+    tok = os.getenv("META_ACCESS_TOKEN", "").strip()
+    gv = os.getenv("META_GRAPH_VERSION", "v22.0").strip() or "v22.0"
+    fb_id = os.getenv("META_FB_PAGE_ID", "").strip()
+    if not fb_id and len(tok) > 25:
+        fb_id = _resolve_fb_page_id(tok, gv)
     return {
-        "access_token": os.getenv("META_ACCESS_TOKEN", "").strip(),
+        "access_token": tok,
         "ig_user_id": os.getenv("META_IG_USER_ID", "").strip(),
-        "fb_page_id": os.getenv("META_FB_PAGE_ID", "").strip(),
-        "graph_version": os.getenv("META_GRAPH_VERSION", "v22.0").strip() or "v22.0",
+        "fb_page_id": fb_id,
+        "graph_version": gv,
     }
 
 

@@ -316,19 +316,20 @@ def _try_cloudflare_flux_frame(
                 )
             else:
                 cast_rule = (
-                    "Keep the protagonist boy design and art style from input_image_0 (ribbed burnt-orange knit beanie, "
-                    f"olive-drab hoodie, dark pants, {style_lock}), posed freshly as described in Scene."
+                    "COMPLETELY NEW DYNAMIC POSE & EXPRESSION (DO NOT copy the static front-facing standing pose of input_image_0!): "
+                    "redraw the boy from input_image_0 (paper-white round head, orange knit beanie, olive hoodie, dark pants, "
+                    f"{style_lock}) in the exact new action pose and terrified facial expression described in Scene."
                 )
             shot_clause = f"Camera: {_SHOT_FRAMING_RULES.get(shot_type, shot_type)}. " if shot_type else ""
             ref_prompt = (
                 f"{cast_rule} {shot_clause}Scene: {prompt}. {framing}, "
-                "distinct varied setting (NEVER repeat empty green corridor walls unless Scene is a corridor), "
-                "midnight cyan-slate & crimson shadows, zero text, zero speech bubbles"
+                "haunted horror atmosphere with swirling midnight fog, gnarled dead shadows, flickering crimson-cyan light, "
+                "distinct varied setting (NEVER repeat identical corridors or standing poses), zero text, zero speech bubbles"
             )
 
             pref = os.getenv("CLOUDFLARE_FLUX_MODEL", "").strip()
             flux2_models = [pref] if pref else []
-            for m in ("@cf/black-forest-labs/flux-2-klein-4b", "@cf/black-forest-labs/flux-2-dev"):
+            for m in ("@cf/black-forest-labs/flux-2-dev", "@cf/black-forest-labs/flux-2-klein-4b"):
                 if m not in flux2_models:
                     flux2_models.append(m)
 
@@ -525,19 +526,82 @@ def _infer_beat_cast_and_shot(beat: dict[str, Any], idx: int = 0) -> tuple[str, 
     return cast_mode, shot_type
 
 
+_POSE_DIRECTIVES: dict[str, str] = {
+    "crouch": "crouching low on bent knees holding breath in side-profile",
+    "crouching": "crouching low near ground trembling in side-profile",
+    "hiding": "pressed flat peeking cautiously with one eye around doorway edge",
+    "hiding_peeking": "half-hidden behind cracked pillar or door frame peeking nervously",
+    "looking_back": "turning torso sharply looking back over shoulder in sudden alarm",
+    "walking": "striding forward cautiously in three-quarter view sweeping lantern ahead",
+    "sprinting_away": "running desperately forward in panicked motion leaning ahead",
+    "leaning_over": "leaning dangerously forward peering downward over ledge or well rim",
+    "fallen_backward": "fallen backward onto ground bracing with hands in terror looking up",
+    "reaching_out": "reaching trembling hand cautiously toward eerie cursed object",
+    "phone": "holding cracked glowing phone screen close to chest illuminating face from below",
+    "screaming_closeup": "clutching head with both hands leaning forward screaming wide-mouthed",
+    "standing": "standing tense in three-quarter angled silhouette looking toward threat",
+}
+
+_POSE_ROTATION = (
+    "walking",
+    "leaning_over",
+    "crouching",
+    "looking_back",
+    "hiding_peeking",
+    "screaming_closeup",
+    "sprinting_away",
+    "fallen_backward",
+)
+
+_EXPR_DIRECTIVES: dict[str, str] = {
+    "calm": "uneasy watchful furrowed brow",
+    "uneasy": "tense worried widening cartoon eyes",
+    "suspicious": "narrowed suspicious eyes staring hard",
+    "nervous": "nervous trembling lip and sweating temple",
+    "trembling": "shaking jaw wide-eyed dread and cold sweat drops",
+    "shocked": "jaw-dropped gasping shock with huge bulging eyes",
+    "terrified": "sheer terror screaming open mouth and pinpoint pupils",
+    "screaming": "full-scream gaping mouth wide bulging panicked eyes",
+    "sweat": "dripping cold sweat beads and rigid fear",
+}
+
+_EXPR_ROTATION = ("uneasy", "suspicious", "nervous", "trembling", "shocked", "terrified", "screaming", "terrified")
+
+
 def _build_scene_prompt(beat: dict[str, Any], idx: int = 0) -> str:
     cast_mode, shot_type = _infer_beat_cast_and_shot(beat, idx=idx)
     shot_dir = _SHOT_FRAMING_RULES.get(shot_type, "")
+    prot = beat.get("protagonist") or {}
+    raw_pose = str(beat.get("pose") or prot.get("pose") or "").strip().lower()
+    pose_key = raw_pose if (raw_pose and raw_pose != "standing") else _POSE_ROTATION[idx % len(_POSE_ROTATION)]
+    if beat.get("jumpscare"):
+        pose_key = "screaming_closeup" if cast_mode != "other_character" else pose_key
+    pose_dir = _POSE_DIRECTIVES.get(pose_key, _POSE_ROTATION[idx % len(_POSE_ROTATION)])
+
+    raw_expr = str(beat.get("expr") or prot.get("expr") or "").strip().lower()
+    expr_key = "screaming" if beat.get("jumpscare") else (raw_expr if raw_expr else _EXPR_ROTATION[idx % len(_EXPR_ROTATION)])
+    expr_dir = _EXPR_DIRECTIVES.get(expr_key, _EXPR_DIRECTIVES["terrified"])
+
+    story_cue = str(beat.get("subtitle") or "").strip()
+    haunted_fx = "haunted midnight fog, gnarled dark shadows, glowing eerie horror eyes or spectral mist in darkness"
+    if beat.get("jumpscare"):
+        haunted_fx = "JUMPSCARE HORROR SHOCK: lunging monstrous pale shadow & blazing crimson-white strobe light, screaming panic"
+
     custom = (beat.get("prompt") or "").strip()
     if custom:
         low = custom.lower()
-        parts = [shot_dir, custom] if shot_dir else [custom]
-        if cast_mode in ("hero", "hero_and_other") and "beanie" not in low:
-            parts.insert(1 if shot_dir else 0, _SD_HERO_ANCHOR)
+        parts = [shot_dir, custom]
+        if cast_mode in ("hero", "hero_and_other"):
+            if "beanie" not in low:
+                parts.insert(1, _SD_HERO_ANCHOR)
+            parts.append(f"ACTION POSE: {pose_dir}, EXPRESSION: {expr_dir}")
         elif cast_mode == "other_character":
-            parts.append("new distinct character drawn in paper-white round cartoon head thick charcoal-ink comic style, NOT the orange-beanie boy")
-        parts.append(_SD_STYLE_PREFIX)
+            parts.append(f"EXPRESSION & ACTION: {expr_dir}, new distinct character drawn in paper-white round cartoon head thick charcoal-ink comic style, NOT the orange-beanie boy")
+        if story_cue:
+            parts.append(f"story action moment: {story_cue}")
+        parts.extend([haunted_fx, _SD_STYLE_PREFIX])
         return ", ".join(p for p in parts if p)
+
     scene = beat.get("scene", "hospital_corridor")
     scene_desc = _SCENE_PROMPTS.get(
         scene,
@@ -545,16 +609,20 @@ def _build_scene_prompt(beat: dict[str, Any], idx: int = 0) -> str:
     )
     threat = beat.get("threat") or {}
     threat_hint = {
-        "shadow_far": "eerie tall shadow figure in mist",
-        "entity_near": "pale gaunt monster creeping close with paper-white cartoon horror face",
-        "entity_close": "snarling gaunt infected creature lunging close",
-        "horde_door": "pale cartoon zombie hands pounding glass",
-        "torch_far": "distant amber flashlight swinging through thick fog",
+        "shadow_far": "eerie tall shadow figure lurking in thick mist",
+        "entity_near": "pale gaunt horror monster creeping close with hollow glowing eyes",
+        "entity_close": "snarling gaunt Chudail/zombie creature lunging suddenly close",
+        "horde_door": "pale gaunt clawed zombie hands pounding cracked glass",
+        "torch_far": "distant amber flashlight swinging through haunting forest fog",
     }.get(threat.get("kind", ""), "")
-    expr = (beat.get("protagonist") or {}).get("expr", "nervous")
-    parts = [shot_dir, scene_desc, f"{expr} mood", _SD_STYLE_PREFIX]
+    parts = [shot_dir, scene_desc]
+    if cast_mode in ("hero", "hero_and_other"):
+        parts.append(f"ACTION POSE: {pose_dir}, EXPRESSION: {expr_dir}")
+    if story_cue:
+        parts.append(f"story beat: {story_cue}")
     if threat_hint:
         parts.insert(2, threat_hint)
+    parts.extend([haunted_fx, _SD_STYLE_PREFIX])
     return ", ".join(p for p in parts if p)
 
 
@@ -1256,16 +1324,20 @@ class SceneAnimationRenderer:
         if flicker:
             rgb = np.clip(rgb.astype(np.float32) * 0.76, 0, 255).astype(np.uint8)
 
-        # Impact flash on sudden SLAM/sting entrance frames
-        if sfx in ("slam", "sting") and t_norm < 0.14:
-            flash = 1.0 + 0.38 * (1.0 - t_norm / 0.14)
-            rgb = np.clip(rgb.astype(np.float32) * flash, 0, 255).astype(np.uint8)
-        elif sfx == "sting" or (beat.get("hud") or {}).get("alert"):
-            pulse = 0.05 + 0.07 * (0.5 + 0.5 * math.sin(t_norm * 10.0))
+        # Impact flash & crimson strobe on sudden SLAM/sting/jumpscare entrance frames
+        is_jump = bool(beat.get("jumpscare")) or (sfx in ("slam", "sting", "shriek"))
+        if is_jump and t_norm < 0.20:
+            strobe = 1.0 + 0.52 * (1.0 - t_norm / 0.20) * (1.0 if int(t_norm * 30) % 2 == 0 else 0.55)
+            tint = rgb.astype(np.float32) * strobe
+            if beat.get("jumpscare"):
+                tint[:, :, 0] = np.clip(tint[:, :, 0] * 1.25, 0, 255)
+            rgb = np.clip(tint, 0, 255).astype(np.uint8)
+        elif sfx in ("sting", "shriek") or (beat.get("hud") or {}).get("alert"):
+            pulse = 0.06 + 0.09 * (0.5 + 0.5 * math.sin(t_norm * 12.0))
             tint = rgb.astype(np.float32)
-            tint[:, :, 0] = np.clip(tint[:, :, 0] * (1.0 + pulse * 1.6), 0, 255)
-            tint[:, :, 1] = tint[:, :, 1] * (1.0 - pulse * 0.4)
-            tint[:, :, 2] = tint[:, :, 2] * (1.0 - pulse * 0.4)
+            tint[:, :, 0] = np.clip(tint[:, :, 0] * (1.0 + pulse * 1.7), 0, 255)
+            tint[:, :, 1] = tint[:, :, 1] * (1.0 - pulse * 0.45)
+            tint[:, :, 2] = tint[:, :, 2] * (1.0 - pulse * 0.45)
             rgb = tint.astype(np.uint8)
         return self._postprocess_motion_and_hud(rgb, beat, t_norm, subtitle)
 
@@ -1296,8 +1368,10 @@ class SceneAnimationRenderer:
             zoom = 1.13; dx_pan = (0.5 - eased) * w * 0.10
         elif cam == "pan_right":
             zoom = 1.13; dx_pan = (eased - 0.5) * w * 0.10
-        elif cam == "shake":
-            zoom = 1.11; dx_pan = 14.0 * math.sin(t_norm * 42.0); dy_pan = 9.0 * math.cos(t_norm * 48.0)
+        if cam == "shake" or beat.get("jumpscare"):
+            zoom = 1.28 if beat.get("jumpscare") and t_norm < 0.30 else 1.14
+            amp = 22.0 if beat.get("jumpscare") else 14.0
+            dx_pan = amp * math.sin(t_norm * 48.0); dy_pan = (amp * 0.65) * math.cos(t_norm * 54.0)
         elif cam == "pulse":
             zoom = 1.05 + 0.05 * abs(math.sin(t_norm * 4.5 * math.pi))
         if t_norm >= 0.52 and cam in ("zoom_in", "pulse") and beat.get("threat"):

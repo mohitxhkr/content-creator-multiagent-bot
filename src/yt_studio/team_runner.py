@@ -670,7 +670,8 @@ def main() -> None:
     failed_platforms: list[str] = []
     summary_lines = ["## Multi-Platform Publish Report", ""]
     for res in results:
-        summary_lines.append(f"- **Story ID:** `{res.get('story_id')}` | **Title:** {res.get('title')}")
+        ep_title = res.get("title") or (res.get("seo") or {}).get("title") or res.get("winning_title") or "Untitled"
+        summary_lines.append(f"- **Story ID:** `{res.get('story_id')}` | **Title:** {ep_title}")
         for plat, mf in (res.get("social_manifests") or {}).items():
             ok = bool(mf.get("uploaded")) or bool(mf.get("queued"))
             err = mf.get("error") or mf.get("note") or ""
