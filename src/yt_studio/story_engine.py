@@ -2419,12 +2419,14 @@ Return ONLY valid JSON with keys:
 - "open_mysteries": array of 2-3 unanswered mysteries carried into Part {part + 1}
 - "next_part_hook": 1 intense ROMAN HINGLISH sentence teasing Part {part + 1} (ZERO Devanagari)
 - "thumb_prompt": concise <=45-word rule-of-thirds horror comic prompt (TERRIFIED wide-mouthed screaming 2d cartoon boy orange knit beanie olive hoodie clutching face on RIGHT, giant looming scary ghost/chudail silhouette with glowing red eyes on LEFT in crimson fog, haunted dead trees, dark lower-left space, bold ink outlines, zero text)
+- "cast_bible": REQUIRED object defining 3-5 DISTINCT recurring characters matching THIS storyline (all drawn in hero_ref's paper-white round cartoon head + thick charcoal comic ink style, e.g. hero, Dadi/elder/station_master/guard/friend/driver/warden, ghost/Chudail entity) with distinct clothing & props
 - "hooks": array of 5 distinct ROMAN HINGLISH opening hook sentences (ZERO Devanagari, 9-24 words each)
 - "titles": array of 5 [title, thumb_text] pairs in ROMAN HINGLISH (title <= 52 chars with Part {part} or S1E{part}, thumb_text <= 3 ALL-CAPS words with ZERO shared words from the title)
 - "chapters": array of {{"title": string, "beat_start": int}} (at least 3 if format=="long", starting at beat_start 0)
-- "beats": array of {beat_count} rapid objects tightly SYNCED line-by-line to `"vo"` with UNIQUE poses, expressions, haunted horror visuals, shots & cast. Final beat uses `"scene": "cliffhanger_end"`:
+- "beats": array of {beat_count} rapid objects tightly SYNCED line-by-line to `"vo"` with UNIQUE poses, expressions, haunted horror visuals, shots & MULTI-CHARACTER cast. Final beat uses `"scene": "cliffhanger_end"`:
   - "scene": one of ["village_well_kuan","village_dadi_room","peepal_chudail","forest_cabin_cctv","haunted_mall","mountain_fog_trail","kala_jadu_chowk","zombie_mall_glass","wide_exterior_crowd","aisle_shelves","pillar_ambush","shutter_peek_low","shutter_breach_hand","whisper_two_shot","face_closeup_fear","phone_drop_impact","elevator_doors","hospital_corridor","metro_train","mountain_road","bunker_room","lighthouse_tower","apartment_peephole","forest_watchtower","hydro_dam_tunnel","cold_storage_lock","offshore_boat","parking_garage","phone_pov","clipboard_note","cliffhanger_end"]
-  - "cast": one of ["hero","other_character","hero_and_other","scene_only"] (Mix all four across beats! Include at least 3 beats without the hero so Dadi/Chudail/Guard/Zombies & pure eerie scenes shine!)
+  - "cast": one of ["hero","other_character","hero_and_other","scene_only"] (Use "other_character" and "hero_and_other" on at least 5-6 beats so multiple story characters like Dadi, Station Master, Ranger, Guard, Friend, Chaiwala, Doctor, or Chudail actively appear in the animation!)
+  - "characters": array of character roles/objects appearing on THIS beat (e.g. ["dadi"] or ["hero", "station_master"] or ["chudail"]) matching `cast_bible`
   - "shot": one of ["wide_establishing","over_shoulder","low_angle","extreme_closeup","top_down","two_shot"] (Never repeat the same shot twice in a row!)
   - "prompt": REQUIRED 20-32 word vivid HAUNTED 2D comic visual matching THAT EXACT `"vo"` action (name exact pose like leaning over well/crouching/sprinting/hiding/screaming, creepy haunted fog, dead trees, spectral hands/glowing eyes; only mention orange-beanie boy if cast is hero/hero_and_other).
   - "vo": Natural punchy spoken Hindi STRICTLY in pure Devanagari script (8-12 words per beat, zero Roman letters, numbers in Hindi words)!
@@ -2594,6 +2596,7 @@ def generate_story_package(
         "genre": story["genre"],
         "format": fmt,
         "topic": story["topic"],
+        "cast_bible": story.get("cast_bible", {}),
         "next_part_hook": story.get("next_part_hook", ""),
         "open_mysteries": story.get("open_mysteries", []),
         "thumb_prompt": story.get("thumb_prompt"),

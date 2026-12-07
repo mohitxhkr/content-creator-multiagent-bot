@@ -572,6 +572,73 @@ _EXPR_DIRECTIVES: dict[str, str] = {
 _EXPR_ROTATION = ("uneasy", "suspicious", "nervous", "trembling", "shocked", "terrified", "screaming", "terrified")
 
 
+_CHARACTER_VISUAL_PROFILES: dict[str, tuple[tuple[str, ...], str]] = {
+    "dadi": (
+        ("dadi", "nani", "grandmother", "old woman", "budhiya", "elder woman"),
+        "elderly Indian grandmother Dadi (paper-white round wrinkled cartoon face, huge worried black-outlined eyes, white hair bun, spectacles, faded cotton saree & woollen shawl)",
+    ),
+    "sarpanch": (
+        ("sarpanch", "dada", "pujari", "pandit", "tantrik", "baba", "elder man", "villager"),
+        "elderly Indian village elder/priest (paper-white round lined cartoon face, white mustache, forehead tilak or cloth cap, kurta-dhoti, lantern or prayer beads)",
+    ),
+    "station_master": (
+        ("station master", "station_master", "ticket", "railway"),
+        "older uniformed Indian railway station master (paper-white round cartoon face, thick mustache, peaked navy station cap, khaki coat with whistle, brass oil lamp)",
+    ),
+    "ranger": (
+        ("ranger", "forest officer", "supervisor", "forester"),
+        "weathered forest checkpost ranger (paper-white round cartoon face, olive-brown brimmed ranger hat, khaki jacket with radio on shoulder, stern worried eyes)",
+    ),
+    "guard": (
+        ("guard", "chowkidar", "watchman", "security"),
+        "older night security guard (paper-white round cartoon face, dark blue guard cap, navy uniform shirt with silver badge, heavy ring of keys & torch)",
+    ),
+    "doctor": (
+        ("doctor", "nurse", "warden", "pharmacist", "patient"),
+        "gaunt hospital doctor or nurse (paper-white round cartoon face, white medical lab coat, stethoscope around neck, dark tired under-eye circles)",
+    ),
+    "driver": (
+        ("driver", "chaiwala", "tea vendor", "tapri", "passenger", "neighbor", "padosi"),
+        "everyday Indian night worker/companion (paper-white round cartoon face, checkered muffler or sweater vest, messy dark cartoon ink hair, startled eyes)",
+    ),
+    "friend": (
+        ("friend", "dost", "bhai", "sister", "behen", "girl", "student"),
+        "young friend companion (paper-white round cartoon head, red varsity hoodie or denim jacket, zero orange beanie, terrified cartoon eyes)",
+    ),
+    "chudail": (
+        ("chudail", "witch", "bhoot", "ghost", "lady in white", "safed saree", "stree", "entity", "monster"),
+        "terrifying ghostly Chudail figure (pale chalk-white horror cartoon face, wild tangled black ink hair, glowing crimson eyes, tattered old saree, reversed feet in mist)",
+    ),
+    "zombie": (
+        ("zombie", "infected", "horde", "crowd"),
+        "snarling infected zombie figures (sunken chalk-white cartoon heads, jagged gaping ink jaws, tattered torn clothes, outstretched clawed hands)",
+    ),
+}
+
+
+def _extract_character_cast_hints(beat: dict[str, Any]) -> str:
+    """Resolve story-specific secondary character visual descriptions matching hero_ref's ink universe."""
+    hints: list[str] = []
+    explicit_chars = beat.get("characters") or []
+    blob_parts = [str(c) for c in explicit_chars] + [
+        str(beat.get("prompt") or ""),
+        str(beat.get("subtitle") or ""),
+        str(beat.get("vo") or ""),
+    ]
+    blob = " ".join(blob_parts).lower()
+
+    for key, (kws, desc) in _CHARACTER_VISUAL_PROFILES.items():
+        if key in blob or any(kw in blob for kw in kws):
+            if desc not in hints:
+                hints.append(desc)
+    for c in explicit_chars:
+        if isinstance(c, dict) and (c.get("visual") or c.get("appearance")):
+            vis = str(c.get("visual") or c.get("appearance")).strip()
+            if vis and vis not in hints:
+                hints.append(f"{c.get('name', 'character')}: {vis} (in hero_ref thick-ink chalk-white cartoon head style)")
+    return "; ".join(hints[:3])
+
+
 def _build_scene_prompt(beat: dict[str, Any], idx: int = 0) -> str:
     cast_mode, shot_type = _infer_beat_cast_and_shot(beat, idx=idx)
     shot_dir = _SHOT_FRAMING_RULES.get(shot_type, "")
@@ -587,6 +654,7 @@ def _build_scene_prompt(beat: dict[str, Any], idx: int = 0) -> str:
     expr_dir = _EXPR_DIRECTIVES.get(expr_key, _EXPR_DIRECTIVES["terrified"])
 
     story_cue = str(beat.get("subtitle") or "").strip()
+    cast_hints = _extract_character_cast_hints(beat)
     haunted_fx = "haunted midnight fog, gnarled dark shadows, glowing eerie horror eyes or spectral mist in darkness"
     if beat.get("jumpscare"):
         haunted_fx = "JUMPSCARE HORROR SHOCK: lunging monstrous pale shadow & blazing crimson-white strobe light, screaming panic"
@@ -600,7 +668,9 @@ def _build_scene_prompt(beat: dict[str, Any], idx: int = 0) -> str:
                 parts.insert(1, _SD_HERO_ANCHOR)
             parts.append(f"ACTION POSE: {pose_dir}, EXPRESSION: {expr_dir}")
         elif cast_mode == "other_character":
-            parts.append(f"EXPRESSION & ACTION: {expr_dir}, new distinct character drawn in paper-white round cartoon head thick charcoal-ink comic style, NOT the orange-beanie boy")
+            parts.append(f"EXPRESSION & ACTION: {expr_dir}, distinct story characters drawn in paper-white round cartoon head thick charcoal-ink comic style, NOT the orange-beanie boy")
+        if cast_hints:
+            parts.append(f"CAST DESIGNS: {cast_hints}")
         if story_cue:
             parts.append(f"story action moment: {story_cue}")
         parts.extend([haunted_fx, _SD_STYLE_PREFIX])
@@ -622,6 +692,8 @@ def _build_scene_prompt(beat: dict[str, Any], idx: int = 0) -> str:
     parts = [shot_dir, scene_desc]
     if cast_mode in ("hero", "hero_and_other"):
         parts.append(f"ACTION POSE: {pose_dir}, EXPRESSION: {expr_dir}")
+    if cast_hints:
+        parts.append(f"CAST DESIGNS: {cast_hints}")
     if story_cue:
         parts.append(f"story beat: {story_cue}")
     if threat_hint:

@@ -930,10 +930,15 @@ class TestStudioTools(unittest.TestCase):
         from unittest.mock import MagicMock, patch
         from src.yt_studio import meta_api
         from src.yt_studio.sfx_synth import ensure_sfx_pack
-        from src.yt_studio.visual_generator import _build_scene_prompt
+        from src.yt_studio.visual_generator import _build_scene_prompt, _extract_character_cast_hints
 
         b0 = {"scene": "village_well_kuan", "cast": "hero", "subtitle": "Kuan ke paas gaye", "protagonist": {"pose": "leaning_over", "expr": "suspicious"}}
         b1 = {"scene": "village_well_kuan", "cast": "hero", "subtitle": "Achanak haath nikla!", "jumpscare": True, "protagonist": {"pose": "screaming_closeup", "expr": "screaming"}}
+        b_cast = {"scene": "mountain_road", "cast": "other_character", "characters": ["station_master", "chudail"], "prompt": "old railway station master warning friend before white ghost chudail appears"}
+        hints = _extract_character_cast_hints(b_cast)
+        self.assertIn("navy station cap", hints.lower())
+        self.assertIn("tattered old saree", hints.lower())
+        self.assertIn("cast designs", _build_scene_prompt(b_cast, idx=2).lower())
         p0 = _build_scene_prompt(b0, idx=0)
         p1 = _build_scene_prompt(b1, idx=1)
         self.assertIn("leaning", p0.lower())
