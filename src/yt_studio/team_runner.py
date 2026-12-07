@@ -105,60 +105,68 @@ def _build_seo_package(pkg: dict[str, Any], chapters_data: dict[str, Any] | None
         chap_lines = "\n\nChapters:\n" + "\n".join(f"{c['label']} {c['draft_title']}" for c in chapters_data["chapters"])
 
     part_num = int(pkg.get("part", 1))
-    # Focused viral hashtags matching top-performing Hindi animated horror niche without spam stuffing
     fmt_hash = "#shorts " if fmt == "short" else ""
-    if "chakwa" in story_slug:
+    if any(k in story_slug for k in ("kuan", "chudail", "dadi", "nani", "peepal", "kala", "pahaad")):
+        niche_hashes = "#gaonkichudail #kalajadu #indianfolklore"
+        niche_tags = [
+            "gaon ki chudail horror story",
+            "rahasyami kuan story hindi",
+            "dadi nani bhoot ki kahani",
+            "kala jadu horror animation",
+        ]
+        niche_query = "gaon ki chudail hindi horror animated story"
+    elif any(k in story_slug for k in ("job", "forest", "lighthouse", "mall", "hospital", "rule", "ranger", "guard")):
+        niche_hashes = "#hauntedjob #nightshift #ruleshorror"
+        niche_tags = [
+            "night job horror rules hindi",
+            "haunted forest ranger story",
+            "haunted mall hospital rules",
+        ]
+        niche_query = "night shift horror rules hindi animated"
+    elif any(k in story_slug for k in ("zombie", "outbreak", "quarantine")):
+        niche_hashes = "#zombieoutbreak #survivalhorror #day1"
+        niche_tags = [
+            "zombie outbreak hindi animated",
+            "zombie survival story hindi",
+        ]
+        niche_query = "zombie outbreak hindi animated story"
+    elif "chakwa" in story_slug:
         niche_hashes = "#chakwa #chakwahorror #indianfolklore"
         niche_tags = [
             "chakwa horror story",
-            "chakwa story in hindi",
             "indian folklore horror hindi",
-            "bypass horror story hindi",
         ]
         niche_query = "chakwa horror story hindi animation"
-    elif "lift" in story_slug or "floor" in story_slug:
-        niche_hashes = "#liftmystery #urbanlegend #paranormalhindi"
-        niche_tags = [
-            "haunted lift story hindi",
-            "apartment mystery story hindi",
-            "urban legend animated hindi",
-        ]
-        niche_query = "haunted lift hindi animated horror story"
-    elif "talkies" in story_slug:
-        niche_hashes = "#hauntedcinema #bhootiyakahani #thrillerstory"
-        niche_tags = [
-            "haunted cinema story hindi",
-            "tara talkies horror story",
-            "hindi animated horror film",
-        ]
-        niche_query = "haunted theatre hindi animated horror story"
     else:
-        niche_hashes = f"#{genre_key.replace('_', '')} #survivalrules"
+        niche_hashes = f"#{genre_key.replace('_', '')} #bhootiyakahani"
         niche_tags = [
-            "zombie survival story hindi",
-            "survival rules story",
+            "bhootiya kahani 2d animation",
+            "scary animated stories hindi",
         ]
         niche_query = f"{genre_tag} hindi animated story"
 
-    ch_name = load_config().get("channel", {}).get("name", "LateNight Scares")
+    ch_cfg = load_config().get("channel", {})
+    ch_name = ch_cfg.get("name", "LateNight Scares")
+    ch_handle = ch_cfg.get("handle", "@latenight_scares")
     ch_hash = "#" + "".join(c for c in ch_name.lower() if c.isalnum())
     description = (
         f"{first_two}\n\n"
-        f"Part {part_num + 1} jald aa raha hai — Subscribe karke bell icon dabao taaki next climax miss na ho!"
+        f"Part {part_num + 1} roz raat 8:00 PM IST — {ch_name} ({ch_handle}) ko Subscribe karke bell icon dabao taaki next climax miss na ho!"
         f"{chap_lines}\n\n"
+        f"More on {ch_name} ({ch_handle}): Village Folklore, Dadi-Nani Chudail Stories, Haunted Night Job Rules & Zombie Outbreak Series.\n"
         f"[Original 2D Animated Mystery & Horror Fiction — Made for Entertainment Only]\n"
         f"{fmt_hash}#hindihorrorstory #2danimation #animatedhorror #hindimystery #scarystories {niche_hashes} {ch_hash} #part{part_num}"
     )
     tags = [
-        ch_name.lower(),
+        ch_name,
+        ch_handle,
+        f"{ch_name.lower()} animated horror",
         "hindi horror story animated",
         "2d horror story hindi",
         "animated horror story",
-        "hindi animated horror",
         "scary animated story hindi",
         "2d horror cartoon hindi",
-        "hindi mystery short film",
-        "horror animation",
+        "khooni monday style horror",
         genre_tag,
         story_slug,
         *niche_tags,
@@ -197,10 +205,11 @@ def _build_social_packages(pkg: dict[str, Any], seo: dict[str, Any], cfg: dict[s
     ig_tags = ["#HorrorReels", "#HindiHorrorStory", "#2DAnimation", niche_tag, brand_hash][: int(cfg.get("social", {}).get("instagram", {}).get("max_hashtags", 5))]
     fb_tags = ["#HindiHorror", "#AnimatedStories", "#ScaryReels", niche_tag, brand_hash][: int(cfg.get("social", {}).get("facebook", {}).get("max_hashtags", 5))]
 
+    ch_handle = cfg.get("channel", {}).get("handle", "@latenight_scares")
     base_story_body = (
         f"{hook}\n\n"
         f"{next_tease}\n"
-        f"Aap kya karte? Comment mein likho aur Part {int(pkg.get('part', 1)) + 1} ke liye Follow karo!\n\n"
+        f"Aap kya karte? Comment mein likho aur roz raat 8 PM horror ke liye {ch_name} ({ch_handle}) Follow karo!\n\n"
         "[Original 2D Animated Mystery Fiction]"
     )
     fb_title = _ensure_hinglish_text(str(seo["title"]))

@@ -2,10 +2,10 @@ name: LateNight Scares 24/7 Cloud Pipeline
 
 on:
   schedule:
-    # Off-peak UTC crons (17:47 IST, 18:13 IST, 18:49 IST) without inline comments
-    - cron: "17 12 * * *"
-    - cron: "43 12 * * *"
-    - cron: "19 13 * * *"
+    # Off-peak UTC crons targeting 8:00 PM IST daily (19:47 IST, 20:07 IST, 20:23 IST) without inline comments
+    - cron: "17 14 * * *"
+    - cron: "37 14 * * *"
+    - cron: "53 14 * * *"
   workflow_dispatch:
     inputs:
       publish_mode:

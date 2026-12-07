@@ -1,25 +1,45 @@
 {
   "channel": {
     "name": "LateNight Scares",
-    "display_title": "LateNight Scares — Animated Horror",
-    "handle": "@LateNightScares",
+    "display_title": "LateNight Scares - Animated Horror",
+    "handle": "@latenight_scares",
+    "country": "IN",
     "language": "hi-IN",
     "secondary_language": "en",
     "timezone": "Asia/Kolkata",
     "voice_profile": "config/voice.md",
+    "keywords": [
+      "LateNight Scares",
+      "LateNight Scares Animated Horror",
+      "@latenight_scares",
+      "latenight scares",
+      "hindi horror story 2d animation",
+      "gaon ki chudail story",
+      "rahasyami kuan kahani",
+      "dadi nani bhoot ki kahani",
+      "kala jadu horror story",
+      "pahaadon ka bhoot",
+      "haunted forest night job rules",
+      "haunted mall hospital lighthouse rules",
+      "zombie apocalypse outbreak hindi",
+      "khooni monday style horror",
+      "skull town scary pumpkin style",
+      "scary animated stories hindi"
+    ],
     "niches": [
-      "zombie apocalypse survival animated story hindi",
-      "haunted lighthouse survival story animated",
-      "real life survival horror story 2d animation",
-      "locked apartment quarantine survival rules story",
-      "night highway forest cabin survival animated thriller"
+      "Khooni Monday scary animated story hindi",
+      "Skull Town scary pumpkin animated horror story",
+      "gaon ki chudail rahasyami kuan dadi nani horror story hindi",
+      "kala jadu pahaadon ka bhoot 2d animated horror story",
+      "you got a night job haunted forest lighthouse mall hospital never break these rules hindi",
+      "zombie apocalypse outbreak survival animated story hindi"
     ],
     "subgenres": [
+      "village_folklore_prohibition",
+      "haunted_job_rules",
       "zombie_survival",
       "night_commute_horror",
-      "wilderness_survival",
-      "locked_building_entity",
-      "rules_horror"
+      "locked_building_entity"
     ]
   },
   "production": {
@@ -49,8 +69,8 @@
     },
     "best_publish_windows_ist": {
       "long_form": ["18:30", "20:00", "21:00"],
-      "shorts": ["12:30", "18:00", "20:30", "22:00"],
-      "best_days_long": ["Friday", "Saturday", "Sunday", "Wednesday"]
+      "shorts": ["12:30", "18:00", "20:00", "21:30"],
+      "best_days_long": ["Friday", "Sunday", "Wednesday", "Saturday"]
     }
   },
   "publishing": {
@@ -66,14 +86,14 @@
   "social": {
     "instagram": {
       "enabled": true,
-      "best_publish_windows_ist": ["13:00", "19:30", "21:30"],
+      "best_publish_windows_ist": ["19:30", "20:00", "21:30"],
       "max_duration_sec": 89,
       "max_hashtags": 5,
       "share_to_feed": true
     },
     "facebook": {
       "enabled": true,
-      "best_publish_windows_ist": ["12:00", "18:30", "20:00", "21:00"],
+      "best_publish_windows_ist": ["12:00", "19:30", "20:00", "21:00"],
       "max_duration_sec": 89,
       "max_hashtags": 5,
       "native_schedule": true

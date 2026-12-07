@@ -273,3 +273,100 @@ def triage_comments(comments: list[dict[str, str]]) -> dict[str, Any]:
         "piles": piles,
         "pin_candidate": pin_candidate,
     }
+
+
+def _format_channel_keywords(terms: list[str]) -> str:
+    """Format keywords for YouTube brandingSettings (quote multi-word phrases)."""
+    formatted: list[str] = []
+    seen: set[str] = set()
+    for raw in terms:
+        clean = str(raw or "").strip().replace('"', "")
+        if not clean:
+            continue
+        key = clean.lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        formatted.append(f'"{clean}"' if (" " in clean or "-" in clean) else clean)
+    return " ".join(formatted)[:490]
+
+
+def optimize_channel_search_seo(cfg: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Ensure YouTube channel brandingSettings optimize search ranking for @latenight_scares & Hindi horror terms."""
+    from .config import load_config
+
+    conf = cfg or load_config()
+    ch_cfg = conf.get("channel", {})
+    ch_name = str(ch_cfg.get("name", "LateNight Scares"))
+    handle = str(ch_cfg.get("handle", "@latenight_scares"))
+    country = str(ch_cfg.get("country", "IN"))
+    keywords_list = list(
+        ch_cfg.get("keywords")
+        or [
+            ch_name,
+            f"{ch_name} - Animated Horror",
+            handle,
+            "latenight scares",
+            "hindi horror story 2d animation",
+            "gaon ki chudail story",
+            "rahasyami kuan kahani",
+            "dadi nani bhoot ki kahani",
+            "kala jadu horror story",
+            "pahaadon ka bhoot",
+            "haunted forest night job rules",
+            "zombie apocalypse outbreak hindi",
+        ]
+    )
+    kw_str = _format_channel_keywords(keywords_list)
+
+    if not has_oauth_credentials():
+        return {"updated": False, "reason": "OAuth credentials missing", "keywords": kw_str}
+
+    yt = get_youtube_service()
+    resp = yt.channels().list(part="snippet,brandingSettings", mine=True).execute()
+    items = resp.get("items") or []
+    if not items:
+        return {"updated": False, "reason": "No authenticated channel found"}
+
+    ch = items[0]
+    cid = ch["id"]
+    branding = dict(ch.get("brandingSettings") or {})
+    ch_brand = dict(branding.get("channel") or {})
+    existing_desc = str(ch_brand.get("description") or (ch.get("snippet") or {}).get("description") or "").strip()
+
+    seo_footer = (
+        f"\n\nSearch & Official Channel: {ch_name} ({handle}) — Original 2D Animated Hindi Horror, "
+        "Village Folklore (Chudail, Rahasyami Kuan, Kala Jadu, Dadi-Nani Kahani), Night Shift Rules & Zombie Survival Series.\n"
+        "Daily new Shorts & Episodes at 8:00 PM IST."
+    ).strip()
+    if handle.lower() not in existing_desc.lower() or "8:00 pm ist" not in existing_desc.lower():
+        if existing_desc:
+            new_desc = f"{existing_desc}\n\n{seo_footer}"[:1000]
+        else:
+            new_desc = (
+                f"Welcome to {ch_name} ({handle})! Har raat 8:00 PM IST asli Indian village folklore, "
+                "Dadi-Nani ki rahasyami kahaniyan, Haunted Night Job Rules aur Zombie Outbreak 2D animated horror stories.\n\n"
+                f"{seo_footer}"
+            )[:1000]
+    else:
+        new_desc = existing_desc
+
+    ch_brand["keywords"] = kw_str
+    ch_brand["country"] = country
+    ch_brand["defaultLanguage"] = str(ch_cfg.get("language", "hi")).split("-")[0]
+    ch_brand["description"] = new_desc
+    branding["channel"] = ch_brand
+
+    upd = yt.channels().update(
+        part="brandingSettings",
+        body={"id": cid, "brandingSettings": branding},
+    ).execute()
+    upd_ch = (upd.get("brandingSettings") or {}).get("channel") or {}
+    return {
+        "updated": True,
+        "channel_id": cid,
+        "handle": handle,
+        "country": upd_ch.get("country", country),
+        "keywords": upd_ch.get("keywords", kw_str),
+        "description_len": len(str(upd_ch.get("description", new_desc))),
+    }

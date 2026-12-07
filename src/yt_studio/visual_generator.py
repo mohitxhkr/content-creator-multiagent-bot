@@ -30,29 +30,46 @@ _SD_NEGATIVE_PROMPT = (
     "signature, logo, speech bubble, blurry, extra limbs"
 )
 
+_SHOT_FRAMING_RULES: dict[str, str] = {
+    "wide_establishing": "wide cinematic establishing shot showing full environment architecture and tiny atmospheric scale",
+    "over_shoulder": "tense over-the-shoulder perspective looking past foreground silhouette into dark space ahead",
+    "low_angle": "dramatic low-angle upward shot making doorway, trees, or looming figure feel towering and menacing",
+    "extreme_closeup": "intense tight close-up focusing on wide eyes, trembling object, or eerie detail with shallow darkness",
+    "top_down": "steep high-angle bird's-eye comic panel looking straight down at floor, stairs, or well opening",
+    "two_shot": "dramatic split/two-shot framing two characters facing opposite tensions in moody rim light",
+}
+
 _SCENE_PROMPTS: dict[str, str] = {
-    "aisle_shelves": f"over-shoulder view, {_SD_HERO_ANCHOR} shining flashlight down dark hospital pharmacy shelves, eerie shadows",
-    "wide_exterior_crowd": "wide shot outside dark hospital glass gate in night fog, silhouettes of zombie horde pressing fence, red light",
-    "whisper_two_shot": f"{_SD_HERO_ANCHOR} crouching beside older uniformed hospital security guard whispering behind counter, eerie teal glow",
-    "shutter_peek_low": "low-angle close peek under half-open steel shutter, glowing red eyes in pitch black corridor",
-    "shutter_breach_hand": "dark hospital corridor, rusted steel shutter door bent open near floor, monstrous clawed creature hand reaching underneath, no people",
-    "phone_drop_impact": "top-down view, glowing cracked smartphone falling onto dark tiled corridor floor beside sneaker boot, dramatic tension, no face",
-    "elevator_doors": "dark basement hallway facing rusted metal elevator doors, glowing red -2 floor display, creeping mist",
-    "pillar_ambush": f"{_SD_HERO_ANCHOR} hiding behind concrete pillar holding breath, gaunt monster silhouette stalking past",
-    "face_closeup_fear": f"extreme close-up, {_SD_HERO_ANCHOR}, wide terrified eyes, cold sweat, harsh crimson siren light",
-    "hospital_corridor": f"dark hospital basement corridor, flickering light, overturned gurney, {_SD_HERO_ANCHOR} looking back in fear",
-    "metro_train": f"empty midnight subway car, sickly flickering green lights, {_SD_HERO_ANCHOR} staring at tall shadow at far door",
-    "mountain_road": f"foggy night mountain highway, dark pine trees, {_SD_HERO_ANCHOR} under lonely amber streetlight, mist",
-    "bunker_room": "underground concrete bunker, single swinging bulb, scratched steel blast door, glowing radio transceiver",
-    "lighthouse_tower": f"cyclone storm sea night, tall stone lighthouse beam piercing rain, {_SD_HERO_ANCHOR} staring down spiral iron stairs with muddy seawater footprints",
-    "apartment_peephole": f"dimly lit city apartment corridor night, {_SD_HERO_ANCHOR} looking anxiously through brass door peephole while shadow hides crowbar outside",
-    "forest_watchtower": f"blizzard pine forest wooden lookout tower at night, {_SD_HERO_ANCHOR} holding lantern spotting fresh snowy footprints under hatch",
-    "hydro_dam_tunnel": f"wet concrete hydroelectric dam service tunnel, flickering yellow bulbs, {_SD_HERO_ANCHOR} backing away from steel floodgate intercom",
-    "cold_storage_lock": f"frosted industrial cold storage warehouse aisle night, icy breath mist, {_SD_HERO_ANCHOR} pulling red emergency release valve",
-    "offshore_boat": f"dark stormy open ocean 20km offshore, rocking steel fishing boat deck, {_SD_HERO_ANCHOR} pointing beam toward blinking cabin hatch",
-    "parking_garage": f"flickering underground apartment parking garage night, concrete pillars, {_SD_HERO_ANCHOR} checking fuel can beside silent SUV",
-    "option_choice": f"dramatic split shot, {_SD_HERO_ANCHOR} trapped between red stairs left and green bunker hatch right",
-    "cliffhanger_end": "wide shot heavy steel hospital lift doors opening in crimson siren light, silhouette of older male doctor in long lab coat holding ID card",
+    "aisle_shelves": "over-shoulder view inside cramped dark pharmacy aisle with dusty medicine racks, flashlight beam, eerie shadows",
+    "wide_exterior_crowd": "wide shot outside chained iron gate in dense night fog, dark silhouettes pressing fence under flickering crimson lamp",
+    "whisper_two_shot": "two-shot behind scratched wooden security desk under green monitor glow, two characters whispering urgently",
+    "shutter_peek_low": "low-angle close peek under half-open rusted steel shutter, twin glowing red eyes staring from pitch-black gap",
+    "shutter_breach_hand": "dark floor-level corridor shot, rusted shutter bent upward, gaunt clawed pale monster hand reaching underneath, no boy",
+    "phone_drop_impact": "top-down view of cracked glowing smartphone falling toward wet dark floor beside muddy boot, pure tension, no face",
+    "elevator_doors": "dark basement hallway facing dented steel lift doors with glowing crimson -2 indicator and creeping cold floor mist",
+    "pillar_ambush": "boy crouching behind cracked concrete pillar holding breath while gaunt tall shadow stalks past in background",
+    "face_closeup_fear": "extreme close-up on wide terrified cartoon eyes dripping cold sweat bathed in harsh crimson warning light",
+    "hospital_corridor": "tilted dark hospital ward hallway with overturned metal gurney, flickering tube light, long distorted shadows",
+    "metro_train": "empty midnight underground metro coach with sickly green ceiling flicker and tall pale shadow standing at far sliding door",
+    "mountain_road": "winding foggy pine mountain road at 2 AM under one lonely amber lamppost beside a rusted stone milestone",
+    "bunker_room": "underground concrete bunker interior, single bare swinging bulb, heavy bolted steel blast door, sparking radio desk",
+    "lighthouse_tower": "cyclone-battered coastal cliff stone lighthouse in driving rain, bright beam sweeping black sea, wet spiral iron steps",
+    "apartment_peephole": "narrow midnight apartment hallway seen through distorted brass door peephole with tall trench-coat shadow outside",
+    "forest_watchtower": "wooden forest ranger watchtower interior perched above misty pine canopy at night, warm desk lamp beside glowing CCTV monitor",
+    "hydro_dam_tunnel": "echoing wet concrete hydro-dam service tunnel, warning yellow stripe walls, heavy iron floodgate wheel dripping water",
+    "cold_storage_lock": "frosted industrial cold-storage meat locker racks swirling with icy mist beside frozen red emergency release handle",
+    "offshore_boat": "rocking iron trawler boat deck on black midnight waves with swaying storm lantern and bolted wet hatchway",
+    "parking_garage": "empty underground concrete parking deck B3, flickering sodium tubes, oil puddle beside silent white car",
+    "village_well_kuan": "wide shot of an ancient moss-covered stone village well (kuan) under a gnarled peepal tree in silver-teal moonlight mist, earthen pot & broken bangles nearby",
+    "village_dadi_room": "warm dim mud-brick village verandah at midnight with hurricane lantern, wooden charpai cot, trembling elderly Indian grandmother whispering warning",
+    "peepal_chudail": "low-angle shot under giant twisted peepal tree branches hung with red temple threads at moonlit village crossroads, backwards-footed pale witch silhouette in torn saree",
+    "forest_cabin_cctv": "interior of isolated timber forest checkpost cabin at night, glowing monochrome 4-grid CCTV monitor showing movement outside foggy glass window",
+    "haunted_mall": "wide eerie shot inside shuttered shopping mall atrium after midnight, stopped dark escalators, glowing exit signs, empty mannequin silhouettes",
+    "mountain_fog_trail": "steep rocky Himalayan trail shrouded in midnight mist beside a rusted warning board and stone shrine fluttering with faded red flags",
+    "kala_jadu_chowk": "top-down eerie shot of a silent midnight village dirt four-way intersection (chauraha) with lemon, red sindoor circle, clay diya flame & black cloth bundle in mist",
+    "zombie_mall_glass": "dramatic shot facing reinforced glass storefront inside locked midnight mall, pale sunken-eyed infected crowd pressing hands against fogged glass",
+    "option_choice": "dramatic split-composition choice shot between blood-red stairwell on left and rusted cellar hatch on right",
+    "cliffhanger_end": "wide shot as heavy iron doors grind open in crimson siren glare revealing an unexpected ominous silhouette holding an ID badge",
 }
 
 
@@ -213,8 +230,10 @@ def _try_cloudflare_flux_frame(
     height: int,
     seed: int = 42,
     ref_images: list[Path] | None = None,
+    cast_mode: str = "hero",
+    shot_type: str = "",
 ) -> bool:
-    """Generate a hero-consistent 2D comic panel via Cloudflare Workers AI (FLUX.2 multi-ref -> SD img2img -> FLUX.1)."""
+    """Generate a hero-universe consistent 2D comic panel via Cloudflare Workers AI (FLUX.2 multi-ref -> SD img2img -> FLUX.1)."""
     raw_acct = os.getenv("CLOUDFLARE_ACCOUNT_ID", "")
     raw_tok = os.getenv("CLOUDFLARE_API_TOKEN", "")
     if not raw_acct.strip() or not raw_tok.strip() or getattr(_try_cloudflare_flux_frame, "_disabled", False):
@@ -270,13 +289,41 @@ def _try_cloudflare_flux_frame(
     try:
         if valid_refs:
             ref_jpegs = [_prepare_ref_jpeg(r, max_side=512) for r in valid_refs]
+            style_lock = (
+                "stark paper-white circular cartoon head, huge black-outlined expressive eyes, simple stick-cartoon "
+                "proportions, bold hand-drawn black comic pen outlines, charcoal cross-hatching, flat muted cel colors. "
+                "ZERO anime hair, ZERO blue hair, ZERO glossy shading, ZERO realistic faces. Full-bleed edge-to-edge "
+                "borderless art, NO white frame margins."
+            )
+            if cast_mode == "other_character":
+                cast_rule = (
+                    "ART-STYLE & UNIVERSE REFERENCE ONLY from input_image_0 — DO NOT draw the orange-beanie olive-hoodie boy! "
+                    "Draw ONLY the NEW character(s) explicitly named in the Scene below (such as elderly grandmother Dadi, "
+                    "witch Chudail, forest ranger, security guard, villager, or zombies) reimagined in input_image_0's exact "
+                    f"drawing universe: {style_lock}"
+                )
+            elif cast_mode == "hero_and_other":
+                cast_rule = (
+                    "Draw BOTH the boy from input_image_0 (paper-white round cartoon head, orange knit beanie, olive hoodie) "
+                    "AND the distinct second character/entity from the Scene below, keeping every figure inside input_image_0's "
+                    f"same drawing universe: {style_lock}"
+                )
+            elif cast_mode == "scene_only":
+                cast_rule = (
+                    "PURE ENVIRONMENT & ART-STYLE REFERENCE ONLY from input_image_0 — DO NOT show the orange-beanie boy "
+                    "in this shot! Render the pure atmospheric setting/object/threat described in Scene using input_image_0's "
+                    "exact bold black ink outlines, charcoal hatching, zero anime shine, and full-bleed borderless comic art."
+                )
+            else:
+                cast_rule = (
+                    "Keep the protagonist boy design and art style from input_image_0 (ribbed burnt-orange knit beanie, "
+                    f"olive-drab hoodie, dark pants, {style_lock}), posed freshly as described in Scene."
+                )
+            shot_clause = f"Camera: {_SHOT_FRAMING_RULES.get(shot_type, shot_type)}. " if shot_type else ""
             ref_prompt = (
-                "STRICTLY preserve ONLY the single character design and art style from reference input_image_0: "
-                "stark paper-white circular cartoon head, huge black-outlined eyes, ribbed burnt-orange knit beanie, "
-                "olive-drab hoodie, dark pants, bold hand-drawn black comic pen outlines and charcoal ink cross-hatching. "
-                "ZERO anime hair, ZERO blue hair, ZERO glossy shading, ZERO realistic faces. Any background figure must match "
-                "this exact chalk-white round cartoon head ink style. Full-bleed edge-to-edge borderless vertical art, NO white frame margins. "
-                f"Scene: {prompt}. {framing}, midnight teal-slate & crimson shadows, zero text, zero speech bubbles"
+                f"{cast_rule} {shot_clause}Scene: {prompt}. {framing}, "
+                "distinct varied setting (NEVER repeat empty green corridor walls unless Scene is a corridor), "
+                "midnight cyan-slate & crimson shadows, zero text, zero speech bubbles"
             )
 
             pref = os.getenv("CLOUDFLARE_FLUX_MODEL", "").strip()
@@ -385,13 +432,24 @@ def _try_cloud_ai_frame(
     height: int,
     seed: int = 42,
     ref_images: list[Path] | None = None,
+    cast_mode: str = "hero",
+    shot_type: str = "",
 ) -> bool:
     """Try free/configured cloud AI image generators in priority order: Gemini -> Cloudflare Flux -> Pollinations."""
     if os.getenv("GEMINI_API_KEY", "").strip():
         if _try_gemini_frame(prompt, out_path, width, height, ref_images=ref_images):
             return True
     if os.getenv("CLOUDFLARE_ACCOUNT_ID", "").strip() and os.getenv("CLOUDFLARE_API_TOKEN", "").strip():
-        if _try_cloudflare_flux_frame(prompt, out_path, width, height, seed=seed, ref_images=ref_images):
+        if _try_cloudflare_flux_frame(
+            prompt,
+            out_path,
+            width,
+            height,
+            seed=seed,
+            ref_images=ref_images,
+            cast_mode=cast_mode,
+            shot_type=shot_type,
+        ):
             return True
     if os.getenv("POLLINATIONS_API_KEY", "").strip():
         if _try_pollinations_frame(prompt, out_path, width, height, seed=seed):
@@ -399,14 +457,87 @@ def _try_cloud_ai_frame(
     return False
 
 
-def _build_scene_prompt(beat: dict[str, Any]) -> str:
+_SHOT_CYCLE = (
+    "wide_establishing",
+    "over_shoulder",
+    "low_angle",
+    "two_shot",
+    "extreme_closeup",
+    "top_down",
+)
+
+
+def _infer_beat_cast_and_shot(beat: dict[str, Any], idx: int = 0) -> tuple[str, str]:
+    """Determine (cast_mode, shot_type) so consecutive beats vary camera framing and characters in hero_ref style."""
+    explicit_cast = str(beat.get("cast") or "").strip().lower()
+    explicit_shot = str(beat.get("shot") or "").strip().lower()
+
+    prompt_low = (beat.get("prompt") or "").lower()
+    scene = str(beat.get("scene") or "").strip().lower()
+
+    if explicit_cast in ("hero", "other_character", "hero_and_other", "scene_only"):
+        cast_mode = explicit_cast
+    else:
+        has_hero_word = any(w in prompt_low for w in ("boy", "protagonist", "hero", "teen", "caretaker", "beanie", "arav", "kabir", "rohan"))
+        has_other_word = any(
+            w in prompt_low
+            for w in (
+                "dadi", "nani", "grandmother", "old woman", "elder", "chudail", "witch", "tantrik", "baba",
+                "villager", "guard", "ranger", "doctor", "manager", "security", "zombie", "infected", "crowd",
+                "horde", "silhouette", "figure", "shadow", "monster", "ghost", "bhoot", "stranger", "man in", "woman in",
+            )
+        )
+        is_object_only = (
+            scene in ("shutter_breach_hand", "phone_drop_impact", "bunker_room", "elevator_doors", "kala_jadu_chowk")
+            or any(
+                w in prompt_low
+                for w in ("no people", "no human", "no boy", "empty ", "logbook", "diary", "peephole", "footprints", "cctv screen", "warning board")
+            )
+        )
+        if is_object_only and not has_hero_word:
+            cast_mode = "scene_only"
+        elif has_hero_word and has_other_word:
+            cast_mode = "hero_and_other"
+        elif has_other_word and not has_hero_word:
+            cast_mode = "other_character"
+        elif not has_hero_word and idx % 4 == 1:
+            cast_mode = "scene_only"
+        else:
+            cast_mode = "hero"
+
+    if explicit_shot in _SHOT_FRAMING_RULES:
+        shot_type = explicit_shot
+    elif "extreme close" in prompt_low or "close-up" in prompt_low or "closeup" in prompt_low or scene == "face_closeup_fear":
+        shot_type = "extreme_closeup"
+    elif "top-down" in prompt_low or "bird" in prompt_low or scene in ("phone_drop_impact", "kala_jadu_chowk"):
+        shot_type = "top_down"
+    elif "low-angle" in prompt_low or "low angle" in prompt_low or scene in ("shutter_peek_low", "peepal_chudail"):
+        shot_type = "low_angle"
+    elif "over-shoulder" in prompt_low or "over the shoulder" in prompt_low or scene == "aisle_shelves":
+        shot_type = "over_shoulder"
+    elif cast_mode == "hero_and_other" or scene == "whisper_two_shot":
+        shot_type = "two_shot"
+    else:
+        shot_type = _SHOT_CYCLE[idx % len(_SHOT_CYCLE)]
+        if shot_type == "two_shot" and cast_mode != "hero_and_other":
+            shot_type = "wide_establishing" if cast_mode == "scene_only" else "low_angle"
+
+    return cast_mode, shot_type
+
+
+def _build_scene_prompt(beat: dict[str, Any], idx: int = 0) -> str:
+    cast_mode, shot_type = _infer_beat_cast_and_shot(beat, idx=idx)
+    shot_dir = _SHOT_FRAMING_RULES.get(shot_type, "")
     custom = (beat.get("prompt") or "").strip()
     if custom:
         low = custom.lower()
-        # Keep the signature hero outfit locked even when story prompts shorten to "boy" or "protagonist"
-        if any(w in low for w in ("boy", "protagonist", "hero", "teen", "caretaker")) and "beanie" not in low:
-            return f"{_SD_HERO_ANCHOR}, {custom}, {_SD_STYLE_PREFIX}"
-        return f"{custom}, {_SD_STYLE_PREFIX}"
+        parts = [shot_dir, custom] if shot_dir else [custom]
+        if cast_mode in ("hero", "hero_and_other") and "beanie" not in low:
+            parts.insert(1 if shot_dir else 0, _SD_HERO_ANCHOR)
+        elif cast_mode == "other_character":
+            parts.append("new distinct character drawn in paper-white round cartoon head thick charcoal-ink comic style, NOT the orange-beanie boy")
+        parts.append(_SD_STYLE_PREFIX)
+        return ", ".join(p for p in parts if p)
     scene = beat.get("scene", "hospital_corridor")
     scene_desc = _SCENE_PROMPTS.get(
         scene,
@@ -414,17 +545,17 @@ def _build_scene_prompt(beat: dict[str, Any]) -> str:
     )
     threat = beat.get("threat") or {}
     threat_hint = {
-        "shadow_far": "shadow figure in mist",
-        "entity_near": "pale gaunt monster creeping close",
-        "entity_close": "snarling infected monster close",
-        "horde_door": "zombie hands pounding glass",
-        "torch_far": "distant flashlight in fog",
+        "shadow_far": "eerie tall shadow figure in mist",
+        "entity_near": "pale gaunt monster creeping close with paper-white cartoon horror face",
+        "entity_close": "snarling gaunt infected creature lunging close",
+        "horde_door": "pale cartoon zombie hands pounding glass",
+        "torch_far": "distant amber flashlight swinging through thick fog",
     }.get(threat.get("kind", ""), "")
     expr = (beat.get("protagonist") or {}).get("expr", "nervous")
-    parts = [scene_desc, f"{expr} expression", _SD_STYLE_PREFIX]
+    parts = [shot_dir, scene_desc, f"{expr} mood", _SD_STYLE_PREFIX]
     if threat_hint:
-        parts.insert(1, threat_hint)
-    return ", ".join(parts)
+        parts.insert(2, threat_hint)
+    return ", ".join(p for p in parts if p)
 
 
 def _vertical_gradient(w: int, h: int, top: tuple[int, int, int], bot: tuple[int, int, int]) -> Image.Image:
@@ -1257,7 +1388,8 @@ def generate_story_frames(
             all_paths.append([ai_path])
             continue
 
-        ai_prompt = _build_scene_prompt(beat)
+        ai_prompt = _build_scene_prompt(beat, idx=idx)
+        cast_mode, shot_type = _infer_beat_cast_and_shot(beat, idx=idx)
         beat_refs, _ = _select_beat_character_refs(beat, hero_path)
         used_ai = False
 
@@ -1269,6 +1401,8 @@ def generate_story_frames(
                 height,
                 seed=4200 + idx * 17,
                 ref_images=beat_refs or hero_refs,
+                cast_mode=cast_mode,
+                shot_type=shot_type,
             )
 
         if used_ai and ai_path.exists():

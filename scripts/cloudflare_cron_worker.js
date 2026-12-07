@@ -1,6 +1,6 @@
 /**
  * Optional 100% Free Cloudflare Worker Cron Trigger (100% reliable alternative to GitHub native cron queue).
- * Deploy inside Cloudflare Workers -> Triggers -> Cron Triggers (`0 12 * * *` = 17:30 IST daily),
+ * Deploy inside Cloudflare Workers -> Triggers -> Cron Triggers (`20 14 * * *` = 19:50 IST daily, ready for 20:00 IST release),
  * with Secret variable `GH_PAT` (fine-grained GitHub token with Actions: Read & Write for this repo).
  */
 export default {

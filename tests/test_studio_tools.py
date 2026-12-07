@@ -346,7 +346,7 @@ class TestStudioTools(unittest.TestCase):
         self.assertEqual(set(slots.keys()), {"youtube", "instagram", "facebook"})
         self.assertIn("publish_at_unix", slots["facebook"])
         self.assertIn("12:30", slots["youtube"]["publish_at_local"])
-        self.assertIn("13:00", slots["instagram"]["publish_at_local"])
+        self.assertIn("19:30", slots["instagram"]["publish_at_local"])
         self.assertIn("12:00", slots["facebook"]["publish_at_local"])
 
         pkg = generate_story_package(fmt="short", series_id="midnight-chakwa-bypass", use_llm=False)
@@ -789,6 +789,84 @@ class TestStudioTools(unittest.TestCase):
         self.assertIn("मेज़", fluent)
         self.assertIn("चाय", fluent)
         self.assertTrue(fluent.endswith("।"))
+
+    def test_multi_scene_cast_diversity_and_channel_search_seo(self):
+        from unittest.mock import MagicMock, patch
+        from src.yt_studio.visual_generator import (
+            _build_scene_prompt,
+            _infer_beat_cast_and_shot,
+            _select_beat_character_refs,
+        )
+        from src.yt_studio.viral_scout import infer_subgenre
+        from src.yt_studio.team_runner import _build_seo_package
+        from src.yt_studio.youtube_api import optimize_channel_search_seo
+
+        # Always keep hero_ref.png as the sole visual reference file
+        refs, hero = _select_beat_character_refs({"scene": "peepal_chudail", "cast": "other_character"})
+        self.assertTrue(hero is not None and hero.name == "hero_ref.png")
+        self.assertEqual(len(refs), 1)
+
+        # Cast diversity: hero vs Dadi/Chudail other_character vs scene_only
+        cast_dadi, shot_dadi = _infer_beat_cast_and_shot(
+            {"scene": "village_dadi_room", "prompt": "elderly grandmother dadi warning at lantern cot"}, idx=0
+        )
+        cast_well, shot_well = _infer_beat_cast_and_shot(
+            {"scene": "village_well_kuan", "prompt": "empty ancient stone well under moonlight mist, no people"}, idx=1
+        )
+        cast_hero, shot_hero = _infer_beat_cast_and_shot(
+            {"scene": "mountain_fog_trail", "prompt": "scared cartoon boy shining torch on foggy cliff trail"}, idx=2
+        )
+        self.assertEqual(cast_dadi, "other_character")
+        self.assertEqual(cast_well, "scene_only")
+        self.assertEqual(cast_hero, "hero")
+        self.assertNotEqual(shot_dadi, shot_well)
+
+        dadi_prompt = _build_scene_prompt({"scene": "village_dadi_room", "prompt": "elderly dadi warning with lantern"}, idx=0)
+        self.assertNotIn("orange knit beanie", dadi_prompt.lower())
+        self.assertIn("not the orange-beanie boy", dadi_prompt.lower())
+
+        # Subgenre classification for Indian folklore & haunted job rules
+        self.assertEqual(infer_subgenre("Rahasyami Kuan Aur Gaon Ki Chudail"), "village_folklore_prohibition")
+        self.assertEqual(infer_subgenre("Haunted Pine Forest Night Ranger Job Rules"), "haunted_job_rules")
+
+        # Video + Channel SEO verification for @latenight_scares
+        pkg = {
+            "id": "rahasyami-kuan-chudail-part-1",
+            "part": 1,
+            "genre": "village_folklore_prohibition",
+            "format": "short",
+            "winning_package": {"title": "Gaon Ka Rahasyami Kuan | Part 1", "thumb": "JHANKNA MAT"},
+            "winning_hook": {"hook": "Dadi ne kaha tha amavasya par kuan mein mat jhankna"},
+        }
+        seo = _build_seo_package(pkg, None)
+        self.assertIn("@latenight_scares", seo["description"].lower())
+        self.assertIn("@latenight_scares", [t.lower() for t in seo["tags"]])
+        self.assertIn("lateNight scares".lower(), [t.lower() for t in seo["tags"]])
+
+        mock_yt = MagicMock()
+        mock_yt.channels.return_value.list.return_value.execute.return_value = {
+            "items": [
+                {
+                    "id": "UC_TEST",
+                    "snippet": {"description": "Original horror stories"},
+                    "brandingSettings": {"channel": {"description": "Original horror stories", "keywords": "horror"}},
+                }
+            ]
+        }
+        mock_yt.channels.return_value.update.return_value.execute.return_value = {
+            "brandingSettings": {"channel": {"country": "IN", "keywords": '"LateNight Scares" @latenight_scares', "description": "updated @latenight_scares"}}
+        }
+        with patch("src.yt_studio.youtube_api.has_oauth_credentials", return_value=True), patch(
+            "src.yt_studio.youtube_api.get_youtube_service", return_value=mock_yt
+        ):
+            res = optimize_channel_search_seo()
+            self.assertTrue(res["updated"])
+            self.assertEqual(res["country"], "IN")
+            upd_kwargs = mock_yt.channels.return_value.update.call_args.kwargs
+            body_ch = upd_kwargs["body"]["brandingSettings"]["channel"]
+            self.assertIn("@latenight_scares", body_ch["keywords"])
+            self.assertIn('"LateNight Scares"', body_ch["keywords"])
+            self.assertEqual(body_ch["country"], "IN")
 
 
 if __name__ == "__main__":

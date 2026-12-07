@@ -30,18 +30,28 @@ def _extract_viral_breakdown(row: dict[str, Any]) -> dict[str, Any]:
 
     low = title.lower()
     why_drivers: list[str] = []
-    if any(k in low for k in ("chakwa", "talkies", "haveli", "dhanteras", "chudail", "neeli", "गाँव", "पुरानी")):
-        why_drivers.append("Taps familiar Indian folklore/landmark nostalgia with uncanny fear")
+    if any(k in low for k in ("chakwa", "kuan", "chudail", "dadi", "nani", "kala jadu", "pahaad", "gaon", "peepal", "bhoot")):
+        why_drivers.append("Formula hit: Pre-Existing Village Belief + Domestic Elder Warning + Broken Prohibition")
+    if any(k in low for k in ("job", "guard", "mall", "hospital", "lighthouse", "forest", "rule", "niyam", "never break")):
+        why_drivers.append("Formula hit: High-tension Night Shift Job Rules where breaking 1 rule triggers terror")
     if any(ch.isdigit() for ch in title):
-        why_drivers.append("Concrete time/number anchor breaks generic vagueness in feed")
-    if "?" in title or any(k in low for k in ("kyun", "kaise", "kaun", "why", "secret", "asli")):
+        why_drivers.append("Concrete time/rule number anchor breaks generic vagueness in feed")
+    if "?" in title or any(k in low for k in ("kyun", "kaise", "kaun", "why", "secret", "asli", "kya")):
         why_drivers.append("Open curiosity loop compels viewer to stay past the 0:15 retention cliff")
-    if any(k in low for k in ("e3", "part", "ep", "true", "सच्ची", "16+")):
+    if any(k in low for k in ("e3", "part", "ep", "true", "outbreak", "day 1", "16+")):
         why_drivers.append("Serialized episode badge triggers binge-watching and Part-2 demand")
     if not why_drivers:
         why_drivers.append("High-contrast mystery premise with clear visual threat in feed")
 
-    if subgenre == "wilderness_survival":
+    if subgenre == "village_folklore_prohibition":
+        thumb_blueprint = "Split eerie peepal tree / stone kuan on left vs trembling Dadi or shocked cartoon face ('PAAS MAT JAANA')"
+        structure = "0-5s Pre-Existing Belief Hook -> Dadi/Elder Domestic Prohibition -> Midnight Rule Break -> Terrifying Folklore Twists"
+        adaptation_angle = "Original Indian village mystery (kuan, peepal, kala jadu chowk, pahad) built strictly on Belief + Domestic Reference + Prohibition"
+    elif subgenre == "haunted_job_rules":
+        thumb_blueprint = "Glowing handwritten night-duty RULE note on left vs wide terrified cartoon eyes ('RULE #3 TOOTA')"
+        structure = "Urgent Night Job Joining -> 3 Strict Rules Given -> Strange Event Tests Rule #2 -> Rule-Break Reveal Twist"
+        adaptation_angle = "Original night-shift survival job in haunted forest checkpost, coastal lighthouse, locked midnight mall, or isolated hospital wing"
+    elif subgenre == "wilderness_survival":
         thumb_blueprint = "Split foggy coastline/lighthouse storm light vs close-up wide-eyed caretaker + warning plaque"
         structure = "0-5s Physical Constraint Hook -> Storm/Lockdown Isolation -> Unexplained Physical Clue -> Earned Escape Twist"
         adaptation_angle = "Isolated stormy lighthouse or snowbound forest watchtower where physical evidence proves another person is inside"
@@ -168,14 +178,16 @@ def _ytdlp_channel_recent(channel_url: str, max_videos: int = 15) -> list[dict[s
 
 def infer_subgenre(title: str) -> str:
     t = title.lower()
+    if any(k in t for k in ("kuan", "chudail", "dadi", "nani", "kala jadu", "pahaad", "peepal", "gaon", "chakwa", "folklore", "bhoot", "tantrik")):
+        return "village_folklore_prohibition"
+    if any(k in t for k in ("job", "rule", "rules", "niyam", "never break", "mall", "lighthouse", "hospital", "watchman", "guard", "ranger", "shift", "mat dekhna")):
+        return "haunted_job_rules"
     if any(k in t for k in ("zombie", "infected", "outbreak", "quarantine", "apocalypse", "bunker")):
         return "zombie_survival"
     if any(k in t for k in ("bus", "train", "metro", "cab", "uber", "drive", "highway")):
         return "night_commute_horror"
-    if any(k in t for k in ("lighthouse", "cyclone", "storm", "mountain", "forest", "snow", "bike", "fuel", "survival", "island", "cabin", "chakwa", "bypass", "tapri", "dhaba", "folklore")):
+    if any(k in t for k in ("cyclone", "storm", "mountain", "forest", "snow", "bike", "fuel", "survival", "island", "cabin", "bypass", "tapri", "dhaba")):
         return "wilderness_survival"
-    if any(k in t for k in ("rule", "rules", "niyam", "mat dekhna")):
-        return "rules_horror"
     return "locked_building_entity"
 
 

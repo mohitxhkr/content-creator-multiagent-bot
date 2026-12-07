@@ -13,6 +13,7 @@ from .youtube_api import (
     fetch_channel_comment_threads,
     fetch_recent_channel_videos,
     has_oauth_credentials,
+    optimize_channel_search_seo,
     reply_to_comment,
     triage_comments,
 )
@@ -39,12 +40,12 @@ def analyze_channel_winners(channel_videos: list[dict[str, Any]]) -> dict[str, A
             "total_videos": 0,
             "top_videos": [],
             "winning_pattern": {
-                "winning_subgenre": "wilderness_survival",
+                "winning_subgenre": "village_folklore_prohibition",
                 "winning_format": "short",
                 "winning_title_traits": ["concrete_number", "open_question", "indian_folklore_landmark"],
                 "future_story_directive": (
-                    "No published stats yet — lead with Indian folklore loops (Chakwa, Midnight Landmarks, Lift Paradoxes) "
-                    "scored with 21 hook formulas and Part-2 cliffhangers."
+                    "Lead with Pre-Existing Belief + Domestic Reference + Prohibition Indian folklore "
+                    "(Rahasyami Kuan, Gaon Ki Chudail, Pahaadon Ka Bhoot, Kala Jadu) & Night Job Rules."
                 ),
             },
         }
@@ -243,6 +244,13 @@ def run_channel_monitor(
     except Exception as exc:
         meta_summary = {"status": "error", "error": str(exc)}
 
+    channel_seo = None
+    if has_oauth_credentials():
+        try:
+            channel_seo = optimize_channel_search_seo(cfg)
+        except Exception as exc:
+            channel_seo = {"updated": False, "error": str(exc)}
+
     top_questions = [q.get("text", "") for q in triaged["piles"]["questions"][:5]]
     for iq in (meta_summary or {}).get("top_ig_questions", []) or []:
         if iq and iq not in top_questions:
@@ -283,6 +291,7 @@ def run_channel_monitor(
         "comment_counts": triaged["counts"],
         "posted_replies": len(posted_replies),
         "pin_candidate": triaged.get("pin_candidate"),
+        "channel_seo": channel_seo,
         "weekly_calendar_path": calendar_summary.get("json_path") if calendar_summary else None,
         "meta_social_monitor": meta_summary,
     }

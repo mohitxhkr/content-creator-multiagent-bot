@@ -1739,16 +1739,14 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
 ]
 
 _REALISTIC_SURVIVAL_TOPICS: list[dict[str, str]] = [
-    {"genre": "locked_building_entity", "topic": "01:15 AM Chhat Ki Tanki Motor Rule — Maa Ke Room Se Aati Aawaz Par Chaukhat Ke Bahar Ulte Jooton Ka Niyam (Belief + Domestic + Prohibition)"},
-    {"genre": "rules_horror", "topic": "Amavas Ki Raat Flat 304 Ki Kundi — Haldi-Namak Line Aur Society Guard Ki Nakli Aawaz (Belief + Domestic + Prohibition)"},
-    {"genre": "night_commute_horror", "topic": "Sunsaan Bypass Par Raat 1 Baje Naam Pukarne Par Na Mudne Ka Niyam — Papa Ki Reserve Bike Aur 2 Garam Chai (Belief + Domestic + Prohibition)"},
-    {"genre": "wilderness_survival", "topic": "Nani Ke Gaon Ki Pichhwadi Almirah — Raat 12 Baje Payal Ki Chhanak Aur Batti Jalane Ki Manaahi (Belief + Domestic + Prohibition)"},
-    {"genre": "night_commute_horror", "topic": "02:40 AM Akhri Sleeper Coach Rule — Mummy Ka Band Tiffin Aur Khali Berth Par Chain Khichne Se Pehle Jali Check Karna (Belief + Domestic + Prohibition)"},
-    {"genre": "zombie_survival", "topic": "Day-1 Quarantine Flat Lockdown — Padosi Ki Nakli Madad Aur Peephole Mein Dono Haath Dekhe Bina Latch Na Kholna (Belief + Domestic + Prohibition)"},
-    {"genre": "locked_building_entity", "topic": "24-Hour ATM Booth Shutter Jam — Maa Ki Dawai Laate Waqt 01:40 AM Par Mirror Mein 2 Second Late Hildi Parchhaai (Belief + Domestic + Prohibition)"},
-    {"genre": "wilderness_survival", "topic": "Cyclone Lighthouse Caretaker Shift — Sookhi Chai Garam Milna Aur Storm Cellar Ka Tala Andar Se Toota Hona (Belief + Domestic + Prohibition)"},
-    {"genre": "rules_horror", "topic": "High-Rise Apartment Service Lift — Raat 11:55 Par Floor 13 Button Bina Dabaye Rukne Par Mirror Se Aankh Na Milana (Belief + Domestic + Prohibition)"},
-    {"genre": "zombie_survival", "topic": "Late-Night Medical Store Outbreak — Shutter Aadha Girne Par Andar Chhupe Patient Ki Awaz Aur Rooftop Pipe Escape (Belief + Domestic + Prohibition)"},
+    {"genre": "village_folklore_prohibition", "topic": "Gaon Ka Rahasyami Kuan — Dadi Ne Kaha Tha Amavasya Ko Kuan Mein Jhankna Mat, Par Raat 1 Baje Balty Ki Awaaz Kyun Aayi? (Belief + Domestic + Prohibition)"},
+    {"genre": "haunted_job_rules", "topic": "Haunted Pine Forest Night Ranger Job (Rs 35,000/Night) — Cabin Diwar Par Likhe 3 Rules Kabhi Mat Todna (Belief + Domestic + Prohibition)"},
+    {"genre": "zombie_survival", "topic": "Zombie Outbreak Day 1: Midnight Mall Lockdown — Glass Gate Ke Bahar Apno Ki Awaaz Sunkar Bhi Latch Mat Kholna (Belief + Domestic + Prohibition)"},
+    {"genre": "village_folklore_prohibition", "topic": "Pahaadon Ka Bhoot & Naam Pukarne Wali Awaaz — Nani Ki Kashmere Shawl Aur Raat 12 Baje Peeche Mudne Ki Manaahi (Belief + Domestic + Prohibition)"},
+    {"genre": "haunted_job_rules", "topic": "Haunted Coastal Lighthouse Caretaker Shift — Cyclone Mein Upper Lamp Band Hone Par Canteen Staircase Par Mat Utarna (Belief + Domestic + Prohibition)"},
+    {"genre": "village_folklore_prohibition", "topic": "Gaon Ki Chudail Aur Kala Jadu Chauraha — Dada Ji Ki Torch Aur Midnight Crossroads Circle Par Paon Rakhne Ka Niyam (Belief + Domestic + Prohibition)"},
+    {"genre": "haunted_job_rules", "topic": "Haunted Hospital Basement Pharmacy Night Duty — Patient Bell Bajne Par Curtain Hataane Se Pehle Chappal Dekhna (Belief + Domestic + Prohibition)"},
+    {"genre": "zombie_survival", "topic": "24-Hour Metro Tunnel Quarantine — Maa Ka Voice Note Sunkar Bhi Dark Platform B2 Ka Gate Mat Kholna (Belief + Domestic + Prohibition)"},
 ]
 
 
@@ -2022,15 +2020,19 @@ CORE 3-PART HORROR FORMULA (REQUIRED IN EVERY STORY):
 2. DOMESTIC REFERENCE — Root the hero in everyday Indian home/family life (maa ka call/voice note, kitchen ki chai, papa ki bike, society guard kaka, chhat ki tanki, nani ke ghar ka kamra) so viewers immediately think "yeh mere ghar/raaste par bhi ho sakta hai!".
 3. PROHIBITION — State 1 crisp unbreakable rule early, show a logical physical clue tricking the hero into testing it, build suffocating silence, hit a sudden JUMPSCARE, deliver a smart climax twist, and end on a direct cliffhanger!
 
-LIVE VIRAL RESEARCH INTELLIGENCE:
-{chr(10).join(viral_notes) if viral_notes else '- Replicate why Chakwa Bypass went viral: Pre-existing belief + familiar Indian roadside/home setting + prohibition rule + Option A/B cliffhanger.'}
+LIVE VIRAL RESEARCH INTELLIGENCE (Khooni Monday / Skull Town / Scary Pumpkin / Chakwa Bypass Inspiration — NEVER copy plots, only match pacing, folklore familiarity & curiosity gap):
+{chr(10).join(viral_notes) if viral_notes else '- Replicate why Chakwa Bypass, Khooni Monday & Skull Town went viral: Indian Pre-Existing Belief (kuan/chudail/kala jadu/pahad/night-job rules) + warm Domestic/Elder warning + forbidden Rule-Break + Option A/B cliffhanger.'}
 
 21 PROVEN YOUTUBE HOOK FORMULAS (Choose the 5 best distinct shapes below for `"hooks"`):
 {formulas_block}
 
-STRICT RETENTION, JUMPSCARE, CLIMAX & LANGUAGE SPLIT RULES:
-1. REAL-LIFE LOGIC — Zero nonsensical fantasy magic or disconnected random locations. Every clue obeys physical reality.
-2. ZERO MIDDLE DROP-OFF + JUMPSCARE + PAYOFF CLIMAX (~95-125 words total, 45-60s):
+STRICT RETENTION, SCENE DIVERSITY, CAST VARIETY & LANGUAGE SPLIT RULES:
+1. REAL-LIFE LOGIC — Zero nonsensical random teleportation. Every clue obeys physical or folklore-rule logic.
+2. DYNAMIC SCENE & CHARACTER DIVERSITY (CRITICAL!):
+   - NEVER repeat the same corridor/hallway pose or same character framing in back-to-back beats!
+   - Across the 12 beats, alternate between `"cast": "hero"` (protagonist boy), `"cast": "other_character"` (Dadi/elder, Chudail, forest ranger, security guard, doctor, or infected crowd — NEVER include orange-beanie boy on those beats!), `"cast": "hero_and_other"`, and `"cast": "scene_only"` (empty eerie stone well, glowing CCTV monitor, rule board, peephole, crossroads diya, clawed hand — ZERO hero).
+   - Alternate `"shot"` across beats: `"wide_establishing"`, `"over_shoulder"`, `"low_angle"`, `"extreme_closeup"`, `"top_down"`, `"two_shot"`.
+3. ZERO MIDDLE DROP-OFF + JUMPSCARE + PAYOFF CLIMAX (~95-125 words total, 45-60s):
    - Beats 0-1 (0-7s): {('Quick Part ' + str(part - 1) + ' recap + immediate cliffhanger pickup') if part > 1 else 'Belief + Domestic hook + immediate anomaly'} (`pause_after: 0.04`).
    - Beats 2-4 (8-21s): Clear Prohibition rule + familiar domestic proof that something is wrong.
    - Beat 5 (22-26s): Eerie calm `whisper` silence (`"tone": "whisper"`, `"pause_after": 0.28` right before shock!).
@@ -2063,9 +2065,11 @@ Return ONLY valid JSON with keys:
 - "hooks": array of 5 distinct ROMAN HINGLISH opening hook sentences (ZERO Devanagari, 9-24 words each)
 - "titles": array of 5 [title, thumb_text] pairs in ROMAN HINGLISH (title <= 52 chars with Part {part} or S1E{part}, thumb_text <= 3 ALL-CAPS words with ZERO shared words from the title)
 - "chapters": array of {{"title": string, "beat_start": int}} (at least 3 if format=="long", starting at beat_start 0)
-- "beats": array of {beat_count} rapid objects. Final beat uses `"scene": "cliffhanger_end"`:
-  - "scene": one of ["wide_exterior_crowd","aisle_shelves","pillar_ambush","shutter_peek_low","shutter_breach_hand","whisper_two_shot","face_closeup_fear","phone_drop_impact","elevator_doors","hospital_corridor","metro_train","mountain_road","bunker_room","lighthouse_tower","apartment_peephole","forest_watchtower","hydro_dam_tunnel","cold_storage_lock","offshore_boat","parking_garage","phone_pov","clipboard_note","cliffhanger_end"]
-  - "prompt": REQUIRED 18-30 word vivid 2D thick-ink horror comic storyboard description matching THAT exact story's location, domestic objects, lighting, and protagonist ("2d thick-ink cartoon boy with round pale face, orange knit beanie, olive hoodie" whenever visible)
+- "beats": array of {beat_count} rapid objects with VARIED scenes, shots, and cast. Final beat uses `"scene": "cliffhanger_end"`:
+  - "scene": one of ["village_well_kuan","village_dadi_room","peepal_chudail","forest_cabin_cctv","haunted_mall","mountain_fog_trail","kala_jadu_chowk","zombie_mall_glass","wide_exterior_crowd","aisle_shelves","pillar_ambush","shutter_peek_low","shutter_breach_hand","whisper_two_shot","face_closeup_fear","phone_drop_impact","elevator_doors","hospital_corridor","metro_train","mountain_road","bunker_room","lighthouse_tower","apartment_peephole","forest_watchtower","hydro_dam_tunnel","cold_storage_lock","offshore_boat","parking_garage","phone_pov","clipboard_note","cliffhanger_end"]
+  - "cast": one of ["hero","other_character","hero_and_other","scene_only"] (Mix all four across beats! Include at least 3 beats without the hero so Dadi/Chudail/Guard/Zombies & pure eerie scenes shine!)
+  - "shot": one of ["wide_establishing","over_shoulder","low_angle","extreme_closeup","top_down","two_shot"] (Never repeat the same shot twice in a row!)
+  - "prompt": REQUIRED 18-30 word vivid 2D thick-ink horror comic visual description matching THAT beat's unique environment, camera shot & cast. Only name the orange-beanie olive-hoodie boy when "cast" is "hero" or "hero_and_other"; for "other_character" describe Dadi/Chudail/Guard/Zombie cleanly without mentioning the boy; for "scene_only" describe the empty creepy object/place with zero people.
   - "vo": Natural punchy spoken Hindi STRICTLY in pure Devanagari script (8-12 words per beat, zero Roman letters, numbers in Hindi words)!
   - "subtitle": tight ROMAN HINGLISH caption (<= 7 words, ZERO Devanagari)
   - "tone": one of ["dread","whisper","normal","panic","shout"]
