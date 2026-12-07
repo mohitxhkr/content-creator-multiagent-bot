@@ -10,18 +10,25 @@ from .config import ROOT_DIR, ensure_dirs, load_config
 
 _ROTATING_ARCHETYPES: list[dict[str, str]] = [
     {
-        "pillar": "Village Well Chudail Prohibition (Belief + Domestic + Rule)",
-        "genre": "village_folklore_prohibition",
-        "hook_formula": "The Warning",
-        "title_angle": "Rahasyami Kuan: Dadi Ne Raat Ko Jhankne Se Kyun Roka?",
-        "thumb_concept": "Mossy stone well under peepal left vs trembling Dadi & shocked cartoon boy ('JHANKNA MAT')",
+        "pillar": "Real-Life Past Witness Incident (True Horror Research)",
+        "genre": "true_incident_horror",
+        "hook_formula": "The Year Anchor",
+        "title_angle": "1967 Closed Railway Station Mystery: Why Trains Never Stopped After Dark",
+        "thumb_concept": "Foggy abandoned Indian rail platform left vs wide-eyed witness ('SACCHI GHATNA')",
     },
     {
-        "pillar": "Haunted Forest Night Guard Rules (Job + Rules Horror)",
+        "pillar": "Haunted Forest Night Ranger Rules (Job + Rules Horror)",
         "genre": "haunted_job_rules",
         "hook_formula": "Direct Challenge",
-        "title_angle": "25,000 Night Guard Job in Haunted Pine Forest — Never Break Rule 3",
+        "title_angle": "35,000/Night Pine Forest Ranger Job — Never Break Rule 3",
         "thumb_concept": "CCTV cabin window figure outside left vs frightened eyes right ('RULE #3 TOOTA')",
+    },
+    {
+        "pillar": "Real-Life Mountain & Coast Folklore Account (Past Experience)",
+        "genre": "true_incident_horror",
+        "hook_formula": "The Warning",
+        "title_angle": "Dow Hill Kurseong Footsteps: Why Guards Never Look Back in Winter Fog",
+        "thumb_concept": "Snowy mist pine corridor left vs trembling flashlight holder ('PEECHHE KAUN?')",
     },
     {
         "pillar": "Zombie Apocalypse Outbreak Day-1 (Mall / Apartment Lockdown)",
@@ -31,11 +38,11 @@ _ROTATING_ARCHETYPES: list[dict[str, str]] = [
         "thumb_concept": "Infected crowd pressing mall glass left vs trapped boy with crowbar right ('SIRF 1 RAASTA')",
     },
     {
-        "pillar": "Pahaadon Ka Bhoot & Trail Folklore (Belief + Domestic + Rule)",
+        "pillar": "Village Folklore Prohibition (Belief + Domestic + Rule Inspiration)",
         "genre": "village_folklore_prohibition",
-        "hook_formula": "Question Open",
-        "title_angle": "Pahaadon Ke Mod Par Naam Pukarne Wali Awaaz Ka Asli Sach",
-        "thumb_concept": "Misty cliff pine trail left vs wide-eyed hiker looking over shoulder ('PEECHHE MAT DEKHNA')",
+        "hook_formula": "Contrarian Flip",
+        "title_angle": "Chauraha Kala Jadu: Nani Ne Amavasya Par Bahar Kadam Rakhne Se Kyun Roka?",
+        "thumb_concept": "Glowing sindoor-diya circle on dirt road left vs frightened elder face ('KADAM MAT RAKHNA')",
     },
     {
         "pillar": "Haunted Coastal Lighthouse Shift (Job + Rules Horror)",
@@ -45,18 +52,11 @@ _ROTATING_ARCHETYPES: list[dict[str, str]] = [
         "thumb_concept": "Spiral lighthouse stairs wet footprints left vs pale face in red beacon ('STEP #2')",
     },
     {
-        "pillar": "Dadi-Nani Kala Jadu Chauraha (Belief + Domestic + Rule)",
-        "genre": "village_folklore_prohibition",
-        "hook_formula": "Contrarian Flip",
-        "title_angle": "Chauraha Kala Jadu: Nani Ne Amavasya Par Bahar Kadam Rakhne Se Kyun Roka?",
-        "thumb_concept": "Glowing sindoor-diya circle on dirt road left vs frightened elder face ('KADAM MAT RAKHNA')",
-    },
-    {
-        "pillar": "Haunted Hospital Wing & Mall Night Security (Job + Rules Horror)",
-        "genre": "haunted_job_rules",
-        "hook_formula": "The Statistic",
-        "title_angle": "Midnight Mall & Ward B4 Night Duty — Why Nobody Lasts Until 4 AM",
-        "thumb_concept": "Dark mall escalator shadow left vs shivering guard with torch right ('4 AM ALERT')",
+        "pillar": "True Midnight Highway & Abandoned Village Experience (Research)",
+        "genre": "true_incident_horror",
+        "hook_formula": "Question Open",
+        "title_angle": "Kuldhara Sunset Gate & NH-33 True Night Drive Account — Never Roll Window Down",
+        "thumb_concept": "Empty sandstone village archway left vs terrified driver staring mirror ('SHEESHA MAT KHOLNA')",
     },
 ]
 

@@ -51,6 +51,10 @@ def _extract_viral_breakdown(row: dict[str, Any]) -> dict[str, Any]:
         thumb_blueprint = "Glowing handwritten night-duty RULE note on left vs wide terrified cartoon eyes ('RULE #3 TOOTA')"
         structure = "Urgent Night Job Joining -> 3 Strict Rules Given -> Strange Event Tests Rule #2 -> Rule-Break Reveal Twist"
         adaptation_angle = "Original night-shift survival job in haunted forest checkpost, coastal lighthouse, locked midnight mall, or isolated hospital wing"
+    elif subgenre == "true_incident_horror":
+        thumb_blueprint = "Realistic foggy location landmark left (closed rail station / misty hill trail) vs horrified witness face ('SACCHI GHATNA')"
+        structure = "Year/Location Real Anchor -> Local Warning Ignored -> Witness Encounter -> Unexplained Survival Climax"
+        adaptation_angle = "Original story inspired by real past witness horror accounts and documented Indian haunted mysteries (Green-$ safe)"
     elif subgenre == "wilderness_survival":
         thumb_blueprint = "Split foggy coastline/lighthouse storm light vs close-up wide-eyed caretaker + warning plaque"
         structure = "0-5s Physical Constraint Hook -> Storm/Lockdown Isolation -> Unexplained Physical Clue -> Earned Escape Twist"
@@ -89,6 +93,68 @@ def _extract_viral_breakdown(row: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+_REAL_LIFE_WITNESS_CASES: list[dict[str, str]] = [
+    {
+        "genre": "true_incident_horror",
+        "topic": "1967 Begunkodor Closed Railway Station Witness Account — Station Master Ki Aakhri Diary Aur Raat 11:30 Baje Platform Par Safed Parchhaai (Real Past Mystery + Belief + Prohibition)",
+    },
+    {
+        "genre": "true_incident_horror",
+        "topic": "Kurseong Dow Hill Forest School Winter Guard Account — Barf Mein Chalne Ki Awaaz Aur Corridor Peeche Mudne Ki Manaahi (Real Past Witness + Domestic + Prohibition)",
+    },
+    {
+        "genre": "true_incident_horror",
+        "topic": "Dumas Beach Black Sand 01:00 AM True Tourist Account — Samundar Kinare Kaam Kaan Mein Naam Pukarne Wali Awaaz (Real Past Experience + Belief + Prohibition)",
+    },
+    {
+        "genre": "true_incident_horror",
+        "topic": "Jaisalmer Kuldhara Sunset Gate Lockdown Experience — Suraj Dhalne Ke Baad Gadi Kharab Hone Par Darwaza Na Kholne Ki Shart (Real Past Incident + Belief + Prohibition)",
+    },
+    {
+        "genre": "true_incident_horror",
+        "topic": "2018 NH-33 Night Driver Dashcam True Account — Petrol Pump Ke Paas Safed Saree Lift Maangne Wali Aurat Ka Sach (Real Past Witness + Domestic + Prohibition)",
+    },
+    {
+        "genre": "true_incident_horror",
+        "topic": "Mussoorie Lambi Dehar Mines Night Trek Experience — Purani Khadaan Ke Bahar Khansi Ki Awaaz Aur Wapas Mudne Ka Niyam (Real Past Mystery + Belief + Prohibition)",
+    },
+]
+
+
+def _build_researched_topic_pool(dissections: list[dict[str, Any]]) -> list[dict[str, str]]:
+    """Synthesize fresh original story topics from live YouTube viral outliers + real-life past witness accounts."""
+    pool: list[dict[str, str]] = []
+    seen: set[str] = set()
+    # Interleave live trending YouTube creator angles with researched real-life witness cases
+    idx_real = 0
+    for d in dissections[:8]:
+        title = str(d.get("title") or "").strip()
+        sg = str(d.get("subgenre") or "village_folklore_prohibition")
+        hf = str(d.get("inferred_hook_formula") or "The Warning")
+        if title:
+            synth = (
+                f"Trending Research Spin ({sg}, {hf}): Original Hindi story inspired by viral interest in "
+                f"'{title[:55]}' — built strictly on Pre-Existing Belief + Domestic Reference + Prohibition (never copy plot)"
+            )
+            key = synth.lower()
+            if key not in seen:
+                seen.add(key)
+                pool.append({"genre": sg, "topic": synth, "source": "live_yt_research", "reference_views": str(d.get("views", 0))})
+        if idx_real < len(_REAL_LIFE_WITNESS_CASES):
+            rc = _REAL_LIFE_WITNESS_CASES[idx_real]
+            idx_real += 1
+            if rc["topic"].lower() not in seen:
+                seen.add(rc["topic"].lower())
+                pool.append({"genre": rc["genre"], "topic": rc["topic"], "source": "real_life_witness_research"})
+    while idx_real < len(_REAL_LIFE_WITNESS_CASES):
+        rc = _REAL_LIFE_WITNESS_CASES[idx_real]
+        idx_real += 1
+        if rc["topic"].lower() not in seen:
+            seen.add(rc["topic"].lower())
+            pool.append({"genre": rc["genre"], "topic": rc["topic"], "source": "real_life_witness_research"})
+    return pool
+
+
 def analyze_viral_playbook(rows: list[dict[str, Any]], ranked: dict[str, Any]) -> dict[str, Any]:
     """Build a structured non-copying viral playbook (titles, 21-hook map, thumbnails, structure) for story_engine."""
     top_pool = ranked.get("outliers") or sorted(rows, key=lambda r: -int(r.get("views", 0)))
@@ -107,6 +173,7 @@ def analyze_viral_playbook(rows: list[dict[str, Any]], ranked: dict[str, Any]) -
         "hot_subgenres": sorted(subgenre_counts.items(), key=lambda kv: -kv[1]),
         "available_21_formulas": [{"id": f["id"], "name": f["name"], "shape": f["shape"]} for f in _HOOK_FORMULAS],
         "viral_examples_analyzed": dissections,
+        "researched_topic_pool": _build_researched_topic_pool(dissections),
     }
 
 
@@ -178,6 +245,8 @@ def _ytdlp_channel_recent(channel_url: str, max_videos: int = 15) -> list[dict[s
 
 def infer_subgenre(title: str) -> str:
     t = title.lower()
+    if any(k in t for k in ("real", "sacchi", "true", "incident", "past", "witness", "begunkodor", "kuldhara", "dumas", "dow hill", "kurseong", "bhangarh", "ghatna")):
+        return "true_incident_horror"
     if any(k in t for k in ("kuan", "chudail", "dadi", "nani", "kala jadu", "pahaad", "peepal", "gaon", "chakwa", "folklore", "bhoot", "tantrik")):
         return "village_folklore_prohibition"
     if any(k in t for k in ("job", "rule", "rules", "niyam", "never break", "mall", "lighthouse", "hospital", "watchman", "guard", "ranger", "shift", "mat dekhna")):

@@ -962,6 +962,33 @@ class TestStudioTools(unittest.TestCase):
         finally:
             meta_api._RESOLVED_FB_PAGE_ID = None
 
+    def test_real_life_and_viral_research_topic_synthesis(self):
+        from unittest.mock import patch
+        from src.yt_studio.story_engine import _pick_daily_grounded_topic
+        from src.yt_studio.viral_scout import analyze_viral_playbook, infer_subgenre
+
+        self.assertEqual(infer_subgenre("Begunkodor Closed Station Sacchi Ghatna"), "true_incident_horror")
+        playbook = analyze_viral_playbook(
+            rows=[
+                {"channel": "KhooniMondayStyle", "title": "1989 Haunted Station True Incident Hindi", "views": 850000, "url": "https://yt.example/1"},
+                {"channel": "SkullTownStyle", "title": "Haunted Pine Forest Night Shift Rules", "views": 420000, "url": "https://yt.example/2"},
+            ],
+            ranked={"outliers": []},
+        )
+        pool = playbook.get("researched_topic_pool") or []
+        self.assertTrue(any(p["source"] == "live_yt_research" for p in pool))
+        self.assertTrue(any(p["source"] == "real_life_witness_research" and p["genre"] == "true_incident_horror" for p in pool))
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "output" / "analytics").mkdir(parents=True)
+            with patch("src.yt_studio.story_engine.ROOT_DIR", root):
+                g1, t1 = _pick_daily_grounded_topic(playbook=playbook)
+                g2, t2 = _pick_daily_grounded_topic(playbook=playbook)
+                self.assertNotEqual(t1, t2)
+                self.assertIn(g1, ("true_incident_horror", "haunted_job_rules", "village_folklore_prohibition", "zombie_survival", "locked_building_entity"))
+                self.assertTrue(bool(g2))
+
 
 if __name__ == "__main__":
     unittest.main()

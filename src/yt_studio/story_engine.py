@@ -2013,19 +2013,27 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
 ]
 
 _REALISTIC_SURVIVAL_TOPICS: list[dict[str, str]] = [
-    {"genre": "village_folklore_prohibition", "topic": "Gaon Ka Rahasyami Kuan — Dadi Ne Kaha Tha Amavasya Ko Kuan Mein Jhankna Mat, Par Raat 1 Baje Balty Ki Awaaz Kyun Aayi? (Belief + Domestic + Prohibition)"},
+    {"genre": "true_incident_horror", "topic": "1967 Begunkodor Closed Railway Station Witness Account — Station Master Ki Aakhri Diary Aur Raat 11:30 Baje Platform Par Safed Parchhaai (Real Past Mystery + Belief + Prohibition)"},
     {"genre": "haunted_job_rules", "topic": "Haunted Pine Forest Night Ranger Job (Rs 35,000/Night) — Cabin Diwar Par Likhe 3 Rules Kabhi Mat Todna (Belief + Domestic + Prohibition)"},
+    {"genre": "true_incident_horror", "topic": "Kurseong Dow Hill Forest School Winter Guard Account — Barf Mein Chalne Ki Awaaz Aur Corridor Peeche Mudne Ki Manaahi (Real Past Witness + Domestic + Prohibition)"},
     {"genre": "zombie_survival", "topic": "Zombie Outbreak Day 1: Midnight Mall Lockdown — Glass Gate Ke Bahar Apno Ki Awaaz Sunkar Bhi Latch Mat Kholna (Belief + Domestic + Prohibition)"},
+    {"genre": "true_incident_horror", "topic": "Dumas Beach Black Sand 01:00 AM True Tourist Account — Samundar Kinare Kaan Mein Naam Pukarne Wali Awaaz (Real Past Experience + Belief + Prohibition)"},
     {"genre": "village_folklore_prohibition", "topic": "Pahaadon Ka Bhoot & Naam Pukarne Wali Awaaz — Nani Ki Kashmere Shawl Aur Raat 12 Baje Peeche Mudne Ki Manaahi (Belief + Domestic + Prohibition)"},
+    {"genre": "true_incident_horror", "topic": "Jaisalmer Kuldhara Sunset Gate Lockdown Experience — Suraj Dhalne Ke Baad Gadi Kharab Hone Par Darwaza Na Kholne Ki Shart (Real Past Incident + Belief + Prohibition)"},
     {"genre": "haunted_job_rules", "topic": "Haunted Coastal Lighthouse Caretaker Shift — Cyclone Mein Upper Lamp Band Hone Par Canteen Staircase Par Mat Utarna (Belief + Domestic + Prohibition)"},
+    {"genre": "true_incident_horror", "topic": "2018 NH-33 Night Driver Dashcam True Account — Petrol Pump Ke Paas Safed Saree Lift Maangne Wali Aurat Ka Sach (Real Past Witness + Domestic + Prohibition)"},
     {"genre": "village_folklore_prohibition", "topic": "Gaon Ki Chudail Aur Kala Jadu Chauraha — Dada Ji Ki Torch Aur Midnight Crossroads Circle Par Paon Rakhne Ka Niyam (Belief + Domestic + Prohibition)"},
+    {"genre": "true_incident_horror", "topic": "Mussoorie Lambi Dehar Mines Night Trek Experience — Purani Khadaan Ke Bahar Khansi Ki Awaaz Aur Wapas Mudne Ka Niyam (Real Past Mystery + Belief + Prohibition)"},
     {"genre": "haunted_job_rules", "topic": "Haunted Hospital Basement Pharmacy Night Duty — Patient Bell Bajne Par Curtain Hataane Se Pehle Chappal Dekhna (Belief + Domestic + Prohibition)"},
     {"genre": "zombie_survival", "topic": "24-Hour Metro Tunnel Quarantine — Maa Ka Voice Note Sunkar Bhi Dark Platform B2 Ka Gate Mat Kholna (Belief + Domestic + Prohibition)"},
 ]
 
 
-def _pick_daily_grounded_topic(genre: str | None = None) -> tuple[str, str]:
-    """Select a non-repeating real-life plausible survival/horror topic and persist topic history."""
+def _pick_daily_grounded_topic(
+    genre: str | None = None,
+    playbook: dict[str, Any] | None = None,
+) -> tuple[str, str]:
+    """Select a non-repeating topic from live YouTube viral research & real-life witness archive, persisting history."""
     # pyrefly: ignore[unknown-name]
     cfg = load_config()
     hist_path = ROOT_DIR / cfg["paths"]["analytics_dir"] / "published_horror_topics.json"
@@ -2037,16 +2045,27 @@ def _pick_daily_grounded_topic(genre: str | None = None) -> tuple[str, str]:
         except Exception:
             recent = []
 
-    pool = [item for item in _REALISTIC_SURVIVAL_TOPICS if (not genre or item["genre"] == genre)]
+    recent_low = {r.lower() for r in recent}
+    researched = list((playbook or {}).get("researched_topic_pool") or [])
+    combined: list[dict[str, str]] = []
+    seen_topics: set[str] = set()
+    for item in researched + _REALISTIC_SURVIVAL_TOPICS:
+        t = str(item.get("topic") or "").strip()
+        g = str(item.get("genre") or "village_folklore_prohibition").strip()
+        if t and t.lower() not in seen_topics:
+            seen_topics.add(t.lower())
+            combined.append({"genre": g, "topic": t, "source": str(item.get("source", "curated"))})
+
+    pool = [item for item in combined if (not genre or item["genre"] == genre)]
     if not pool:
-        pool = list(_REALISTIC_SURVIVAL_TOPICS)
-    fresh = [item for item in pool if item["topic"] not in recent]
+        pool = combined
+    fresh = [item for item in pool if item["topic"].lower() not in recent_low]
     if not fresh:
-        fresh = [item for item in _REALISTIC_SURVIVAL_TOPICS if item["topic"] not in recent]
+        fresh = [item for item in combined if item["topic"].lower() not in recent_low]
     chosen = fresh[0] if fresh else pool[len(recent) % len(pool)]
 
     recent.append(chosen["topic"])
-    hist_path.write_text(json.dumps(recent[-25:], indent=2, ensure_ascii=False), encoding="utf-8")
+    hist_path.write_text(json.dumps(recent[-35:], indent=2, ensure_ascii=False), encoding="utf-8")
     return chosen["genre"], chosen["topic"]
 
 
@@ -2136,17 +2155,17 @@ def select_next_story_plan(
             "topic": f"{ep_title} — Part {next_part} Direct Cliffhanger Continuation",
         }
 
-    # 2. Fresh high-reach topic mined from YouTube viral trends + own channel winning pattern
-    hot_sg = ((playbook.get("hot_subgenres") or [[winning.get("winning_subgenre") or "wilderness_survival"]])[0][0])
-    chosen_genre = genre or winning.get("winning_subgenre") or hot_sg
+    # 2. Fresh high-reach topic mined from YouTube viral trends, real-life witness archive & winning pattern
+    hot_sg = ((playbook.get("hot_subgenres") or [[winning.get("winning_subgenre") or "true_incident_horror"]])[0][0])
+    chosen_genre = genre or hot_sg or winning.get("winning_subgenre")
     top_ex = (playbook.get("viral_examples_analyzed") or [None])[0]
-    picked_genre, picked_topic = _pick_daily_grounded_topic(genre=chosen_genre)
+    picked_genre, picked_topic = _pick_daily_grounded_topic(genre=chosen_genre, playbook=playbook)
     trend_note = ""
-    if top_ex and top_ex.get("title"):
-        trend_note = f" (inspired by viral YT outlier '{top_ex['title'][:60]}' + channel winner '{best_yt.get('title', '')[:45]}')"
+    if top_ex and top_ex.get("title") and "Trending Research Spin" not in picked_topic:
+        trend_note = f" (researched trend signal: '{top_ex['title'][:55]}' | {top_ex.get('inferred_hook_formula', '')})"
     return {
         "mode": "trend_grounded_new",
-        "reason": f"Picked fresh real-life incident aligned with channel winner '{winning.get('winning_subgenre', picked_genre)}' & live YT trends",
+        "reason": f"Selected researched topic ({picked_genre}) from live viral scout & real-life witness archive",
         "series_id": None,
         "part": 1,
         "genre": picked_genre,
@@ -2350,7 +2369,8 @@ Follow this exact channel voice profile:
 {voice_md[:2400]}
 
 Task: Create a 100% ORIGINAL {fmt.upper()} story — PART {part} (series: {series_id or 'auto'}, genre: {genre}, topic/angle: {topic}).
-Never copy Reference Reels; build an ultra-relatable original Indian night story.{continuity_block}{channel_notes}
+Treat any named themes ONLY as structural inspiration — invent fresh Indian locations, domestic objects & eerie rules every day.
+If genre is `true_incident_horror` or the topic cites a real past witness/location (like Begunkodor, Dow Hill, Dumas, Kuldhara, NH-33, Lambi Dehar, or a real night-guard account), open with a gripping real-past anchor ("साल उन्नीस सौ... / सच में एक रात...") framed cleanly as a Green-$ second-person survival retelling without defaming living people.{continuity_block}{channel_notes}
 
 CORE 3-PART HORROR FORMULA (REQUIRED IN EVERY STORY):
 1. PRE-EXISTING BELIEF — Start from a superstition, elder warning, or common night rule Indian audiences already believe (e.g., raat 1 baje peeche se naam pukaarne par mudna mat, amavas ki chaukhat, chhat par sookhe kapde/jooton ki manaahi, bypass par garm chai).
@@ -2489,7 +2509,7 @@ def generate_story_package(
     eff_topic = topic
     if use_llm and not eff_topic and not series_id:
         examples = (intel.get("playbook") or {}).get("viral_examples_analyzed") or []
-        picked_genre, picked_topic = _pick_daily_grounded_topic(genre=genre)
+        picked_genre, picked_topic = _pick_daily_grounded_topic(genre=genre, playbook=intel.get("playbook"))
         eff_genre = picked_genre
         scout_angle = examples[0].get("original_adaptation_angle") if examples else ""
         eff_topic = f"{picked_topic} (inspired by trend: {scout_angle})" if scout_angle else picked_topic

@@ -106,7 +106,16 @@ def _build_seo_package(pkg: dict[str, Any], chapters_data: dict[str, Any] | None
 
     part_num = int(pkg.get("part", 1))
     fmt_hash = "#shorts " if fmt == "short" else ""
-    if any(k in story_slug for k in ("kuan", "chudail", "dadi", "nani", "peepal", "kala", "pahaad")):
+    if genre_key == "true_incident_horror" or any(k in story_slug for k in ("real", "true", "begunkodor", "kuldhara", "dumas", "dow-hill", "nh-33", "lambi", "sacchi")):
+        niche_hashes = "#realhorrorstory #sacchikahani #truehorrorhindi"
+        niche_tags = [
+            "real life horror story hindi",
+            "sacchi bhootiya kahani animated",
+            "true paranormal incident india",
+            "haunted real place story hindi",
+        ]
+        niche_query = "real life horror story hindi 2d animation"
+    elif any(k in story_slug for k in ("kuan", "chudail", "dadi", "nani", "peepal", "kala", "pahaad")):
         niche_hashes = "#gaonkichudail #kalajadu #indianfolklore"
         niche_tags = [
             "gaon ki chudail horror story",
@@ -195,7 +204,11 @@ def _build_social_packages(pkg: dict[str, Any], seo: dict[str, Any], cfg: dict[s
     brand_hash = "#" + "".join(c for c in ch_name.lower() if c.isalnum())
     story_slug = str(pkg.get("id", "")).lower()
 
-    if "chakwa" in story_slug:
+    if genre_tag := str(pkg.get("genre", "")):
+        pass
+    if genre_tag == "true_incident_horror" or any(k in story_slug for k in ("real", "true", "begunkodor", "kuldhara", "dumas", "dow-hill", "nh-33", "lambi")):
+        niche_tag = "#RealHorrorStory"
+    elif "chakwa" in story_slug:
         niche_tag = "#ChakwaMystery"
     elif "lift" in story_slug or "floor" in story_slug:
         niche_tag = "#Floor14Mystery"
