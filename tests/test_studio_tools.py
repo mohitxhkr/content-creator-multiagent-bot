@@ -953,7 +953,7 @@ class TestStudioTools(unittest.TestCase):
 
         # Cloudflare backup account failover when primary hits 429
         from src.yt_studio.visual_generator import _try_cloudflare_flux_frame
-        import io
+        import base64, io
         buf = io.BytesIO()
         Image.new("RGB", (384, 672), (20, 40, 60)).save(buf, format="JPEG")
         b64 = base64.b64encode(buf.getvalue()).decode("ascii")
