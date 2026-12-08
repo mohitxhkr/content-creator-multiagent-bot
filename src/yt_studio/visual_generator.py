@@ -270,8 +270,8 @@ def _try_cloudflare_flux_frame(
         if height > width
         else "wide 16:9 horizontal cinematic comic framing"
     )
-    gen_w, gen_h = (384, 672) if height > width else (672, 384)
-    ref_jpegs = [_prepare_ref_jpeg(r, max_side=320) for r in valid_refs] if valid_refs else []
+    gen_w, gen_h = (448, 768) if height > width else (768, 448)
+    ref_jpegs = [_prepare_ref_jpeg(r, max_side=384) for r in valid_refs] if valid_refs else []
 
     style_lock = (
         "stark paper-white circular cartoon head, huge black-outlined expressive eyes, simple stick-cartoon "
@@ -384,6 +384,16 @@ def _try_cloudflare_flux_frame(
                             _try_cloudflare_flux_frame._logged_model = True
                             print(f"[visual_generator] Cloudflare rendering via {model_id} (hero_ref_locked=True)")
                         return True
+                    if code == 400 and "flux-2-klein" in model_id:
+                        safe_form = dict(form_data)
+                        safe_form["prompt"] = (
+                            "2d dark mystery cartoon comic panel matching reference input_image_0 bold black ink outlines "
+                            f"and paper-white round cartoon eyes, moody teal night fog, tense surprised expression. {framing}"
+                        )
+                        ok2, code2 = _post_and_save(model_id, data=safe_form, files=files)
+                        if ok2:
+                            return True
+                        code = code2
                     if code == 429:
                         disabled_accts.add(acct_raw)
                         disabled_accts.add(account_id)

@@ -548,8 +548,8 @@ class TestStudioTools(unittest.TestCase):
             with Image.open(out_file) as im:
                 self.assertEqual(im.size, (1080, 1920))
             self.assertIn("@cf/black-forest-labs/flux-2-klein-4b", cf_post.call_args.args[0])
-            self.assertEqual(cf_post.call_args.kwargs["data"]["width"], "384")
-            self.assertEqual(cf_post.call_args.kwargs["data"]["height"], "672")
+            self.assertEqual(cf_post.call_args.kwargs["data"]["width"], "448")
+            self.assertEqual(cf_post.call_args.kwargs["data"]["height"], "768")
             self.assertEqual(cf_post.call_args.kwargs["files"][0][0], "input_image_0")
 
         from src.yt_studio.visual_generator import _normalize_cloudflare_creds
