@@ -950,6 +950,31 @@ class TestStudioTools(unittest.TestCase):
             self.assertTrue(_derive_ai_variation(src, out, {"jumpscare": True}, idx=8, width=1080, height=1920))
             with Image.open(out) as res_im:
                 self.assertEqual(res_im.size, (1080, 1920))
+
+        # Cloudflare backup account failover when primary hits 429
+        from src.yt_studio.visual_generator import _try_cloudflare_flux_frame
+        import io
+        buf = io.BytesIO()
+        Image.new("RGB", (384, 672), (20, 40, 60)).save(buf, format="JPEG")
+        b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+        r_429 = MagicMock(status_code=429, text='{"errors":[{"code":4006}]}')
+        r_ok = MagicMock(status_code=200)
+        r_ok.json.return_value = {"result": {"image": b64}}
+        _try_cloudflare_flux_frame._disabled = False
+        _try_cloudflare_flux_frame._disabled_accts = set()
+        _try_cloudflare_flux_frame._resolved_account_id = ""
+        with tempfile.TemporaryDirectory() as td, patch.dict(
+            "os.environ",
+            {
+                "CLOUDFLARE_ACCOUNT_ID": "00000000000000000000000000000001",
+                "CLOUDFLARE_API_TOKEN": "tok1_abc",
+                "CLOUDFLARE_BACKUP_ACCOUNT_ID": "00000000000000000000000000000002",
+                "CLOUDFLARE_BACKUP_API_TOKEN": "tok2_def",
+            },
+        ), patch("src.yt_studio.visual_generator.requests.post", side_effect=[r_429, r_ok]) as cf_post:
+            out_failover = Path(td) / "backup.png"
+            self.assertTrue(_try_cloudflare_flux_frame("well scene", out_failover, 540, 960, ref_images=[ROOT_DIR / "config" / "hero_ref.png"]))
+            self.assertIn("00000000000000000000000000000002", cf_post.call_args_list[1].args[0])
         p0 = _build_scene_prompt(b0, idx=0)
         p1 = _build_scene_prompt(b1, idx=1)
         self.assertIn("leaning", p0.lower())

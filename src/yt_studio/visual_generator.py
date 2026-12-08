@@ -223,6 +223,28 @@ def _discover_cloudflare_account_id(api_token: str) -> str | None:
     return None
 
 
+def _cloudflare_credential_pairs() -> list[tuple[str, str]]:
+    """Return configured normalized Cloudflare (account_id, api_token) pairs (primary + optional backup secrets)."""
+    candidates = [
+        ("CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN"),
+        ("CLOUDFLARE_BACKUP_ACCOUNT_ID", "CLOUDFLARE_BACKUP_API_TOKEN"),
+        ("CLOUDFLARE_ACCOUNT_ID_2", "CLOUDFLARE_API_TOKEN_2"),
+        ("CLOUDFLARE_ACCOUNT_ID_3", "CLOUDFLARE_API_TOKEN_3"),
+    ]
+    out: list[tuple[str, str]] = []
+    seen: set[str] = set()
+    for a_env, t_env in candidates:
+        ra = os.getenv(a_env, "").strip()
+        rt = os.getenv(t_env, "").strip()
+        if not ra or not rt:
+            continue
+        aid, tok = _normalize_cloudflare_creds(ra, rt)
+        if aid and tok and aid not in seen:
+            seen.add(aid)
+            out.append((aid, tok))
+    return out
+
+
 def _try_cloudflare_flux_frame(
     prompt: str,
     out_path: Path,
@@ -233,17 +255,14 @@ def _try_cloudflare_flux_frame(
     cast_mode: str = "hero",
     shot_type: str = "",
 ) -> bool:
-    """Generate a hero-universe consistent 2D comic panel via Cloudflare Workers AI (FLUX.2 multi-ref -> SD img2img -> FLUX.1)."""
-    raw_acct = os.getenv("CLOUDFLARE_ACCOUNT_ID", "")
-    raw_tok = os.getenv("CLOUDFLARE_API_TOKEN", "")
-    if not raw_acct.strip() or not raw_tok.strip() or getattr(_try_cloudflare_flux_frame, "_disabled", False):
+    """Generate a hero-universe consistent 2D comic panel via Cloudflare Workers AI (with multi-account failover)."""
+    if getattr(_try_cloudflare_flux_frame, "_disabled", False):
         return False
-
-    account_id = getattr(_try_cloudflare_flux_frame, "_resolved_account_id", "") or ""
-    if account_id:
-        _, api_token = _normalize_cloudflare_creds(raw_acct, raw_tok)
-    else:
-        account_id, api_token = _normalize_cloudflare_creds(raw_acct, raw_tok)
+    pairs = _cloudflare_credential_pairs()
+    if not pairs:
+        return False
+    disabled_accts: set[str] = getattr(_try_cloudflare_flux_frame, "_disabled_accts", set())
+    _try_cloudflare_flux_frame._disabled_accts = disabled_accts
 
     valid_refs = [Path(r) for r in (ref_images or []) if r and Path(r).exists()][:2]
     framing = (
@@ -252,148 +271,169 @@ def _try_cloudflare_flux_frame(
         else "wide 16:9 horizontal cinematic comic framing"
     )
     gen_w, gen_h = (384, 672) if height > width else (672, 384)
+    ref_jpegs = [_prepare_ref_jpeg(r, max_side=320) for r in valid_refs] if valid_refs else []
 
-    def _post_and_save(model_id: str, **req_kwargs: Any) -> tuple[bool, int]:
-        nonlocal account_id
-        for attempt in range(2):
-            url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/{model_id}"
-            resp = requests.post(url, headers={"Authorization": f"Bearer {api_token}"}, timeout=90, **req_kwargs)
-            if resp.status_code in (401, 403):
-                _try_cloudflare_flux_frame._disabled = True
-                print(f"[visual_generator] Cloudflare AI auth failed ({resp.status_code}); disabling for run.")
-                return False, resp.status_code
-            if resp.status_code == 404 and "7003" in resp.text and attempt == 0:
-                print(
-                    f"[visual_generator] Cloudflare 7003 route error "
-                    f"(id_len={len(account_id)}, is_32hex={bool(re.fullmatch(r'[0-9a-fA-F]{32}', account_id))}); "
-                    "attempting /accounts auto-discovery..."
-                )
-                discovered = _discover_cloudflare_account_id(api_token)
-                if discovered and discovered != account_id:
-                    account_id = discovered
-                    _try_cloudflare_flux_frame._resolved_account_id = discovered
-                    print("[visual_generator] Auto-discovered valid Cloudflare Account ID from token; retrying.")
+    style_lock = (
+        "stark paper-white circular cartoon head, huge black-outlined expressive eyes, simple stick-cartoon "
+        "proportions, bold hand-drawn black comic pen outlines, charcoal cross-hatching, flat muted cel colors. "
+        "ZERO anime hair, ZERO blue hair, ZERO glossy shading, ZERO realistic faces. Full-bleed edge-to-edge "
+        "borderless art, NO white frame margins."
+    )
+    if cast_mode == "other_character":
+        cast_rule = (
+            "ART-STYLE & UNIVERSE REFERENCE ONLY from input_image_0 — DO NOT draw the orange-beanie olive-hoodie boy! "
+            "Draw ONLY the NEW character(s) explicitly named in the Scene below (such as elderly grandmother Dadi, "
+            "witch Chudail, forest ranger, security guard, villager, or zombies) reimagined in input_image_0's exact "
+            f"drawing universe: {style_lock}"
+        )
+    elif cast_mode == "hero_and_other":
+        cast_rule = (
+            "Draw BOTH the boy from input_image_0 (paper-white round cartoon head, orange knit beanie, olive hoodie) "
+            "AND the distinct second character/entity from the Scene below, keeping every figure inside input_image_0's "
+            f"same drawing universe: {style_lock}"
+        )
+    elif cast_mode == "scene_only":
+        cast_rule = (
+            "PURE ENVIRONMENT & ART-STYLE REFERENCE ONLY from input_image_0 — DO NOT show the orange-beanie boy "
+            "in this shot! Render the pure atmospheric setting/object/threat described in Scene using input_image_0's "
+            "exact bold black ink outlines, charcoal hatching, zero anime shine, and full-bleed borderless comic art."
+        )
+    else:
+        cast_rule = (
+            "COMPLETELY NEW DYNAMIC POSE & EXPRESSION (DO NOT copy the static front-facing standing pose of input_image_0!): "
+            "redraw the boy from input_image_0 (paper-white round head, orange knit beanie, olive hoodie, dark pants, "
+            f"{style_lock}) in the exact new action pose and terrified facial expression described in Scene."
+        )
+    shot_clause = f"Camera: {_SHOT_FRAMING_RULES.get(shot_type, shot_type)}. " if shot_type else ""
+    ref_prompt = (
+        f"{cast_rule} {shot_clause}Scene: {prompt}. {framing}, "
+        "haunted horror atmosphere with swirling midnight fog, gnarled dead shadows, flickering crimson-cyan light, "
+        "distinct varied setting (NEVER repeat identical corridors or standing poses), zero text, zero speech bubbles"
+    )
+
+    pref = os.getenv("CLOUDFLARE_FLUX_MODEL", "").strip()
+    flux2_models = [pref] if pref else []
+    for m in ("@cf/black-forest-labs/flux-2-klein-4b", "@cf/black-forest-labs/flux-2-dev"):
+        if m not in flux2_models:
+            flux2_models.append(m)
+
+    for pair_idx, (acct_raw, api_token) in enumerate(pairs):
+        account_id = (
+            getattr(_try_cloudflare_flux_frame, "_resolved_account_id", "") or acct_raw
+            if pair_idx == 0
+            else acct_raw
+        )
+        if acct_raw in disabled_accts or account_id in disabled_accts:
+            continue
+
+        def _post_and_save(model_id: str, **req_kwargs: Any) -> tuple[bool, int]:
+            nonlocal account_id
+            for attempt in range(2):
+                url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/{model_id}"
+                resp = requests.post(url, headers={"Authorization": f"Bearer {api_token}"}, timeout=90, **req_kwargs)
+                if resp.status_code in (401, 403):
+                    disabled_accts.add(acct_raw)
+                    disabled_accts.add(account_id)
+                    print(f"[visual_generator] Cloudflare account {account_id[:6]}... auth failed ({resp.status_code}); switching.")
+                    return False, resp.status_code
+                if resp.status_code == 404 and "7003" in resp.text and attempt == 0:
+                    print(
+                        f"[visual_generator] Cloudflare 7003 route error "
+                        f"(id_len={len(account_id)}, is_32hex={bool(re.fullmatch(r'[0-9a-fA-F]{32}', account_id))}); "
+                        "attempting /accounts auto-discovery..."
+                    )
+                    discovered = _discover_cloudflare_account_id(api_token)
+                    if discovered and discovered != account_id:
+                        account_id = discovered
+                        if pair_idx == 0:
+                            _try_cloudflare_flux_frame._resolved_account_id = discovered
+                        print("[visual_generator] Auto-discovered valid Cloudflare Account ID from token; retrying.")
+                        continue
+                if resp.status_code != 200:
+                    print(f"[visual_generator] Cloudflare {model_id} HTTP {resp.status_code}: {resp.text[:260]}")
+                    return False, resp.status_code
+                data = resp.json()
+                b64_img = ((data.get("result") or {}).get("image") or "").strip()
+                if not b64_img:
+                    return False, 200
+                raw = base64.b64decode(b64_img)
+                _fit_image_to_canvas(raw, out_path, width, height)
+                return out_path.exists(), 200
+            return False, 404
+
+        try:
+            acct_exhausted = False
+            if ref_jpegs:
+                for model_id in flux2_models:
+                    if "flux-2" not in model_id:
+                        continue
+                    form_data: dict[str, str] = {
+                        "prompt": ref_prompt,
+                        "width": str(gen_w),
+                        "height": str(gen_h),
+                    }
+                    if "flux-2-dev" in model_id:
+                        form_data.update({"steps": "14", "guidance": "4.5", "seed": str(seed)})
+                    files = [
+                        (f"input_image_{i}", (f"ref_{i}.jpg", jb, "image/jpeg"))
+                        for i, jb in enumerate(ref_jpegs)
+                    ]
+                    ok, code = _post_and_save(model_id, data=form_data, files=files)
+                    if ok:
+                        if not getattr(_try_cloudflare_flux_frame, "_logged_model", False):
+                            _try_cloudflare_flux_frame._logged_model = True
+                            print(f"[visual_generator] Cloudflare rendering via {model_id} (hero_ref_locked=True)")
+                        return True
+                    if code == 429:
+                        disabled_accts.add(acct_raw)
+                        disabled_accts.add(account_id)
+                        acct_exhausted = True
+                        print(f"[visual_generator] Cloudflare {account_id[:6]}... hit 429 daily limit; failing over if backup configured.")
+                        break
+                    if code in (401, 403):
+                        acct_exhausted = True
+                        break
+                if acct_exhausted:
                     continue
-            if resp.status_code != 200:
-                print(f"[visual_generator] Cloudflare {model_id} HTTP {resp.status_code}: {resp.text[:260]}")
-                return False, resp.status_code
-            data = resp.json()
-            b64_img = ((data.get("result") or {}).get("image") or "").strip()
-            if not b64_img:
-                return False, 200
-            raw = base64.b64decode(b64_img)
-            _fit_image_to_canvas(raw, out_path, width, height)
-            return out_path.exists(), 200
-        return False, 404
 
-    try:
-        if valid_refs:
-            ref_jpegs = [_prepare_ref_jpeg(r, max_side=320) for r in valid_refs]
-            style_lock = (
-                "stark paper-white circular cartoon head, huge black-outlined expressive eyes, simple stick-cartoon "
-                "proportions, bold hand-drawn black comic pen outlines, charcoal cross-hatching, flat muted cel colors. "
-                "ZERO anime hair, ZERO blue hair, ZERO glossy shading, ZERO realistic faces. Full-bleed edge-to-edge "
-                "borderless art, NO white frame margins."
-            )
-            if cast_mode == "other_character":
-                cast_rule = (
-                    "ART-STYLE & UNIVERSE REFERENCE ONLY from input_image_0 — DO NOT draw the orange-beanie olive-hoodie boy! "
-                    "Draw ONLY the NEW character(s) explicitly named in the Scene below (such as elderly grandmother Dadi, "
-                    "witch Chudail, forest ranger, security guard, villager, or zombies) reimagined in input_image_0's exact "
-                    f"drawing universe: {style_lock}"
-                )
-            elif cast_mode == "hero_and_other":
-                cast_rule = (
-                    "Draw BOTH the boy from input_image_0 (paper-white round cartoon head, orange knit beanie, olive hoodie) "
-                    "AND the distinct second character/entity from the Scene below, keeping every figure inside input_image_0's "
-                    f"same drawing universe: {style_lock}"
-                )
-            elif cast_mode == "scene_only":
-                cast_rule = (
-                    "PURE ENVIRONMENT & ART-STYLE REFERENCE ONLY from input_image_0 — DO NOT show the orange-beanie boy "
-                    "in this shot! Render the pure atmospheric setting/object/threat described in Scene using input_image_0's "
-                    "exact bold black ink outlines, charcoal hatching, zero anime shine, and full-bleed borderless comic art."
-                )
-            else:
-                cast_rule = (
-                    "COMPLETELY NEW DYNAMIC POSE & EXPRESSION (DO NOT copy the static front-facing standing pose of input_image_0!): "
-                    "redraw the boy from input_image_0 (paper-white round head, orange knit beanie, olive hoodie, dark pants, "
-                    f"{style_lock}) in the exact new action pose and terrified facial expression described in Scene."
-                )
-            shot_clause = f"Camera: {_SHOT_FRAMING_RULES.get(shot_type, shot_type)}. " if shot_type else ""
-            ref_prompt = (
-                f"{cast_rule} {shot_clause}Scene: {prompt}. {framing}, "
-                "haunted horror atmosphere with swirling midnight fog, gnarled dead shadows, flickering crimson-cyan light, "
-                "distinct varied setting (NEVER repeat identical corridors or standing poses), zero text, zero speech bubbles"
-            )
-
-            pref = os.getenv("CLOUDFLARE_FLUX_MODEL", "").strip()
-            flux2_models = [pref] if pref else []
-            for m in ("@cf/black-forest-labs/flux-2-klein-4b", "@cf/black-forest-labs/flux-2-dev"):
-                if m not in flux2_models:
-                    flux2_models.append(m)
-
-            for model_id in flux2_models:
-                if "flux-2" not in model_id:
-                    continue
-                form_data: dict[str, str] = {
-                    "prompt": ref_prompt,
-                    "width": str(gen_w),
-                    "height": str(gen_h),
+                # Fallback 1: SD 1.5 img2img conditioned on hero_ref pixels
+                img2img_payload = {
+                    "prompt": ref_prompt[:450],
+                    "negative_prompt": _SD_NEGATIVE_PROMPT,
+                    "image_b64": base64.b64encode(ref_jpegs[0]).decode("ascii"),
+                    "strength": 0.72,
+                    "num_steps": 20,
+                    "guidance": 7.5,
+                    "width": gen_w,
+                    "height": gen_h,
+                    "seed": seed,
                 }
-                if "flux-2-dev" in model_id:
-                    form_data.update({"steps": "14", "guidance": "4.5", "seed": str(seed)})
-                files = [
-                    (f"input_image_{i}", (f"ref_{i}.jpg", jb, "image/jpeg"))
-                    for i, jb in enumerate(ref_jpegs)
-                ]
-                ok, code = _post_and_save(model_id, data=form_data, files=files)
+                ok, code = _post_and_save("@cf/runwayml/stable-diffusion-v1-5-img2img", json=img2img_payload)
                 if ok:
                     if not getattr(_try_cloudflare_flux_frame, "_logged_model", False):
                         _try_cloudflare_flux_frame._logged_model = True
-                        print(f"[visual_generator] Cloudflare rendering via {model_id} (hero_ref_locked=True)")
+                        print("[visual_generator] Cloudflare rendering via sd-v1-5-img2img (hero_ref_locked=True)")
                     return True
-                if code == 429:
-                    _try_cloudflare_flux_frame._disabled = True
-                    print("[visual_generator] Cloudflare AI daily 10k neuron limit reached (429); disabling for run.")
-                    return False
-                if code in (401, 403):
-                    return False
+                if code in (401, 403, 429):
+                    disabled_accts.add(acct_raw)
+                    disabled_accts.add(account_id)
+                    continue
 
-            # Fallback 1: SD 1.5 img2img conditioned on hero_ref pixels
-            img2img_payload = {
-                "prompt": ref_prompt[:450],
-                "negative_prompt": _SD_NEGATIVE_PROMPT,
-                "image_b64": base64.b64encode(ref_jpegs[0]).decode("ascii"),
-                "strength": 0.72,
-                "num_steps": 20,
-                "guidance": 7.5,
-                "width": gen_w,
-                "height": gen_h,
-                "seed": seed,
+            # Final text-to-image fallback (not ref-locked; skipped only if all ref models fail)
+            schnell_payload = {
+                "prompt": f"{prompt}, {framing}, dramatic high-contrast cartoon shadows, clean sharp ink art",
+                "steps": 6,
             }
-            ok, code = _post_and_save("@cf/runwayml/stable-diffusion-v1-5-img2img", json=img2img_payload)
+            ok, code = _post_and_save("@cf/black-forest-labs/flux-1-schnell", json=schnell_payload)
             if ok:
-                if not getattr(_try_cloudflare_flux_frame, "_logged_model", False):
-                    _try_cloudflare_flux_frame._logged_model = True
-                    print("[visual_generator] Cloudflare rendering via sd-v1-5-img2img (hero_ref_locked=True)")
                 return True
-            if code in (401, 403):
-                return False
-
-        # Final text-to-image fallback (not ref-locked; skipped only if all ref models fail)
-        schnell_payload = {
-            "prompt": f"{prompt}, {framing}, dramatic high-contrast cartoon shadows, clean sharp ink art",
-            "steps": 6,
-        }
-        ok, code = _post_and_save("@cf/black-forest-labs/flux-1-schnell", json=schnell_payload)
-        if code == 429:
-            _try_cloudflare_flux_frame._disabled = True
-            print("[visual_generator] Cloudflare AI daily quota reached (429); disabling for run.")
-        return ok
-    except Exception as exc:
-        print(f"[visual_generator] Cloudflare AI error: {exc}")
-        return False
+            if code in (401, 403, 429):
+                disabled_accts.add(acct_raw)
+                disabled_accts.add(account_id)
+                continue
+        except Exception as exc:
+            print(f"[visual_generator] Cloudflare AI error ({account_id[:6]}...): {exc}")
+    return False
 
 
 def _try_pollinations_frame(

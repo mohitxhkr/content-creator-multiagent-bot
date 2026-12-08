@@ -2258,49 +2258,48 @@ def save_series_state(series_id: str | None, story: dict[str, Any], pkg: dict[st
 
 
 def _cloudflare_llama_story(prompt: str) -> dict[str, Any] | None:
-    """Fallback story JSON generator via Cloudflare Workers AI Llama-3.3-70B when Gemini hits 503/429."""
-    raw_acct = os.getenv("CLOUDFLARE_ACCOUNT_ID", "").strip()
-    raw_tok = os.getenv("CLOUDFLARE_API_TOKEN", "").strip()
-    if not raw_acct or not raw_tok:
-        return None
+    """Fallback story JSON generator via Cloudflare Workers AI Llama-3.3-70B (supports primary + backup account)."""
     try:
-        from .visual_generator import _discover_cloudflare_account_id, _normalize_cloudflare_creds
-
-        acct, tok = _normalize_cloudflare_creds(raw_acct, raw_tok)
+        from .visual_generator import _cloudflare_credential_pairs, _discover_cloudflare_account_id
         import requests
 
+        pairs = _cloudflare_credential_pairs()
+        if not pairs:
+            return None
         model_id = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
-        for attempt in range(2):
-            url = f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/{model_id}"
-            resp = requests.post(
-                url,
-                headers={"Authorization": f"Bearer {tok}"},
-                json={
-                    "messages": [
-                        {"role": "system", "content": "Return ONLY a valid JSON object matching the exact schema requested. No markdown fences."},
-                        {"role": "user", "content": prompt},
-                    ],
-                    "max_tokens": 3500,
-                },
-                timeout=90,
-            )
-            if resp.status_code == 404 and "7003" in resp.text and attempt == 0:
-                disc = _discover_cloudflare_account_id(tok)
-                if disc:
-                    acct = disc
-                    continue
-            if resp.status_code != 200:
-                print(f"[story_engine] Cloudflare Llama fallback HTTP {resp.status_code}: {resp.text[:200]}")
-                return None
-            raw = str(((resp.json().get("result") or {}).get("response")) or "").strip()
-            if raw.startswith("```"):
-                raw = raw.split("\n", 1)[1].rsplit("```", 1)[0].strip()
-            if not raw.startswith("{") and "{" in raw and "}" in raw:
-                raw = raw[raw.find("{") : raw.rfind("}") + 1]
-            data = json.loads(raw)
-            if isinstance(data, dict) and len(data.get("beats", [])) >= 5:
-                print("[story_engine] Generated fresh AI story via Cloudflare Llama-3.3-70B fallback.")
-                return data
+        for acct, tok in pairs:
+            for attempt in range(2):
+                url = f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/{model_id}"
+                resp = requests.post(
+                    url,
+                    headers={"Authorization": f"Bearer {tok}"},
+                    json={
+                        "messages": [
+                            {"role": "system", "content": "Return ONLY a valid JSON object matching the exact schema requested. No markdown fences."},
+                            {"role": "user", "content": prompt},
+                        ],
+                        "max_tokens": 3500,
+                    },
+                    timeout=90,
+                )
+                if resp.status_code == 404 and "7003" in resp.text and attempt == 0:
+                    disc = _discover_cloudflare_account_id(tok)
+                    if disc:
+                        acct = disc
+                        continue
+                if resp.status_code != 200:
+                    print(f"[story_engine] Cloudflare Llama ({acct[:6]}...) HTTP {resp.status_code}: {resp.text[:160]}")
+                    break
+                raw = str(((resp.json().get("result") or {}).get("response")) or "").strip()
+                if raw.startswith("```"):
+                    raw = raw.split("\n", 1)[1].rsplit("```", 1)[0].strip()
+                if not raw.startswith("{") and "{" in raw and "}" in raw:
+                    raw = raw[raw.find("{") : raw.rfind("}") + 1]
+                data = json.loads(raw)
+                if isinstance(data, dict) and len(data.get("beats", [])) >= 5:
+                    print("[story_engine] Generated fresh AI story via Cloudflare Llama-3.3-70B fallback.")
+                    return data
+                break
     except Exception as exc:
         print(f"[story_engine] Cloudflare Llama fallback failed: {exc}")
     return None
