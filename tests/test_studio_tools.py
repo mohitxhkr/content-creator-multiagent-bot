@@ -952,6 +952,7 @@ class TestStudioTools(unittest.TestCase):
                 self.assertEqual(res_im.size, (1080, 1920))
 
         # Cloudflare backup account failover when primary hits 429
+        from src.yt_studio.config import ROOT_DIR
         from src.yt_studio.visual_generator import _try_cloudflare_flux_frame
         import base64, io
         buf = io.BytesIO()
