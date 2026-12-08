@@ -326,11 +326,14 @@ def _try_cloudflare_flux_frame(
         if acct_raw in disabled_accts or account_id in disabled_accts:
             continue
 
+        last_err_text = ""
+
         def _post_and_save(model_id: str, **req_kwargs: Any) -> tuple[bool, int]:
-            nonlocal account_id
+            nonlocal account_id, last_err_text
             for attempt in range(2):
                 url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/{model_id}"
                 resp = requests.post(url, headers={"Authorization": f"Bearer {api_token}"}, timeout=90, **req_kwargs)
+                last_err_text = str(getattr(resp, "text", "") or "")
                 if resp.status_code in (401, 403):
                     disabled_accts.add(acct_raw)
                     disabled_accts.add(account_id)
@@ -384,7 +387,7 @@ def _try_cloudflare_flux_frame(
                             _try_cloudflare_flux_frame._logged_model = True
                             print(f"[visual_generator] Cloudflare rendering via {model_id} (hero_ref_locked=True)")
                         return True
-                    if code == 400 and "flux-2-klein" in model_id:
+                    if code == 400 and ("3030" in last_err_text or "flagged" in last_err_text.lower()) and "flux-2" in model_id:
                         safe_form = dict(form_data)
                         safe_form["prompt"] = (
                             "2d dark mystery cartoon comic panel matching reference input_image_0 bold black ink outlines "
