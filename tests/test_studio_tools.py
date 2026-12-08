@@ -548,8 +548,8 @@ class TestStudioTools(unittest.TestCase):
             with Image.open(out_file) as im:
                 self.assertEqual(im.size, (1080, 1920))
             self.assertIn("@cf/black-forest-labs/flux-2-klein-4b", cf_post.call_args.args[0])
-            self.assertEqual(cf_post.call_args.kwargs["data"]["width"], "576")
-            self.assertEqual(cf_post.call_args.kwargs["data"]["height"], "1024")
+            self.assertEqual(cf_post.call_args.kwargs["data"]["width"], "384")
+            self.assertEqual(cf_post.call_args.kwargs["data"]["height"], "672")
             self.assertEqual(cf_post.call_args.kwargs["files"][0][0], "input_image_0")
 
         from src.yt_studio.visual_generator import _normalize_cloudflare_creds
@@ -939,6 +939,17 @@ class TestStudioTools(unittest.TestCase):
         self.assertIn("navy station cap", hints.lower())
         self.assertIn("tattered old saree", hints.lower())
         self.assertIn("cast designs", _build_scene_prompt(b_cast, idx=2).lower())
+
+        # Late-beat 429 protection derives hero_ref variations when >=3 AI frames already rendered
+        from src.yt_studio.visual_generator import _derive_ai_variation
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / "beat_01_ai.png"
+            out = Path(td) / "beat_08_ai.png"
+            Image.new("RGB", (540, 960), (40, 60, 80)).save(src)
+            self.assertTrue(_derive_ai_variation(src, out, {"jumpscare": True}, idx=8, width=1080, height=1920))
+            with Image.open(out) as res_im:
+                self.assertEqual(res_im.size, (1080, 1920))
         p0 = _build_scene_prompt(b0, idx=0)
         p1 = _build_scene_prompt(b1, idx=1)
         self.assertIn("leaning", p0.lower())

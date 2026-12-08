@@ -1,11 +1,7 @@
 name: LateNight Scares 24/7 Cloud Pipeline
 
 on:
-  schedule:
-    # Off-peak UTC crons targeting 8:00 PM IST daily (19:47 IST, 20:07 IST, 20:23 IST) without inline comments
-    - cron: "17 14 * * *"
-    - cron: "37 14 * * *"
-    - cron: "53 14 * * *"
+  # Triggered reliably at 7:50 PM IST daily via Cloudflare Cron Worker -> workflow_dispatch (removed delayed GitHub schedule queue to prevent 13h late duplicate runs burning Cloudflare neurons)
   workflow_dispatch:
     inputs:
       publish_mode:
@@ -16,6 +12,10 @@ on:
         options:
           - scheduled
           - dry-run
+
+concurrency:
+  group: daily-horror-reel
+  cancel-in-progress: false
 
 jobs:
   daily-horror-reel:
@@ -118,6 +118,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
           META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
           META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
           META_FB_PAGE_ID: ${{ secrets.META_FB_PAGE_ID }}

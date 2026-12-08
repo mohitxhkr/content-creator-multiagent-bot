@@ -251,7 +251,7 @@ def _try_cloudflare_flux_frame(
         if height > width
         else "wide 16:9 horizontal cinematic comic framing"
     )
-    gen_w, gen_h = (576, 1024) if height > width else (1024, 576)
+    gen_w, gen_h = (384, 672) if height > width else (672, 384)
 
     def _post_and_save(model_id: str, **req_kwargs: Any) -> tuple[bool, int]:
         nonlocal account_id
@@ -288,7 +288,7 @@ def _try_cloudflare_flux_frame(
 
     try:
         if valid_refs:
-            ref_jpegs = [_prepare_ref_jpeg(r, max_side=512) for r in valid_refs]
+            ref_jpegs = [_prepare_ref_jpeg(r, max_side=320) for r in valid_refs]
             style_lock = (
                 "stark paper-white circular cartoon head, huge black-outlined expressive eyes, simple stick-cartoon "
                 "proportions, bold hand-drawn black comic pen outlines, charcoal cross-hatching, flat muted cel colors. "
@@ -430,6 +430,40 @@ def _try_pollinations_frame(
         return False
 
 
+def _try_huggingface_frame(
+    prompt: str,
+    out_path: Path,
+    width: int,
+    height: int,
+    seed: int = 42,
+) -> bool:
+    """Optional free backup via Hugging Face Inference Router when HF_TOKEN is configured."""
+    token = os.getenv("HF_TOKEN", "").strip()
+    if not token or getattr(_try_huggingface_frame, "_disabled", False):
+        return False
+    gen_w, gen_h = (384, 672) if height > width else (672, 384)
+    url = "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell"
+    try:
+        resp = requests.post(
+            url,
+            headers={"Authorization": f"Bearer {token}"},
+            json={
+                "inputs": f"{prompt}, {_SD_STYLE_PREFIX}",
+                "parameters": {"width": gen_w, "height": gen_h, "num_inference_steps": 4, "seed": seed},
+            },
+            timeout=90,
+        )
+        if resp.status_code in (401, 403):
+            _try_huggingface_frame._disabled = True
+            return False
+        if resp.status_code == 200 and len(resp.content) > 4096:
+            _fit_image_to_canvas(resp.content, out_path, width, height)
+            return out_path.exists()
+    except Exception as exc:
+        print(f"[visual_generator] HuggingFace error: {exc}")
+    return False
+
+
 def _try_cloud_ai_frame(
     prompt: str,
     out_path: Path,
@@ -440,7 +474,7 @@ def _try_cloud_ai_frame(
     cast_mode: str = "hero",
     shot_type: str = "",
 ) -> bool:
-    """Try free/configured cloud AI image generators in priority order: Gemini -> Cloudflare Flux -> Pollinations."""
+    """Try free/configured cloud AI image generators: Gemini -> Cloudflare Flux -> Pollinations -> HuggingFace."""
     if os.getenv("GEMINI_API_KEY", "").strip():
         if _try_gemini_frame(prompt, out_path, width, height, ref_images=ref_images):
             return True
@@ -458,6 +492,9 @@ def _try_cloud_ai_frame(
             return True
     if os.getenv("POLLINATIONS_API_KEY", "").strip():
         if _try_pollinations_frame(prompt, out_path, width, height, seed=seed):
+            return True
+    if os.getenv("HF_TOKEN", "").strip():
+        if _try_huggingface_frame(prompt, out_path, width, height, seed=seed):
             return True
     return False
 
@@ -1503,6 +1540,32 @@ def _resolve_custom_frame(custom_dir: Path | None, idx: int) -> Path | None:
     return None
 
 
+def _derive_ai_variation(src_path: Path, out_path: Path, beat: dict[str, Any], idx: int, width: int, height: int) -> bool:
+    """Create a fresh dramatic crop/horror-grade variant from an already-rendered hero_ref AI frame on late-beat quota limits."""
+    try:
+        with Image.open(src_path) as im:
+            rgb = im.convert("RGB")
+            w0, h0 = rgb.size
+            # Alternate mirrored close-ups / skewed pans so reused AI artwork still feels dynamic
+            if idx % 2 == 1:
+                rgb = ImageOps.mirror(rgb)
+            if beat.get("jumpscare") or idx % 3 == 2:
+                box = (int(w0 * 0.14), int(h0 * 0.08), int(w0 * 0.86), int(h0 * 0.78))
+            else:
+                box = (int(w0 * 0.06), int(h0 * 0.04), int(w0 * 0.94), int(h0 * 0.92))
+            cropped = rgb.crop(box).resize((width, height), Image.Resampling.LANCZOS)
+            if beat.get("jumpscare") or (beat.get("tone") in ("panic", "shout")):
+                arr = np.asarray(cropped, dtype=np.float32)
+                arr[:, :, 0] = np.clip(arr[:, :, 0] * 1.24, 0, 255)
+                arr[:, :, 1] *= 0.82
+                arr[:, :, 2] *= 0.82
+                cropped = Image.fromarray(arr.astype(np.uint8))
+            cropped.save(out_path)
+            return out_path.exists()
+    except Exception:
+        return False
+
+
 def generate_story_frames(
     beats: list[dict[str, Any]],
     frames_dir: Path,
@@ -1521,6 +1584,7 @@ def generate_story_frames(
     hero_refs = [hero_path] if (hero_path and hero_path.exists()) else None
 
     all_paths: list[list[Path]] = []
+    ai_rendered_paths: list[Path] = []
     for idx, beat in enumerate(beats):
         scene = beat.get("scene", "hospital_corridor")
         # Keep phone POV and handwritten clipboard beats as crisp procedural UI cards without wasting Cloud AI quota
@@ -1537,6 +1601,7 @@ def generate_story_frames(
             with Image.open(custom_src) as im:
                 im.convert("RGB").resize((width, height), Image.Resampling.LANCZOS).save(ai_path)
             all_paths.append([ai_path])
+            ai_rendered_paths.append(ai_path)
             continue
 
         ai_prompt = _build_scene_prompt(beat, idx=idx)
@@ -1557,6 +1622,10 @@ def generate_story_frames(
             )
 
         if used_ai and ai_path.exists():
+            ai_rendered_paths.append(ai_path)
+            all_paths.append([ai_path])
+        elif len(ai_rendered_paths) >= 3 and _derive_ai_variation(ai_rendered_paths[-2 if len(ai_rendered_paths) >= 2 else -1], ai_path, beat, idx, width, height):
+            print(f"[visual_generator] Beat {idx}: derived hero_ref AI variation after late quota exhaustion.")
             all_paths.append([ai_path])
         else:
             if visual_backend != "procedural" and os.getenv("REQUIRE_AI_VISUALS", "").strip().lower() in ("1", "true", "yes"):
