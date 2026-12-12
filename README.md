@@ -134,7 +134,7 @@ Eight specialized studio agents are defined under [`.agents/plugins/youtube-stud
 
 | Agent | Role | Core Skills & Modules | Key Deterministic Check / Output |
 | :--- | :--- | :--- | :--- |
-| **`yt-orchestrator`** | End-to-end Showrunner & Coordinator | `/yt-plan`, `/yt-orchestrate`, [team_runner.py](src/yt_studio/team_runner.py), [daily_youtube_pipeline.py](workflows/daily_youtube_pipeline.py) | Enforces daily Shorts + 2x/week Long cadence, serialized continuity (`Part 1 -> Part 2`), and pre-publish gate compliance. |
+| **`yt-orchestrator`** | End-to-end Showrunner & Coordinator | `/yt-plan`, `/yt-orchestrate`, [team_runner.py](src/yt_studio/team_runner.py), [daily_youtube_pipeline.py](workflows/daily_youtube_pipeline.py) | Runs the dated Shorts calendar and checks each upload before publishing. |
 | **`yt-viral-scout`** | Niche Outlier & Trend Researcher | `/yt-viral`, [viral_scout.py](src/yt_studio/viral_scout.py), [swipe.py](src/yt_tools/swipe.py) | Uses public `yt-dlp` listings and within-channel comparisons when at least 4 videos are available; records title signals, not causal explanations for views. |
 | **`yt-scriptwriter`** | Original Story & Hook Author | `/yt-script`, [story_engine.py](src/yt_studio/story_engine.py), [hookscore.py](src/yt_tools/hookscore.py), [hooks.json](src/yt_tools/hooks.json) | Writes second-person (`"tum"`) Hindi/Hinglish stories using 21 hook patterns; scores candidate hooks and keeps the top two. |
 | **`yt-packager`** | Click-Surface Strategist (Title + Thumb) | `/yt-package`, [title.py](src/yt_tools/title.py), [thumbnail_gen.py](src/yt_studio/thumbnail_gen.py) | Scores title+thumbnail pairings (`<= 60` chars, no repeated meaningful words, `<= 3` thumbnail words) and renders video-specific `1280x720` artwork. The score is a heuristic, not a CTR estimate. |
@@ -142,7 +142,7 @@ Eight specialized studio agents are defined under [`.agents/plugins/youtube-stud
 | **`yt-animator`** | Audio, SFX & 24fps Compositor | `/yt-animate`, [visual_generator.py](src/yt_studio/visual_generator.py), [audio_engine.py](src/yt_studio/audio_engine.py), [sfx_synth.py](src/yt_studio/sfx_synth.py), [video_composer.py](src/yt_studio/video_composer.py) | Synthesizes Sarvam AI Bulbul v4 Flash (`shubh_hi_stories_dramatic`) speech, a loudness-normalized horror bed and foley, then renders 24fps MP4s with camera motion and captions. |
 | **`yt-editor-shorts`** | Dead-Air Auditor & Shorts Extractor | `/yt-edit`, `/yt-shorts`, [deadair.py](src/yt_tools/deadair.py) | Detects pauses > `0.45s` in `.srt` transcripts and extracts 20–55s standalone vertical `9:16` Shorts from Long-form episodes (`extract_short_from_long`). |
 | **`yt-publisher`** | Monetization Gate, SEO & Scheduler | `/yt-chapters`, `/yt-seo`, [monetization_guard.py](src/yt_studio/monetization_guard.py), [chapters.py](src/yt_tools/chapters.py), [best_time.py](src/yt_studio/best_time.py), [youtube_api.py](src/yt_studio/youtube_api.py) | Validates `00:00` chapters, builds search-snippet descriptions & `<= 15` niche tags, checks YPP Green-`$` compliance, computes optimal IST slot, and uploads `private + publishAt` + custom thumbnail. |
-| **`yt-analyst`** | Growth, Retention & Comment Manager | `/yt-retention`, `/yt-comment`, `/yt-audit`, [channel_monitor.py](src/yt_studio/channel_monitor.py), [retention.py](src/yt_tools/retention.py) | Analyzes views/engagement (`channel_insights.json`), pinpoints Hook Leak/Cliffs/Slide, triages comments (`Questions / Corrections / Praise / Bait`), posts `< 30`-word Hinglish replies, and triggers Part-2 spin-offs. |
+| **`yt-analyst`** | Growth, Retention & Comment Manager | `/yt-retention`, `/yt-comment`, `/yt-audit`, [channel_monitor.py](src/yt_studio/channel_monitor.py), [retention.py](src/yt_tools/retention.py) | Analyzes views/engagement (`channel_insights.json`), pinpoints Hook Leak/Cliffs/Slide, triages comments (`Questions / Corrections / Praise / Bait`), posts `< 30`-word Hinglish replies, and checks requests for a finale against the original YouTube upload. |
 
 ---
 
@@ -239,8 +239,11 @@ Or simply open this workspace in **Antigravity** and ask in plain English (e.g.,
 
 The [Cloudflare worker](scripts/cloudflare_cron_worker.js) dispatches the [daily workflow](.github/workflows/daily_horror_pipeline.yml) on `main` at **19:50 IST** when deployed with its cron trigger. It produces one Short. With the [configured slots](config/channel_config.json) and a 20-minute scheduling buffer, a render completed between 19:50 and 20:39 IST targets **21:30 IST on YouTube** and **21:00 IST on Facebook**. Instagram publishes immediately after rendering. Later completions use the next available slots.
 
+The calendar and the daily Short use the same [dated scripts](config/survival_week.json). A script for the current IST date takes priority. Run `python -m src.yt_studio.weekly_planner` to refresh the local [calendar](output/analytics/weekly_calendar.md). The Friday and Sunday long videos are optional ideas.
+
+On dates without a supplied script, the runner defaults to a new standalone story. One Part 2 can be selected if the original has **at least 1,000 YouTube views** and a viewer explicitly asks for it on that same upload. The daily monitor checks up to 100 recent top-level comments per video on the latest 12 uploads. It matches the saved YouTube ID, excludes comments by the channel and ignores previous runs' evidence. Without a saved ID or fresh evidence the cloud job stays with a standalone. Part 2 closes the story.
+
 Pushes to `main` and pull requests run [offline verification](.github/workflows/verify_pipeline.yml) without publishing. A manual `dry-run` uses generation services but skips comment replies, uploads and saving production history. A scheduled dispatch that uploads to even one platform records the IST date. If a platform fails, review its manifest before retrying only that destination.
-- **Long-Form Anchors (`2/week`)**: Friday & Sunday evening anchors (`20:00 IST`) engineered with 3+ validated chapters and 2 extractable `9:16` Shorts for IG/FB/YT cross-distribution.
 
 Two optional Antigravity background cron automations can also be enabled in your dashboard:
 1. **`Daily Viral YouTube Studio`** (`CRON_TZ=Asia/Kolkata 0 16 * * *`) — runs daily viral research, updates the multi-platform calendar, produces today's clean Green-`$` & Meta-Original Short (plus Fri/Sun Long), builds a `<= 89s` Reels cut, and schedules YouTube Shorts, Instagram Reels, and Facebook Reels at each platform's own optimal IST slot (`--platforms all --publish scheduled`).
@@ -300,7 +303,7 @@ Content-Creator-Agents/
 └── output/
     ├── analytics/                    # channel_insights.json, replied_comments.json, weekly_calendar.md
     ├── viral_research/               # collected_raw.json, viral_report.json, viral_playbook.json
-    ├── series/                       # Persistent Part 1 -> Part 2 serialized state JSON
+    ├── series/                       # Published story history and original YouTube IDs
     ├── shorts/                       # Generated 9:16 Short deliverables + reports + thumbnails
     └── episodes/                     # Generated 16:9 Long deliverables + repurposed Shorts
 ```

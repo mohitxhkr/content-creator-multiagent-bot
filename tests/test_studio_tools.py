@@ -108,7 +108,7 @@ class TestStudioTools(unittest.TestCase):
             {"id": "4", "title": "D", "views": 3200},
         ]
         mom = evaluate_viral_momentum(vids, min_multiple=2.0)
-        self.assertTrue(mom["trigger_followup"])
+        self.assertFalse(mom["trigger_followup"])
         self.assertEqual(mom["viral_hits"][0]["id"] if "id" in mom["viral_hits"][0] else mom["viral_hits"][0]["video_id"], "4")
 
     def test_comment_triage_and_story_package(self):
@@ -128,20 +128,14 @@ class TestStudioTools(unittest.TestCase):
         self.assertEqual(len(pkg["top_two_hooks"]), 2)
         self.assertEqual(len(pkg["top_three_titles"]), 3)
 
-    def test_serialized_parts_and_cliffhanger(self):
-        p1 = generate_story_package(
-            fmt="short", genre="zombie_survival", series_id="hospital-ward-minus-two", part=1, use_llm=False
-        )
-        p2 = generate_story_package(
-            fmt="short", genre="zombie_survival", series_id="hospital-ward-minus-two", part=2, use_llm=False
-        )
-        self.assertEqual(p1["part"], 1)
-        self.assertEqual(p2["part"], 2)
-        self.assertEqual(p1["beats"][-1]["scene"], "cliffhanger_end")
-        self.assertEqual(p2["beats"][-1]["scene"], "cliffhanger_end")
-        self.assertTrue(bool(p1["next_part_hook"]))
-        self.assertIn("PART 1", p1["episode_badge"])
-        self.assertIn("PART 2", p2["episode_badge"])
+    def test_standalone_has_no_part_label_or_sequel_promise(self):
+        p1 = generate_story_package(fmt="short", series_id="hospital-ward-minus-two", use_llm=False)
+        self.assertIsNone(p1["episode_badge"])
+        self.assertFalse(p1["next_part_hook"])
+        self.assertNotIn("पार्ट", p1["beats"][-1]["vo"])
+        self.assertNotIn("PART 2", str(p1["beats"][-1]))
+        with self.assertRaisesRegex(ValueError, "1,000"):
+            generate_story_package(fmt="short", series_id="hospital-ward-minus-two", part=2, use_llm=False)
 
     def test_pro_thumbnail_render_offline(self):
         from src.yt_studio.thumbnail_gen import generate_thumbnail
@@ -237,8 +231,10 @@ class TestStudioTools(unittest.TestCase):
             legacy,
             {"title": legacy["winning_package"]["title"], "description": legacy["winning_hook"]["hook"]},
         )
-        self.assertEqual(legacy_audit["ad_suitability"], "YELLOW_RISK")
-        self.assertIn("maut", legacy_audit["early_30s_ad_flags"])
+        self.assertEqual(legacy_audit["ad_suitability"], "GREEN")
+        flagged = audit_monetization_compliance(legacy, {"title": "maut"})
+        self.assertEqual(flagged["ad_suitability"], "YELLOW_RISK")
+        self.assertIn("maut", flagged["early_30s_ad_flags"])
 
     def test_thumbnail_uses_respective_video_frames_and_splits_cleanly(self):
         import numpy as np
@@ -675,7 +671,7 @@ class TestStudioTools(unittest.TestCase):
             {"id": "v3", "title": "1:18 AM Chakwa Bypass: Ek Hi Tapri 3 Baar Kyun Aayi?", "views": 1237},
         ]
         mom_3 = evaluate_viral_momentum(vids_3, min_multiple=2.0)
-        self.assertTrue(mom_3["trigger_followup"])
+        self.assertFalse(mom_3["trigger_followup"])
         self.assertEqual(mom_3["viral_hits"][0]["video_id"], "v3")
 
         # 2. Expanded Hindi/Hinglish pronunciation normalization + typo cleanup
@@ -683,46 +679,11 @@ class TestStudioTools(unittest.TestCase):
         for expected in ("हाइड्रो", "डैम", "टर्बाइन", "इंटरकॉम", "20 परसेंट", "बैटरी", "जूते", "अकेले"):
             self.assertIn(expected, spoken)
 
-        # 3. Auto-sequel advances viral Part 1/Part 2 up to Part 3, then picks fresh trend topics
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td)
-            (root / "output" / "analytics").mkdir(parents=True)
-            (root / "output" / "viral_research").mkdir(parents=True)
-            (root / "output" / "series" / "midnight-chakwa-bypass").mkdir(parents=True)
-            (root / "output" / "series" / "midnight-chakwa-bypass" / "series_state.json").write_text(
-                json.dumps({
-                    "series_id": "midnight-chakwa-bypass",
-                    "genre": "wilderness_survival",
-                    "latest_part": 2,
-                    "last_cliffhanger": "Maa ka message — bike par kaun gaya? Part 3!",
-                    "episodes": [{"part": 1, "title": "1:18 AM Chakwa Bypass: Ek Hi Tapri 3 Baar Kyun Aayi?"}],
-                }),
-                encoding="utf-8",
-            )
-            (root / "output" / "analytics" / "channel_insights.json").write_text(
-                json.dumps({
-                    "best_video": {"id": "v3", "title": "1:18 AM Chakwa Bypass: Ek Hi Tapri 3 Baar Kyun Aayi?", "views": 1237},
-                    "top_videos": [{"id": "v3", "title": "1:18 AM Chakwa Bypass: Ek Hi Tapri 3 Baar Kyun Aayi?", "views": 1237}],
-                    "momentum": mom_3,
-                    "winning_pattern": {"winning_subgenre": "wilderness_survival"},
-                }),
-                encoding="utf-8",
-            )
-            with patch("src.yt_studio.story_engine.ROOT_DIR", root):
-                plan = select_next_story_plan(fmt="short")
-                self.assertEqual(plan["mode"], "auto_sequel")
-                self.assertEqual(plan["series_id"], "midnight-chakwa-bypass")
-                self.assertEqual(plan["part"], 3)
-
-                # Once Part 3 is done, switch automatically to fresh trend-grounded topic
-                (root / "output" / "series" / "midnight-chakwa-bypass" / "series_state.json").write_text(
-                    json.dumps({"series_id": "midnight-chakwa-bypass", "latest_part": 3, "last_cliffhanger": "End", "episodes": []}),
-                    encoding="utf-8",
-                )
-                plan_new = select_next_story_plan(fmt="short")
-                self.assertEqual(plan_new["mode"], "trend_grounded_new")
-                self.assertIsNone(plan_new["series_id"])
-                self.assertEqual(plan_new["part"], 1)
+        # Legacy channel-wide momentum and a question on an unidentified video cannot trigger a sequel.
+        with patch("src.yt_studio.story_engine._load_studio_intelligence", return_value={
+            "insights": {"best_video": vids_3[-1], "momentum": mom_3, "top_viewer_questions": ["Part 2 please"]},
+        }):
+            self.assertEqual(select_next_story_plan()["mode"], "trend_grounded_new")
 
     def test_daily_cloud_schedule_dedup_guard(self):
         from src.yt_studio.best_time import mark_daily_cloud_published, should_skip_daily_schedule

@@ -219,6 +219,7 @@ def fetch_channel_comment_threads(video_ids: list[str], max_per_video: int = 20)
                 "comment_id": top.get("id", ""),
                 "video_id": vid_id,
                 "author": snip.get("authorDisplayName", "Viewer"),
+                "is_viewer": bool(own_channel_id and top_author_cid and top_author_cid != own_channel_id),
                 "text": snip.get("textDisplay", ""),
                 "published_at": snip.get("publishedAt", ""),
                 "like_count": int(snip.get("likeCount", 0)),

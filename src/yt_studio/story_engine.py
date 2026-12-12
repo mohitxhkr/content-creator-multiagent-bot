@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from .config import ROOT_DIR, load_config, load_voice_profile
+from .sequels import MIN_VIEWS
 
 YT_TOOLS_DIR = ROOT_DIR / "src" / "yt_tools"
 if str(YT_TOOLS_DIR) not in sys.path:
@@ -25,29 +26,27 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
         "id": "hospital-ward-minus-two",
         "series_id": "hospital-ward-minus-two",
         "part": 1,
-        "episode_badge": "S1 • PART 1",
         "genre": "zombie_survival",
         "format": "short",
-        "topic": "Hospital Basement Quarantine — Part 1: Ward -2 Trap",
+        "topic": "Hospital Basement Quarantine — Ward -2 Trap",
         "open_mysteries": [
             "Who unlocked Ward -2 from the inside?",
             "Why is Dr. Verma alive holding the protagonist's own ID badge inside the lift?",
         ],
-        "next_part_hook": "Lift khulne par Dr. Verma ke haath mein tumhara apna missing ID badge — B3 lab ke andar kya raaz hai?",
         "thumb_prompt": "rule of thirds 2d thick-ink cartoon comic thumbnail, terrified 2d cartoon boy with round pale face olive hoodie orange knit beanie left side illuminated by flashlight beam, creepy red-eyed shadow monster reaching through cracked door right side, thick black ink outlines, flat muted cel shading, empty dark lower center, no text",
         "hooks": [
             "Tumhare hospital floor par 02:14 baje lights band ho gayi — lekin bahar 300 infected kyun khade hain?",
-            "Tumhare paas sirf 40 second hain, aur Ward -2 mein ek galat faisla aakhri maut ban sakta hai — kyun?",
+            "Ward -2 mein 40 second bache hain. Lift mein tumhara badge kisne lagaya?",
             "Aaj hospital mein sirf tum akeli shift par ho, aur lift bina button dabaye neeche ja rahi hai.",
             "Hospital ka guard marne se pehle tumhare haath mein ek note de gaya: saans rok lena agar light laal ho.",
             "Yeh kahani ek aise hospital ki hai jahan raat ko koi zinda bahar nahi aaya.",
         ],
         "titles": [
-            ("Ward -2 Ka Lock Khula: 40 Seconds to Survive | Part 1", "MAT KHOLNA"),
-            ("300 Infected Bahar Hain — S1E1 Nightmare Begins", "YEH KAUN THA?!"),
-            ("Raat 2:14 Baje Hospital Ki Lift B2 Kyun Gayi? | E1", "PART 1 END"),
+            ("Ward -2 Ka Lock Khula: 40 Seconds to Survive", "MAT KHOLNA"),
+            ("300 Infected Bahar Hain — Nightmare Begins", "YEH KAUN THA?!"),
+            ("Raat 2:14 Baje Hospital Ki Lift B2 Kyun Gayi?", "YEH KAISE"),
             ("Hospital Night Shift Rule #1 Tod Diya — 02:14 AM", "LOCK TOOTA"),
-            ("Floor 3 Quarantine Active: Tum Akela Nahi Hai | P1", "TRAP HAI YEH"),
+            ("Floor 3 Quarantine Active: Tum Akela Nahi Hai", "TRAP HAI YEH"),
         ],
         "beats": [
             {
@@ -232,7 +231,7 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
             {
                 "scene": "shutter_breach_hand",
                 "prompt": "horror 2d comic closeup, rusted steel shutter corner bending up with grey zombie fingers sliding underneath gap on floor",
-                "vo": "तभी लोहे का कोना मुड़ा, और एक सड़ा हुआ हाथ अंदर सरक आया।",
+                "vo": "तभी लोहे का कोना मुड़ा, और एक दस्ताने वाला हाथ अंदर सरक आया।",
                 "subtitle": "Shutter muda... sada haath andar!",
                 "tone": "panic",
                 "camera": "shake",
@@ -295,8 +294,8 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
             {
                 "scene": "face_closeup_fear",
                 "prompt": "2d comic extreme closeup terrified round-face boy orange beanie sweating in crimson light staring at reflection",
-                "vo": "लेकिन glass की परछाई में उसके हाथ में torch नहीं, सिर्फ़ खून है।",
-                "subtitle": "Haath mein torch nahi — KHOON hai!",
+                "vo": "लेकिन glass की परछाई में उसके हाथ में torch नहीं, तुम्हारा खोया हुआ बैज है।",
+                "subtitle": "Haath mein torch nahi — mera badge hai!",
                 "tone": "panic",
                 "camera": "shake",
                 "sfx": "sting",
@@ -308,8 +307,8 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
             {
                 "scene": "cliffhanger_end",
                 "prompt": "horror comic climax, red lit elevator doors sliding open revealing sinister white-haired doctor in stained lab coat holding ID card",
-                "vo": "सामने lift खुली, वहाँ वह डॉक्टर खड़ा था जिसे तुमने सुबह morgue में बंद किया था।",
-                "subtitle": "Morgue wala doctor bahar khada hai?!",
+                "vo": "सामने lift खुली, वहाँ वह डॉक्टर खड़ा था जिसे तुमने सुबह बेसमेंट में बंद किया था।",
+                "subtitle": "Basement wala doctor bahar khada hai?!",
                 "tone": "dread",
                 "camera": "zoom_in",
                 "sfx": "sting",
@@ -320,13 +319,13 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
             },
             {
                 "scene": "cliffhanger_end",
-                "prompt": "dramatic horror closeup, dead doctor silhouette bathed in crimson alarm glow holding glowing bloody hospital ID badge toward camera",
-                "vo": "और उसके हाथ में तुम्हारा ID badge है! आगे का खौफनाक सच पार्ट टू में देखो।",
-                "subtitle": "TUMHARA ID badge?! -> PART 2!",
+                "prompt": "dramatic horror closeup, silent doctor silhouette bathed in crimson alarm glow holding glowing scratched hospital ID badge toward camera",
+                "vo": "और उसके हाथ में तुम्हारा ID badge है! पीछे मुड़कर देखते हो, तुम्हारी जेब खाली है।",
+                "subtitle": "TUMHARA ID badge?!",
                 "tone": "shout",
                 "camera": "pulse",
                 "sfx": "sting",
-                "hud": {"cliffhanger": "PART 2: B3 SECRET ->"},
+                "hud": {"cliffhanger": "B3 SECRET"},
                 "protagonist": {"pose": "standing", "expr": "terrified"},
                 "threat": {"kind": "entity_close"},
                 "pause_after": 0.65,
@@ -337,17 +336,15 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
         "id": "hospital-ward-minus-two-part-2",
         "series_id": "hospital-ward-minus-two",
         "part": 2,
-        "episode_badge": "S1 • PART 2",
         "genre": "zombie_survival",
         "format": "short",
         "topic": "Hospital Basement Quarantine — Part 2: Cleanroom B3 Secret",
         "open_mysteries": [
             "Why are there four empty stasis pods and a fifth pod labeled with the protagonist's photo?",
         ],
-        "next_part_hook": "Pod #5 par tumhari tasveer — matlab woh chaaron infected pehle tumhare jaise interns the! Part 3 mein blast hatch khulega!",
         "thumb_prompt": "rule of thirds 2d thick-ink cartoon comic thumbnail, shocked 2d cartoon boy with round pale face olive hoodie orange knit beanie left corner staring at glowing green glass containment pods in dark crimson underground lab right side, spooky monster reflection on glass, thick black ink outlines, flat cel shading, crisp empty bottom center, no text",
         "hooks": [
-            "Part 1 ke aakhir mein lift khuli — aur mare hue doctor ke haath mein TUMHARA ID badge kyun tha?",
+            "Lift khuli — aur doctor ke haath mein TUMHARA ID badge kyun tha?",
             "Tumhare paas sirf 18% oxygen bacha hai, aur B3 lab mein ek jhoot tumhari jaan le sakta hai — kyun?",
             "Hospital guard ne tumhe kabhi bachaya hi nahi — raat 02:19 par radio par asli raaz khula!",
             "Agar tumne B3 cleanroom ka gate khol diya toh 12 second mein poora floor khatam ho jayega.",
@@ -356,15 +353,15 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
         "titles": [
             ("Ward -2 Ka Raaz: Lift Wale Doctor Ka Sach | Part 2", "TUMHARA NAAM?!"),
             ("18% Oxygen Bacha Hai — B3 Lab Trap | S1E2", "POD #5 KHULA"),
-            ("Morgue Se Doctor Bahar Kaise Aaya? | Part 2 Horror", "FAKE SHIFT"),
+            ("Basement Se Doctor Bahar Kaise Aaya? | Part 2 Horror", "FAKE SHIFT"),
             ("Hospital Night Shift Sabse Bada Jhoot | E2", "TEST SUBJECT"),
             ("Ward -2 Part 2: B3 Bunker Ka Akhri Lock Toot Gaya", "MAT DEKHNA"),
         ],
         "beats": [
             {
                 "scene": "elevator_doors",
-                "prompt": "dramatic horror closeup, dead white-coat doctor silhouette under red siren glow dropping bloody hospital ID badge on dark elevator floor",
-                "vo": "Part one के आखिर में जब lift खुली, मरे हुए डॉक्टर ने तुम्हारे नाम का ID badge नीचे गिराया!",
+                "prompt": "dramatic horror closeup, silent white-coat doctor silhouette under red siren glow dropping scratched hospital ID badge on dark elevator floor",
+                "vo": "पिछली बार डॉक्टर के हाथ में तुम्हारा बैज था।",
                 "subtitle": "PART 1 RECAP: Lift se gira tumhara ID badge!",
                 "tone": "shout",
                 "camera": "shake",
@@ -529,12 +526,12 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
             {
                 "scene": "cliffhanger_end",
                 "prompt": "dramatic horror finale 2d comic boy trapped facing red alarm hatch glass as shadowy hand slams from dark side, crimson bunker light",
-                "vo": "अंदर से काँच पर तेज़ धमाका — आगे कौन ज़िंदा बचा? Part three में देखो!",
-                "subtitle": "Hatch locked! Kaun bacha? -> PART 3!",
+                "vo": "काँच पर दस्तक हुई। पाँचवें पॉड से तुम ख़ुद बाहर देख रहे थे।",
+                "subtitle": "Paanchve pod mein tum!",
                 "tone": "shout",
                 "camera": "pulse",
                 "sfx": "sting",
-                "hud": {"clock": "02:21", "cliffhanger": "PART 3: FINAL ESCAPE ->"},
+                "hud": {"clock": "02:21", "cliffhanger": "FINAL ESCAPE"},
                 "protagonist": {"pose": "standing", "expr": "terrified"},
                 "threat": {"kind": "entity_close"},
                 "pause_after": 0.45,
@@ -548,7 +545,7 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
         "topic": "Highway Zero Visibility & Underground Bunker — 3-Chapter Survival Thriller",
         "hooks": [
             "Tumhari car 11:45 PM par band ho gayi, -4 degree thand hai — lekin peeche 1 headlight kyun ruki hai?",
-            "Tumhare paas 3 rules hain jab car band ho jaye, warna 10 second ki galti aakhri maut ban sakti hai?",
+            "Car band hote hi peeche ki headlight bhi ruk gayi. Tumhare paas sirf 10 second hain.",
             "Tumne sirf shortcut lene ke liye purana highway chuna tha, ab dashboard par temperature minus-4 dikha raha hai.",
             "GPS kehta hai aage rasta band hai, lekin peeche jo headlights aa rahi hain woh 20 minute se ek hi jagah ruki hain.",
             "Aaj main tumhe ek aisi raat ki kahani sunane wala hoon jahan har galti aakhri thi.",
@@ -558,10 +555,10 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
             ("Purane Highway Par Car Band Ho Gayi — Aakhri Raat?", "RULE #1"),
             ("Zero Visibility Fog Survival: Bunker Ke Andar Kaun Tha?", "MAT KHOLNA"),
             ("Minus 4 Degree Highway Trap | Full 2D Horror Story", "SURVIVAL GUIDE"),
-            ("Dashboard Par -4°C Aur Peeche Sirf Ek Headlight", "CAR DEAD"),
+            ("Dashboard Par -4°C Aur Peeche Sirf Ek Headlight", "ENGINE BAND"),
         ],
         "chapters": [
-            {"title": "11:45 PM — Engine Dead", "beat_start": 0},
+            {"title": "11:45 PM — Engine Band", "beat_start": 0},
             {"title": "Rule #1, #2, #3 — Survival Checklist", "beat_start": 5},
             {"title": "Bunker Door & The Final Knock", "beat_start": 10},
         ],
@@ -623,7 +620,7 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
             },
             {
                 "scene": "bunker_room",
-                "vo": "Yaad rakho, aisi raat mein maut thand se nahi, ghabrahat ke galat faisle se aati hai. Rule number ek: sadak ke beech mein khade mat raho.",
+                "vo": "Yaad rakho, aisi raat mein ghabrahat mein tum galat raasta chun sakte ho. Rule number ek: sadak ke beech mein khade mat raho.",
                 "subtitle": "RULE #1: Sadak ke beech mat ruko.",
                 "camera": "pan_right",
                 "sfx": "heartbeat",
@@ -711,7 +708,7 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
             },
             {
                 "scene": "option_choice",
-                "vo": "Tum bunker ke andar akeli saans roke baithe ho. Sawaal yeh hai: kya woh bahar hai, ya pehle se andar? Part 2 ke liye subscribe karo aur comment mein batao.",
+                "vo": "Tum bunker ke andar akeli saans roke baithe ho. Sawaal yeh hai: kya woh bahar hai, ya pehle se andar?",
                 "subtitle": "Kya woh bahar hai, ya pehle se andar?",
                 "camera": "pulse",
                 "sfx": "sting",
@@ -814,7 +811,6 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
         "id": "midnight-chakwa-bypass",
         "series_id": "midnight-chakwa-bypass",
         "part": 1,
-        "episode_badge": "FOLKLORE • P1",
         "genre": "wilderness_survival",
         "format": "short",
         "topic": "Raat 1:18 AM Chakwa Bypass Loop — Uncanny Indian Folklore Thriller",
@@ -822,7 +818,6 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
             "Why did the same roadside 'Sharma Tea 12 KM' milestone and two steaming cups appear three times?",
             "Whose identical bike was already parked inside the abandoned 1984 stone gate?",
         ],
-        "next_part_hook": "Gate 1984 ke andar tumhari hi bike pehle se kaise khadi thi — Chakwa Bypass ka raaz Part 2 mein!",
         "thumb_prompt": "rule of thirds 2d thick-ink cartoon comic thumbnail matching Part 1 comic style, shocked 2d cartoon boy with round pale face olive hoodie orange knit beanie on right side terrified eyes wide open looking into mirror showing dark figure behind him, foggy highway 1984 stone gate glowing amber/crimson on left side, bold black ink outlines, flat muted cel shading, empty dark lower-left space, zero anime, no text",
         "hooks": [
             "Raat 1:18 par 12 KM ke bypass par tum 3 baar phanse aur peeche koi baith gaya, toh kaise bachoge?",
@@ -833,10 +828,10 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
         ],
         "titles": [
             ("1:18 AM Chakwa Bypass: Ek Hi Tapri 3 Baar Kyun Aayi?", "MAT MUDNA"),
-            ("12 KM Shortcut Trap: Mirror Mein Kaun Baitha Tha? | P1", "AKELA NAHI"),
+            ("12 KM Shortcut Trap: Mirror Mein Kaun Baitha Tha?", "AKELA NAHI"),
             ("Raat 1:18 Baje Purane Bypass Ka Asli Chakwa Raaz", "LOOP CHALU"),
-            ("Bike Par Ek Rider Par Mirror Mein Do Log | Part 1", "PEECHE KAUN?"),
-            ("40 Minute Se Ek Hi Mile Par Kyun Atki Hai Bike?", "PART 1 END"),
+            ("Bike Par Ek Rider Par Mirror Mein Do Log", "PEECHE KAUN?"),
+            ("40 Minute Se Ek Hi Mile Par Kyun Atki Hai Bike?", "YEH KAISE"),
         ],
         "beats": [
             {
@@ -985,12 +980,12 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
             {
                 "scene": "cliffhanger_end",
                 "prompt": "climactic horror closeup 2d cartoon boy frozen in pale horror staring past rusted iron gate 1984 where an identical dusty black motorcycle with an orange beanie hanging on handle is already parked inside fog",
-                "vo": "गेट के अंदर तुम्हारी ही जैसी एक और बाइक पहले से खड़ी है — अब आगे क्या हुआ, पार्ट टू में देखो।",
-                "subtitle": "Andar tumhari hi bike?! -> PART 2!",
+                "vo": "गेट के अंदर तुम्हारी ही जैसी एक और बाइक पहले से खड़ी है।",
+                "subtitle": "Andar tumhari hi bike?!",
                 "tone": "shout",
                 "camera": "pulse",
                 "sfx": "sting",
-                "hud": {"cliffhanger": "PART 2: GATE 1984 ->"},
+                "hud": {"cliffhanger": "GATE 1984"},
                 "protagonist": {"pose": "standing", "expr": "terrified"},
                 "threat": {"kind": "entity_close"},
                 "pause_after": 0.65,
@@ -1001,14 +996,12 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
         "id": "midnight-chakwa-bypass-part-2",
         "series_id": "midnight-chakwa-bypass",
         "part": 2,
-        "episode_badge": "FOLKLORE • P2",
         "genre": "wilderness_survival",
         "format": "short",
         "topic": "Gate 1984 Ka Raaz — Chakwa Bypass Part 2",
         "open_mysteries": [
             "If Maa texts that the protagonist parked his bike and went to sleep 20 minutes ago, who rode out of Gate 1984?",
         ],
-        "next_part_hook": "Maa ka message aaya ki tum bees minute pehle hi ghar par so chuke ho — toh bike par bahar kaun aaya? Part 3!",
         "thumb_prompt": "rule of thirds 2d thick-ink cartoon comic thumbnail matching Part 1 comic style, terrified 2d cartoon boy with round pale face olive hoodie orange knit beanie on left side staring at old wooden logbook and two steaming clay cups on right side under foggy Gate 1984 glowing red headlight, bold black ink outlines, flat muted cel shading, empty dark lower center, zero anime, no text",
         "hooks": [
             "Gate 1984 ke andar tumhari hi bike khadi thi — par uske mirror mein 01:18 kaise atka hai?",
@@ -1171,12 +1164,12 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
             {
                 "scene": "cliffhanger_end",
                 "prompt": "chilling closeup 2d cartoon boy stopped under streetlight reading bright cracked phone message HOME 01:44 AM while ghostly white fingers knock from inside his own bike mirror",
-                "vo": "बाहर आते ही माँ का मैसेज आता है — तुम तो बीस मिनट पहले सो चुके हो, फिर घर कौन आया? पार्ट थ्री में!",
-                "subtitle": "Tum ghar mein so rahe ho?! -> PART 3!",
+                "vo": "बाहर आते ही माँ का मैसेज आता है — तुम तो बीस मिनट पहले सो चुके हो, फिर घर कौन आया?",
+                "subtitle": "Tum ghar mein so rahe ho?!",
                 "tone": "shout",
                 "camera": "pulse",
                 "sfx": "sting",
-                "hud": {"cliffhanger": "PART 3: WHO CAME HOME?"},
+                "hud": {"cliffhanger": "WHO CAME HOME?"},
                 "protagonist": {"pose": "phone", "expr": "terrified"},
                 "threat": {"kind": "entity_close"},
                 "pause_after": 0.65,
@@ -1187,7 +1180,6 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
         "id": "lift-floor-14-anomaly",
         "series_id": "lift-floor-14-anomaly",
         "part": 1,
-        "episode_badge": "URBAN MYSTERY • P1",
         "genre": "locked_building_entity",
         "format": "short",
         "topic": "12-Floor Building Stopping at Floor 14 — Uncanny Mirror Signature",
@@ -1195,7 +1187,6 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
             "How was the protagonist's signature already written in the security register 12 minutes prior?",
             "Who lives on Floor 14 when the building blueprint ends at Floor 12?",
         ],
-        "next_part_hook": "Chaudahvin manzil par mirror ke peeche ek aur darwaza khula — Part 2 mein asli raaz!",
         "thumb_prompt": "rule of thirds 2d thick-ink cartoon comic thumbnail, puzzled terrified cartoon boy olive hoodie orange beanie inside vintage metal elevator looking at glowing 14 button right side while panel ends at 12, dark shadows, bold black ink outlines, empty dark lower center, no text",
         "hooks": [
             "Building mein sirf 12 manzilein hain, toh raat 11:40 par yeh lift 14 par kaise ruki?",
@@ -1205,11 +1196,11 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
             "Flat 1204 mein parcel dene aaye the, lekin lift button 14 apne aap kyun dab gaya?",
         ],
         "titles": [
-            ("12 Floor Ki Building Mein Lift 14 Par Kaise Ruki? | P1", "FLOOR 14?!"),
+            ("12 Floor Ki Building Mein Lift 14 Par Kaise Ruki?", "FLOOR 14?!"),
             ("Gate Register Par Tumhara Pehle Se Signature Kyun Tha?", "KAUN AAYA"),
             ("Raat 11:40 Delivery Mystery: Lift Mirror Ka Raaz", "CHUP RAHO"),
-            ("Apartment Mirror Note: Naam Mat Batana | Part 1", "GALAT FLOOR"),
-            ("12 Minute Pehle Ki Entry Aur Band Lift | E1", "PART 1 END"),
+            ("Apartment Mirror Note: Naam Mat Batana", "GALAT FLOOR"),
+            ("12 Minute Pehle Ki Entry Aur Band Lift", "YEH KAISE"),
         ],
         "beats": [
             {
@@ -1291,12 +1282,12 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
             {
                 "scene": "cliffhanger_end",
                 "prompt": "dramatic closeup 2d cartoon boy inside lift looking shocked as pale twin duplicate silhouette stands calmly in dark corridor holding same parcel",
-                "vo": "हूबहू तुम्हारे जैसा कोई अंधेरे में पार्सल लिए खड़ा मुस्कुरा रहा है — आगे क्या हुआ पार्ट टू में देखो।",
-                "subtitle": "Tumhara hi duplicate?! -> PART 2!",
+                "vo": "हूबहू तुम्हारे जैसा कोई अंधेरे में पार्सल लिए खड़ा मुस्कुरा रहा है।",
+                "subtitle": "Tumhara hi duplicate?!",
                 "tone": "shout",
                 "camera": "pulse",
                 "sfx": "sting",
-                "hud": {"cliffhanger": "PART 2: FLOOR 14 ->"},
+                "hud": {"cliffhanger": "FLOOR 14"},
                 "protagonist": {"pose": "looking_back", "expr": "terrified"},
                 "threat": {"kind": "entity_close"},
                 "pause_after": 0.65,
@@ -1307,14 +1298,12 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
         "id": "tara-talkies-night-show",
         "series_id": "tara-talkies-night-show",
         "part": 1,
-        "episode_badge": "S1 • FULL MYSTERY",
         "genre": "rules_horror",
         "format": "long",
         "topic": "Tara Talkies 2:00 AM Screen Paradox — Abandoned Indian Theatre Thriller",
         "open_mysteries": [
             "Why does the 1996 projector beam show live footage of the empty hall 30 seconds in the future?",
         ],
-        "next_part_hook": "Projector room ke lock ke peeche kaun baitha hai — Season 2 mein raaz khulega!",
         "thumb_prompt": "rule of thirds 2d thick-ink cartoon comic thumbnail, terrified boy orange beanie olive hoodie sitting alone in dusty vintage Indian cinema seat looking up at giant glowing white movie screen showing himself from behind with a tall dark shadow standing behind his chair, bold ink lines, no text",
         "hooks": [
             "Tum baarish se bachne 1996 se band theatre mein gaye, par screen par abhi ka live CCTV kyun chal raha hai?",
@@ -1442,7 +1431,7 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
                 "scene": "cliffhanger_end",
                 "prompt": "dramatic horror closeup, vintage projector booth tiny window lit crimson as pale eye peers out toward terrified orange beanie boy holding lock",
                 "vo": "तभी अंदर से फ़िल्म की रील अचानक रुकती है और एक भारी आवाज़ कहती है — अगला शो दो दस पर शुरू होगा, अपनी सीट पर वापस जाओ।",
-                "subtitle": "Agla show 02:10 par... -> PART 2!",
+                "subtitle": "Agla show 02:10 par...",
                 "tone": "shout",
                 "camera": "pulse",
                 "sfx": "sting",
@@ -1457,7 +1446,6 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
         "id": "haunted-lighthouse-cyclone-shift",
         "series_id": "haunted-lighthouse-cyclone-shift",
         "part": 1,
-        "episode_badge": "SURVIVAL • P1",
         "genre": "wilderness_survival",
         "format": "short",
         "topic": "Storm-Locked Lighthouse Caretaker Shift — Wet Footprints Inside Locked Tower",
@@ -1465,7 +1453,6 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
             "If the Coast Guard confirmed the island was evacuated before the cyclone, who broke the cellar lock from the inside?",
             "Why did the intruder take only the emergency flare gun and cut the diesel breaker?",
         ],
-        "next_part_hook": "Diesel band, radio dead aur bahar se heavy wrench darwaze par baj raha hai — chhat par jao ya storm cellar? Part 2!",
         "thumb_prompt": "rule of thirds 2d thick-ink cartoon comic thumbnail, shocked 2d cartoon boy with round pale face olive hoodie orange knit beanie holding flashlight left side staring at muddy wet footprints leading up dark spiral iron lighthouse stairs toward glowing amber storm door right side, bold black ink outlines, flat cel shading, crisp dark bottom space, no text",
         "hooks": [
             "Cyclone mein tum akela lighthouse par phanse ho, par niche locked cellar se bheege kadam upar kyun aa rahe hain?",
@@ -1476,10 +1463,10 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
         ],
         "titles": [
             ("01:20 AM Cyclone Lighthouse: Island Khaali Toh Footprints Kiske?", "AKELA NAHI"),
-            ("3 Din Rescue Nahi — Lighthouse Mein Kaun Chhupa Hai? | P1", "DARWAZA BAND"),
-            ("Diesel Khatam Hone Se Pehle Lighthouse Ka Asli Raaz | E1", "NEECHE MAT JA"),
+            ("3 Din Rescue Nahi — Lighthouse Mein Kaun Chhupa Hai?", "DARWAZA BAND"),
+            ("Diesel Khatam Hone Se Pehle Lighthouse Ka Asli Raaz", "NEECHE MAT JA"),
             ("Storm Cellar Ka Lock Andar Se Toota Hai — 2 Hr Left", "FLARE GAYAB"),
-            ("Haunted Lighthouse Shift: Radio Katne Ke Baad Ki Aahat", "PART 1 END"),
+            ("Haunted Lighthouse Shift: Radio Katne Ke Baad Ki Aahat", "YEH KAISE"),
         ],
         "beats": [
             {
@@ -1602,12 +1589,12 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
             {
                 "scene": "cliffhanger_end",
                 "prompt": "terrified boy trapped inside dim diesel room holding wrench between steep storm vent shaft up to roof and dark flooded cellar tunnel below as footsteps stop outside",
-                "vo": "कमरे में धुआँ भर रहा है — ऊपर तेज़ तूफ़ान वाली छत का वेंट है या नीचे डूबा सुरंग रास्ता? अब क्या चुनोगे? पार्ट टू में!",
-                "subtitle": "Vent ya Cellar Tunnel? -> PART 2!",
+                "vo": "कमरे में धुआँ भर रहा है — ऊपर तेज़ तूफ़ान वाली छत का वेंट है या नीचे डूबा सुरंग रास्ता? अब क्या चुनोगे?",
+                "subtitle": "Vent ya Cellar Tunnel?",
                 "tone": "shout",
                 "camera": "pulse",
                 "sfx": "sting",
-                "hud": {"clock": "01:29", "cliffhanger": "VENT OR TUNNEL? -> PART 2"},
+                "hud": {"clock": "01:29", "cliffhanger": "VENT OR TUNNEL?"},
                 "protagonist": {"pose": "standing", "expr": "terrified"},
                 "threat": {"kind": "entity_close"},
                 "pause_after": 0.65,
@@ -1618,7 +1605,6 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
         "id": "apartment-quarantine-outbreak-day1",
         "series_id": "apartment-quarantine-outbreak-day1",
         "part": 1,
-        "episode_badge": "OUTBREAK • P1",
         "genre": "zombie_survival",
         "format": "short",
         "topic": "Day-1 Apartment Quarantine — Neighbour's Peephole Crowbar Trap",
@@ -1626,7 +1612,6 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
             "Why did neighbor Kulkarni hide an iron crowbar and wrapped forearm outside Flat 402?",
             "Can the protagonist reach the rooftop water tank before the main stairwell gate breaks?",
         ],
-        "next_part_hook": "Padosi ke haath mein crowbar aur chhat ke darwaze par naya taala — baahar nikloge ya balcony pipe se? Part 2!",
         "thumb_prompt": "rule of thirds 2d thick-ink cartoon comic thumbnail, terrified 2d cartoon boy with round pale face olive hoodie orange knit beanie leaning away from apartment wooden door peephole on right side while glowing peephole fish-eye shows neighbor holding iron crowbar in dark corridor left side, bold black ink outlines, flat muted cel shading, dark empty lower center, no text",
         "hooks": [
             "Day 1 quarantine mein padosi bimaar bete ke liye darwaza khulwa raha hai, par peephole mein uske haath mein crowbar kyun hai?",
@@ -1636,11 +1621,11 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
             "Flat 402 mein tumne fridge se darwaza block kiya hai, par abhi-abhi kitchen ki khidki par kisne dastak di?",
         ],
         "titles": [
-            ("Day 1 Zombie Lockdown: Peephole Mein Padosi Ki Sachai | P1", "MAT KHOLNA"),
-            ("1.5L Paani Aur 24% Battery — 4th Floor Trap | Outbreak E1", "CROWBAR THA"),
+            ("Day 1 Zombie Lockdown: Peephole Mein Padosi Ki Sachai", "MAT KHOLNA"),
+            ("1.5L Paani Aur 24% Battery — 4th Floor Trap | Outbreak", "CROWBAR THA"),
             ("Raat 02:10 Quarantine Alert: Padosi Jhoot Kyun Bola?", "AAWAZ BAND"),
-            ("Apartment Stairwell Lock Toota — Ab Kaunsa Rasta? | P1", "BALCONY TRAP"),
-            ("Building Outbreak Survival Rule: Har Madad Sach Nahi", "PART 1 END"),
+            ("Apartment Stairwell Lock Toota — Ab Kaunsa Rasta?", "BALCONY TRAP"),
+            ("Building Outbreak Survival Rule: Har Madad Sach Nahi", "YEH KAISE"),
         ],
         "beats": [
             {
@@ -1724,12 +1709,12 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
             {
                 "scene": "cliffhanger_end",
                 "prompt": "dramatic split 2d comic shot, boy gripping metal balcony rail peering down at heavy rusted metal gate lock on empty car alley vs rusted roof ladder above while wooden door crashes open behind",
-                "vo": "पीछे फ्लैट की अलमारी चरमराकर गिरती है — नीचे गली में एक खुली गाड़ी है या ऊपर छत पर ताला लगा है? किधर कूदोगे? पार्ट टू!",
-                "subtitle": "Neeche gaadi ya upar roof? -> PART 2!",
+                "vo": "पीछे फ्लैट की अलमारी चरमराकर गिरती है — नीचे गली में एक खुली गाड़ी है या ऊपर छत पर ताला लगा है? किधर कूदोगे?",
+                "subtitle": "Neeche gaadi ya upar roof?",
                 "tone": "shout",
                 "camera": "pulse",
                 "sfx": "sting",
-                "hud": {"clock": "02:13", "cliffhanger": "ALLEY OR ROOFTOP? -> PART 2"},
+                "hud": {"clock": "02:13", "cliffhanger": "ALLEY OR ROOFTOP?"},
                 "protagonist": {"pose": "looking_back", "expr": "terrified"},
                 "threat": {"kind": "entity_close"},
                 "pause_after": 0.65,
@@ -1740,7 +1725,6 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
         "id": "rahasyami-kuan-dadi-rule-part-1",
         "series_id": "rahasyami-kuan-dadi-rule",
         "part": 1,
-        "episode_badge": "FOLKLORE • P1",
         "genre": "village_folklore_prohibition",
         "format": "short",
         "topic": "Gaon Ka Rahasyami Kuan — Amavasya Ko Kuan Mein Jhankne Ki Manaahi (Belief + Domestic + Prohibition)",
@@ -1748,7 +1732,6 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
             "Why was Dadi's brass bucket rope swaying tightly when there was zero wind inside the dry well?",
             "Whose white chalk handprint appeared inside the courtyard threshold after midnight?",
         ],
-        "next_part_hook": "Kuan ke andar se Dadi ki hi jaisi awaaz ne tumhara naam pukara — Part 2 mein neeche kya mila?",
         "thumb_prompt": "rule of thirds 2d thick-ink cartoon horror comic, mossy stone village well under dark peepal tree glowing cyan mist on left, terrified round pale cartoon face olive hoodie orange beanie right, bold charcoal ink outlines, dark bottom corner, zero text",
         "hooks": [
             "Daadi ne kaha tha amavasya ki raat purane kuan mein mat jhankna — par rassi apne aap kyun khich gayi?",
@@ -1758,11 +1741,11 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
             "Agar purane kuan ke paas zameen par tooti choodiyan milen, toh peeche mudkar mat dekhna!",
         ],
         "titles": [
-            ("Rahasyami Kuan: Dadi Ne Raat Ko Jhankne Se Kyun Roka? | P1", "JHANKNA MAT"),
-            ("Amavasya Ka Sookha Kuan Aur Peepal Ki Chudail | Part 1", "RASSI HILGAYI"),
+            ("Rahasyami Kuan: Dadi Ne Raat Ko Jhankne Se Kyun Roka?", "JHANKNA MAT"),
+            ("Amavasya Ka Sookha Kuan Aur Peepal Ki Chudail", "RASSI HILGAYI"),
             ("01:12 AM Gaon Ke Kuan Mein Kaun Rassi Khinch Raha Tha?", "PAAS MAT JAO"),
-            ("Peepal Ke Kuan Ka Asli Raaz: Dadi Ka Aakhri Niyam | S1E1", "NIYAM TOOTA"),
-            ("Sookhe Kuan Se Paani Ki Awaaz Kyun Aayi? | Part 1", "PART 1 END"),
+            ("Peepal Ke Kuan Ka Asli Raaz: Dadi Ka Aakhri Niyam", "NIYAM TOOTA"),
+            ("Sookhe Kuan Se Paani Ki Awaaz Kyun Aayi?", "YEH KAISE"),
         ],
         "beats": [
             {
@@ -1876,12 +1859,12 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
                 "cast": "scene_only",
                 "shot": "wide_establishing",
                 "prompt": "eerie wide comic shot from inside open wooden door looking out at foggy courtyard well rope slowly snapping tight while chalk handprints climb steps",
-                "vo": "तभी बाहर आँगन में रस्सी खुद ब खुद खुलती है — चौखट पर पीतल का लोटा लुढ़क आया, अब गेट पर कुंडी लगाओगे या लालटेन बुझाओगे? पार्ट टू!",
-                "subtitle": "Kundi lagaoge ya batti bujhaoge? -> P2",
+                "vo": "तभी बाहर आँगन में रस्सी खुद ब खुद खुलती है — चौखट पर पीतल का लोटा लुढ़क आया, अब गेट पर कुंडी लगाओगे या लालटेन बुझाओगे?",
+                "subtitle": "Kundi lagaoge ya batti bujhaoge?",
                 "tone": "shout",
                 "camera": "pulse",
                 "sfx": "sting",
-                "hud": {"cliffhanger": "KUNDI YA LALTEEN? -> PART 2"},
+                "hud": {"cliffhanger": "KUNDI YA LALTEEN?"},
                 "protagonist": {"pose": "looking_back", "expr": "terrified"},
                 "threat": {"kind": "entity_close"},
                 "pause_after": 0.65,
@@ -1892,7 +1875,6 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
         "id": "haunted-pine-forest-job-rules-part-1",
         "series_id": "haunted-pine-forest-job-rules",
         "part": 1,
-        "episode_badge": "JOB RULES • P1",
         "genre": "haunted_job_rules",
         "format": "short",
         "topic": "Fictional pine-forest night ranger shift — 3 rules and a family call that comes from the wrong side of the locked gate",
@@ -1900,7 +1882,6 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
             "Why did camera #3 outside the pine cabin show someone wearing your orange beanie standing on the misty road?",
             "Who wrote Rule #4 in red marker underneath the dusty timber desk drawer?",
         ],
-        "next_part_hook": "CCTV screen #2 par jab wohi shaks cabin ke darwaze par aaya — toh bahar kaun khada tha? Part 2!",
         "thumb_prompt": "rule of thirds 2d thick-ink horror comic thumbnail, wooden pine forest watchtower CCTV screen glowing green on left showing tall dark silhouette in mist, terrified round pale cartoon guard orange beanie olive hoodie right, charcoal ink linework, zero text",
         "hooks": [
             "Jungle ke is wooden cabin mein teen niyam hain — aur ek awaaz unmein likhi hi nahi thi.",
@@ -1910,11 +1891,11 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
             "Duty sheet par teen rules likhe the — par raat 1:40 par drawer ke neeche chautha rule kisne likha?",
         ],
         "titles": [
-            ("Night Forest Ranger Job: Never Break Rule #3 | Part 1", "RULE #3 TOOTA"),
-            ("Haunted Jungle Job: CCTV Par Kaun Tha? | P1", "MAT KHOLNA"),
-            ("Haunted Pine Forest Night Shift Rules | S1E1 Hindi", "NIYAM NO. 2"),
-            ("Cabin CCTV Mein Bahar Meri Shakal Kaise Dikhi? | P1", "BAHAR KAUN?"),
-            ("Haunted Jungle Cabin Mein 2 AM Ka Asli Khatra | Part 1", "PART 1 END"),
+            ("Night Forest Ranger Job: Never Break Rule #3", "RULE #3 TOOTA"),
+            ("Haunted Jungle Job: CCTV Par Kaun Tha?", "MAT KHOLNA"),
+            ("Haunted Pine Forest Night Shift Rules", "NIYAM NO. 2"),
+            ("Cabin CCTV Mein Bahar Meri Shakal Kaise Dikhi?", "BAHAR KAUN?"),
+            ("Haunted Jungle Cabin Mein 2 AM Ka Asli Khatra", "YEH KAISE"),
         ],
         "beats": [
             {
@@ -1998,12 +1979,12 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
                 "cast": "scene_only",
                 "shot": "wide_establishing",
                 "prompt": "wide eerie pine checkpost interior as steel door handle begins rattling violently from outside while hidden Rule 4 card slides from desk edge",
-                "vo": "अचानक हैंडल तेज़ी से हिलता है और मेज़ के नीचे से चौथा लाल कार्ड सरकता है — लाइट बंद करोगे या सरकती खिड़की लॉक करोगे? पार्ट टू!",
-                "subtitle": "Rule #4 nikla! Light off ya lock window? -> P2",
+                "vo": "अचानक हैंडल तेज़ी से हिलता है और मेज़ के नीचे से चौथा लाल कार्ड सरकता है — लाइट बंद करोगे या सरकती खिड़की लॉक करोगे?",
+                "subtitle": "Rule #4 nikla! Light off ya lock window?",
                 "tone": "shout",
                 "camera": "pulse",
                 "sfx": "sting",
-                "hud": {"cliffhanger": "RULE 4: LIGHTS OR WINDOW? -> PART 2"},
+                "hud": {"cliffhanger": "RULE 4: LIGHTS OR WINDOW?"},
                 "protagonist": {"pose": "looking_back", "expr": "terrified"},
                 "threat": {"kind": "entity_close"},
                 "pause_after": 0.65,
@@ -2072,88 +2053,61 @@ def _pick_daily_grounded_topic(
 _RETIRED_SERIES_IDS = {"midnight-chakwa-bypass", "midnight-chakwa-bypass-part-2"}
 
 
-def _title_tokens(text: str) -> set[str]:
-    return {t for t in re.findall(r"[a-z0-9]{3,}", text.lower()) if t not in {"part", "the", "and", "mein", "aur", "kyun", "kya", "hindi", "story"}}
+def eligible_sequel(insights: dict[str, Any], fmt: str = "short", series_id: str | None = None) -> dict[str, Any] | None:
+    """Only a viewer request on the exact published original can unlock one Part 2."""
+    for field, env in (("run_id", "GITHUB_RUN_ID"), ("run_attempt", "GITHUB_RUN_ATTEMPT")):
+        if os.getenv(env) and insights.get(field) != os.environ[env]:
+            return None  # The monitor failed or the cache is from another run.
+    evidence = {}
+    for row in insights.get("part_two_requests") or []:
+        if not isinstance(row, dict) or not row.get("video_id") or not row.get("comment_id"):
+            continue
+        try:
+            views = int(row.get("views") or 0)
+        except (ValueError, TypeError):
+            continue
+        if views >= MIN_VIEWS:
+            evidence[row["video_id"]] = views
+    if not evidence:
+        return None
+    matches = []
+    for path in sorted((ROOT_DIR / "output" / "series").glob("*/series_state.json")):
+        sid = path.parent.name
+        if sid in _RETIRED_SERIES_IDS or (series_id and sid != series_id):
+            continue
+        try:
+            state = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(state, dict) or state.get("completed") or state.get("latest_part") != 1:
+            continue
+        episodes = state.get("episodes") or []
+        if len(episodes) != 1 or not isinstance(episodes[0], dict):
+            continue
+        first = episodes[0]
+        video_id = first.get("youtube_video_id")
+        if first.get("part") != 1 or first.get("format", "short") != fmt or video_id not in evidence:
+            continue
+        matches.append((evidence[video_id], {
+            "mode": "auto_sequel", "part": 2, "series_id": sid, "video_id": video_id,
+            "genre": state.get("genre"), "topic": f"{first.get('title', sid)} — viewer-requested conclusion",
+            "reason": f"Part 2 requested on the original upload with {evidence[video_id]} views",
+        }))
+    return max(matches, key=lambda item: item[0])[1] if matches else None
 
 
 def select_next_story_plan(
     fmt: str = "short",
     genre: str | None = None,
 ) -> dict[str, Any]:
-    """Auto-learn from YT/IG winners & trending outliers: advance viral stories to Part 2/3 or pick top trend topic."""
+    """Select a verified sequel or a fresh standalone when there is no dated script."""
     intel = _load_studio_intelligence()
     insights = intel.get("insights") or {}
     playbook = intel.get("playbook") or {}
-    momentum = insights.get("momentum") or {}
     winning = insights.get("winning_pattern") or {}
-
-    best_yt = insights.get("best_video") or {}
-    best_ig = insights.get("best_ig_reel") or {}
-    top_vids = list(insights.get("top_videos") or [])
-    viral_hits = list(momentum.get("viral_hits") or [])
-    questions_text = " ".join(insights.get("top_viewer_questions") or []).lower()
-    wants_sequel = any(k in questions_text for k in ("part 2", "part 3", "next", "aage"))
-
-    median_views = max(1, int(momentum.get("channel_median") or (top_vids[len(top_vids) // 2].get("views", 50) if top_vids else 50)))
-    strong_titles: list[tuple[int, str]] = []
-    for v in top_vids:
-        vw = int(v.get("views", 0))
-        if vw >= max(250, int(median_views * 1.5)) or any(h.get("video_id") == v.get("id") for h in viral_hits):
-            strong_titles.append((vw, str(v.get("title", ""))))
-    if best_yt.get("title") and all(str(best_yt.get("title")) != t for _, t in strong_titles):
-        if int(best_yt.get("views", 0)) >= 250 or momentum.get("trigger_followup"):
-            strong_titles.append((int(best_yt.get("views", 0)), str(best_yt.get("title", ""))))
-    if best_ig and (int(best_ig.get("plays", 0)) >= 300 or int(best_ig.get("likes", 0)) >= 20):
-        strong_titles.append((max(int(best_ig.get("plays", 0)), int(best_ig.get("likes", 0)) * 20), str(best_ig.get("caption", ""))))
-
-    published_blob = " ".join(
-        str(t).lower()
-        for t in (
-            [v.get("title", "") for v in top_vids]
-            + [best_yt.get("title", ""), best_ig.get("caption", "")]
-        )
-    )
-
-    # 1. Check active series (Part 1 or Part 2 -> advance to Part 2 or Part 3 cleanly when backed by viral reach or sequel demand)
-    series_root = ROOT_DIR / "output" / "series"
-    sequel_match: tuple[int, str, dict[str, Any]] | None = None
-    if series_root.exists():
-        for sp in sorted(series_root.glob("*/series_state.json")):
-            sid = sp.parent.name
-            if sid == "standalone":
-                continue
-            try:
-                st = json.loads(sp.read_text(encoding="utf-8"))
-            except Exception:
-                continue
-            latest_part = int(st.get("latest_part", 1))
-            if st.get("completed") or latest_part >= 3 or not st.get("last_cliffhanger"):
-                continue
-            # Never loop Chakwa Bypass / Gate 1984 if Part 2/Gate 1984 is already published on YT/IG
-            if sid in _RETIRED_SERIES_IDS and any(k in published_blob for k in ("1984", "part 2", "p2", "s1e2")):
-                continue
-            eps = st.get("episodes") or []
-            ep_tokens = _title_tokens(sid + " " + " ".join(str(e.get("title", "")) for e in eps))
-            best_score = 0
-            for score_vw, title_txt in strong_titles:
-                overlap = len(ep_tokens & _title_tokens(title_txt))
-                if overlap >= 2 or (overlap >= 1 and wants_sequel):
-                    best_score = max(best_score, score_vw + overlap * 100)
-            if best_score > 0 and (sequel_match is None or best_score > sequel_match[0]):
-                sequel_match = (best_score, sid, st)
-
-    if sequel_match is not None:
-        _, sid, st = sequel_match
-        next_part = int(st.get("latest_part", 1)) + 1
-        ep_title = (st.get("episodes") or [{}])[-1].get("title", sid)
-        return {
-            "mode": "auto_sequel",
-            "reason": f"Matched top performer '{ep_title}' — continuing {sid} Part {next_part}",
-            "series_id": sid,
-            "part": next_part,
-            "genre": genre or st.get("genre") or winning.get("winning_subgenre") or "wilderness_survival",
-            "topic": f"{ep_title} — Part {next_part} Direct Cliffhanger Continuation",
-        }
+    sequel = eligible_sequel(insights, fmt)
+    if sequel:
+        return sequel
 
     # 2. Fresh grounded-fiction topic informed by public topic signals and channel feedback
     hot_sg = ((playbook.get("hot_subgenres") or [[winning.get("winning_subgenre") or "village_folklore_prohibition"]])[0][0])
@@ -2232,6 +2186,7 @@ def save_series_state(series_id: str | None, story: dict[str, Any], pkg: dict[st
         "part": pkg["part"],
         "story_id": pkg["id"],
         "youtube_video_id": pkg.get("youtube_video_id"),
+        "format": pkg.get("format", "short"),
         "title": pkg["winning_package"]["title"],
         "next_part_hook": story.get("next_part_hook") or pkg.get("next_part_hook", ""),
         "open_mysteries": story.get("open_mysteries", []),
@@ -2250,7 +2205,7 @@ def save_series_state(series_id: str | None, story: dict[str, Any], pkg: dict[st
         "genre": pkg["genre"],
         "latest_part": pkg["part"],
         "completed": bool(prev.get("completed", False)) or int(pkg["part"]) >= 2,
-        "last_cliffhanger": story.get("next_part_hook") or "",
+        "last_cliffhanger": beats[-1].get("vo", "") if beats else "",
         "open_mysteries": story.get("open_mysteries", []),
         "story_bible": story_bible,
         "episodes": episodes,
@@ -2340,8 +2295,7 @@ def _gemini_story(
             channel_notes = (
                 f"\nYOUR CHANNEL PROVEN WINNER PATTERN (Replicate structure with an original plot):\n"
                 f"- Top Format/Subgenre: {wp.get('winning_format')} / {wp.get('winning_subgenre')}\n"
-                f"- Directive: {wp.get('future_story_directive')}\n"
-                f"- Top Viewer Questions to Answer/Tease: {insights.get('top_viewer_questions', [])[:3]}\n"
+                "- Use the genre as inspiration. Follow only the episode instructions in this brief.\n"
             )
         formulas_block = "\n".join(f"- {hf['name']}: {hf['shape']}" for hf in hook_formulas[:21])
 
@@ -2368,13 +2322,13 @@ def _gemini_story(
 Follow this exact channel voice profile:
 {voice_md[:2400]}
 
-Task: Create a 100% ORIGINAL {fmt.upper()} story — PART {part} (series: {series_id or 'auto'}, genre: {genre}, topic/angle: {topic}).
+Task: Create a 100% ORIGINAL {fmt.upper()} story — {"standalone, no episode labels" if part == 1 else "viewer-requested Part 2 finale"} (series: {series_id or 'auto'}, genre: {genre}, topic/angle: {topic}).
 Use grounded Indian daily-life details, real physical constraints, and researched folklore as inspiration. Do not invent a real witness, date, quote, incident, statistic, or historical claim. Unless a verifiable source URL and factual notes are supplied in the topic, label the story as fictional and describe its basis only as a location, custom, or folklore inspiration. Never call it a true/sachchi incident.{continuity_block}{channel_notes}
 
 CORE 3-PART HORROR FORMULA (REQUIRED IN EVERY STORY):
 1. PRE-EXISTING BELIEF — Start from a superstition, elder warning, or common night rule Indian audiences already believe (e.g., raat 1 baje peeche se naam pukaarne par mudna mat, amavas ki chaukhat, chhat par sookhe kapde/jooton ki manaahi, bypass par garm chai).
 2. DOMESTIC REFERENCE — Root the hero in everyday Indian home/family life (maa ka call/voice note, kitchen ki chai, papa ki bike, society guard kaka, chhat ki tanki, nani ke ghar ka kamra) so viewers immediately think "yeh mere ghar/raaste par bhi ho sakta hai!".
-3. PROHIBITION — State 1 crisp rule early and make its danger follow from evidence. Escalate with varied suspense and at least one memorable scare, then pay off the setup with a fair twist. End Part 1/2 on a plot-earned cliffhanger; resolve Part 3 and standalone stories.
+3. PROHIBITION — State 1 crisp rule early and make its danger follow from evidence. Escalate with varied suspense and at least one memorable scare, then pay off the setup with a fair twist. Resolve the central mystery in this video. Never advertise another part.
 
 TREND SIGNALS (public listing observations; not evidence that a video went viral or why):
 {chr(10).join(viral_notes) if viral_notes else '- No current public trend observations available. Write a strong original premise without claiming it is trending.'}
@@ -2394,7 +2348,7 @@ STRICT RETENTION, SCENE DIVERSITY, CAST VARIETY & LANGUAGE SPLIT RULES:
    - Open inside a specific urgent moment, establish a concrete goal and a personal/domestic stake, then reveal one clear prohibition.
    - Give each beat a new piece of evidence, decision, cost, or reversal. Vary the timing and visual form of scares; do not force a jump scare into the same numbered beat every episode.
    - Build a fair twist from earlier physical clues. The viewer should be able to understand it on a rewatch.
-   - Part 1/2 ends on an unresolved choice that follows from the plot. Part 3 and standalone stories deliver a real payoff; do not manufacture a Part 4 cliffhanger.
+   - End with a payoff and an optional viewer choice. No sequel promises, episode numbers or recap in standalone stories.
    - Avoid filler recaps except at the start of a genuine sequel, where the recap must be under 4 seconds and immediately resume the prior scene.
 3. LANGUAGE SPLIT RULE (CRITICAL!):
    - `"vo"` MUST be 100% pure Devanagari Hindi (देवनागरी लिपि ONLY) for fluent Hindi TTS pronunciation!
@@ -2408,7 +2362,7 @@ Return ONLY valid JSON with keys:
 - "id": clean kebab-case slug derived from the story (include "-part-{part}" when serialized)
 - "series_id": "{series_id or 'auto-from-id'}"
 - "part": {part}
-- "episode_badge": "S1 • PART {part}"
+- "episode_badge": {"null" if part == 1 else "PART 2"}
 - "genre": "{genre}"
 - "format": "{fmt}"
 - "topic": string
@@ -2416,14 +2370,14 @@ Return ONLY valid JSON with keys:
 - "domestic_reference": concise sentence naming the Domestic Reference used
 - "prohibition": concise sentence naming the exact Prohibition rule
 - "setting": exact consistent location description
-- "open_mysteries": array of 2-3 unanswered mysteries carried into Part {part + 1}
-- "next_part_hook": 1 intense ROMAN HINGLISH sentence teasing Part {part + 1} (ZERO Devanagari)
+- "open_mysteries": []
+- "next_part_hook": ""
 - "thumb_prompt": concise <=45-word rule-of-thirds horror comic prompt (TERRIFIED wide-mouthed screaming 2d cartoon boy orange knit beanie olive hoodie clutching face on RIGHT, giant looming scary ghost/chudail silhouette with glowing red eyes on LEFT in crimson fog, haunted dead trees, dark lower-left space, bold ink outlines, zero text)
 - "cast_bible": REQUIRED object defining 3-5 DISTINCT recurring characters matching THIS storyline (all drawn in hero_ref's paper-white round cartoon head + thick charcoal comic ink style, e.g. hero, Dadi/elder/station_master/guard/friend/driver/warden, ghost/Chudail entity) with distinct clothing & props
 - "hooks": array of 5 distinct ROMAN HINGLISH opening hook sentences (ZERO Devanagari, 9-24 words each)
 - "titles": array of 10 [title, thumb_text] pairs in ROMAN HINGLISH (title <= 60 chars, thumb_text <= 3 words with ZERO shared meaningful words from the title)
 - "chapters": array of {{"title": string, "beat_start": int}} (at least 3 if format=="long", starting at beat_start 0)
-- "beats": array of exactly {beat_count} rapid objects tightly SYNCED line-by-line to `"vo"` with story-specific poses, expressions, horror visuals, and varied shots. Use "cliffhanger_end" only for unresolved serialized parts:
+- "beats": array of exactly {beat_count} rapid objects tightly SYNCED line-by-line to `"vo"` with story-specific poses, expressions, horror visuals, and varied shots. Finish the story here:
   - "scene": one of ["village_well_kuan","village_dadi_room","peepal_chudail","forest_cabin_cctv","haunted_mall","mountain_fog_trail","kala_jadu_chowk","zombie_mall_glass","wide_exterior_crowd","aisle_shelves","pillar_ambush","shutter_peek_low","shutter_breach_hand","whisper_two_shot","face_closeup_fear","phone_drop_impact","elevator_doors","hospital_corridor","metro_train","mountain_road","bunker_room","lighthouse_tower","apartment_peephole","forest_watchtower","hydro_dam_tunnel","cold_storage_lock","offshore_boat","parking_garage","phone_pov","clipboard_note","cliffhanger_end"]
   - "cast": one of ["hero","other_character","hero_and_other","scene_only"] (Use "other_character" and "hero_and_other" on at least 5-6 beats so multiple story characters like Dadi, Station Master, Ranger, Guard, Friend, Chaiwala, Doctor, or Chudail actively appear in the animation!)
   - "characters": array of character roles/objects appearing on THIS beat (e.g. ["dadi"] or ["hero", "station_master"] or ["chudail"]) matching `cast_bible`
@@ -2507,6 +2461,31 @@ Return ONLY valid JSON with keys:
     return _cloudflare_llama_story(prompt) if prompt else None
 
 
+class SequelUnavailable(ValueError):
+    """The requested story has no usable continuation available."""
+
+
+def require_sequel_request(fmt: str, series_id: str | None, part: int) -> None:
+    if part == 1:
+        return
+    if part != 2 or not series_id or not eligible_sequel(_load_studio_intelligence()["insights"], fmt, series_id):
+        raise ValueError("Part 2 requires 1,000+ YouTube views and a viewer request on the same original upload.")
+
+
+def _unexpected_serialization(story: dict[str, Any], part: int) -> bool:
+    # A model can ignore the prompt and write episode labels in captions or spoken lines.
+    if str(story.get("part", part)) != str(part):
+        return True
+    public_fields = [story.get("hooks"), story.get("titles"), story.get("topic"), story.get("chapters")]
+    for beat in story.get("beats") or []:
+        if isinstance(beat, dict):
+            public_fields.extend(beat.get(key) for key in ("vo", "subtitle", "hud"))
+    text = json.dumps(public_fields, ensure_ascii=False)
+    marker = (r"\b(?:part|pt|p|s1e|episode)\s*[-#]?\s*(?:[1-9]\d*|one|two|three|ii?)\b|(?:पार्ट|भाग)\s*(?:वन|टू|थ्री|एक|दो|तीन|[१२३1-9])"
+              if part == 1 else r"\b(?:part|pt|p|s1e|episode)\s*[-#]?\s*(?:[3-9]|\d{2,}|three|iii)\b|(?:पार्ट|भाग)\s*(?:थ्री|तीन|३|[3-9])")
+    return bool(re.search(marker + r"|\b(?:next part|next episode|to be continued|agla part|agle part)\b|अगले पार्ट|अगले भाग", text, re.I))
+
+
 def generate_story_package(
     fmt: str = "short",
     genre: str | None = None,
@@ -2517,7 +2496,10 @@ def generate_story_package(
     part: int = 1,
     planned: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Produce a complete scored serialized story package (hooks, title+thumb, beats, chapters, continuity)."""
+    """Prepare a standalone story or a verified Part 2 without advancing publication history."""
+    require_sequel_request(fmt, series_id, part)
+    if part == 2 and not topic:
+        topic = f"Resolve the original story for {series_id}"
     series_state = load_series_state(series_id)
     intel = _load_studio_intelligence() if use_llm else {}
     wp = (intel.get("insights") or {}).get("winning_pattern") or {}
@@ -2553,7 +2535,8 @@ def generate_story_package(
             len(str(b.get("vo") or "").split()) for b in story_beats if isinstance(b, dict)
         )
         minimum_words = 120 if fmt == "short" else 525
-        if not structurally_valid or len(story_beats) != expected_beats or spoken_words < minimum_words:
+        if (not structurally_valid or len(story_beats) != expected_beats or spoken_words < minimum_words
+                or _unexpected_serialization(story, part)):
             print(
                 f"[story_engine] Rejecting malformed or incomplete model draft ({len(story_beats)} beats, "
                 f"{spoken_words} words); expected {expected_beats} beats and at least {minimum_words} words."
@@ -2582,6 +2565,10 @@ def generate_story_package(
             spool = [s for s in pool if s.get("series_id") == series_id]
             if spool:
                 pool = spool
+        if part == 2:
+            pool = [s for s in pool if s.get("series_id") == series_id and s.get("part") == 2]
+            if not pool:
+                raise SequelUnavailable("Could not generate a matching Part 2.")
         if not pool:
             pool = [s for s in ORIGINAL_STORIES if s.get("series_id") not in _RETIRED_SERIES_IDS] or ORIGINAL_STORIES
         rng = random.Random(seed)
@@ -2629,18 +2616,19 @@ def generate_story_package(
     if not raw_series or raw_series in ("standalone", "auto-from-id"):
         raw_series = re.sub(r"-part-\d+$", "", str(story["id"])).strip("-") or str(story["id"])
     eff_series = raw_series
-    eff_part = int(story.get("part", part))
+    eff_part = part
 
     pkg = {
         "id": story["id"],
         "series_id": eff_series,
         "part": eff_part,
-        "episode_badge": None if planned else story.get("episode_badge") or (f"S1 • PART {eff_part}" if eff_series else None),
+        "episode_badge": "PART 2" if eff_part == 2 else None,
         "genre": story["genre"],
         "format": fmt,
         "topic": story["topic"],
         "cast_bible": story.get("cast_bible", {}),
-        "next_part_hook": story.get("next_part_hook", ""),
+        "story_bible": {key: story.get(key) for key in ("belief", "domestic_reference", "prohibition", "setting")},
+        "next_part_hook": "",
         "open_mysteries": story.get("open_mysteries", []),
         "thumb_prompt": story.get("thumb_prompt"),
         "scored_hooks": scored_hooks,
@@ -2654,6 +2642,4 @@ def generate_story_package(
         "word_count": word_count,
         "est_runtime_sec": est_runtime_sec,
     }
-    if not planned:
-        save_series_state(eff_series, story, pkg)
     return pkg

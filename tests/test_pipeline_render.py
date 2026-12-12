@@ -44,6 +44,15 @@ class PipelineRenderTest(unittest.TestCase):
         self.assertTrue(package["winning_package"]["title"])
 
     def test_short_to_three_preview_manifests(self):
+        self._render_preview()
+
+    def test_dated_short_uses_planner_through_render_and_distribution(self):
+        plan = team_runner.scheduled_story("2026-12-13")
+        with patch.object(team_runner, "scheduled_story", return_value=plan), \
+                patch.object(story_engine, "_gemini_story", side_effect=AssertionError("unexpected rewrite")):
+            self._render_preview(plan)
+
+    def _render_preview(self, plan=None):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.enterContext(patch.object(config, "ROOT_DIR", root))
         self.enterContext(patch.object(story_engine, "ROOT_DIR", root))
@@ -58,10 +67,17 @@ class PipelineRenderTest(unittest.TestCase):
         subprocess.run([ffmpeg, "-v", "error", "-f", "lavfi", "-i", "sine=frequency=220:duration=12",
                         str(audio)], check=True)
         report = team_runner.run_production_pipeline(
-            fmt="short", run_scout=True, use_llm=False, series_id="haunted-lighthouse-cyclone-shift",
+            fmt="short", run_scout=True, use_llm=bool(plan), series_id=None if plan else "haunted-lighthouse-cyclone-shift",
             override_audio=audio, publish_mode="dry-run", platforms=["youtube", "instagram", "facebook"],
         )
-        self.assertEqual(report["viral_scout_summary"]["collected"], 0)
+        if plan:
+            self.assertIsNone(report["viral_scout_summary"])
+            self.assertEqual(report["story_id"], "zombie-platform")
+            self.assertEqual(report["seo"]["title"], plan["title"])
+            self.assertIsNone(report["episode_badge"])
+        else:
+            self.assertEqual(report["viral_scout_summary"]["collected"], 0)
+        self.assertFalse((root / "output" / "series").exists())
         folder = Path(report["work_dir"])
         story = json.loads((folder / "story_package.json").read_text(encoding="utf-8"))
         self.assertEqual(len(story["beats"]), len(team_runner.load_srt(report["srt_path"])))

@@ -6,7 +6,9 @@ from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from .config import ROOT_DIR, ensure_dirs, load_config
+from .best_time import next_best_social_slots
+from .config import ensure_dirs, load_config
+from .story_engine import eligible_sequel
 
 
 def scheduled_story(day: str | None = None) -> dict[str, Any] | None:
@@ -115,11 +117,11 @@ def build_weekly_calendar(
         (playbook.get("hot_subgenres") or [["wilderness_survival"]])[0][0]
     )
     viral_examples = playbook.get("viral_examples_analyzed") or []
+    sequel = eligible_sequel(insights)
 
     now_utc = start_utc or datetime.now(timezone.utc)
     now_local = now_utc.astimezone(tz)
 
-    sh_h, sh_m = map(int, short_slot_hhmm.split(":"))
     lg_h, lg_m = map(int, long_slot_hhmm.split(":"))
 
     entries: list[dict[str, Any]] = []
@@ -130,6 +132,7 @@ def build_weekly_calendar(
         arch = _ROTATING_ARCHETYPES[day_local.date().toordinal() % len(_ROTATING_ARCHETYPES)]
 
         planned = scheduled_story(date_str)
+        requested = sequel if not planned and day_offset == 0 else None
         pillar = arch["pillar"]
         title_angle = arch["title_angle"]
         subgenre = arch["genre"]
@@ -137,23 +140,27 @@ def build_weekly_calendar(
             pillar = planned["topic"]
             title_angle = planned["title"]
             subgenre = planned["genre"]
+        elif requested:
+            pillar = "Viewer-requested Part 2 finale"
+            title_angle = requested["topic"]
+            subgenre = requested["genre"]
         elif day_offset == 1 and viral_examples:
             ex = viral_examples[0]
             pillar = f"Viral Outlier Spin ({ex.get('subgenre', winning_sg)})"
             title_angle = f"Original Spin on '{ex.get('original_adaptation_angle', title_angle)[:58]}'"
             subgenre = ex.get("subgenre", winning_sg)
 
-        short_dt_local = day_local.replace(hour=sh_h, minute=sh_m, second=0, microsecond=0)
-        if short_dt_local <= now_local + timedelta(minutes=20):
-            from .best_time import next_best_publish_at
-            short_dt_local = datetime.fromisoformat(next_best_publish_at(now_utc=now_utc, cfg=cfg)["publish_at_local"])
-        social_cfg = cfg.get("social", {})
-        ig_hhmm = "After render"
-        fb_hhmm = (social_cfg.get("facebook", {}).get("best_publish_windows_ist") or ["21:00"])[-1]
+        launch = day_local.replace(hour=19, minute=50, second=0, microsecond=0)
+        slots = next_best_social_slots(now_utc=max(launch, now_local).astimezone(timezone.utc), cfg=cfg)
+        short_dt_local = datetime.fromisoformat(slots["youtube"]["publish_at_local"])
+        ig_hhmm = ("After render" if cfg["publishing"]["instagram_immediate_on_schedule"]
+                   else slots["instagram"]["publish_at_local"][11:16])
+        fb_hhmm = slots["facebook"]["publish_at_local"][11:16]
         entries.append({
             "day": day_name,
             "date": date_str,
             "format": "short",
+            "story_id": planned["id"] if planned else None,
             "publish_at_local": short_dt_local.isoformat(),
             "publish_at_utc": short_dt_local.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "instagram_slot_ist": ig_hhmm,
@@ -194,7 +201,8 @@ def build_weekly_calendar(
             "shorts_peak_ist": short_slot_hhmm,
             "long_peak_ist": long_slot_hhmm,
         },
-        "channel_winner_directive": winning_pattern.get("future_story_directive", ""),
+        "channel_winner_directive": "" if all(e.get("story_id") for e in entries if e["format"] == "short")
+                                    else winning_pattern.get("future_story_directive", ""),
         "schedule": entries,
     }
 
@@ -204,13 +212,14 @@ def build_weekly_calendar(
 
     channel_name = cfg.get("channel", {}).get("name", "LateNight Scares")
     md_lines = [
-        f"# {channel_name} Weekly Viral Content Calendar ({tz_name})",
+        f"# {channel_name} weekly calendar ({tz_name})",
         "",
-        f"- **Shorts & Reels Target**: {calendar['weekly_targets']['shorts_per_week']}/week (YT `{short_slot_hhmm}` | IG `{social_cfg.get('instagram', {}).get('best_publish_windows_ist', ['19:30'])[1] if len(social_cfg.get('instagram', {}).get('best_publish_windows_ist', [])) >= 2 else '19:30'}` | FB `{social_cfg.get('facebook', {}).get('best_publish_windows_ist', ['18:30'])[1] if len(social_cfg.get('facebook', {}).get('best_publish_windows_ist', [])) >= 2 else '18:30'}` IST)",
-        f"- **Long Anchors Target**: {calendar['weekly_targets']['long_per_week']}/week (Peak IST: `{long_slot_hhmm}` on {', '.join(sorted(long_anchor_days))})",
-        f"- **Active Channel Feedback**: {calendar['channel_winner_directive'] or 'Rotating viral folklore + urban anomaly pillars'}",
+        f"- {calendar['weekly_targets']['shorts_per_week']} Shorts and Reels planned. All times are IST. Final slots depend on render completion.",
+        "- Dated scripts take priority. Each story has its own ending.",
+        "- A Part 2 needs at least 1,000 YouTube views and a viewer asking for it on that same upload.",
+        "- Long videos are suggestions only. The daily workflow produces one Short.",
         "",
-        "| Date | Day | Format | YT / IG / FB Slots | Story Pillar | Hook Formula | Title Angle |",
+        "| Date | Day | Format | YouTube / Instagram / Facebook | Story | Opening | Title |",
         "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
     ]
     for e in entries:
@@ -220,9 +229,9 @@ def build_weekly_calendar(
             if e["format"] == "short"
             else f"YT `{ist_hhmm} IST`"
         )
-        md_lines.append(
-            f"| {e['date']} | {e['day']} | **{e['format'].upper()}** | {slot_str} | {e['story_pillar']} | {e['hook_formula']} | {e['title_angle']} |"
-        )
+        label = "Short" if e["format"] == "short" else "Long idea"
+        cells = [e["date"], e["day"], f"**{label}**", slot_str, e["story_pillar"], e["hook_formula"], e["title_angle"]]
+        md_lines.append("| " + " | ".join(str(cell).replace("|", "\\|").replace("\n", " ") for cell in cells) + " |")
     md_path.write_text("\n".join(md_lines) + "\n", encoding="utf-8")
     return {"calendar": calendar, "json_path": str(json_path), "md_path": str(md_path)}
 

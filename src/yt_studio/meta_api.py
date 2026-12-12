@@ -680,11 +680,8 @@ def _meta_reply_to_comment(comment_id: str, reply_text: str) -> dict[str, Any]:
 def _draft_social_reply(comment_text: str, category: str) -> str | None:
     if category == "bait":
         return None
-    low = comment_text.lower()
     if category == "questions":
-        if "part 2" in low or "kab" in low or "next" in low:
-            return "Part 2 par kaam shuru hai — follow karlo taaki agla twist aur raat 1:18 ka raaz miss na ho!"
-        return "Bahut sharp guess! Is clue ka asli twist next Reel mein khulega — tumhara option kya hai?"
+        return "Tumhari baat samajh aayi! Tum us jagah hote toh kya karte?"
     if category == "corrections":
         return "Point bilkul sahi pakda aapne — agle episode mein detail aur crisp rakhenge. Shukriya!"
     return "Shukriya itni dhyan se dekhne ke liye — kaunsa scene sabse zyada chilling laga comment mein batao!"

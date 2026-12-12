@@ -84,7 +84,7 @@ def next_best_social_slots(
 
 
 def evaluate_viral_momentum(channel_videos: list[dict[str, Any]], min_multiple: float = 2.0) -> dict[str, Any]:
-    """Detect if any recent channel upload has crossed >=2.0x channel median and trigger follow-up Shorts/Part-2."""
+    """Describe relative performance. Only verified viewer requests can qualify a sequel."""
     if len(channel_videos) < 2:
         return {"viral_hits": [], "trigger_followup": False, "reason": "Fewer than 2 channel videos available"}
     views_sorted = sorted(int(v.get("views", 0)) for v in channel_videos)
@@ -106,9 +106,9 @@ def evaluate_viral_momentum(channel_videos: list[dict[str, Any]], min_multiple: 
     return {
         "channel_median": int(median_views),
         "viral_hits": hits,
-        "trigger_followup": len(hits) > 0,
+        "trigger_followup": False,
         "recommended_action": (
-            f"Create Part 2 + 2 Shorts spinning off '{hits[0]['title']}' ({hits[0]['multiple']}x median) at next peak slot."
+            "Review the strongest video's opening and pacing for a new standalone story."
             if hits
             else "Continue regular daily Shorts + 2x/week Long cadence."
         ),

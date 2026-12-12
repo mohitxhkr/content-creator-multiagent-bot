@@ -213,7 +213,7 @@ def audit_cross_platform_monetization(
         leaks = [t for t in _META_CROSSPOST_LEAK_TERMS if t in cap]
         if leaks:
             meta_warnings.append(f"{plat.title()} caption contains competing-platform terms {leaks} (hurts Reels reach/originality).")
-            meta_fixes.append(f"Use native {plat.title()} CTAs ('Follow for Part 2' / 'Comment your guess') instead of {leaks}.")
+            meta_fixes.append(f"Use a native {plat.title()} CTA such as 'Comment your guess'. Remove {leaks}.")
         hashtags = [w for w in cap.split() if w.startswith("#")]
         if len(hashtags) > 6:
             meta_warnings.append(f"{plat.title()} caption has {len(hashtags)} hashtags; 3-5 niche hashtags perform best on Meta Reels.")

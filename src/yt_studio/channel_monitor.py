@@ -8,6 +8,7 @@ from typing import Any
 
 from .best_time import evaluate_viral_momentum
 from .config import ROOT_DIR, ensure_dirs, load_config
+from .sequels import requests_part_two, viewer_requests
 from .viral_scout import infer_subgenre
 from .youtube_api import (
     fetch_channel_comment_threads,
@@ -124,7 +125,8 @@ def draft_comment_reply(
         return None
 
     ch_name = load_config().get("channel", {}).get("name", "LateNight Scares")
-    low = comment_text.lower()
+    if requests_part_two(comment_text):
+        return "Tumhari request mil gayi! Is kahani ka kaunsa raaz tum aur samajhna chahoge?"
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if api_key:
         try:
@@ -135,7 +137,7 @@ def draft_comment_reply(
                 f"You are {ch_name}, a mysterious Hindi/Hinglish 2D animated horror storyteller.\n"
                 f"Write a natural reply UNDER 24 WORDS to this viewer comment on video '{video_title}'.\n"
                 f"Category: {category}. Comment: \"{comment_text}\"\n"
-                "Rules: Warm Hinglish storyteller voice, NO 'thanks!', if question about Part 2/ending tease Part 2, answer corrections plainly, zero profanity. Return ONLY the reply text."
+                "Rules: Warm Hinglish storyteller voice. Never promise or tease sequels or release dates. Answer corrections plainly, zero profanity. Return ONLY the reply text."
             )
             resp = client.models.generate_content(model="gemini-2.5-flash", contents=prompt)
             cand = (resp.text or "").strip().strip('"')
@@ -145,19 +147,13 @@ def draft_comment_reply(
             pass
 
     if category == "questions":
-        if "part 2" in low or "kab" in low or "next" in low:
-            return _trim_under_30_words(
-                "Part 2 par kaam shuru ho chuka hai — agle twist mein raat 1:18 ke baad ka poora raaz khulega! Stay tuned."
-            )
-        return _trim_under_30_words(
-            "Bahut sharp pakda! Is clue ka asli connection next episode mein saamne aayega — apna guess zaroor likhna!"
-        )
+        return "Tumhe kis clue se sabse pehle shak hua?"
     if category == "corrections":
         return _trim_under_30_words(
             "Point bilkul sahi pakda aapne — agle episode mein detail aur tight rakhenge. Dhanyawad!"
         )
     return _trim_under_30_words(
-        "Shukriya itni dhyan se dekhne ke liye — kaunsa scene sabse zyada chilling laga, Part 2 mein naya twist aa raha hai!"
+        "Shukriya itni dhyan se dekhne ke liye! Kaunsa scene sabse zyada chilling laga?"
     )
 
 
@@ -189,7 +185,16 @@ def run_channel_monitor(
         except Exception:
             replied_ids = set()
 
-    threads = fetch_channel_comment_threads([v["id"] for v in videos[:8]], max_per_video=20)
+    threads = fetch_channel_comment_threads([v["id"] for v in videos], max_per_video=100)
+    demand = viewer_requests(videos, threads)
+    # The wider demand scan should not expand the reply queue.
+    reply_threads = []
+    remaining = {v["id"]: 20 for v in videos[:8]}
+    for thread in threads:
+        vid = thread["video_id"]
+        if thread.get("is_viewer") and remaining.get(vid, 0):
+            remaining[vid] -= 1
+            reply_threads.append(thread)
     triaged = triage_comments([
         {
             "comment_id": t["comment_id"],
@@ -198,7 +203,7 @@ def run_channel_monitor(
             "text": t["text"],
             "already_replied": str(t["already_replied"]),
         }
-        for t in threads
+        for t in reply_threads
     ])
 
     thread_by_id = {t["comment_id"]: t for t in threads}
@@ -208,6 +213,8 @@ def run_channel_monitor(
     ch_name = cfg.get("channel", {}).get("name", "LateNight Scares")
     for cat in ("questions", "corrections", "praise"):
         for c in triaged["piles"][cat]:
+            if auto_reply and len(posted_replies) >= max_replies:
+                break
             cid = str(c.get("comment_id", ""))
             orig = thread_by_id.get(cid, {})
             if not cid or cid in replied_ids or orig.get("already_replied"):
@@ -245,7 +252,7 @@ def run_channel_monitor(
         meta_summary = {"status": "error", "error": str(exc)}
 
     channel_seo = None
-    if has_oauth_credentials():
+    if ok_creds:
         try:
             channel_seo = optimize_channel_search_seo(cfg)
         except Exception as exc:
@@ -258,6 +265,9 @@ def run_channel_monitor(
     top_ig_reels = (meta_summary or {}).get("top_ig_reels") or []
 
     insights = {
+        "run_id": os.getenv("GITHUB_RUN_ID", ""),
+        "run_attempt": os.getenv("GITHUB_RUN_ATTEMPT", ""),
+        "part_two_requests": demand,
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "channel_video_count": winner_report["total_videos"],
         "best_video": winner_report.get("best_video"),

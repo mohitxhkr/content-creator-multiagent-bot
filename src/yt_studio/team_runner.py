@@ -13,7 +13,9 @@ from .best_time import evaluate_viral_momentum, next_best_publish_at, next_best_
 from .config import ROOT_DIR, ensure_dirs, load_config
 from .meta_api import has_ig_video_hosting, prepare_reel_mp4, upload_facebook_reel, upload_instagram_reel
 from .monetization_guard import audit_cross_platform_monetization, audit_monetization_compliance
-from .story_engine import generate_story_package, save_series_state, select_next_story_plan
+from .story_engine import (
+    SequelUnavailable, generate_story_package, require_sequel_request, save_series_state, select_next_story_plan,
+)
 from .thumbnail_gen import generate_thumbnail
 from .video_composer import compose_video, extract_short_from_long
 from .viral_scout import scan_viral_niches
@@ -97,12 +99,7 @@ def _build_seo_package(pkg: dict[str, Any], chapters_data: dict[str, Any] | None
     story_slug = str(pkg.get("id", "")).replace("-", " ")
     fmt = str(pkg.get("format", "short"))
     raw_hook = _ensure_hinglish_text(str(pkg["winning_hook"]["hook"]))
-    next_tease = _ensure_hinglish_text(
-        str(pkg.get("next_part_hook") or f"Aage kya hua Part {int(pkg.get('part', 1)) + 1} mein dekho!")
-    )
     part_num = int(pkg.get("part", 1))
-    has_next_part = part_num < 3 and bool(pkg.get("next_part_hook"))
-    first_two = f"{raw_hook} {next_tease}".strip() if has_next_part else raw_hook
     chap_lines = ""
     if chapters_data and chapters_data.get("valid"):
         chap_lines = "\n\nChapters:\n" + "\n".join(f"{c['label']} {c['draft_title']}" for c in chapters_data["chapters"])
@@ -160,8 +157,8 @@ def _build_seo_package(pkg: dict[str, Any], chapters_data: dict[str, Any] | None
     ch_handle = ch_cfg.get("handle", "@latenight_scares")
     ch_hash = "#" + "".join(c for c in ch_name.lower() if c.isalnum())
     description = (
-        f"{first_two}\n\n"
-        + (f"Part {part_num + 1} ke liye {ch_name} ({ch_handle}) ko follow karo.\n" if has_next_part else f"Aisi original animated mysteries ke liye {ch_name} ({ch_handle}) ko follow karo.\n")
+        f"{raw_hook}\n\n"
+        f"Aisi original animated mysteries ke liye {ch_name} ({ch_handle}) ko follow karo.\n"
         + f"{chap_lines}\n\n"
         f"More on {ch_name} ({ch_handle}): Village Folklore, Dadi-Nani Chudail Stories, Haunted Night Job Rules & Zombie Outbreak Series.\n"
         f"[Original 2D Animated Mystery & Horror Fiction — Made for Entertainment Only]\n"
@@ -199,9 +196,6 @@ def _build_seo_package(pkg: dict[str, Any], chapters_data: dict[str, Any] | None
 def _build_social_packages(pkg: dict[str, Any], seo: dict[str, Any], cfg: dict[str, Any]) -> dict[str, dict[str, Any]]:
     """Build Meta-compliant Instagram & Facebook Reels captions strictly in Hinglish (3-5 hashtags, zero Devanagari/YT leaks)."""
     hook = _ensure_hinglish_text(str(pkg["winning_hook"]["hook"]))
-    next_tease = _ensure_hinglish_text(
-        str(pkg.get("next_part_hook") or f"Aage kya hua Part {int(pkg.get('part', 1)) + 1} mein dekho!")
-    )
     ch_name = cfg.get("channel", {}).get("name", "LateNight Scares")
     brand_hash = "#" + "".join(c for c in ch_name.lower() if c.isalnum())
     story_slug = str(pkg.get("id", "")).lower()
@@ -223,7 +217,6 @@ def _build_social_packages(pkg: dict[str, Any], seo: dict[str, Any], cfg: dict[s
     ch_handle = cfg.get("channel", {}).get("handle", "@latenight_scares")
     base_story_body = (
         f"{hook}\n\n"
-        + (f"{next_tease}\n" if int(pkg.get("part", 1)) < 3 and pkg.get("next_part_hook") else "")
         + f"Aap kya karte? Comment mein likho aur {ch_name} ({ch_handle}) ko Follow karo!\n\n"
         "[Original 2D Animated Mystery Fiction]"
     )
@@ -352,6 +345,12 @@ def _distribute_multi_platform(
                 "platform": platform, "mode": publish_mode, "uploaded": False,
                 "error": "Missing Reel video" if platform in ("instagram", "facebook") else "Unknown platform",
             }
+    youtube = manifests.get("youtube", {})
+    if publish_mode != "dry-run" and youtube.get("uploaded") and youtube.get("youtube_video_id"):
+        pkg["youtube_video_id"] = youtube["youtube_video_id"]
+        bible = pkg.get("story_bible") or {}
+        save_series_state(pkg.get("series_id"), {**pkg, **bible}, pkg)
+
     if publish_mode != "dry-run" and enabled_platforms and manifests:
         if not any(bool(m.get("uploaded")) or bool(m.get("queued")) for m in manifests.values()):
             raise RuntimeError(f"All enabled platform uploads failed: {manifests}")
@@ -364,6 +363,28 @@ def _distribute_multi_platform(
         "monetization_audit": monetization_audit,
         "manifests": manifests,
     }
+
+
+def _prepare_daily_story(fmt: str, genre: str | None, topic: str | None, use_llm: bool,
+                         series_id: str | None, part: int, planned: dict | None, automatic: bool) -> dict:
+    """Keep automatic runs usable when the model fails. Never replace a directed render."""
+    try:
+        pkg = generate_story_package(
+            fmt=fmt, genre=genre, topic=topic, use_llm=use_llm, series_id=series_id, part=part, planned=planned,
+        )
+    except SequelUnavailable:
+        if not automatic:
+            raise
+        print("[team_runner] No matching finale available. Deferring the request and using a standalone.")
+    else:
+        if not automatic:
+            return pkg
+        audit = audit_monetization_compliance(pkg, _build_seo_package(pkg, None))
+        if not audit["full_script_ad_flags"]:
+            return pkg
+        print("[team_runner] Draft failed the wording check. Using a standalone before narration.")
+    # This alternative still goes through both timed preflight and final distribution checks.
+    return generate_story_package(fmt=fmt, genre=genre, use_llm=False)
 
 
 def run_production_pipeline(
@@ -388,6 +409,7 @@ def run_production_pipeline(
 
     # 1. Viral Niche Scout + Own-Channel Feedback Sequel Planner
     viral_report = None
+    automatic = False
     planned = scheduled_story() if fmt == "short" and not any((series_id, genre, topic)) and part == 1 else None
     if run_scout and not planned:
         viral_report = scan_viral_niches(out_dir=dirs["viral_cache"])
@@ -395,6 +417,7 @@ def run_production_pipeline(
     if planned:
         print(f"[team_runner] Dated standalone script: {planned['id']}")
     elif use_llm and series_id is None and topic is None and part == 1:
+        automatic = True
         plan = select_next_story_plan(
             fmt=fmt,
             genre=genre or (viral_report.get("recommended_subgenre") if viral_report else None),
@@ -409,7 +432,7 @@ def run_production_pipeline(
         genre = viral_report.get("recommended_subgenre")
 
     # 2. Story & Hook Scoring (/yt-script + /yt-package)
-    pkg = generate_story_package(
+    pkg = _prepare_daily_story(
         fmt=fmt,
         genre=genre,
         topic=topic,
@@ -417,6 +440,7 @@ def run_production_pipeline(
         series_id=series_id,
         part=part,
         planned=planned,
+        automatic=automatic,
     )
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     base_dir = dirs["shorts_dir"] if fmt == "short" else dirs["episodes_dir"]
@@ -537,9 +561,6 @@ def run_production_pipeline(
     monetization_audit = dist["monetization_audit"]
     slot = dist["slots"]["youtube"]
     manifest = dist["manifests"].get("youtube")
-    if planned and manifest and manifest.get("uploaded") and manifest.get("youtube_video_id"):
-        pkg["youtube_video_id"] = manifest["youtube_video_id"]
-        save_series_state(pkg["series_id"], planned, pkg)
 
     summary = {
         "work_dir": str(work_dir),
@@ -596,6 +617,8 @@ def publish_episode_dir(
     package_path = episode_dir / "story_package.json"
     if package_path.exists():
         pkg = json.loads(package_path.read_text(encoding="utf-8"))
+        if mode != "dry-run":
+            require_sequel_request(fmt, pkg.get("series_id"), int(pkg.get("part", part)))
     else:
         # Backward compatibility for episodes created before packages were persisted.
         pkg = generate_story_package(
