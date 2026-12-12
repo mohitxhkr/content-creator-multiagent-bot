@@ -4,7 +4,7 @@ Orchestrates the 8-agent YouTube 2D Animation Team using `phase`, `agent`, `para
 """
 
 fmt = args.get("format", "both")
-publish_mode = args.get("publish_mode", "dry-run")
+publish_mode = args.get("publish_mode", "scheduled")
 run_scout = bool(args.get("scout", True))
 
 phase("1. Viral Niche Discovery (/yt-viral)")

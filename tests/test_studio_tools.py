@@ -4,6 +4,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -29,6 +30,12 @@ from src.yt_studio.youtube_api import triage_comments  # noqa: E402
 
 
 class TestStudioTools(unittest.TestCase):
+    def setUp(self):
+        # Generating test episodes must never update the studio's series history.
+        root = self.enterContext(tempfile.TemporaryDirectory())
+        self.enterContext(patch("src.yt_studio.config.ROOT_DIR", Path(root)))
+        self.enterContext(patch("src.yt_studio.story_engine.ROOT_DIR", Path(root)))
+
     def test_hookscore_hindi_and_english(self):
         hooks = [
             "Hey guys welcome back to my amazing channel today",
@@ -310,7 +317,7 @@ class TestStudioTools(unittest.TestCase):
         pb = analyze_viral_playbook(sample_rows, {"outliers": []})
         self.assertEqual(len(pb["available_21_formulas"]), 21)
         self.assertGreaterEqual(len(pb["viral_examples_analyzed"]), 2)
-        self.assertIn("why_viral", pb["viral_examples_analyzed"][0])
+        self.assertIn("observed_title_signals", pb["viral_examples_analyzed"][0])
         self.assertIn("thumbnail_blueprint", pb["viral_examples_analyzed"][0])
 
         winners = analyze_channel_winners([
@@ -727,14 +734,31 @@ class TestStudioTools(unittest.TestCase):
             self.assertTrue(skip1)
             self.assertIn("2026-12-04", reason1)
 
-            # Manual workflow_dispatch always runs even if scheduled already succeeded today
-            skip_manual, _ = should_skip_daily_schedule("workflow_dispatch", adir, now_utc=now)
-            self.assertFalse(skip_manual)
+            # The Cloudflare cron sends workflow_dispatch with scheduled mode.
+            skip_dispatch, _ = should_skip_daily_schedule("workflow_dispatch", adir, now_utc=now)
+            self.assertTrue(skip_dispatch)
+            preview, _ = should_skip_daily_schedule("workflow_dispatch", adir, now_utc=now, publish_mode="dry-run")
+            self.assertFalse(preview)
 
             # Next day IST does not skip
             tomorrow = datetime(2026, 12, 5, 12, 17, tzinfo=timezone.utc)
             skip_next, _ = should_skip_daily_schedule("schedule", adir, now_utc=tomorrow)
             self.assertFalse(skip_next)
+
+    def test_preview_never_blocks_todays_cloudflare_run(self):
+        from src.yt_studio.best_time import should_skip_daily_schedule
+
+        now = datetime(2026, 12, 12, 14, 20, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as td, patch("src.yt_studio.best_time.urlopen") as fetch:
+            def check(title):
+                run = {"id": 1, "head_branch": "main", "created_at": "2026-12-11T19:00:00Z",
+                       "display_title": title, "conclusion": "success"}
+                fetch.return_value.__enter__.return_value.read.return_value = json.dumps({"workflow_runs": [run]}).encode()
+                return should_skip_daily_schedule("workflow_dispatch", Path(td), repo="test/test",
+                                                 current_run_id="2", gh_token="test", now_utc=now)[0]
+
+            self.assertFalse(check("Preview only"))
+            self.assertTrue(check("Daily publish"))
 
     def test_hinglish_social_descriptions_and_series_recap_continuity(self):
         import re
@@ -908,7 +932,7 @@ class TestStudioTools(unittest.TestCase):
                 plan = select_next_story_plan(fmt="short")
                 self.assertNotEqual(plan.get("series_id"), "midnight-chakwa-bypass")
 
-        # Facebook upload_facebook_reel falls back cleanly to PUBLISHED if SCHEDULED HTTP 400 occurs
+        # A rejected Facebook schedule must not silently make the Reel public.
         with tempfile.TemporaryDirectory() as td:
             mp4 = Path(td) / "reel.mp4"
             mp4.write_bytes(b"00" * 64)
@@ -916,15 +940,13 @@ class TestStudioTools(unittest.TestCase):
             r_start.json.return_value = {"video_id": "fb_123", "upload_url": "https://rupload.facebook.com/test"}
             r_up = MagicMock(ok=True, status_code=200)
             r_fin_bad = MagicMock(ok=False, status_code=400, text="Invalid scheduled_publish_time")
-            r_fin_ok = MagicMock(ok=True, status_code=200, text='{"success":true}')
-            r_fin_ok.json.return_value = {"success": True}
             with patch.dict(
                 "os.environ",
                 {"META_ACCESS_TOKEN": "tok", "META_FB_PAGE_ID": "page123", "META_IG_USER_ID": "ig123"},
-            ), patch("src.yt_studio.meta_api.requests.post", side_effect=[r_start, r_up, r_fin_bad, r_fin_ok]):
-                mf = upload_facebook_reel(mp4, "Test caption", publish_at_unix=1800000000, mode="scheduled")
-                self.assertTrue(mf["uploaded"])
-                self.assertTrue(mf["scheduled_fallback_published"])
+            ), patch("src.yt_studio.meta_api.requests.post", side_effect=[r_start, r_up, r_fin_bad]) as post_mock:
+                with self.assertRaisesRegex(RuntimeError, "was not published immediately"):
+                    upload_facebook_reel(mp4, "Test caption", publish_at_unix=1800000000, mode="scheduled")
+                self.assertEqual(post_mock.call_count, 3)
 
     def test_pose_rotation_horror_sfx_and_fb_page_id_resolution(self):
         from unittest.mock import MagicMock, patch
@@ -1004,7 +1026,7 @@ class TestStudioTools(unittest.TestCase):
         finally:
             meta_api._RESOLVED_FB_PAGE_ID = None
 
-    def test_real_life_and_viral_research_topic_synthesis(self):
+    def test_folklore_and_viral_research_topic_synthesis(self):
         from unittest.mock import patch
         from src.yt_studio.story_engine import _pick_daily_grounded_topic
         from src.yt_studio.viral_scout import analyze_viral_playbook, infer_subgenre
@@ -1019,7 +1041,10 @@ class TestStudioTools(unittest.TestCase):
         )
         pool = playbook.get("researched_topic_pool") or []
         self.assertTrue(any(p["source"] == "live_yt_research" for p in pool))
-        self.assertTrue(any(p["source"] == "real_life_witness_research" and p["genre"] == "true_incident_horror" for p in pool))
+        fiction = [p for p in pool if p["source"] == "fictional_folklore_inspiration"]
+        self.assertTrue(any(p["genre"] == "true_incident_horror" for p in fiction))
+        self.assertTrue(all("fiction" in p["topic"].lower() for p in fiction))
+        self.assertFalse(any(p["source"] == "real_life_witness_research" for p in pool))
 
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)

@@ -75,6 +75,14 @@ def compose_video(
     # Use 24fps smooth pipe (override 30fps if higher for fast crisp animation)
     anim_fps = min(24, max(20, int(fps)))
     timings = audio_info["beat_timings"]
+    if len(beats) != len(timings):
+        raise ValueError(
+            f"Cannot compose episode: {len(beats)} story beats but {len(timings)} audio timings."
+        )
+    if beat_frames and len(beat_frames) != len(beats):
+        raise ValueError(
+            f"Cannot compose episode: {len(beats)} story beats but {len(beat_frames)} visual frame groups."
+        )
     renderer = SceneAnimationRenderer(width, height)
     is_short = height > width
 

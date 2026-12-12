@@ -363,8 +363,9 @@ def upload_facebook_reel(
     manifest_out: Path | None = None,
 ) -> dict[str, Any]:
     """Publish or natively schedule a Facebook Page Reel via Meta Graph API /{page_id}/video_reels."""
-    c = _meta_creds()
-    ok_creds, missing = has_meta_credentials("facebook")
+    if mode == "scheduled" and not publish_at_unix:
+        raise ValueError("Scheduled Facebook Reel requires a publish_at_unix timestamp.")
+    ok_creds, missing = (False, []) if mode == "dry-run" else has_meta_credentials("facebook")
     manifest: dict[str, Any] = {
         "platform": "facebook",
         "mode": mode,
@@ -386,6 +387,7 @@ def upload_facebook_reel(
             manifest_out.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
         return manifest
 
+    c = _meta_creds()
     base = f"https://graph.facebook.com/{c['graph_version']}/{c['fb_page_id']}/video_reels"
     start_resp = requests.post(
         base,
@@ -428,15 +430,10 @@ def upload_facebook_reel(
 
     fin_resp = requests.post(base, data=finish_payload, timeout=30)
     if not fin_resp.ok and finish_payload.get("video_state") == "SCHEDULED":
-        print(
-            f"[meta_api] Facebook SCHEDULED finish HTTP {fin_resp.status_code}: {fin_resp.text[:250]} "
-            "— retrying as immediate PUBLISHED reel."
+        raise RuntimeError(
+            f"Facebook rejected scheduled publishing (HTTP {fin_resp.status_code}); "
+            f"the Reel was not published immediately: {fin_resp.text[:250]}"
         )
-        finish_payload.pop("scheduled_publish_time", None)
-        finish_payload["video_state"] = "PUBLISHED"
-        finish_payload["published"] = "true"
-        fin_resp = requests.post(base, data=finish_payload, timeout=30)
-        manifest["scheduled_fallback_published"] = True
     if not fin_resp.ok:
         raise RuntimeError(f"Facebook finish HTTP {fin_resp.status_code}: {fin_resp.text}")
     fin_data = fin_resp.json() if fin_resp.text else {}
@@ -547,7 +544,9 @@ def upload_instagram_reel(
     video_url: str | None = None,
 ) -> dict[str, Any]:
     """Queue for peak-time Instagram Reel publishing (scheduled) or publish live now (public)."""
-    ok_creds, missing = has_meta_credentials("instagram")
+    if mode == "scheduled" and not publish_at_utc:
+        raise ValueError("Scheduled Instagram Reel requires a publish_at_utc timestamp.")
+    ok_creds, missing = (False, []) if mode == "dry-run" else has_meta_credentials("instagram")
     q_dir = queue_dir or (ROOT_DIR / "output" / "social_queue" / "instagram")
 
     manifest: dict[str, Any] = {

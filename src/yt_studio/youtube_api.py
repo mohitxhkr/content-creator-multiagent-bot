@@ -68,6 +68,8 @@ def upload_video_package(
     """Upload or dry-run schedule a video + thumbnail via YouTube Data API v3."""
     cfg = load_config()
     pub_cfg = cfg.get("publishing", {})
+    if mode == "scheduled" and not publish_at_utc:
+        raise ValueError("Scheduled YouTube upload requires a publish_at_utc timestamp.")
     tags_clean = [t.strip() for t in tags if t.strip()][:15]
 
     status_block: dict[str, Any] = {

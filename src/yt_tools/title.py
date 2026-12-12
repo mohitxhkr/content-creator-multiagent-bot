@@ -48,9 +48,7 @@ def check(title: str, thumb: str | None = None) -> dict:
         issues.append(("vague", f"{', '.join(sorted(set(v)))} - swap for a number, a name or a date"))
     nums = re.findall(r"\d[\d,.]*%?", t)
     if nums:
-        good.append(f"carries a concrete figure ({', '.join(nums[:3])})")
-    else:
-        issues.append(("no-number", "no number, date or name - the most reliable single fix"))
+        good.append(f"carries a concrete figure ({', '.join(nums[:3])}); verify it is accurate or clearly fictional")
     if t.endswith("?"):
         good.append("open question in the title")
     front = [w for w in words(t)[:3] if w not in STOP]
@@ -67,7 +65,7 @@ def check(title: str, thumb: str | None = None) -> dict:
             ))
         else:
             good.append("thumbnail and title carry different words")
-        if len(words(thumb)) > 4:
+        if len(words(thumb)) > 3:
             issues.append(("thumb-length", f"{len(words(thumb))} words on the thumbnail - three is the ceiling at feed size"))
     sc = max(0, min(100, 100 - 14 * len(issues) + 4 * len(good)))
     return {"title": t, "thumb": thumb, "chars": n, "score": sc, "issues": issues, "good": good}

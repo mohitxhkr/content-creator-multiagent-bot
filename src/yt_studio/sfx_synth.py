@@ -1,4 +1,5 @@
 """Procedural cinematic horror score & realistic foley SFX synthesizer modeled on RefrenceReels."""
+import hashlib
 import math
 import wave
 from pathlib import Path
@@ -85,7 +86,8 @@ def generate_ambient_drone(path: Path, duration: float = 120.0) -> Path:
 
 def generate_sfx(kind: str, path: Path) -> Path:
     """Generate realistic movie-foley SFX matching RefrenceReels ('tick', 'slam', 'buzz', 'heartbeat', 'riser', 'sting', 'breath')."""
-    rng = np.random.default_rng(abs(hash(kind)) % (2**31) + 99)
+    stable_seed = int.from_bytes(hashlib.sha256(kind.encode("utf-8")).digest()[:4], "big")
+    rng = np.random.default_rng(stable_seed)
 
     if kind == "tick":
         # Crisp dry analog watch/clock wooden click (no synthetic high beep)

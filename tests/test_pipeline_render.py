@@ -1,0 +1,85 @@
+"""Exercise the production media pipeline without publishing or cloud credentials."""
+import json
+import os
+from contextlib import redirect_stdout
+from io import StringIO
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from PIL import Image
+
+from src.yt_studio import config, story_engine, team_runner, viral_scout
+
+
+class PipelineRenderTest(unittest.TestCase):
+    def test_cloud_partial_success_sets_lock_and_fails_job(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        output = root / "outputs"
+        report = {"social_manifests": {"youtube": {"uploaded": True}, "facebook": {"error": "rejected"}}}
+        with patch.dict(os.environ, {"GITHUB_ACTIONS": "true", "GITHUB_OUTPUT": str(output),
+                                     "GITHUB_STEP_SUMMARY": str(root / "summary")}), \
+                patch("sys.argv", ["runner", "--publish", "scheduled"]), \
+                patch.object(team_runner, "run_production_pipeline", return_value=report), redirect_stdout(StringIO()):
+            with self.assertRaisesRegex(SystemExit, "facebook: rejected"):
+                team_runner.main()
+        self.assertEqual(output.read_text().strip(), "uploaded=true")
+
+    def test_existing_episode_preview_never_switches_to_scheduled(self):
+        with patch("sys.argv", ["runner", "--publish-dir", "episode", "--publish", "dry-run"]), \
+                patch.object(team_runner, "publish_episode_dir", return_value={}) as publish, redirect_stdout(StringIO()):
+            team_runner.main()
+        self.assertEqual(publish.call_args.kwargs["mode"], "dry-run")
+
+    def test_invalid_model_draft_uses_complete_offline_story(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(patch.object(story_engine, "ROOT_DIR", root))
+        incomplete = {"beats": [{"vo": "शब्द " * 12}] * 12}
+        with patch.object(story_engine, "_gemini_story", return_value=incomplete):
+            package = story_engine.generate_story_package(fmt="short", topic="test", seed=7)
+        self.assertTrue(package["id"])
+        self.assertTrue(package["topic"])
+        self.assertTrue(package["winning_package"]["title"])
+
+    def test_short_to_three_preview_manifests(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(patch.object(config, "ROOT_DIR", root))
+        self.enterContext(patch.object(story_engine, "ROOT_DIR", root))
+        cfg = config.load_config()
+        cfg["production"]["short_resolution"] = [270, 480]
+        self.enterContext(patch.object(team_runner, "load_config", return_value=cfg))
+        self.enterContext(patch.dict(os.environ, {"YT_VISUAL_BACKEND": "procedural", "META_ACCESS_TOKEN": ""}))
+        self.enterContext(patch.object(viral_scout, "_ytdlp_search", return_value=[]))
+        http = self.enterContext(patch("requests.sessions.Session.request", side_effect=AssertionError("unexpected HTTP")))
+        ffmpeg = config.get_ffmpeg_exe()
+        audio = root / "test.wav"
+        subprocess.run([ffmpeg, "-v", "error", "-f", "lavfi", "-i", "sine=frequency=220:duration=12",
+                        str(audio)], check=True)
+        report = team_runner.run_production_pipeline(
+            fmt="short", run_scout=True, use_llm=False, series_id="haunted-lighthouse-cyclone-shift",
+            override_audio=audio, publish_mode="dry-run", platforms=["youtube", "instagram", "facebook"],
+        )
+        self.assertEqual(report["viral_scout_summary"]["collected"], 0)
+        folder = Path(report["work_dir"])
+        story = json.loads((folder / "story_package.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(story["beats"]), len(team_runner.load_srt(report["srt_path"])))
+        self.assertEqual(len(report["top_two_hooks"]), 2)
+        self.assertEqual(len(report["top_three_titles"]), 3)
+        with Image.open(report["thumbnail_path"]) as image:
+            self.assertEqual(image.size, (1280, 720))
+            image.verify()
+        for video in (report["video_path"], report["reel_video_path"]):
+            subprocess.run([ffmpeg, "-v", "error", "-xerror", "-i", video, "-map", "0:v:0",
+                            "-map", "0:a:0", "-f", "null", "-"], check=True)
+        manifests = report["social_manifests"]
+        self.assertEqual(set(manifests), {"youtube", "instagram", "facebook"})
+        for manifest in manifests.values():
+            self.assertEqual(manifest["mode"], "dry-run")
+            self.assertFalse(manifest["uploaded"])
+            self.assertFalse(manifest.get("queued"))
+        status = manifests["youtube"]["status"]
+        self.assertEqual(status["privacyStatus"], "private")
+        self.assertEqual(status["publishAt"], report["best_schedule"]["publish_at_utc"])
+        http.assert_not_called()

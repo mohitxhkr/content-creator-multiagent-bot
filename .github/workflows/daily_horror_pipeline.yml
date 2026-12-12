@@ -1,11 +1,12 @@
 name: LateNight Scares 24/7 Cloud Pipeline
+run-name: ${{ inputs.publish_mode == 'scheduled' && 'Daily publish' || 'Preview only' }}
 
 on:
-  # Triggered reliably at 7:50 PM IST daily via Cloudflare Cron Worker -> workflow_dispatch (removed delayed GitHub schedule queue to prevent 13h late duplicate runs burning Cloudflare neurons)
+  # Cloudflare dispatches main at 19:50 IST. Pushes only run the verification workflow.
   workflow_dispatch:
     inputs:
       publish_mode:
-        description: "Publish mode (scheduled = YT+FB scheduled & IG 1080p immediate, dry-run = preview only)"
+        description: "Publish mode (scheduled = YT/FB scheduled and IG immediate, dry-run = preview only)"
         required: true
         default: "scheduled"
         type: choice
@@ -16,6 +17,10 @@ on:
 concurrency:
   group: daily-horror-reel
   cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
 
 jobs:
   daily-horror-reel:
@@ -40,13 +45,13 @@ jobs:
         run: pip install -r requirements-cloud.txt
 
       - name: Restore persistent topic rotation, series state & analytics
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: |
             output/analytics
             output/series
             output/viral_research
-          key: horror-v2-state-${{ github.run_id }}
+          key: horror-v2-state-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             horror-v2-state-
 
@@ -56,6 +61,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           EVENT_NAME: ${{ github.event_name }}
+          PUBLISH_MODE: ${{ inputs.publish_mode }}
           GH_REPO: ${{ github.repository }}
           GH_RUN_ID: ${{ github.run_id }}
         run: |
@@ -65,6 +71,7 @@ jobs:
           from src.yt_studio.best_time import should_skip_daily_schedule
           skip, reason = should_skip_daily_schedule(
               event_name=os.environ.get("EVENT_NAME", ""),
+              publish_mode=os.environ["PUBLISH_MODE"],
               analytics_dir=Path("output/analytics"),
               repo=os.environ.get("GH_REPO", ""),
               current_run_id=os.environ.get("GH_RUN_ID", ""),
@@ -75,8 +82,12 @@ jobs:
               fh.write(f"skip={'true' if skip else 'false'}\n")
           PY
 
+      - name: Run unit tests and offline render
+        if: steps.daily_guard.outputs.skip == 'false'
+        run: python -m unittest discover -s tests -v
+
       - name: Restore YouTube OAuth credentials from GitHub Secrets
-        if: steps.daily_guard.outputs.skip != 'true'
+        if: steps.daily_guard.outputs.skip == 'false' && inputs.publish_mode == 'scheduled'
         shell: bash
         env:
           YOUTUBE_CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
@@ -90,12 +101,8 @@ jobs:
             printf '%s' "$YOUTUBE_TOKEN_JSON" > credentials/youtube_token.json
           fi
 
-      - name: Run unit tests sanity check
-        if: steps.daily_guard.outputs.skip != 'true'
-        run: python -m unittest discover -s tests -v
-
       - name: Monitor channel, learn winners & reply to comments
-        if: steps.daily_guard.outputs.skip != 'true'
+        if: steps.daily_guard.outputs.skip == 'false' && inputs.publish_mode == 'scheduled'
         continue-on-error: true
         env:
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
@@ -110,8 +117,10 @@ jobs:
         run: python -m src.yt_studio.channel_monitor --auto-reply
 
       - name: Scout viral trends, generate grounded Short & publish across YT/FB/IG
-        if: steps.daily_guard.outputs.skip != 'true'
+        id: production
+        if: steps.daily_guard.outputs.skip == 'false'
         env:
+          MODE: ${{ inputs.publish_mode }}
           REQUIRE_AI_VISUALS: "1"
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -133,11 +142,23 @@ jobs:
           YOUTUBE_CLIENT_SECRETS: credentials/client_secret.json
           YOUTUBE_TOKEN_FILE: credentials/youtube_token.json
         run: |
-          MODE="${{ github.event.inputs.publish_mode || 'scheduled' }}"
           python -m src.yt_studio.team_runner --format short --scout --publish "$MODE" --platforms all
-          if [ "$MODE" = "scheduled" ]; then
-            python -c "from pathlib import Path; from src.yt_studio.best_time import mark_daily_cloud_published; print('Marked IST publish date:', mark_daily_cloud_published(Path('output/analytics')))"
-          fi
+
+      # Persist a partial success too, so retrying a failed platform cannot duplicate another upload.
+      - name: Record daily publish
+        id: published
+        if: always() && inputs.publish_mode == 'scheduled' && steps.production.outputs.uploaded == 'true'
+        run: python -c "from pathlib import Path; from src.yt_studio.best_time import mark_daily_cloud_published; print(mark_daily_cloud_published(Path('output/analytics')))"
+
+      - name: Save production state
+        if: always() && steps.published.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            output/analytics
+            output/series
+            output/viral_research
+          key: horror-v2-state-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Upload rendered Reel & logs artifact
         if: always() && steps.daily_guard.outputs.skip != 'true'

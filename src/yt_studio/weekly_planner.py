@@ -10,24 +10,24 @@ from .config import ROOT_DIR, ensure_dirs, load_config
 
 _ROTATING_ARCHETYPES: list[dict[str, str]] = [
     {
-        "pillar": "Real-Life Past Witness Incident (True Horror Research)",
+        "pillar": "Fictional Railway Folklore Mystery",
         "genre": "true_incident_horror",
         "hook_formula": "The Year Anchor",
-        "title_angle": "1967 Closed Railway Station Mystery: Why Trains Never Stopped After Dark",
-        "thumb_concept": "Foggy abandoned Indian rail platform left vs wide-eyed witness ('SACCHI GHATNA')",
+        "title_angle": "Closed Railway Platform Mystery: The Arrival Time That Changed Overnight",
+        "thumb_concept": "Foggy abandoned rail platform left vs original animated character reacting to a clock clue",
     },
     {
         "pillar": "Haunted Forest Night Ranger Rules (Job + Rules Horror)",
         "genre": "haunted_job_rules",
         "hook_formula": "Direct Challenge",
-        "title_angle": "35,000/Night Pine Forest Ranger Job — Never Break Rule 3",
+        "title_angle": "Pine Forest Ranger Night Shift — The Warning Hidden in Rule 3",
         "thumb_concept": "CCTV cabin window figure outside left vs frightened eyes right ('RULE #3 TOOTA')",
     },
     {
-        "pillar": "Real-Life Mountain & Coast Folklore Account (Past Experience)",
+        "pillar": "Fictional Mountain Folklore Mystery",
         "genre": "true_incident_horror",
         "hook_formula": "The Warning",
-        "title_angle": "Dow Hill Kurseong Footsteps: Why Guards Never Look Back in Winter Fog",
+        "title_angle": "Dow Hill Folklore: The Footprints Crossing a Closed Corridor",
         "thumb_concept": "Snowy mist pine corridor left vs trembling flashlight holder ('PEECHHE KAUN?')",
     },
     {
@@ -52,10 +52,10 @@ _ROTATING_ARCHETYPES: list[dict[str, str]] = [
         "thumb_concept": "Spiral lighthouse stairs wet footprints left vs pale face in red beacon ('STEP #2')",
     },
     {
-        "pillar": "True Midnight Highway & Abandoned Village Experience (Research)",
+        "pillar": "Fictional Highway and Village Folklore Mystery",
         "genre": "true_incident_horror",
         "hook_formula": "Question Open",
-        "title_angle": "Kuldhara Sunset Gate & NH-33 True Night Drive Account — Never Roll Window Down",
+        "title_angle": "Kuldhara Folklore: The Gate That Would Not Open After Sunset",
         "thumb_concept": "Empty sandstone village archway left vs terrified driver staring mirror ('SHEESHA MAT KHOLNA')",
     },
 ]

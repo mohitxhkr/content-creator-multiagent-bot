@@ -23,6 +23,11 @@ _SD_STYLE_PREFIX = (
     "2d dark horror cartoon comic panel, thick bold black ink outlines, flat muted cel shading, "
     "round cartoon proportions, grim midnight cyan-slate shadows, zero anime shine, fully clothed"
 )
+_SD_QUALITY_DIRECTIVE = (
+    "cinematic readable composition with one dominant story action, distinct foreground/midground/background, "
+    "clean silhouette separation, motivated cyan and restrained crimson practical lighting, expressive faces and hands, "
+    "mobile-feed contrast, coherent perspective, no lettering or decorative clutter"
+)
 _SD_HERO_ANCHOR = "2d thick-ink cartoon boy with round pale face, wide expressive cartoon eyes, olive hoodie, orange knit beanie"
 _SD_NEGATIVE_PROMPT = (
     "nsfw, nude, cleavage, lingerie, bikini, shirtless, suggestive, sexy, waifu, swimsuit, anime, bishonen, spiky hair, "
@@ -763,7 +768,7 @@ def _build_scene_prompt(beat: dict[str, Any], idx: int = 0) -> str:
             parts.append(f"CAST DESIGNS: {cast_hints}")
         if story_cue:
             parts.append(f"story action moment: {story_cue}")
-        parts.extend([haunted_fx, _SD_STYLE_PREFIX])
+        parts.extend([haunted_fx, _SD_QUALITY_DIRECTIVE, _SD_STYLE_PREFIX])
         return ", ".join(p for p in parts if p)
 
     scene = beat.get("scene", "hospital_corridor")
@@ -788,7 +793,7 @@ def _build_scene_prompt(beat: dict[str, Any], idx: int = 0) -> str:
         parts.append(f"story beat: {story_cue}")
     if threat_hint:
         parts.insert(2, threat_hint)
-    parts.extend([haunted_fx, _SD_STYLE_PREFIX])
+    parts.extend([haunted_fx, _SD_QUALITY_DIRECTIVE, _SD_STYLE_PREFIX])
     return ", ".join(p for p in parts if p)
 
 

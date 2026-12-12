@@ -21,7 +21,7 @@ with open(YT_TOOLS_DIR / "hooks.json", encoding="utf-8") as _hf:
 
 
 def _extract_viral_breakdown(row: dict[str, Any]) -> dict[str, Any]:
-    """Dissect title, 21-formula hook, thumbnail angle, story structure, and WHY it went viral."""
+    """Describe observable title and format signals without inferring why views occurred."""
     title = str(row.get("title", "")).strip()
     subgenre = infer_subgenre(title)
     title_eval = lint_title(title)
@@ -31,17 +31,17 @@ def _extract_viral_breakdown(row: dict[str, Any]) -> dict[str, Any]:
     low = title.lower()
     why_drivers: list[str] = []
     if any(k in low for k in ("chakwa", "kuan", "chudail", "dadi", "nani", "kala jadu", "pahaad", "gaon", "peepal", "bhoot")):
-        why_drivers.append("Formula hit: Pre-Existing Village Belief + Domestic Elder Warning + Broken Prohibition")
+        why_drivers.append("Observed topic terms: Indian folklore, village, or elder-warning language")
     if any(k in low for k in ("job", "guard", "mall", "hospital", "lighthouse", "forest", "rule", "niyam", "never break")):
-        why_drivers.append("Formula hit: High-tension Night Shift Job Rules where breaking 1 rule triggers terror")
+        why_drivers.append("Observed topic terms: night-duty setting or stated rules")
     if any(ch.isdigit() for ch in title):
-        why_drivers.append("Concrete time/rule number anchor breaks generic vagueness in feed")
+        why_drivers.append("Observed title feature: includes a number or time anchor")
     if "?" in title or any(k in low for k in ("kyun", "kaise", "kaun", "why", "secret", "asli", "kya")):
-        why_drivers.append("Open curiosity loop compels viewer to stay past the 0:15 retention cliff")
+        why_drivers.append("Possible title curiosity signal: question wording or an unexplained detail")
     if any(k in low for k in ("e3", "part", "ep", "true", "outbreak", "day 1", "16+")):
-        why_drivers.append("Serialized episode badge triggers binge-watching and Part-2 demand")
+        why_drivers.append("Observed title feature: serialized or episode framing")
     if not why_drivers:
-        why_drivers.append("High-contrast mystery premise with clear visual threat in feed")
+        why_drivers.append("No strong title pattern detected; views alone do not explain performance")
 
     if subgenre == "village_folklore_prohibition":
         thumb_blueprint = "Split eerie peepal tree / stone kuan on left vs trembling Dadi or shocked cartoon face ('PAAS MAT JAANA')"
@@ -52,9 +52,9 @@ def _extract_viral_breakdown(row: dict[str, Any]) -> dict[str, Any]:
         structure = "Urgent Night Job Joining -> 3 Strict Rules Given -> Strange Event Tests Rule #2 -> Rule-Break Reveal Twist"
         adaptation_angle = "Original night-shift survival job in haunted forest checkpost, coastal lighthouse, locked midnight mall, or isolated hospital wing"
     elif subgenre == "true_incident_horror":
-        thumb_blueprint = "Realistic foggy location landmark left (closed rail station / misty hill trail) vs horrified witness face ('SACCHI GHATNA')"
-        structure = "Year/Location Real Anchor -> Local Warning Ignored -> Witness Encounter -> Unexplained Survival Climax"
-        adaptation_angle = "Original story inspired by real past witness horror accounts and documented Indian haunted mysteries (Green-$ safe)"
+        thumb_blueprint = "Folklore landmark on left vs original animated character reacting to one impossible but physical clue; label as fiction"
+        structure = "Location/Folklore Context -> Domestic Stake -> Testable Clue -> Grounded Survival Choice -> Original Fiction Twist"
+        adaptation_angle = "Fictional mystery drawing on public folklore or location atmosphere; no real witness or incident claims without sourced evidence"
     elif subgenre == "wilderness_survival":
         thumb_blueprint = "Split foggy coastline/lighthouse storm light vs close-up wide-eyed caretaker + warning plaque"
         structure = "0-5s Physical Constraint Hook -> Storm/Lockdown Isolation -> Unexplained Physical Clue -> Earned Escape Twist"
@@ -88,70 +88,70 @@ def _extract_viral_breakdown(row: dict[str, Any]) -> dict[str, Any]:
         "hook_verdict": hook_verdict,
         "thumbnail_blueprint": thumb_blueprint,
         "story_structure": structure,
-        "why_viral": why_drivers,
+        "observed_title_signals": why_drivers,
         "original_adaptation_angle": adaptation_angle,
     }
 
 
-_REAL_LIFE_WITNESS_CASES: list[dict[str, str]] = [
+_FOLKLORE_FICTION_SEEDS: list[dict[str, str]] = [
     {
         "genre": "true_incident_horror",
-        "topic": "1967 Begunkodor Closed Railway Station Witness Account — Station Master Ki Aakhri Diary Aur Raat 11:30 Baje Platform Par Safed Parchhaai (Real Past Mystery + Belief + Prohibition)",
+        "topic": "Fictional railway-platform mystery inspired by Begunkodor folklore: a station clock shows an arrival before the train is due; no real witness is claimed.",
     },
     {
         "genre": "true_incident_horror",
-        "topic": "Kurseong Dow Hill Forest School Winter Guard Account — Barf Mein Chalne Ki Awaaz Aur Corridor Peeche Mudne Ki Manaahi (Real Past Witness + Domestic + Prohibition)",
+        "topic": "Fictional night-walk mystery inspired by Dow Hill folklore: fresh footprints cross a closed school corridor; no real witness is claimed.",
     },
     {
         "genre": "true_incident_horror",
-        "topic": "Dumas Beach Black Sand 01:00 AM True Tourist Account — Samundar Kinare Kaam Kaan Mein Naam Pukarne Wali Awaaz (Real Past Experience + Belief + Prohibition)",
+        "topic": "Fictional coastal mystery inspired by Dumas Beach folklore: a tea vendor hears a voice on a windless stretch of shore; no true incident is claimed.",
     },
     {
         "genre": "true_incident_horror",
-        "topic": "Jaisalmer Kuldhara Sunset Gate Lockdown Experience — Suraj Dhalne Ke Baad Gadi Kharab Hone Par Darwaza Na Kholne Ki Shart (Real Past Incident + Belief + Prohibition)",
+        "topic": "Fictional desert-village mystery inspired by Kuldhara folklore: a stalled family car and a gate that will not open after sunset; no real incident is claimed.",
     },
     {
         "genre": "true_incident_horror",
-        "topic": "2018 NH-33 Night Driver Dashcam True Account — Petrol Pump Ke Paas Safed Saree Lift Maangne Wali Aurat Ka Sach (Real Past Witness + Domestic + Prohibition)",
+        "topic": "Fictional rural highway mystery: a dashcam records a second set of headlights that never appears in the side mirror; no real driver is claimed.",
     },
     {
         "genre": "true_incident_horror",
-        "topic": "Mussoorie Lambi Dehar Mines Night Trek Experience — Purani Khadaan Ke Bahar Khansi Ki Awaaz Aur Wapas Mudne Ka Niyam (Real Past Mystery + Belief + Prohibition)",
+        "topic": "Fictional trek mystery inspired by Lambi Dehar folklore: a family torch signal appears beyond a fenced trail; no real witness is claimed.",
     },
 ]
 
 
 def _build_researched_topic_pool(dissections: list[dict[str, Any]]) -> list[dict[str, str]]:
-    """Synthesize fresh original story topics from live YouTube viral outliers + real-life past witness accounts."""
+    """Synthesize original premises from observed public title patterns and fictional folklore settings."""
     pool: list[dict[str, str]] = []
     seen: set[str] = set()
-    # Interleave live trending YouTube creator angles with researched real-life witness cases
-    idx_real = 0
+    # Interleave broad public title-pattern signals with fictional folklore settings; never adapt an observed plot.
+    idx_fiction = 0
     for d in dissections[:8]:
         title = str(d.get("title") or "").strip()
         sg = str(d.get("subgenre") or "village_folklore_prohibition")
         hf = str(d.get("inferred_hook_formula") or "The Warning")
         if title:
             synth = (
-                f"Trending Research Spin ({sg}, {hf}): Original Hindi story inspired by viral interest in "
-                f"'{title[:55]}' — built strictly on Pre-Existing Belief + Domestic Reference + Prohibition (never copy plot)"
+                f"Original Hindi mystery using observed title signals ({sg}, {hf}); invent a new setting, characters, "
+                "clue chain, and resolution. Treat performance as a topic signal, not proof of virality."
             )
             key = synth.lower()
             if key not in seen:
                 seen.add(key)
                 pool.append({"genre": sg, "topic": synth, "source": "live_yt_research", "reference_views": str(d.get("views", 0))})
-        if idx_real < len(_REAL_LIFE_WITNESS_CASES):
-            rc = _REAL_LIFE_WITNESS_CASES[idx_real]
-            idx_real += 1
+        if idx_fiction < len(_FOLKLORE_FICTION_SEEDS):
+            rc = _FOLKLORE_FICTION_SEEDS[idx_fiction]
+            idx_fiction += 1
             if rc["topic"].lower() not in seen:
                 seen.add(rc["topic"].lower())
-                pool.append({"genre": rc["genre"], "topic": rc["topic"], "source": "real_life_witness_research"})
-    while idx_real < len(_REAL_LIFE_WITNESS_CASES):
-        rc = _REAL_LIFE_WITNESS_CASES[idx_real]
-        idx_real += 1
+                pool.append({"genre": rc["genre"], "topic": rc["topic"], "source": "fictional_folklore_inspiration"})
+    while idx_fiction < len(_FOLKLORE_FICTION_SEEDS):
+        rc = _FOLKLORE_FICTION_SEEDS[idx_fiction]
+        idx_fiction += 1
         if rc["topic"].lower() not in seen:
             seen.add(rc["topic"].lower())
-            pool.append({"genre": rc["genre"], "topic": rc["topic"], "source": "real_life_witness_research"})
+            pool.append({"genre": rc["genre"], "topic": rc["topic"], "source": "fictional_folklore_inspiration"})
     return pool
 
 
@@ -184,7 +184,10 @@ def _ytdlp_search(query: str, max_results: int = 12) -> list[dict[str, Any]]:
         f"ytsearch{max_results}:{query}",
         "--flat-playlist", "--dump-single-json", "--no-warnings", "--ignore-errors",
     ]
-    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=45, check=False)
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=45, check=False)
+    except (FileNotFoundError, subprocess.TimeoutExpired):
+        return []
     if proc.returncode != 0 or not proc.stdout.strip():
         return []
     try:
@@ -217,7 +220,10 @@ def _ytdlp_channel_recent(channel_url: str, max_videos: int = 15) -> list[dict[s
         "--flat-playlist", "--playlist-end", str(max_videos),
         "--dump-single-json", "--no-warnings", "--ignore-errors",
     ]
-    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=45, check=False)
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=45, check=False)
+    except (FileNotFoundError, subprocess.TimeoutExpired):
+        return []
     if proc.returncode != 0 or not proc.stdout.strip():
         return []
     try:
@@ -320,15 +326,15 @@ def scan_viral_niches(
         "playbook_summary": {
             "top_hook_formulas": playbook.get("top_hook_formulas", [])[:5],
             "hot_subgenres": playbook.get("hot_subgenres", [])[:5],
-            "top_viral_examples": [
-                {"title": ex["title"], "views": ex["views"], "hook_formula": ex["inferred_hook_formula"], "why_viral": ex["why_viral"]}
+            "top_public_listings": [
+                {"title": ex["title"], "views": ex["views"], "hook_formula": ex["inferred_hook_formula"], "observed_title_signals": ex["observed_title_signals"], "url": ex["url"]}
                 for ex in playbook.get("viral_examples_analyzed", [])[:3]
             ],
         },
         "note": (
             "Ranked by own-channel median multiple (requires >=4 videos per channel)."
             if ranked.get("outliers")
-            else "No channel met >=4 videos with >=min_multiple in live search; top-viewed reverse-engineered entries saved in viral_playbook.json."
+            else "No qualifying within-channel outliers were found; public listings are retained as descriptive topic signals, not causal evidence."
         ),
     }
 

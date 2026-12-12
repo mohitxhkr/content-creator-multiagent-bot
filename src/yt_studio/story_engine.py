@@ -1895,7 +1895,7 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
         "episode_badge": "JOB RULES • P1",
         "genre": "haunted_job_rules",
         "format": "short",
-        "topic": "Haunted Pine Forest Night Ranger Job (Rs 35,000/Night) — 3 Rules You Must Never Break",
+        "topic": "Fictional pine-forest night ranger shift — 3 rules and a family call that comes from the wrong side of the locked gate",
         "open_mysteries": [
             "Why did camera #3 outside the pine cabin show someone wearing your orange beanie standing on the misty road?",
             "Who wrote Rule #4 in red marker underneath the dusty timber desk drawer?",
@@ -1903,7 +1903,7 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
         "next_part_hook": "CCTV screen #2 par jab wohi shaks cabin ke darwaze par aaya — toh bahar kaun khada tha? Part 2!",
         "thumb_prompt": "rule of thirds 2d thick-ink horror comic thumbnail, wooden pine forest watchtower CCTV screen glowing green on left showing tall dark silhouette in mist, terrified round pale cartoon guard orange beanie olive hoodie right, charcoal ink linework, zero text",
         "hooks": [
-            "Pachhatis hazaar ek raat ki job — bas jungle ke is wooden cabin ke teen niyam kabhi mat todna.",
+            "Jungle ke is wooden cabin mein teen niyam hain — aur ek awaaz unmein likhi hi nahi thi.",
             "Raat 2 baje CCTV camera teen par tum khud cabin ke bahar khade dikho, toh kundi kyun mat kholna?",
             "Is haunted forest ranger shift mein pichhle teeno guards subah tak gayab kyun ho gaye?",
             "Jungle checkpost par agar koi tumhara naam lekar madad maange, toh pehle yeh do kaam zaroor check karna!",
@@ -1911,7 +1911,7 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
         ],
         "titles": [
             ("Night Forest Ranger Job: Never Break Rule #3 | Part 1", "RULE #3 TOOTA"),
-            ("35,000/Night Haunted Jungle Job — CCTV Par Kaun Tha? | P1", "MAT KHOLNA"),
+            ("Haunted Jungle Job: CCTV Par Kaun Tha? | P1", "MAT KHOLNA"),
             ("Haunted Pine Forest Night Shift Rules | S1E1 Hindi", "NIYAM NO. 2"),
             ("Cabin CCTV Mein Bahar Meri Shakal Kaise Dikhi? | P1", "BAHAR KAUN?"),
             ("Haunted Jungle Cabin Mein 2 AM Ka Asli Khatra | Part 1", "PART 1 END"),
@@ -1923,7 +1923,7 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
                 "shot": "wide_establishing",
                 "prompt": "old timber forest checkpost cabin interior with glowing 4-grid monochrome CCTV monitor, older mustachioed forest supervisor handing laminated rule sheet",
                 "vo": "पैंतीस हज़ार प्रति रात की इस जंगल चेकपोस्ट जॉब में पुराना रेंजर जाते वक्त सिर्फ तीन नियम थमा कर चला गया।",
-                "subtitle": "35,000/night jungle job — 3 rules!",
+                "subtitle": "Jungle night shift — 3 rules!",
                 "tone": "dread",
                 "camera": "zoom_in",
                 "sfx": "tick",
@@ -2013,17 +2013,17 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
 ]
 
 _REALISTIC_SURVIVAL_TOPICS: list[dict[str, str]] = [
-    {"genre": "true_incident_horror", "topic": "1967 Begunkodor Closed Railway Station Witness Account — Station Master Ki Aakhri Diary Aur Raat 11:30 Baje Platform Par Safed Parchhaai (Real Past Mystery + Belief + Prohibition)"},
-    {"genre": "haunted_job_rules", "topic": "Haunted Pine Forest Night Ranger Job (Rs 35,000/Night) — Cabin Diwar Par Likhe 3 Rules Kabhi Mat Todna (Belief + Domestic + Prohibition)"},
-    {"genre": "true_incident_horror", "topic": "Kurseong Dow Hill Forest School Winter Guard Account — Barf Mein Chalne Ki Awaaz Aur Corridor Peeche Mudne Ki Manaahi (Real Past Witness + Domestic + Prohibition)"},
+    {"genre": "true_incident_horror", "topic": "Fictional mystery inspired by Begunkodor railway station folklore — a night worker finds a platform log with tomorrow's arrival time (fiction, not a witnessed incident)"},
+    {"genre": "haunted_job_rules", "topic": "Fictional Pine Forest night-ranger job — a cabin wall lists three rules, and one warning connects to the ranger's mother's nightly call (original fiction)"},
+    {"genre": "true_incident_horror", "topic": "Fictional night-walk mystery inspired by Dow Hill folklore — fresh footprints cross a closed school corridor, while a caretaker's family call gives a practical warning (fiction)"},
     {"genre": "zombie_survival", "topic": "Zombie Outbreak Day 1: Midnight Mall Lockdown — Glass Gate Ke Bahar Apno Ki Awaaz Sunkar Bhi Latch Mat Kholna (Belief + Domestic + Prohibition)"},
-    {"genre": "true_incident_horror", "topic": "Dumas Beach Black Sand 01:00 AM True Tourist Account — Samundar Kinare Kaan Mein Naam Pukarne Wali Awaaz (Real Past Experience + Belief + Prohibition)"},
+    {"genre": "true_incident_horror", "topic": "Fictional coastal mystery inspired by Dumas Beach folklore — a late tea vendor hears a voice from a windless stretch of shore (fiction, no real witness claim)"},
     {"genre": "village_folklore_prohibition", "topic": "Pahaadon Ka Bhoot & Naam Pukarne Wali Awaaz — Nani Ki Kashmere Shawl Aur Raat 12 Baje Peeche Mudne Ki Manaahi (Belief + Domestic + Prohibition)"},
-    {"genre": "true_incident_horror", "topic": "Jaisalmer Kuldhara Sunset Gate Lockdown Experience — Suraj Dhalne Ke Baad Gadi Kharab Hone Par Darwaza Na Kholne Ki Shart (Real Past Incident + Belief + Prohibition)"},
+    {"genre": "true_incident_horror", "topic": "Fictional desert-village mystery inspired by Kuldhara folklore — a stalled family car, a stuck gate, and a grounded explanation for a warning after sunset (fiction)"},
     {"genre": "haunted_job_rules", "topic": "Haunted Coastal Lighthouse Caretaker Shift — Cyclone Mein Upper Lamp Band Hone Par Canteen Staircase Par Mat Utarna (Belief + Domestic + Prohibition)"},
-    {"genre": "true_incident_horror", "topic": "2018 NH-33 Night Driver Dashcam True Account — Petrol Pump Ke Paas Safed Saree Lift Maangne Wali Aurat Ka Sach (Real Past Witness + Domestic + Prohibition)"},
+    {"genre": "night_commute_horror", "topic": "Fictional night-drive mystery on a rural highway — a dashcam records a second set of headlights that never appears in the side mirror (fiction, no true-story claim)"},
     {"genre": "village_folklore_prohibition", "topic": "Gaon Ki Chudail Aur Kala Jadu Chauraha — Dada Ji Ki Torch Aur Midnight Crossroads Circle Par Paon Rakhne Ka Niyam (Belief + Domestic + Prohibition)"},
-    {"genre": "true_incident_horror", "topic": "Mussoorie Lambi Dehar Mines Night Trek Experience — Purani Khadaan Ke Bahar Khansi Ki Awaaz Aur Wapas Mudne Ka Niyam (Real Past Mystery + Belief + Prohibition)"},
+    {"genre": "true_incident_horror", "topic": "Fictional trek mystery inspired by Lambi Dehar folklore — a family torch signal appears from a fenced trail after the group has turned back (fiction)"},
     {"genre": "haunted_job_rules", "topic": "Haunted Hospital Basement Pharmacy Night Duty — Patient Bell Bajne Par Curtain Hataane Se Pehle Chappal Dekhna (Belief + Domestic + Prohibition)"},
     {"genre": "zombie_survival", "topic": "24-Hour Metro Tunnel Quarantine — Maa Ka Voice Note Sunkar Bhi Dark Platform B2 Ka Gate Mat Kholna (Belief + Domestic + Prohibition)"},
 ]
@@ -2033,7 +2033,7 @@ def _pick_daily_grounded_topic(
     genre: str | None = None,
     playbook: dict[str, Any] | None = None,
 ) -> tuple[str, str]:
-    """Select a non-repeating topic from live YouTube viral research & real-life witness archive, persisting history."""
+    """Select a non-repeating topic from available public trend signals and grounded fictional premises."""
     # pyrefly: ignore[unknown-name]
     cfg = load_config()
     hist_path = ROOT_DIR / cfg["paths"]["analytics_dir"] / "published_horror_topics.json"
@@ -2155,17 +2155,17 @@ def select_next_story_plan(
             "topic": f"{ep_title} — Part {next_part} Direct Cliffhanger Continuation",
         }
 
-    # 2. Fresh high-reach topic mined from YouTube viral trends, real-life witness archive & winning pattern
-    hot_sg = ((playbook.get("hot_subgenres") or [[winning.get("winning_subgenre") or "true_incident_horror"]])[0][0])
+    # 2. Fresh grounded-fiction topic informed by public topic signals and channel feedback
+    hot_sg = ((playbook.get("hot_subgenres") or [[winning.get("winning_subgenre") or "village_folklore_prohibition"]])[0][0])
     chosen_genre = genre or hot_sg or winning.get("winning_subgenre")
     top_ex = (playbook.get("viral_examples_analyzed") or [None])[0]
     picked_genre, picked_topic = _pick_daily_grounded_topic(genre=chosen_genre, playbook=playbook)
     trend_note = ""
-    if top_ex and top_ex.get("title") and "Trending Research Spin" not in picked_topic:
-        trend_note = f" (researched trend signal: '{top_ex['title'][:55]}' | {top_ex.get('inferred_hook_formula', '')})"
+    if top_ex and top_ex.get("title"):
+        trend_note = f" (broad topic signal: {top_ex.get('subgenre', picked_genre)}; title pattern: {top_ex.get('inferred_hook_formula', 'unclassified')}; do not reuse the example's title or plot)"
     return {
         "mode": "trend_grounded_new",
-        "reason": f"Selected researched topic ({picked_genre}) from live viral scout & real-life witness archive",
+        "reason": f"Selected original grounded-fiction topic ({picked_genre}); trend source status is recorded separately",
         "series_id": None,
         "part": 1,
         "genre": picked_genre,
@@ -2316,12 +2316,12 @@ def _gemini_story(
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
         return None
+    prompt = ""
     try:
         # pyrefly: ignore[missing-import]
         from google import genai
         # pyrefly: ignore[missing-import]
         from google.genai import types
-        client = genai.Client(api_key=api_key)
         voice_md = load_voice_profile()
         intel = _load_studio_intelligence()
         playbook = intel.get("playbook") or {}
@@ -2331,7 +2331,7 @@ def _gemini_story(
         viral_notes = []
         for ex in (playbook.get("viral_examples_analyzed") or [])[:3]:
             viral_notes.append(
-                f"- Viral Inspiration: \"{ex.get('title')}\" ({ex.get('views', 0):,} views) | Hook={ex.get('inferred_hook_formula')} | Structure={ex.get('story_structure')} | Why={'; '.join(ex.get('why_viral', []))}"
+                f"- Observed public listing: \"{ex.get('title')}\" ({ex.get('views', 0):,} views; source={ex.get('url', 'unknown')}) | title pattern={ex.get('inferred_hook_formula')} | possible structure={ex.get('story_structure')}"
             )
         channel_notes = ""
         if insights.get("winning_pattern"):
@@ -2344,7 +2344,7 @@ def _gemini_story(
             )
         formulas_block = "\n".join(f"- {hf['name']}: {hf['shape']}" for hf in hook_formulas[:21])
 
-        beat_count = 12 if fmt == "short" else 28
+        beat_count = 12 if fmt == "short" else 48
         continuity_block = ""
         if part > 1 and series_state:
             bible = series_state.get("story_bible") or {}
@@ -2368,16 +2368,16 @@ Follow this exact channel voice profile:
 {voice_md[:2400]}
 
 Task: Create a 100% ORIGINAL {fmt.upper()} story — PART {part} (series: {series_id or 'auto'}, genre: {genre}, topic/angle: {topic}).
-Treat any named themes ONLY as structural inspiration — invent fresh Indian locations, domestic objects & eerie rules every day.
-If genre is `true_incident_horror` or the topic cites a real past witness/location (like Begunkodor, Dow Hill, Dumas, Kuldhara, NH-33, Lambi Dehar, or a real night-guard account), open with a gripping real-past anchor ("साल उन्नीस सौ... / सच में एक रात...") framed cleanly as a Green-$ second-person survival retelling without defaming living people.{continuity_block}{channel_notes}
+Use grounded Indian daily-life details, real physical constraints, and researched folklore as inspiration. Do not invent a real witness, date, quote, incident, statistic, or historical claim. Unless a verifiable source URL and factual notes are supplied in the topic, label the story as fictional and describe its basis only as a location, custom, or folklore inspiration. Never call it a true/sachchi incident.{continuity_block}{channel_notes}
 
 CORE 3-PART HORROR FORMULA (REQUIRED IN EVERY STORY):
 1. PRE-EXISTING BELIEF — Start from a superstition, elder warning, or common night rule Indian audiences already believe (e.g., raat 1 baje peeche se naam pukaarne par mudna mat, amavas ki chaukhat, chhat par sookhe kapde/jooton ki manaahi, bypass par garm chai).
 2. DOMESTIC REFERENCE — Root the hero in everyday Indian home/family life (maa ka call/voice note, kitchen ki chai, papa ki bike, society guard kaka, chhat ki tanki, nani ke ghar ka kamra) so viewers immediately think "yeh mere ghar/raaste par bhi ho sakta hai!".
-3. PROHIBITION — State 1 crisp unbreakable rule early, show a logical physical clue tricking the hero into testing it, build suffocating silence, hit a sudden JUMPSCARE, deliver a smart climax twist, and end on a direct cliffhanger!
+3. PROHIBITION — State 1 crisp rule early and make its danger follow from evidence. Escalate with varied suspense and at least one memorable scare, then pay off the setup with a fair twist. End Part 1/2 on a plot-earned cliffhanger; resolve Part 3 and standalone stories.
 
-LIVE VIRAL RESEARCH INTELLIGENCE (Khooni Monday / Skull Town / Scary Pumpkin / Chakwa Bypass Inspiration — NEVER copy plots, only match pacing, folklore familiarity & curiosity gap):
-{chr(10).join(viral_notes) if viral_notes else '- Replicate why Chakwa Bypass, Khooni Monday & Skull Town went viral: Indian Pre-Existing Belief (kuan/chudail/kala jadu/pahad/night-job rules) + warm Domestic/Elder warning + forbidden Rule-Break + Option A/B cliffhanger.'}
+TREND SIGNALS (public listing observations; not evidence that a video went viral or why):
+{chr(10).join(viral_notes) if viral_notes else '- No current public trend observations available. Write a strong original premise without claiming it is trending.'}
+Use only broad audience-interest signals (topic, format, curiosity gap). Do not reuse titles, names, plot beats, or claim a format guarantees views. Make the specific mystery and resolution original.
 
 21 PROVEN YOUTUBE HOOK FORMULAS (Choose the 5 best distinct shapes below for `"hooks"`):
 {formulas_block}
@@ -2386,15 +2386,15 @@ STRICT RETENTION, SCENE DIVERSITY, CAST VARIETY & LANGUAGE SPLIT RULES:
 1. REAL-LIFE LOGIC — Zero nonsensical random teleportation. Every clue obeys physical or folklore-rule logic.
 2. DYNAMIC SCENE & CHARACTER DIVERSITY (CRITICAL!):
    - NEVER repeat the same corridor/hallway pose or same character framing in back-to-back beats!
-   - Across the 12 beats, alternate between `"cast": "hero"` (protagonist boy), `"cast": "other_character"` (Dadi/elder, Chudail, forest ranger, security guard, doctor, or infected crowd — NEVER include orange-beanie boy on those beats!), `"cast": "hero_and_other"`, and `"cast": "scene_only"` (empty eerie stone well, glowing CCTV monitor, rule board, peephole, crossroads diya, clawed hand — ZERO hero).
+   - Across all {beat_count} beats, rotate between `"cast": "hero"`, `"cast": "other_character"`, `"cast": "hero_and_other"`, and `"cast": "scene_only"` when the plot supports it. Keep cast and scene action consistent; do not add characters just to meet a quota.
    - Alternate `"shot"` across beats: `"wide_establishing"`, `"over_shoulder"`, `"low_angle"`, `"extreme_closeup"`, `"top_down"`, `"two_shot"`.
-3. ZERO MIDDLE DROP-OFF + JUMPSCARE + PAYOFF CLIMAX (~95-125 words total, 45-60s):
-   - Beats 0-1 (0-7s): {('Quick Part ' + str(part - 1) + ' recap + immediate cliffhanger pickup') if part > 1 else 'Belief + Domestic hook + immediate anomaly'} (`pause_after: 0.04`).
-   - Beats 2-4 (8-21s): Clear Prohibition rule + eerie haunted cue (`"sfx": "creak"` or `"heartbeat"`) where physical horror begins creeping in.
-   - Beat 5 (22-26s): Eerie calm `whisper` silence (`"tone": "whisper"`, `"sfx": "riser"`, `"pause_after": 0.28` right before shock!).
-   - Beat 6 (27-32s): SUDDEN JUMPSCARE BEAT (`"jumpscare": true`, `"tone": "shout"`, `"sfx": "shriek"`, `"camera": "shake"`, `"threat": {{"kind": "entity_close"}}`).
-   - Beats 7-10 (33-50s): Intense panicked escape + SMART CLIMAX TWIST explaining the opening anomaly (`"sfx": "slam"` / `"heartbeat"`).
-   - Beat 11 (51-60s): `"scene": "cliffhanger_end"`, `"sfx": "sting"` sharp Option A vs Option B dilemma teasing Part {part + 1} (or chilling resolution if Part 3).
+3. RETENTION THROUGH CAUSE AND EFFECT (short: 50-80 seconds; long: 4-6 minutes):
+   - Short format: exactly 12 beats and 130-180 spoken words total. Long format: exactly 48 beats and 550-850 spoken words total. Aim for a natural pace around 2.3 Hindi words/second.
+   - Open inside a specific urgent moment, establish a concrete goal and a personal/domestic stake, then reveal one clear prohibition.
+   - Give each beat a new piece of evidence, decision, cost, or reversal. Vary the timing and visual form of scares; do not force a jump scare into the same numbered beat every episode.
+   - Build a fair twist from earlier physical clues. The viewer should be able to understand it on a rewatch.
+   - Part 1/2 ends on an unresolved choice that follows from the plot. Part 3 and standalone stories deliver a real payoff; do not manufacture a Part 4 cliffhanger.
+   - Avoid filler recaps except at the start of a genuine sequel, where the recap must be under 4 seconds and immediately resume the prior scene.
 3. LANGUAGE SPLIT RULE (CRITICAL!):
    - `"vo"` MUST be 100% pure Devanagari Hindi (देवनागरी लिपि ONLY) for fluent Hindi TTS pronunciation!
      WRONG "vo": "raat ke do baje kitchen ki meja par chai thandi ho gayi"
@@ -2420,18 +2420,18 @@ Return ONLY valid JSON with keys:
 - "thumb_prompt": concise <=45-word rule-of-thirds horror comic prompt (TERRIFIED wide-mouthed screaming 2d cartoon boy orange knit beanie olive hoodie clutching face on RIGHT, giant looming scary ghost/chudail silhouette with glowing red eyes on LEFT in crimson fog, haunted dead trees, dark lower-left space, bold ink outlines, zero text)
 - "cast_bible": REQUIRED object defining 3-5 DISTINCT recurring characters matching THIS storyline (all drawn in hero_ref's paper-white round cartoon head + thick charcoal comic ink style, e.g. hero, Dadi/elder/station_master/guard/friend/driver/warden, ghost/Chudail entity) with distinct clothing & props
 - "hooks": array of 5 distinct ROMAN HINGLISH opening hook sentences (ZERO Devanagari, 9-24 words each)
-- "titles": array of 5 [title, thumb_text] pairs in ROMAN HINGLISH (title <= 52 chars with Part {part} or S1E{part}, thumb_text <= 3 ALL-CAPS words with ZERO shared words from the title)
+- "titles": array of 10 [title, thumb_text] pairs in ROMAN HINGLISH (title <= 60 chars, thumb_text <= 3 words with ZERO shared meaningful words from the title)
 - "chapters": array of {{"title": string, "beat_start": int}} (at least 3 if format=="long", starting at beat_start 0)
-- "beats": array of {beat_count} rapid objects tightly SYNCED line-by-line to `"vo"` with UNIQUE poses, expressions, haunted horror visuals, shots & MULTI-CHARACTER cast. Final beat uses `"scene": "cliffhanger_end"`:
+- "beats": array of exactly {beat_count} rapid objects tightly SYNCED line-by-line to `"vo"` with story-specific poses, expressions, horror visuals, and varied shots. Use "cliffhanger_end" only for unresolved serialized parts:
   - "scene": one of ["village_well_kuan","village_dadi_room","peepal_chudail","forest_cabin_cctv","haunted_mall","mountain_fog_trail","kala_jadu_chowk","zombie_mall_glass","wide_exterior_crowd","aisle_shelves","pillar_ambush","shutter_peek_low","shutter_breach_hand","whisper_two_shot","face_closeup_fear","phone_drop_impact","elevator_doors","hospital_corridor","metro_train","mountain_road","bunker_room","lighthouse_tower","apartment_peephole","forest_watchtower","hydro_dam_tunnel","cold_storage_lock","offshore_boat","parking_garage","phone_pov","clipboard_note","cliffhanger_end"]
   - "cast": one of ["hero","other_character","hero_and_other","scene_only"] (Use "other_character" and "hero_and_other" on at least 5-6 beats so multiple story characters like Dadi, Station Master, Ranger, Guard, Friend, Chaiwala, Doctor, or Chudail actively appear in the animation!)
   - "characters": array of character roles/objects appearing on THIS beat (e.g. ["dadi"] or ["hero", "station_master"] or ["chudail"]) matching `cast_bible`
   - "shot": one of ["wide_establishing","over_shoulder","low_angle","extreme_closeup","top_down","two_shot"] (Never repeat the same shot twice in a row!)
   - "prompt": REQUIRED 20-32 word vivid HAUNTED 2D comic visual matching THAT EXACT `"vo"` action (name exact pose like leaning over well/crouching/sprinting/hiding/screaming, creepy haunted fog, dead trees, spectral hands/glowing eyes; only mention orange-beanie boy if cast is hero/hero_and_other).
-  - "vo": Natural punchy spoken Hindi STRICTLY in pure Devanagari script (8-12 words per beat, zero Roman letters, numbers in Hindi words)!
+  - "vo": Natural punchy spoken Hindi STRICTLY in pure Devanagari script (short: 10-15 words per beat; long: 11-18 words per beat; zero Roman letters, numbers in Hindi words)!
   - "subtitle": tight ROMAN HINGLISH caption (<= 7 words, ZERO Devanagari)
   - "tone": one of ["dread","whisper","normal","panic","shout"]
-  - "jumpscare": optional boolean (true on beat 6 sudden shock beat)
+  - "jumpscare": optional boolean; use at most one sudden scare at the beat that best serves this story
   - "camera": one of ["zoom_in","zoom_out","pan_left","pan_right","shake","pulse"]
   - "sfx": one of ["tick","slam","buzz","heartbeat","riser","sting","breath","creak","shriek", null]
   - "hud": dict (only add "clock", "rule", "cliffhanger", "phone_from", "phone_msgs", "note_title", "note_lines" when strictly needed on that beat)
@@ -2439,6 +2439,7 @@ Return ONLY valid JSON with keys:
   - "threat": null or {{"kind": "shadow_far|entity_near|entity_close|horde_door|torch_far"}}
   - "pause_after": float (0.04 on fast beats, 0.28 on whisper beat right before jumpscare, 0.14 after jumpscare)
 """
+        client = genai.Client(api_key=api_key)
         gemini_models = ("gemini-2.5-flash", "gemini-2.5-flash-lite")
         for g_model in gemini_models:
             try:
@@ -2454,8 +2455,20 @@ Return ONLY valid JSON with keys:
                 if not raw.startswith("{") and "{" in raw and "}" in raw:
                     raw = raw[raw.find("{") : raw.rfind("}") + 1]
                 data = json.loads(raw)
-                if isinstance(data, dict) and len(data.get("beats", [])) >= 5:
-                    beats = data.get("beats", [])
+                beats_candidate = data.get("beats", []) if isinstance(data, dict) else []
+                candidate_words = sum(
+                    len(str(b.get("vo") or "").split())
+                    for b in beats_candidate
+                    if isinstance(b, dict)
+                )
+                minimum_words = 120 if fmt == "short" else 525
+                if (
+                    isinstance(data, dict)
+                    and len(beats_candidate) == beat_count
+                    and all(isinstance(b, dict) and str(b.get("vo") or "").strip() for b in beats_candidate)
+                    and candidate_words >= minimum_words
+                ):
+                    beats = beats_candidate
                     has_roman = any(re.search(r"[A-Za-z]{2,}", str(b.get("vo") or "")) for b in beats)
                     if has_roman:
                         try:
@@ -2490,7 +2503,7 @@ Return ONLY valid JSON with keys:
                 print(f"[story_engine] Gemini ({g_model}) failed: {inner_exc}")
     except Exception as exc:
         print(f"[story_engine] Gemini story setup error: {exc}")
-    return _cloudflare_llama_story(prompt)
+    return _cloudflare_llama_story(prompt) if prompt else None
 
 
 def generate_story_package(
@@ -2526,6 +2539,25 @@ def generate_story_package(
             series_state=series_state,
         )
 
+    if story is not None:
+        expected_beats = 12 if fmt == "short" else 48
+        story_beats = story.get("beats") if isinstance(story.get("beats"), list) else []
+        structurally_valid = all(
+            isinstance(story.get(field), str) and story[field].strip() for field in ("genre", "topic", "id")
+        ) and re.fullmatch(r"[A-Za-z0-9_-]{1,120}", story["id"]) and all(
+            isinstance(b, dict) and isinstance(b.get("vo"), str) and b["vo"].strip() for b in story_beats
+        )
+        spoken_words = sum(
+            len(str(b.get("vo") or "").split()) for b in story_beats if isinstance(b, dict)
+        )
+        minimum_words = 120 if fmt == "short" else 525
+        if not structurally_valid or len(story_beats) != expected_beats or spoken_words < minimum_words:
+            print(
+                f"[story_engine] Rejecting malformed or incomplete model draft ({len(story_beats)} beats, "
+                f"{spoken_words} words); expected {expected_beats} beats and at least {minimum_words} words."
+            )
+            story = None
+
     if story is None:
         pool = [s for s in ORIGINAL_STORIES if s["format"] == fmt]
         if not series_id:
@@ -2554,6 +2586,10 @@ def generate_story_package(
         story = dict(rng.choice(pool))
 
     # Score 5 hooks using yt-script hookscore.py
+    beats = story.get("beats") or []
+    if not isinstance(beats, list) or not beats or any(not isinstance(b, dict) or not str(b.get("vo") or "").strip() for b in beats):
+        raise ValueError("Story generation returned no usable narration beats; refusing to render an incomplete episode.")
+
     norm_hooks = [
         str(h.get("hook") or h.get("text") or h) if isinstance(h, dict) else str(h)
         for h in (story.get("hooks") or [])
@@ -2576,10 +2612,15 @@ def generate_story_package(
             continue
         res = check_title(title_str, thumb_str)
         scored_titles.append(res)
+    if not scored_titles:
+        # Keep the production pipeline recoverable when a model omits packaging fields.
+        clean_topic = re.sub(r"\s+", " ", str(story.get("topic") or topic or "Raat Ka Raaz")).strip()
+        fallback_title = clean_topic[:45].rstrip(" -—:") + (f" | Part {part}" if part > 1 else "")
+        scored_titles = [check_title(fallback_title, "KAUN THA"), check_title(fallback_title, "MAT MUDNA")]
     scored_titles.sort(key=lambda r: -r["score"])
     winning_pack = scored_titles[0]
 
-    word_count = sum(len(b["vo"].split()) for b in story["beats"])
+    word_count = sum(len(str(b.get("vo", "")).split()) for b in beats)
     est_runtime_sec = round(word_count / 2.3, 1)
     raw_series = series_id or story.get("series_id")
     if not raw_series or raw_series in ("standalone", "auto-from-id"):
@@ -2606,7 +2647,7 @@ def generate_story_package(
         "top_three_titles": scored_titles[:3],
         "winning_package": winning_pack,
         "chapters_blueprint": story.get("chapters", []),
-        "beats": story["beats"],
+        "beats": beats,
         "word_count": word_count,
         "est_runtime_sec": est_runtime_sec,
     }

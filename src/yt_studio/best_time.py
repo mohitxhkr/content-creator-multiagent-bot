@@ -119,10 +119,11 @@ def should_skip_daily_schedule(
     gh_token: str = "",
     now_utc: datetime | None = None,
     tz_name: str = "Asia/Kolkata",
+    publish_mode: str = "scheduled",
 ) -> tuple[bool, str]:
-    """Prevent duplicate daily cloud uploads when backup cron slots fire after an earlier slot already succeeded."""
-    if str(event_name or "").strip().lower() != "schedule":
-        return False, f"event={event_name or 'manual'} bypasses daily duplicate lock"
+    """Guard scheduled uploads from both cron and Cloudflare dispatches."""
+    if publish_mode != "scheduled" or event_name not in ("schedule", "workflow_dispatch"):
+        return False, "No scheduled upload requested"
 
     tz = ZoneInfo(tz_name)
     now_dt = now_utc or datetime.now(timezone.utc)
@@ -154,6 +155,9 @@ def should_skip_daily_schedule(
                 if str(r.get("id", "")) == str(current_run_id):
                     continue
                 if r.get("conclusion") != "success":
+                    continue
+                # Only completed production runs count. A preview also returns success.
+                if r.get("display_title") != "Daily publish" or r.get("head_branch") != "main":
                     continue
                 ts = str(r.get("created_at") or "").replace("Z", "+00:00")
                 if ts:

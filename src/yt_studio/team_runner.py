@@ -99,22 +99,22 @@ def _build_seo_package(pkg: dict[str, Any], chapters_data: dict[str, Any] | None
     next_tease = _ensure_hinglish_text(
         str(pkg.get("next_part_hook") or f"Aage kya hua Part {int(pkg.get('part', 1)) + 1} mein dekho!")
     )
-    first_two = f"{raw_hook} {next_tease}".strip()
+    part_num = int(pkg.get("part", 1))
+    has_next_part = part_num < 3 and bool(pkg.get("next_part_hook"))
+    first_two = f"{raw_hook} {next_tease}".strip() if has_next_part else raw_hook
     chap_lines = ""
     if chapters_data and chapters_data.get("valid"):
         chap_lines = "\n\nChapters:\n" + "\n".join(f"{c['label']} {c['draft_title']}" for c in chapters_data["chapters"])
 
-    part_num = int(pkg.get("part", 1))
     fmt_hash = "#shorts " if fmt == "short" else ""
     if genre_key == "true_incident_horror" or any(k in story_slug for k in ("real", "true", "begunkodor", "kuldhara", "dumas", "dow-hill", "nh-33", "lambi", "sacchi")):
-        niche_hashes = "#realhorrorstory #sacchikahani #truehorrorhindi"
+        niche_hashes = "#folkloremystery #fictionalhorror #indianfolklore"
         niche_tags = [
-            "real life horror story hindi",
-            "sacchi bhootiya kahani animated",
-            "true paranormal incident india",
-            "haunted real place story hindi",
+            "indian folklore mystery hindi",
+            "fictional horror story animated",
+            "haunted place folklore story hindi",
         ]
-        niche_query = "real life horror story hindi 2d animation"
+        niche_query = "indian folklore mystery hindi 2d animation"
     elif any(k in story_slug for k in ("kuan", "chudail", "dadi", "nani", "peepal", "kala", "pahaad")):
         niche_hashes = "#gaonkichudail #kalajadu #indianfolklore"
         niche_tags = [
@@ -160,8 +160,8 @@ def _build_seo_package(pkg: dict[str, Any], chapters_data: dict[str, Any] | None
     ch_hash = "#" + "".join(c for c in ch_name.lower() if c.isalnum())
     description = (
         f"{first_two}\n\n"
-        f"Part {part_num + 1} roz raat 8:00 PM IST — {ch_name} ({ch_handle}) ko Subscribe karke bell icon dabao taaki next climax miss na ho!"
-        f"{chap_lines}\n\n"
+        + (f"Part {part_num + 1} ke liye {ch_name} ({ch_handle}) ko follow karo.\n" if has_next_part else f"Aisi original animated mysteries ke liye {ch_name} ({ch_handle}) ko follow karo.\n")
+        + f"{chap_lines}\n\n"
         f"More on {ch_name} ({ch_handle}): Village Folklore, Dadi-Nani Chudail Stories, Haunted Night Job Rules & Zombie Outbreak Series.\n"
         f"[Original 2D Animated Mystery & Horror Fiction — Made for Entertainment Only]\n"
         f"{fmt_hash}#hindihorrorstory #2danimation #animatedhorror #hindimystery #scarystories {niche_hashes} {ch_hash} #part{part_num}"
@@ -207,7 +207,7 @@ def _build_social_packages(pkg: dict[str, Any], seo: dict[str, Any], cfg: dict[s
     if genre_tag := str(pkg.get("genre", "")):
         pass
     if genre_tag == "true_incident_horror" or any(k in story_slug for k in ("real", "true", "begunkodor", "kuldhara", "dumas", "dow-hill", "nh-33", "lambi")):
-        niche_tag = "#RealHorrorStory"
+        niche_tag = "#FolkloreMystery"
     elif "chakwa" in story_slug:
         niche_tag = "#ChakwaMystery"
     elif "lift" in story_slug or "floor" in story_slug:
@@ -221,8 +221,8 @@ def _build_social_packages(pkg: dict[str, Any], seo: dict[str, Any], cfg: dict[s
     ch_handle = cfg.get("channel", {}).get("handle", "@latenight_scares")
     base_story_body = (
         f"{hook}\n\n"
-        f"{next_tease}\n"
-        f"Aap kya karte? Comment mein likho aur roz raat 8 PM horror ke liye {ch_name} ({ch_handle}) Follow karo!\n\n"
+        + (f"{next_tease}\n" if int(pkg.get("part", 1)) < 3 and pkg.get("next_part_hook") else "")
+        + f"Aap kya karte? Comment mein likho aur {ch_name} ({ch_handle}) ko Follow karo!\n\n"
         "[Original 2D Animated Mystery Fiction]"
     )
     fb_title = _ensure_hinglish_text(str(seo["title"]))
@@ -344,6 +344,12 @@ def _distribute_multi_platform(
             print(f"[team_runner] Facebook upload error: {exc}")
             manifests["facebook"] = {"platform": "facebook", "mode": publish_mode, "uploaded": False, "error": str(exc)}
 
+    for platform in enabled_platforms:
+        if platform not in manifests:
+            manifests[platform] = {
+                "platform": platform, "mode": publish_mode, "uploaded": False,
+                "error": "Missing Reel video" if platform in ("instagram", "facebook") else "Unknown platform",
+            }
     if publish_mode != "dry-run" and enabled_platforms and manifests:
         if not any(bool(m.get("uploaded")) or bool(m.get("queued")) for m in manifests.values()):
             raise RuntimeError(f"All enabled platform uploads failed: {manifests}")
@@ -363,7 +369,7 @@ def run_production_pipeline(
     genre: str | None = None,
     topic: str | None = None,
     run_scout: bool = False,
-    publish_mode: str = "dry-run",
+    publish_mode: str = "scheduled",
     extract_shorts_from_long: bool = True,
     use_llm: bool = True,
     series_id: str | None = None,
@@ -410,6 +416,9 @@ def run_production_pipeline(
     base_dir = dirs["shorts_dir"] if fmt == "short" else dirs["episodes_dir"]
     work_dir = base_dir / f"{stamp}_{pkg['id']}"
     work_dir.mkdir(parents=True, exist_ok=True)
+    (work_dir / "story_package.json").write_text(
+        json.dumps(pkg, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
 
     # 3. Synthesize TTS + SFX + SRT
     audio_info = synthesize_beats_audio(
@@ -569,7 +578,17 @@ def publish_episode_dir(
     fmt = str(report.get("format", "short"))
     story_id = str(report.get("story_id", ""))
     part = int(report.get("part", 1))
-    pkg = generate_story_package(fmt=fmt, series_id=story_id, part=part, use_llm=False)
+    package_path = episode_dir / "story_package.json"
+    if package_path.exists():
+        pkg = json.loads(package_path.read_text(encoding="utf-8"))
+    else:
+        # Backward compatibility for episodes created before packages were persisted.
+        pkg = generate_story_package(
+            fmt=fmt,
+            series_id=str(report.get("series_id") or story_id),
+            part=part,
+            use_llm=False,
+        )
 
     seo = _build_seo_package(pkg, report.get("chapters"))
     timings_path = episode_dir / "beat_timings.json"
@@ -631,7 +650,7 @@ def main() -> None:
     parser.add_argument("--clips-dir", default=None, help="Optional folder of 8-10s MP4 clips (e.g. Google Flow) to stitch")
     parser.add_argument("--audio-file", default=None, help="Optional pre-recorded MP3/WAV narration (or folder of beat_XX.mp3) e.g. exported Bunty audio")
     parser.add_argument("--scout", action="store_true", help="Run live yt-dlp viral niche scout first")
-    parser.add_argument("--publish", choices=["dry-run", "scheduled", "public"], default="dry-run")
+    parser.add_argument("--publish", choices=["dry-run", "scheduled", "public"], default="scheduled")
     parser.add_argument("--platforms", default=None, help="Comma-separated platforms: youtube,instagram,facebook (default from config)")
     parser.add_argument("--publish-dir", default=None, help="Publish an already-rendered episode folder directly with updated SEO & thumbnail")
     parser.add_argument("--no-llm", action="store_true", help="Use offline original story templates")
@@ -645,8 +664,7 @@ def main() -> None:
     )
 
     if args.publish_dir:
-        mode = "scheduled" if args.publish == "dry-run" else args.publish
-        res = publish_episode_dir(Path(args.publish_dir), mode=mode, platforms=plat_list)
+        res = publish_episode_dir(Path(args.publish_dir), mode=args.publish, platforms=plat_list)
         print(json.dumps(res, indent=2, ensure_ascii=False))
         return
 
@@ -681,23 +699,33 @@ def main() -> None:
 
     # Emit clear per-platform status to GitHub Actions Step Summary & fail visibly on partial platform failures
     failed_platforms: list[str] = []
+    any_uploaded = False
     summary_lines = ["## Multi-Platform Publish Report", ""]
     for res in results:
         ep_title = res.get("title") or (res.get("seo") or {}).get("title") or res.get("winning_title") or "Untitled"
         summary_lines.append(f"- **Story ID:** `{res.get('story_id')}` | **Title:** {ep_title}")
         for plat, mf in (res.get("social_manifests") or {}).items():
+            any_uploaded |= bool(mf.get("uploaded"))
             ok = bool(mf.get("uploaded")) or bool(mf.get("queued"))
             err = mf.get("error") or mf.get("note") or ""
             url = mf.get("youtube_url") or mf.get("instagram_url") or mf.get("facebook_url") or ""
             sched = mf.get("publish_at_utc") or mf.get("scheduled_publish_time") or ""
-            if ok:
+            if args.publish == "dry-run" and not mf.get("error") and not ok:
+                summary_lines.append(f"- **{plat.upper()}**: Preview only")
+            elif ok:
                 summary_lines.append(f"- **{plat.upper()}**: OK ({url or sched})")
             else:
                 summary_lines.append(f"- **{plat.upper()}**: FAILED — `{err}`")
-                if args.publish != "dry-run":
+                if args.publish != "dry-run" or mf.get("error"):
                     failed_platforms.append(f"{plat}: {err}")
                     if os.getenv("GITHUB_ACTIONS") == "true":
                         print(f"::error title={plat.upper()} publish failed::{err}")
+
+    # Preserve the daily lock even when another platform failed in the same run.
+    output_path = os.getenv("GITHUB_OUTPUT", "").strip()
+    if output_path and args.publish == "scheduled" and any_uploaded:
+        with open(output_path, "a", encoding="utf-8") as output:
+            output.write("uploaded=true\n")
 
     summary_path = os.getenv("GITHUB_STEP_SUMMARY", "").strip()
     if summary_path:

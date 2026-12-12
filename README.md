@@ -1,6 +1,6 @@
 # LateNight Scares — Autonomous Multi-Agent 2D Social Video Studio
 
-An end-to-end automated multi-agent creator studio built to research viral niches, script original Hindi/Hinglish 2D suspense & horror thrillers, synthesize expressive storytelling voiceover and cinema horror audio, render 24fps 2D comic videos, generate video-referenced High-CTR thumbnails, audit **YouTube YPP (Green-`$`) & Meta Originality** monetization compliance, publish & schedule simultaneously across **YouTube Shorts, Instagram Reels, and Facebook Reels** in each platform's peak IST window, and continuously monitor analytics & comments.
+An end-to-end creator studio that samples public YouTube topic signals, scripts original Hindi/Hinglish 2D suspense stories, synthesizes narration and horror audio, renders 24fps comic videos, creates video-referenced thumbnails, checks configured policy risks, publishes across YouTube and Meta, and monitors channel analytics and comments. Trend and packaging scores are heuristics; they cannot predict or guarantee views.
 
 > Visually and narratively paced after the 2D reels in `RefrenceReels/` while enforcing 100% original scripts, twists, and characters on every episode.
 
@@ -111,7 +111,7 @@ sequenceDiagram
     participant Analyst as "yt-analyst"
 
     Orch->>Scout: "Scan trending niches via yt-dlp + swipe.py"
-    Scout-->>Orch: "Outliers, 21-hook tags, structure & viral_playbook.json"
+    Scout-->>Orch: "Within-channel outliers (when sample size allows), observed title signals & viral_playbook.json"
     Orch->>Writer: "Draft original Hinglish story using playbook + channel_insights"
     Writer-->>Orch: "Top 2 hooks via hookscore.py + beat JSON sheet"
     Orch->>Pack: "Generate 10 title & thumbnail text candidates"
@@ -120,7 +120,7 @@ sequenceDiagram
     Art-->>Orch: "master_audio.wav, transcript.srt, 24fps MP4"
     Orch->>Edit: "Run deadair.py EDL + slice 9:16 Shorts from Longs"
     Edit-->>Pack: "Supply episode key frames + video MP4"
-    Pack-->>Pub: "1280x720 video-referenced High-CTR thumbnail.png"
+    Pack-->>Pub: "1280x720 video-referenced thumbnail.png"
     Pub->>Pub: "Run monetization_guard, chapters.py, SEO & best_time IST slot"
     Pub-->>Analyst: "Scheduled private + publishAt upload on YouTube"
     Analyst-->>Orch: "Monitor views, auto-reply comments <30w & feed winning pattern back"
@@ -135,11 +135,11 @@ Eight specialized studio agents are defined under [`.agents/plugins/youtube-stud
 | Agent | Role | Core Skills & Modules | Key Deterministic Check / Output |
 | :--- | :--- | :--- | :--- |
 | **`yt-orchestrator`** | End-to-end Showrunner & Coordinator | `/yt-plan`, `/yt-orchestrate`, [team_runner.py](src/yt_studio/team_runner.py), [daily_youtube_pipeline.py](workflows/daily_youtube_pipeline.py) | Enforces daily Shorts + 2x/week Long cadence, serialized continuity (`Part 1 -> Part 2`), and pre-publish gate compliance. |
-| **`yt-viral-scout`** | Niche Outlier & Trend Researcher | `/yt-viral`, [viral_scout.py](src/yt_studio/viral_scout.py), [swipe.py](src/yt_tools/swipe.py) | Uses `yt-dlp` public search + own-channel median scoring (`>= 4` videos per channel); outputs `viral_playbook.json` with title/hook/thumbnail/structure dissection. |
-| **`yt-scriptwriter`** | Original Story & Hook Author | `/yt-script`, [story_engine.py](src/yt_studio/story_engine.py), [hookscore.py](src/yt_tools/hookscore.py), [hooks.json](src/yt_tools/hooks.json) | Writes second-person (`"tum"`) Hinglish thrillers against **21 proven hook formulas**, rotates non-repetitive story archetypes, keeps top 2 of 5 scored hooks. |
-| **`yt-packager`** | Click-Surface Strategist (Title + Thumb) | `/yt-package`, [title.py](src/yt_tools/title.py), [thumbnail_gen.py](src/yt_studio/thumbnail_gen.py) | Scores 10 title+thumbnail pairings (`<= 60` chars, zero word duplication, `<= 3` ALL-CAPS thumbnail words) and renders video-specific `1280x720` artwork. |
+| **`yt-viral-scout`** | Niche Outlier & Trend Researcher | `/yt-viral`, [viral_scout.py](src/yt_studio/viral_scout.py), [swipe.py](src/yt_tools/swipe.py) | Uses public `yt-dlp` listings and within-channel comparisons when at least 4 videos are available; records title signals, not causal explanations for views. |
+| **`yt-scriptwriter`** | Original Story & Hook Author | `/yt-script`, [story_engine.py](src/yt_studio/story_engine.py), [hookscore.py](src/yt_tools/hookscore.py), [hooks.json](src/yt_tools/hooks.json) | Writes second-person (`"tum"`) Hindi/Hinglish stories using 21 hook patterns; scores candidate hooks and keeps the top two. |
+| **`yt-packager`** | Click-Surface Strategist (Title + Thumb) | `/yt-package`, [title.py](src/yt_tools/title.py), [thumbnail_gen.py](src/yt_studio/thumbnail_gen.py) | Scores title+thumbnail pairings (`<= 60` chars, no repeated meaningful words, `<= 3` thumbnail words) and renders video-specific `1280x720` artwork. The score is a heuristic, not a CTR estimate. |
 | **`image-generator`** | Bespoke 2D Comic Keyframe Artist | Native Antigravity image generator | Produces consistent `9:16` / `16:9` thick-ink cartoon comic scenes locked strictly to the Part 1 hero (`orange knit beanie`, `olive hoodie`, moody cyan/crimson lighting). |
-| **`yt-animator`** | Audio, SFX & 24fps Compositor | `/yt-animate`, [visual_generator.py](src/yt_studio/visual_generator.py), [audio_engine.py](src/yt_studio/audio_engine.py), [sfx_synth.py](src/yt_studio/sfx_synth.py), [video_composer.py](src/yt_studio/video_composer.py) | Synthesizes Sarvam AI Bulbul v4 Flash (`shubh_hi_stories_dramatic`) dynamic speech + `-14.2 LUFS` horror pad + foley, animating 24fps MP4s with Ken Burns / shake / captions. |
+| **`yt-animator`** | Audio, SFX & 24fps Compositor | `/yt-animate`, [visual_generator.py](src/yt_studio/visual_generator.py), [audio_engine.py](src/yt_studio/audio_engine.py), [sfx_synth.py](src/yt_studio/sfx_synth.py), [video_composer.py](src/yt_studio/video_composer.py) | Synthesizes Sarvam AI Bulbul v4 Flash (`shubh_hi_stories_dramatic`) speech, a loudness-normalized horror bed and foley, then renders 24fps MP4s with camera motion and captions. |
 | **`yt-editor-shorts`** | Dead-Air Auditor & Shorts Extractor | `/yt-edit`, `/yt-shorts`, [deadair.py](src/yt_tools/deadair.py) | Detects pauses > `0.45s` in `.srt` transcripts and extracts 20–55s standalone vertical `9:16` Shorts from Long-form episodes (`extract_short_from_long`). |
 | **`yt-publisher`** | Monetization Gate, SEO & Scheduler | `/yt-chapters`, `/yt-seo`, [monetization_guard.py](src/yt_studio/monetization_guard.py), [chapters.py](src/yt_tools/chapters.py), [best_time.py](src/yt_studio/best_time.py), [youtube_api.py](src/yt_studio/youtube_api.py) | Validates `00:00` chapters, builds search-snippet descriptions & `<= 15` niche tags, checks YPP Green-`$` compliance, computes optimal IST slot, and uploads `private + publishAt` + custom thumbnail. |
 | **`yt-analyst`** | Growth, Retention & Comment Manager | `/yt-retention`, `/yt-comment`, `/yt-audit`, [channel_monitor.py](src/yt_studio/channel_monitor.py), [retention.py](src/yt_tools/retention.py) | Analyzes views/engagement (`channel_insights.json`), pinpoints Hook Leak/Cliffs/Slide, triages comments (`Questions / Corrections / Praise / Bait`), posts `< 30`-word Hinglish replies, and triggers Part-2 spin-offs. |
@@ -237,8 +237,9 @@ Or simply open this workspace in **Antigravity** and ask in plain English (e.g.,
 
 ## Weekly Content Calendar & Automation
 
-Configured in [config/channel_config.json](config/channel_config.json):
-- **Shorts & Reels (`7/week`)**: Daily release scheduled in each platform's own peak `Asia/Kolkata` window — **YouTube Shorts** (`12:30 / 18:00 / 20:30 / 22:00 IST`), **Instagram Reels** (`13:00 / 19:30 / 21:30 IST`), and **Facebook Reels** (`12:00 / 18:30 / 20:00 / 21:00 IST`).
+The [Cloudflare worker](scripts/cloudflare_cron_worker.js) dispatches the [daily workflow](.github/workflows/daily_horror_pipeline.yml) on `main` at **19:50 IST** when deployed with its cron trigger. It produces one Short. With the [configured slots](config/channel_config.json) and a 20-minute scheduling buffer, a render completed between 19:50 and 20:39 IST targets **21:30 IST on YouTube** and **21:00 IST on Facebook**. Instagram publishes immediately after rendering. Later completions use the next available slots.
+
+Pushes to `main` and pull requests run [offline verification](.github/workflows/verify_pipeline.yml) without publishing. A manual `dry-run` uses generation services but skips comment replies, uploads and saving production history. A scheduled dispatch that uploads to even one platform records the IST date. If a platform fails, review its manifest before retrying only that destination.
 - **Long-Form Anchors (`2/week`)**: Friday & Sunday evening anchors (`20:00 IST`) engineered with 3+ validated chapters and 2 extractable `9:16` Shorts for IG/FB/YT cross-distribution.
 
 Two optional Antigravity background cron automations can also be enabled in your dashboard:
