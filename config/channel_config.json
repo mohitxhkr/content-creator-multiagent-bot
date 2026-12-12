@@ -64,6 +64,7 @@
     "sfx_volume_db": -6
   },
   "schedule": {
+    "recovery_slots_ist": {"2026-12-12": "23:59"},
     "weekly_cadence": {
       "long_anchor_per_week": 2,
       "shorts_per_week": 7,

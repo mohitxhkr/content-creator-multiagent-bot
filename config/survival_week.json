@@ -1,0 +1,757 @@
+{
+  "2026-12-12": {
+    "id": "forest-bells",
+    "genre": "haunted_job_rules",
+    "topic": "Haunted forest • security guard",
+    "title": "Jungle Mein 5 Ghantiyan, Awaazein 6?",
+    "thumb": "UPAR DEKHO",
+    "thumb_prompt": "A brass bell held still in a clenched fist. A soaked sleeve reaches down from the branches behind it.",
+    "hooks": [
+      "Raat 2 baje tumhare sir ke upar ghanti baji. Aakhri ghanti tumhare haath mein kaise hai?",
+      "Tumhara bhai jungle mein hai. Uski awaaz par jawaab dena galti kyun hogi?"
+    ],
+    "titles": [
+      [
+        "Forest Guard Ne 6 Ghantiyan Kaise Suni?",
+        "SIRF PAANCH"
+      ],
+      [
+        "Jungle Mein 5 Ghantiyan, Awaazein 6?",
+        "UPAR DEKHO"
+      ],
+      [
+        "Forest Duty Par Kaun Bula Raha Tha?",
+        "CHHATHI GHANTI"
+      ]
+    ],
+    "scene": "forest_watchtower",
+    "reveal": 15,
+    "beats": [
+      {
+        "vo": "जंगल में पाँच घंटियाँ हैं। अभी छठी बजी।",
+        "subtitle": "Ghantiyan 5, awaazein 6",
+        "prompt": "Five brass bells on a hand-drawn trail map. A sixth chime sounds."
+      },
+      {
+        "vo": "वन चौकी में सिक्योरिटी गार्ड की तुम्हारी पहली रात है।",
+        "subtitle": "Pehli night duty",
+        "prompt": "Pull back to a tin-roofed hut under giant sal trees."
+      },
+      {
+        "vo": "बड़े भैया गश्त पर निकलते हुए तुम्हें अपना टिफ़िन थमा गए।",
+        "subtitle": "Bhaiya gasht par hain",
+        "prompt": "A ranger in a striped scarf passes a dented tiffin across the sill."
+      },
+      {
+        "vo": "बोले, रास्ते में हर मोड़ पर एक घंटी बँधी है।",
+        "subtitle": "Har mod par ek ghanti",
+        "prompt": "Track the trail from the river to the hut in five bends."
+      },
+      {
+        "vo": "मैं लौटूँगा तो एक से पाँच तक सब बजेंगी।",
+        "subtitle": "Nadi se chowki tak",
+        "prompt": "Close on a leather glove brushing the first bell."
+      },
+      {
+        "vo": "बस एक बात। मन में गिनना। कभी बोलकर मत गिनना।",
+        "subtitle": "Ginti mann mein rakhna",
+        "prompt": "Hold on the ranger’s finger against his lips."
+      },
+      {
+        "vo": "रात के दो बजे नदी की तरफ़ से पहली टन सुनाई दी।",
+        "subtitle": "02:00 • Nadi ke paas",
+        "prompt": "Moonlit water. One low chime. A torch bobs across the bank."
+      },
+      {
+        "vo": "दूसरी। तीसरी। चौथी। अब तुम्हें भैया का मफ़लर दिख रहा है।",
+        "subtitle": "Wahi dhaari wala muffler",
+        "prompt": "Three quick cuts. Stripes flicker between trunks."
+      },
+      {
+        "vo": "खिड़की पर पाँचवीं बजते ही तुम उसे मुट्ठी में दबा लेते हो।",
+        "subtitle": "Paanchvi haath mein",
+        "prompt": "A fist catches the last bell as it swings."
+      },
+      {
+        "vo": "फिर भी टन। इस बार ठीक तुम्हारे सिर के ऊपर।",
+        "subtitle": "Chhat par kaun hai?",
+        "prompt": "The tin roof bows inward. A bead of condensation shakes loose."
+      },
+      {
+        "vo": "तुम बोल पड़े, छह। फिर गले से एक शब्द नहीं निकला।",
+        "subtitle": "Chhah…",
+        "prompt": "Extreme close-up on the lips. Drop the forest ambience."
+      },
+      {
+        "vo": "ऊपर से भैया फुसफुसाए, अरे पागल, मेरी आवाज़ भी भूल गया?",
+        "subtitle": "Bhaiya chhat par?",
+        "prompt": "A striped scarf dangles over the roof edge."
+      },
+      {
+        "vo": "नीचे झाड़ियों में असली भैया दिखे। उनके गले में मफ़लर नहीं था।",
+        "subtitle": "Neeche bhi Bhaiya",
+        "prompt": "The ranger crouches barefoot, his neck bare, staring up."
+      },
+      {
+        "vo": "टिफ़िन के ढक्कन पर भैया की लिखावट थी, ये आवाज़ चुराता है।",
+        "subtitle": "Ye awaaz churaata hai",
+        "prompt": "Tilt down to the tiffin lid under the lamp. Insert a clean handwritten warning."
+      },
+      {
+        "vo": "छत से तुम्हारी आवाज़ आई, भैया, बचाओ! वो पेड़ पर चढ़ने लगे।",
+        "subtitle": "Bhaiya, bachao!",
+        "prompt": "The ranger grabs a low branch. Black fingers uncurl higher up."
+      },
+      {
+        "vo": "आवाज़ नहीं निकल रही। टिफ़िन बजाओगे या खिड़की से कूदोगे?",
+        "subtitle": "A • Tiffin / B • Koodo",
+        "prompt": "Frame the steel lid beside the open window as his boot leaves the lowest branch."
+      }
+    ]
+  },
+  "2026-12-13": {
+    "id": "zombie-platform",
+    "genre": "zombie_survival",
+    "topic": "Zombie apocalypse • last rescue train",
+    "title": "Zombies Ko Platform 1 Par Kaun Laya?",
+    "thumb": "AAKHRI TRAIN",
+    "thumb_prompt": "A girl in a yellow sweater on an empty platform, a crowd one track away, and the hero’s thumb over a red microphone key.",
+    "hooks": [
+      "Tumhari behen platform 2 par hai. Aakhri train chhodkar woh tumhare paas kyun bhaagi?",
+      "Aakhri train mein sirf 40 second bache hain. Tumhara mic band hua toh kya hoga?"
+    ],
+    "titles": [
+      [
+        "Zombies Ko Platform 1 Par Kaun Laya?",
+        "AAKHRI TRAIN"
+      ],
+      [
+        "Zombie Attack Ke Baad Sirf 40 Second",
+        "BEHEN KO DEKHO"
+      ],
+      [
+        "Zombie Outbreak Mein Tum Kise Bachaoge?",
+        "EK MIC"
+      ]
+    ],
+    "scene": "metro_train",
+    "reveal": 14,
+    "beats": [
+      {
+        "vo": "आख़िरी ट्रेन सिर्फ़ चालीस सेकंड रुकेगी।",
+        "subtitle": "40 second baaki",
+        "prompt": "Red arrival board. A rescue train is still approaching. Show the 40-second stop time."
+      },
+      {
+        "vo": "ज़ॉम्बी पूरे स्टेशन पर फैल चुके हैं। तुम अनाउंसमेंट रूम में फँसे हो।",
+        "subtitle": "Zombie outbreak • Day 1",
+        "prompt": "Overhead cutaway. Booth above two parallel platforms. A single ramp leads down."
+      },
+      {
+        "vo": "प्लेटफ़ॉर्म दो पर पीले स्वेटर में तुम्हारी छोटी बहन खड़ी है।",
+        "subtitle": "Platform 2 • Chhoti behen",
+        "prompt": "Pick out a yellow sweater against the grey crowd."
+      },
+      {
+        "vo": "उसके सामने इतने ज़ॉम्बी हैं कि पटरी तक नहीं दिखती।",
+        "subtitle": "Raasta band hai",
+        "prompt": "Low view along a solid wall of shuffling shoes."
+      },
+      {
+        "vo": "पापा यहीं काम करते थे। उनकी एक बात तुम्हें याद है।",
+        "subtitle": "Papa ki duty yahin thi",
+        "prompt": "A faded family photo taped to the old sound desk."
+      },
+      {
+        "vo": "माइक का बटन दबाते ही बाहर की घंटी बजती है।",
+        "subtitle": "Button dabaate hi ghanti",
+        "prompt": "A worn fingertip hovers over the selector."
+      },
+      {
+        "vo": "तुमने खाली प्लेटफ़ॉर्म एक चुना। टन टन। सारी गर्दनें एक साथ घूमीं।",
+        "subtitle": "Platform 1 • Khaali",
+        "prompt": "Snap every head left on the second note."
+      },
+      {
+        "vo": "ये तेज़ आवाज़ के पीछे जाते हैं। ट्रेन आ गई।",
+        "subtitle": "Sabse tez awaaz",
+        "prompt": "Track the crowd to the far speaker. Train rolls in on the cleared side. Start the 40-second stop clock."
+      },
+      {
+        "vo": "जब तक वो ट्रेन में न चढ़े, बटन मत छोड़ना।",
+        "subtitle": "Button mat chhodna",
+        "prompt": "White knuckles hold the key. The girl sprints for the open coach."
+      },
+      {
+        "vo": "भीड़ को उधर रोके रखने के लिए तुम माइक पर गिनने लगे।",
+        "subtitle": "Bas ek kadam",
+        "prompt": "Count rhythmically into the mic. Through the glass her hand grabs the train rail."
+      },
+      {
+        "vo": "सात तक वो ट्रेन में चढ़ गई। आठ पर उतरी और तुम्हारी तरफ़ भागी।",
+        "subtitle": "Wapas kyun aa rahi hai?",
+        "prompt": "She drops her bag and runs back up the ramp."
+      },
+      {
+        "vo": "तुम शीशे से मुँह सटाकर चिल्लाए, पागल है क्या? ट्रेन पकड़!",
+        "subtitle": "Train pakad!",
+        "prompt": "His palm hits the glass. Her eyes never leave the booth."
+      },
+      {
+        "vo": "वो अपने कान पकड़कर इशारा करने लगी। बचपन वाला इशारा।",
+        "subtitle": "Wahi puraana ishaara",
+        "prompt": "Match cut to a childhood game of hide and seek behind a curtain."
+      },
+      {
+        "vo": "लुका छिपी में इसका मतलब था, तेरे पीछे कोई है।",
+        "subtitle": "Tere peeche koi hai",
+        "prompt": "Return to the window. A second face comes into focus in the reflection."
+      },
+      {
+        "vo": "तुम्हारी गर्दन पर किसी की साँस लगी। बटन अब भी दबा है।",
+        "subtitle": "Mic abhi bhi chaalu hai",
+        "prompt": "A shadow leans over the orange beanie. Steam curls across the mic."
+      },
+      {
+        "vo": "बटन छोड़कर भागोगे, या दबाए रखोगे ताकि बहन ट्रेन तक लौट सके?",
+        "subtitle": "A • Bhaago / B • Ruko",
+        "prompt": "The finger trembles on the key. Cut on an unfinished breath."
+      }
+    ]
+  },
+  "2026-12-14": {
+    "id": "mall-left-shoe",
+    "genre": "haunted_job_rules",
+    "topic": "Haunted mall • closing shift",
+    "title": "Haunted Mall Mein Kaun Chal Raha Hai?",
+    "thumb": "BAAYA JOOTA",
+    "thumb_prompt": "A white mannequin wearing one red trainer. The matching shoe is dangling by its laces from the guard’s hand.",
+    "hooks": [
+      "Raat 1 baje tumhare peeche 11 putle langda kyun rahe hain?",
+      "Tumhari mall duty ki pehli galti kya thi? Ek putle ko 2 joote pehna diye."
+    ],
+    "titles": [
+      [
+        "Mall Ke 12 Putle Ek Joota Kyun Pehente Hain?",
+        "JODI MAT BANAO"
+      ],
+      [
+        "Haunted Mall Mein Kaun Chal Raha Hai?",
+        "BAAYA JOOTA"
+      ],
+      [
+        "Mall Guard Ki Pehli Galti Kya Thi?",
+        "DONO PEHNA DIYE"
+      ]
+    ],
+    "scene": "haunted_mall",
+    "reveal": 12,
+    "beats": [
+      {
+        "vo": "मॉल बंद करो। अब हर पुतले का बायाँ जूता उतारो।",
+        "subtitle": "Baaya joota utaaro",
+        "prompt": "A clock strikes 1 AM. Lights switch off row by row above the display mannequins."
+      },
+      {
+        "vo": "सिक्योरिटी गार्ड की नौकरी में ये कैसा काम है?",
+        "subtitle": "Pehli night shift",
+        "prompt": "Your orange beanie reflects in a shiny store window. A duty card flips."
+      },
+      {
+        "vo": "सुपरवाइज़र ने जाते जाते कहा, एक जूते में ये लंगड़ाते हैं।",
+        "subtitle": "Ek mein langdaate hain",
+        "prompt": "The supervisor drops a left shoe in a canvas sack."
+      },
+      {
+        "vo": "दो पहना दिए तो तुमसे तेज़ भागेंगे।",
+        "subtitle": "Do mein daudte hain",
+        "prompt": "Low tracking shot along a sprinter mannequin frozen at full stretch."
+      },
+      {
+        "vo": "तुम हँस दिए। बारह पुतले। बारह जूते। सब थैले में।",
+        "subtitle": "12 putle • 12 joote",
+        "prompt": "Twelve left soles stack in the bag. Cinch the drawstring."
+      },
+      {
+        "vo": "तभी माँ का फ़ोन आया। बेटा, सुबह खाली हाथ मत आना।",
+        "subtitle": "Maa ka phone",
+        "prompt": "Cut to a small wrapped birthday box behind the counter."
+      },
+      {
+        "vo": "छोटे भाई का जन्मदिन है। उसके लिए लाल जूते ख़रीदे थे।",
+        "subtitle": "Bhai ka birthday",
+        "prompt": "Insert of red trainers and a handwritten birthday tag."
+      },
+      {
+        "vo": "डिब्बा खोलकर देखा। दुकानदार ने दोनों दाएँ डाल दिए।",
+        "subtitle": "Dono daayein?",
+        "prompt": "Top down on two identical curved toes. Hold for recognition."
+      },
+      {
+        "vo": "सामने छोटे पुतले को देखा। उसके दाएँ पैर में वही लाल जूता था।",
+        "subtitle": "Wahi laal joota",
+        "prompt": "A child-sized display figure in a cricket jersey has one empty foot."
+      },
+      {
+        "vo": "थैले से उसी का बायाँ जूता निकाला। बदले में डिब्बे वाला दायाँ पहना दिया।",
+        "subtitle": "Bas ek adla badli",
+        "prompt": "The spare right shoe slides awkwardly onto a smooth plastic foot."
+      },
+      {
+        "vo": "दो दाएँ जूतों में कैसे भागेगा? तभी पीछे रबड़ चीखी।",
+        "subtitle": "Peeche kaun hai?",
+        "prompt": "One squeak. Cut to an empty display plinth."
+      },
+      {
+        "vo": "लिफ़्ट तक पहुँचते पहुँचते वो तुमसे आगे निकल गया।",
+        "subtitle": "Tumse bhi tez",
+        "prompt": "White fingers brush the closing lift doors from inside."
+      },
+      {
+        "vo": "उसने दरवाज़ा रोक रखा था। एक हाथ तुम्हारी तरफ़ बढ़ाया।",
+        "subtitle": "Haath kyun badhaya?",
+        "prompt": "Tiny figure holds the doors apart with one arm, palm out."
+      },
+      {
+        "vo": "फिर बिल्कुल तुम्हारे भाई की आवाज़ में बोला, भैया, थैला दे दो।",
+        "subtitle": "Bhaiya, thaila de do",
+        "prompt": "Tilt from two right shoes to a mouthless face."
+      },
+      {
+        "vo": "पीछे ग्यारह पुतले लंगड़ाते आ रहे हैं। थैले में उन्हीं के जूते हैं।",
+        "subtitle": "Baaki 11 aa rahe hain",
+        "prompt": "Alternating plastic taps and soft squeaks close in from every aisle."
+      },
+      {
+        "vo": "थैला उसे दोगे या लेकर सीढ़ियों की तरफ़ भागोगे?",
+        "subtitle": "A • Thaila do / B • Bhaago",
+        "prompt": "Tilt to the bag at your hip. Freeze on the stairwell sign."
+      }
+    ]
+  },
+  "2026-12-15": {
+    "id": "lighthouse-shadow",
+    "genre": "wilderness_survival",
+    "topic": "Haunted lighthouse • relief keeper",
+    "title": "Lighthouse Mein 2 Parchhaiyan Kiski Hain?",
+    "thumb": "BATTI MAT BUJHAO",
+    "thumb_prompt": "One keeper on a circular balcony. Two clean shadows stretch up the white wall, one already reaching for the lamp.",
+    "hooks": [
+      "Tumhare paas sirf 8 second hain. Aakhri chakkar se pehle batti bujhaana galti hogi?",
+      "Tumhare peeche koi nahi. Phir deewaar par 2 sir kaise dikh rahe hain?"
+    ],
+    "titles": [
+      [
+        "Lighthouse Mein 2 Parchhaiyan Kiski Hain?",
+        "BATTI MAT BUJHAO"
+      ],
+      [
+        "Har 8 Second Mein Kaun Kareeb Aaya?",
+        "AKELA THA"
+      ],
+      [
+        "Lighthouse Keeper Ki Pehli Raat",
+        "DO SAAYE"
+      ]
+    ],
+    "scene": "lighthouse_tower",
+    "reveal": 11,
+    "beats": [
+      {
+        "vo": "तुम अकेले हो। दीवार पर दो परछाइयाँ हैं।",
+        "subtitle": "Ek aadmi • Do saaye",
+        "prompt": "A single keeper faces two sharply defined profiles on a white curved wall."
+      },
+      {
+        "vo": "समंदर के बीच इस लाइटहाउस में आज तुम्हारी पहली ड्यूटी है।",
+        "subtitle": "Pehli raat • Lighthouse",
+        "prompt": "Crane out to a small rock island and white foam."
+      },
+      {
+        "vo": "हर आठ सेकंड में बत्ती घूमकर तुम्हारी बालकनी पर लौटती है।",
+        "subtitle": "Har 8 second",
+        "prompt": "Follow one sweep from black water to the iron rail."
+      },
+      {
+        "vo": "पुराने कीपर ने दीवार पर चूने की एक लकीर खींची थी।",
+        "subtitle": "Safed lakeer",
+        "prompt": "Macro shot of a rough chalk boundary beside the keeper’s shadow."
+      },
+      {
+        "vo": "बोला था, लकीर छूने से पहले बत्ती बुझाना। वरना साया तुम्हें चलाएगा।",
+        "subtitle": "Lakeer chhoote hi andhera",
+        "prompt": "A weathered hand covers the glowing switch."
+      },
+      {
+        "vo": "पर आज पापा पहली बार अपनी नई नाव लेकर लौट रहे हैं।",
+        "subtitle": "Papa laut rahe hain",
+        "prompt": "A small green fishing boat pitches between two dark rocks."
+      },
+      {
+        "vo": "रेडियो पर बोले, बेटा, धुंध बहुत है। बस तेरी बत्ती दिख रही है।",
+        "subtitle": "Bas teri batti dikh rahi hai",
+        "prompt": "Radio close-up. Papa’s familiar two-note boat horn fades into static."
+      },
+      {
+        "vo": "अगला चक्कर। दूसरा साया अब लकीर से एक उँगली दूर है।",
+        "subtitle": "Sirf ek ungli",
+        "prompt": "A long index finger spreads along the wall, just short of chalk."
+      },
+      {
+        "vo": "तुम पीछे हटे। वो रुक गया। फिर तुमने हाथ उठाया।",
+        "subtitle": "Haath uthaao",
+        "prompt": "Over the shoulder. Keeper raises a hand between light and plaster."
+      },
+      {
+        "vo": "दोनों परछाइयों ने हाथ उठाया। तुमने हाथ नीचे कर लिया।",
+        "subtitle": "Dono ne nakal ki",
+        "prompt": "Match the silhouettes for one sweep, then lower the real hand."
+      },
+      {
+        "vo": "एक हाथ ऊपर ही रह गया। उसने चूने की लकीर पोंछ दी।",
+        "subtitle": "Lakeer mita di",
+        "prompt": "Black fingers brush the line away. Real chalk dust falls on a boot."
+      },
+      {
+        "vo": "अब तुम्हारी हथेली में चूना लगा है।",
+        "subtitle": "Chuna tumhare haath par",
+        "prompt": "Close on the keeper’s white palm, still down by his side."
+      },
+      {
+        "vo": "तुम्हारा हाथ अपने आप बालकनी की रेलिंग छोड़ने लगा।",
+        "subtitle": "Haath chhoot raha hai",
+        "prompt": "He leans over the rail. Fingers slowly peel off the iron bar. His free hand reaches back for the switch."
+      },
+      {
+        "vo": "रेडियो पर पापा चीखे, बस एक चक्कर और, बेटा!",
+        "subtitle": "Bas ek chakkar aur",
+        "prompt": "From the boat the harbour opening is just visible in the next sweep."
+      },
+      {
+        "vo": "आठ सेकंड। बत्ती बुझाकर ख़ुद को बचाओगे या पापा के लिए रुकोगे?",
+        "subtitle": "A • Andhera / B • Roshni",
+        "prompt": "Hold the trembling thumb above the switch. At the gear click cut to black."
+      }
+    ]
+  },
+  "2026-12-16": {
+    "id": "bus-depot-return",
+    "genre": "night_commute_horror",
+    "topic": "Haunted bus station • midnight ticket counter",
+    "title": "Haunted Bus Stand Ka Aakhri Ticket",
+    "thumb": "MAT JODNA",
+    "thumb_prompt": "A child’s hand pushes a half ticket through the slot. The guard recognises a crescent-shaped tear in the corner.",
+    "hooks": [
+      "Tumhari aakhri bus ja chuki hai. 12 saal puraana ticket ab kaun laaya?",
+      "Tum 20 saal ke ho. Phir bus mein tumhari seat par 8 saal ka kaun hai?"
+    ],
+    "titles": [
+      [
+        "Bus Stand Par Mera Bachpan Kaise Lauta?",
+        "AADHA TICKET"
+      ],
+      [
+        "Raat 12 Baje Kaun Lene Aaya?",
+        "SEAT KHAALI HAI"
+      ],
+      [
+        "Haunted Bus Stand Ka Aakhri Ticket",
+        "MAT JODNA"
+      ]
+    ],
+    "scene": "wide_exterior_crowd",
+    "reveal": 12,
+    "beats": [
+      {
+        "vo": "बस अड्डे की नौकरी है। आधी रात के बाद टिकट मत काटना।",
+        "subtitle": "12 ke baad counter band",
+        "prompt": "Close on a brass punch hovering above a child fare."
+      },
+      {
+        "vo": "ख़ासकर अगर कोई बच्चा घर जाने का किराया पूछे।",
+        "subtitle": "Baccha aaye toh bhi nahi",
+        "prompt": "A tiny hand taps on the high counter."
+      },
+      {
+        "vo": "पहली शिफ़्ट से पहले माँ ने तुम्हारी जेब में आधा टिकट रखा था।",
+        "subtitle": "Maa ka aadha ticket",
+        "prompt": "Maa tucks a faded scrap behind your badge."
+      },
+      {
+        "vo": "आठ साल के थे तुम। बारह साल पहले इसी अड्डे पर खो गए थे।",
+        "subtitle": "12 saal pehle",
+        "prompt": "Warm fairground lights dissolve into an empty bench."
+      },
+      {
+        "vo": "माँ को तुम अगली सुबह मिले। उस रात का तुम्हें कुछ याद नहीं।",
+        "subtitle": "Ek raat yaad nahi",
+        "prompt": "A small orange cap lies on a bench at dawn."
+      },
+      {
+        "vo": "बारह बजकर एक मिनट। खिड़की के नीचे से आवाज़ आई, अंकल?",
+        "subtitle": "12:01 • Uncle?",
+        "prompt": "The small hand returns. Only the fingertips reach the ledge."
+      },
+      {
+        "vo": "एक बच्चा नंगे पाँव खड़ा था। हाथ में गुब्बारा।",
+        "subtitle": "Mele wala gubbaara",
+        "prompt": "A red balloon rises past the grille. His face stays below it."
+      },
+      {
+        "vo": "बोला, पैसे नहीं हैं। ये आधा चलेगा क्या?",
+        "subtitle": "Ye aadha chalega?",
+        "prompt": "A scrap slides under the grille."
+      },
+      {
+        "vo": "तुमने जेब वाला टुकड़ा निकाला। दोनों के फटे किनारे मिल गए।",
+        "subtitle": "Dono jud gaye",
+        "prompt": "Top-down insert. Both pieces match along a crescent tear."
+      },
+      {
+        "vo": "बिना छुए मशीन ने टिकट काट दिया। बाहर बस आकर रुकी।",
+        "subtitle": "Khatak!",
+        "prompt": "The punch snaps shut by itself. Amber headlights fill the booth."
+      },
+      {
+        "vo": "बच्चा सीट पर चढ़ा। शीशे में पहली बार उसका चेहरा दिखा।",
+        "subtitle": "Sheeshe mein dekho",
+        "prompt": "The balloon floats up and reveals his reflection."
+      },
+      {
+        "vo": "वही टूटा दाँत। बाईं भौं पर वही टाँके। वो तुम थे।",
+        "subtitle": "Woh tum the",
+        "prompt": "Match the old school photo tucked in the wallet to the reflection."
+      },
+      {
+        "vo": "अचानक उस रात की आख़िरी बात याद आ गई।",
+        "subtitle": "Yaad aaya…",
+        "prompt": "Sound narrows. Cut to the same counter from a child’s height."
+      },
+      {
+        "vo": "तुम भी किसी बड़े लड़के से कह रहे थे, अंकल, मेरी जगह बैठ जाओ।",
+        "subtitle": "Meri jagah baith jaao",
+        "prompt": "A younger hand offers a ticket to the adult behind the grille."
+      },
+      {
+        "vo": "तुम्हें घर भेजने के लिए कोई उस बस में चढ़ा था। अब तुम्हारी बारी है। चढ़ोगे?",
+        "subtitle": "A • Chadho / B • Jaane do",
+        "prompt": "The boy holds out his hand. One empty seat waits behind him."
+      }
+    ]
+  },
+  "2026-12-17": {
+    "id": "wind-farm-four",
+    "genre": "haunted_job_rules",
+    "topic": "Wind farm • night patrol",
+    "title": "3 Pankhon Ki 4 Parchhaiyan Kaise?",
+    "thumb": "YAHAAN RUKO",
+    "thumb_prompt": "Three broad blade shadows cross a white service road. The fourth shadow has fingers and is grabbing a boot.",
+    "hooks": [
+      "Tumhari cycle ke peeche kaun hai? 3 pankh ghoome, lekin 4 saaye dikhe.",
+      "Raat 1 baje tumhara joota tumhare bina kaise chal pada?"
+    ],
+    "titles": [
+      [
+        "Wind Farm Mein Chautha Saaya Kiska Hai?",
+        "PANKH SIRF TEEN"
+      ],
+      [
+        "3 Pankhon Ki 4 Parchhaiyan Kaise?",
+        "YAHAAN RUKO"
+      ],
+      [
+        "Raat Ko Pawan Chakki Ke Neeche Kaun Tha?",
+        "PAIR UTHAO"
+      ]
+    ],
+    "scene": "mountain_road",
+    "reveal": 9,
+    "beats": [
+      {
+        "vo": "पवनचक्की के तीन पंख हैं। सड़क पर चार परछाइयाँ कैसे पड़ीं?",
+        "subtitle": "3 pankh • 4 saaye",
+        "prompt": "One tall floodlight behind a three-blade rotor. Four shadows sweep the road."
+      },
+      {
+        "vo": "तुम्हें रात भर इन पवनचक्कियों के बीच साइकिल से गश्त लगानी है।",
+        "subtitle": "Night patrol • Cycle par",
+        "prompt": "Wide shot of a winding white service road in a dry field."
+      },
+      {
+        "vo": "पापा भी यहीं गार्ड हैं। आज उनकी पुरानी साइकिल तुम्हारे पास है।",
+        "subtitle": "Papa ki cycle",
+        "prompt": "His initials scratched into a dull brass cycle bell."
+      },
+      {
+        "vo": "उन्होंने कहा था, जहाँ चौथा साया दिखे, वहाँ पैर नीचे मत रखना।",
+        "subtitle": "Pair neeche mat rakhna",
+        "prompt": "A boot hovers just above the road."
+      },
+      {
+        "vo": "एक बजे सामने की बत्ती जली।",
+        "subtitle": "01:00 • Tez hawa",
+        "prompt": "Low angle. A work lamp shines through the spinning blades."
+      },
+      {
+        "vo": "एक, दो, तीन। फिर किसी के नंगे पैर की छपाक।",
+        "subtitle": "Chauthi aahat",
+        "prompt": "Three sweeps of shade. A bare footprint splashes in a puddle."
+      },
+      {
+        "vo": "चौथा साया तुम्हारे पहिये के साथ दौड़ रहा था।",
+        "subtitle": "Cycle ke saath saath",
+        "prompt": "Side view. A flat black runner stretches alongside the tyre."
+      },
+      {
+        "vo": "तभी चेन उतर गई। साइकिल धीमी होने लगी।",
+        "subtitle": "Chain utar gayi",
+        "prompt": "The chain falls slack. Both pedals spin uselessly."
+      },
+      {
+        "vo": "सामने मोड़ था। पैर टिकाते ही उस साये ने तुम्हारी एड़ी पकड़ ली।",
+        "subtitle": "Usne pakad liya",
+        "prompt": "A dark hand closes around the boot. Cut hard to a tilted horizon."
+      },
+      {
+        "vo": "तुमने झटके से जूता निकाल लिया। खाली जूता सड़क पर घिसटता चला गया।",
+        "subtitle": "Joota kheench liya",
+        "prompt": "A loose boot skids uphill, against the wind."
+      },
+      {
+        "vo": "तभी हवा से बत्ती बुझी। जूता वहीं रुक गया।",
+        "subtitle": "Andhere mein ruk gaya",
+        "prompt": "The light flickers off. The boot drops instantly."
+      },
+      {
+        "vo": "ये सिर्फ़ उजाले में चलता है।",
+        "subtitle": "Roshni mein chalta hai",
+        "prompt": "The lamp sputters. The boot moves a single inch in each flash."
+      },
+      {
+        "vo": "तुमने साइकिल की बत्ती बुझाई और ढलान पकड़ ली।",
+        "subtitle": "Bach gaye?",
+        "prompt": "Coast downhill into clean moonless darkness."
+      },
+      {
+        "vo": "सामने से पापा भी साइकिल पर आ रहे थे। अँधेरे में उन्हें तुम नहीं दिखे।",
+        "subtitle": "Papa saamne hain",
+        "prompt": "In silhouette an older watchman pedals uphill towards you."
+      },
+      {
+        "vo": "तुमने घंटी बजाई। पापा घबराकर रुकने लगे। उनका पैर नीचे जाने लगा।",
+        "subtitle": "Papa rukne lage",
+        "prompt": "The old bell rings. His boot reaches down as the floodlight starts to glow."
+      },
+      {
+        "vo": "साया लौट आया। पापा का हैंडल थामोगे या अपना दूसरा जूता उसकी तरफ़ फेंकोगे?",
+        "subtitle": "A • Handle / B • Joota",
+        "prompt": "The fourth shadow opens a long palm under his shoe."
+      }
+    ]
+  },
+  "2026-12-18": {
+    "id": "zombie-wedding-band",
+    "genre": "zombie_survival",
+    "topic": "Zombie outbreak • wedding band",
+    "title": "Zombie Attack Mein Dhol Kyun Bajta Raha?",
+    "thumb": "RUKNA MANA HAI",
+    "thumb_prompt": "A fist-sized tear in a wedding dhol. Beyond it, a hundred heads face the music and the bride signals from a kitchen window.",
+    "hooks": [
+      "Tum 20 minute se dhol baja rahe ho. Aakhri thaap ke baad Didi ne thaali kyun bajaayi?",
+      "Aakhri mehmaan nikal gaya. Tumhari Didi rasoi mein ab bhi kya kar rahi hain?"
+    ],
+    "titles": [
+      [
+        "Zombie Attack Mein Dhol Kyun Bajta Raha?",
+        "RUKNA MANA HAI"
+      ],
+      [
+        "Shaadi Mein Zombies Ko Kisne Roka?",
+        "BAJAATE RAHO"
+      ],
+      [
+        "Dhol Ruka Toh Zombies Kidhar Jaayenge?",
+        "DIDI BHAAGO"
+      ]
+    ],
+    "scene": "wide_exterior_crowd",
+    "reveal": 8,
+    "beats": [
+      {
+        "vo": "ढोल मत रोकना। पूरी बारात तुम्हारे हाथ में है।",
+        "subtitle": "Dhol mat rokna",
+        "prompt": "A stick hangs over the drum. Grey faces across the courtyard wait."
+      },
+      {
+        "vo": "दीदी की शादी में ज़ॉम्बी घुसे तो सबसे पहले बैंड वाले भागे।",
+        "subtitle": "Shaadi mein zombie outbreak",
+        "prompt": "Abandoned brass horns roll across the marigold entrance."
+      },
+      {
+        "vo": "तुम स्टेज पर चढ़े। पैर ढोल पर पड़ा। धम्म।",
+        "subtitle": "Ek galat kadam",
+        "prompt": "A heel clips the drum on the raised stage."
+      },
+      {
+        "vo": "सारे ज़ॉम्बी दुल्हन को छोड़कर एक साथ तुम्हारी तरफ़ मुड़ गए।",
+        "subtitle": "Saare idhar mud gaye",
+        "prompt": "A line of faces turns away from the red bridal dupatta."
+      },
+      {
+        "vo": "तुमने दोबारा बजाया। दीदी समझ गईं। सबको रसोई के रास्ते निकालने लगीं।",
+        "subtitle": "Rasoi se baahar niklo",
+        "prompt": "From behind the drum, see the bride lead the crowd through the kitchen."
+      },
+      {
+        "vo": "स्टेज ऊँचा है। जब तक ढोल बजेगा, ये नीचे ही खड़े रहेंगे।",
+        "subtitle": "Bas bajaate raho",
+        "prompt": "Hands reach up but fall short of the stage edge."
+      },
+      {
+        "vo": "बीस मिनट हो गए। कलाई सुन्न है। आख़िरी मेहमान भी निकल गया।",
+        "subtitle": "20 minute • Sab baahar",
+        "prompt": "A wrist shakes. The last guest disappears through a side door."
+      },
+      {
+        "vo": "तभी ढोल की चमड़ी फट गई। अगली चोट पर आवाज़ ही नहीं निकली।",
+        "subtitle": "Dhol phat gaya",
+        "prompt": "The stick punches through. Leave the next beat empty."
+      },
+      {
+        "vo": "सबसे पीछे वाला ज़ॉम्बी रसोई की तरफ़ घूम गया।",
+        "subtitle": "Ek ne sun liya",
+        "prompt": "One head tilts towards the kitchen before the others follow."
+      },
+      {
+        "vo": "अंदर से थाली बजी। फिर दूसरी। फिर वही बचपन वाली धुन।",
+        "subtitle": "Wahi puraani dhun",
+        "prompt": "Steel plates answer with three taps and a pause."
+      },
+      {
+        "vo": "तुम और दीदी इसी धुन से माँ को खाने पर बुलाते थे।",
+        "subtitle": "Khaana taiyaar hai",
+        "prompt": "Flash back to two siblings tapping plates at a tiny table."
+      },
+      {
+        "vo": "दीदी बाहर नहीं गई थीं। वो तुम्हारे लिए शोर कर रही थीं।",
+        "subtitle": "Ab tum bhaago",
+        "prompt": "Her bangles strike a steel plate. She waves you towards the open gate."
+      },
+      {
+        "vo": "भीड़ उधर खिसकी। तुम्हारे सामने रास्ता खुल गया।",
+        "subtitle": "Raasta khul gaya",
+        "prompt": "The moving crowd uncovers the empty path to the street."
+      },
+      {
+        "vo": "तभी तुम्हें याद आया, ढोल की दूसरी तरफ़ अभी भी चमड़ी है।",
+        "subtitle": "Doosri taraf…",
+        "prompt": "Rotate the broken dhol to reveal the intact bass head."
+      },
+      {
+        "vo": "तुम ढोल पलटकर बजाओगे या दीदी को लेने रसोई की तरफ़ दौड़ोगे?",
+        "subtitle": "A • Dhol / B • Rasoi",
+        "prompt": "Cut on the lifting stick. Loop straight back to the first suspended beat."
+      }
+    ]
+  }
+}

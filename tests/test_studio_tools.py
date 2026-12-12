@@ -33,7 +33,13 @@ class TestStudioTools(unittest.TestCase):
     def setUp(self):
         # Generating test episodes must never update the studio's series history.
         root = self.enterContext(tempfile.TemporaryDirectory())
-        self.enterContext(patch("src.yt_studio.config.ROOT_DIR", Path(root)))
+        # Keep module imports pointed at real assets even when running this file alone.
+        def test_dirs(cfg):
+            dirs = {key: Path(root) / rel for key, rel in cfg["paths"].items()}
+            for directory in dirs.values():
+                directory.mkdir(parents=True, exist_ok=True)
+            return dirs
+        self.enterContext(patch("src.yt_studio.weekly_planner.ensure_dirs", test_dirs))
         self.enterContext(patch("src.yt_studio.story_engine.ROOT_DIR", Path(root)))
 
     def test_hookscore_hindi_and_english(self):

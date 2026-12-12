@@ -13,10 +13,11 @@ from .best_time import evaluate_viral_momentum, next_best_publish_at, next_best_
 from .config import ROOT_DIR, ensure_dirs, load_config
 from .meta_api import has_ig_video_hosting, prepare_reel_mp4, upload_facebook_reel, upload_instagram_reel
 from .monetization_guard import audit_cross_platform_monetization, audit_monetization_compliance
-from .story_engine import generate_story_package, select_next_story_plan
+from .story_engine import generate_story_package, save_series_state, select_next_story_plan
 from .thumbnail_gen import generate_thumbnail
 from .video_composer import compose_video, extract_short_from_long
 from .viral_scout import scan_viral_niches
+from .weekly_planner import scheduled_story
 from .visual_generator import generate_story_frames
 from .youtube_api import fetch_recent_channel_videos, has_oauth_credentials, triage_comments, upload_video_package
 
@@ -164,7 +165,8 @@ def _build_seo_package(pkg: dict[str, Any], chapters_data: dict[str, Any] | None
         + f"{chap_lines}\n\n"
         f"More on {ch_name} ({ch_handle}): Village Folklore, Dadi-Nani Chudail Stories, Haunted Night Job Rules & Zombie Outbreak Series.\n"
         f"[Original 2D Animated Mystery & Horror Fiction — Made for Entertainment Only]\n"
-        f"{fmt_hash}#hindihorrorstory #2danimation #animatedhorror #hindimystery #scarystories {niche_hashes} {ch_hash} #part{part_num}"
+        f"{fmt_hash}#hindihorrorstory #2danimation #animatedhorror #hindimystery #scarystories {niche_hashes} {ch_hash}"
+        + (f" #part{part_num}" if part_num > 1 else "")
     )
     tags = [
         ch_name,
@@ -386,10 +388,13 @@ def run_production_pipeline(
 
     # 1. Viral Niche Scout + Own-Channel Feedback Sequel Planner
     viral_report = None
-    if run_scout:
+    planned = scheduled_story() if fmt == "short" and not any((series_id, genre, topic)) and part == 1 else None
+    if run_scout and not planned:
         viral_report = scan_viral_niches(out_dir=dirs["viral_cache"])
 
-    if use_llm and series_id is None and topic is None and part == 1:
+    if planned:
+        print(f"[team_runner] Dated standalone script: {planned['id']}")
+    elif use_llm and series_id is None and topic is None and part == 1:
         plan = select_next_story_plan(
             fmt=fmt,
             genre=genre or (viral_report.get("recommended_subgenre") if viral_report else None),
@@ -411,6 +416,7 @@ def run_production_pipeline(
         use_llm=use_llm,
         series_id=series_id,
         part=part,
+        planned=planned,
     )
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     base_dir = dirs["shorts_dir"] if fmt == "short" else dirs["episodes_dir"]
@@ -432,6 +438,12 @@ def run_production_pipeline(
     # 4. Run /yt-edit EDL diagnostic on generated SRT
     cues = load_srt(audio_info["srt_path"])
     edl = analyze_cues(cues, floor=0.45)
+
+    # Use exact speech timings before spending any image generation quota.
+    if publish_mode != "dry-run":
+        preflight = audit_monetization_compliance(pkg, _build_seo_package(pkg, None), audio_info["beat_timings"])
+        if preflight["ad_suitability"] == "YELLOW_RISK":
+            raise ValueError(f"Script blocked before rendering: {preflight['early_30s_ad_flags']}")
 
     # 5. Generate 2D animated frames conditioned on config/hero_ref.png
     w, h = prod["short_resolution"] if fmt == "short" else prod["long_resolution"]
@@ -525,6 +537,9 @@ def run_production_pipeline(
     monetization_audit = dist["monetization_audit"]
     slot = dist["slots"]["youtube"]
     manifest = dist["manifests"].get("youtube")
+    if planned and manifest and manifest.get("uploaded") and manifest.get("youtube_video_id"):
+        pkg["youtube_video_id"] = manifest["youtube_video_id"]
+        save_series_state(pkg["series_id"], planned, pkg)
 
     summary = {
         "work_dir": str(work_dir),

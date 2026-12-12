@@ -42,7 +42,11 @@ def next_best_publish_at(
         day_name = day_dt.strftime("%A")
         if plat == "youtube" and fmt == "long" and best_days and day_name not in best_days:
             continue
-        for hhmm in slots:
+        recovery = cfg.get("schedule", {}).get("recovery_slots_ist", {}).get(day_dt.date().isoformat())
+        day_slots = list(slots)
+        if recovery and fmt != "long" and plat in ("youtube", "facebook") and analytics_best_hour_local is None:
+            day_slots.append(recovery)
+        for hhmm in day_slots:
             hh, mm = map(int, hhmm.split(":"))
             cand_local = day_dt.replace(hour=hh, minute=mm, second=0, microsecond=0)
             if cand_local > now_local + timedelta(minutes=20):

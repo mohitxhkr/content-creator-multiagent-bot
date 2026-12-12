@@ -2231,6 +2231,7 @@ def save_series_state(series_id: str | None, story: dict[str, Any], pkg: dict[st
     episodes.append({
         "part": pkg["part"],
         "story_id": pkg["id"],
+        "youtube_video_id": pkg.get("youtube_video_id"),
         "title": pkg["winning_package"]["title"],
         "next_part_hook": story.get("next_part_hook") or pkg.get("next_part_hook", ""),
         "open_mysteries": story.get("open_mysteries", []),
@@ -2248,7 +2249,7 @@ def save_series_state(series_id: str | None, story: dict[str, Any], pkg: dict[st
         "series_id": series_id,
         "genre": pkg["genre"],
         "latest_part": pkg["part"],
-        "completed": bool(prev.get("completed", False)) or int(pkg["part"]) >= 3,
+        "completed": bool(prev.get("completed", False)) or int(pkg["part"]) >= 2,
         "last_cliffhanger": story.get("next_part_hook") or "",
         "open_mysteries": story.get("open_mysteries", []),
         "story_bible": story_bible,
@@ -2514,6 +2515,7 @@ def generate_story_package(
     use_llm: bool = True,
     series_id: str | None = None,
     part: int = 1,
+    planned: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Produce a complete scored serialized story package (hooks, title+thumb, beats, chapters, continuity)."""
     series_state = load_series_state(series_id)
@@ -2521,15 +2523,15 @@ def generate_story_package(
     wp = (intel.get("insights") or {}).get("winning_pattern") or {}
     eff_genre = genre or wp.get("winning_subgenre") or "wilderness_survival"
     eff_topic = topic
-    if use_llm and not eff_topic and not series_id:
+    if not planned and use_llm and not eff_topic and not series_id:
         examples = (intel.get("playbook") or {}).get("viral_examples_analyzed") or []
         picked_genre, picked_topic = _pick_daily_grounded_topic(genre=genre, playbook=intel.get("playbook"))
         eff_genre = picked_genre
         scout_angle = examples[0].get("original_adaptation_angle") if examples else ""
         eff_topic = f"{picked_topic} (inspired by trend: {scout_angle})" if scout_angle else picked_topic
 
-    story = None
-    if use_llm and eff_topic:
+    story = planned
+    if not planned and use_llm and eff_topic:
         story = _gemini_story(
             topic=eff_topic,
             fmt=fmt,
@@ -2539,7 +2541,7 @@ def generate_story_package(
             series_state=series_state,
         )
 
-    if story is not None:
+    if story is not None and not planned:
         expected_beats = 12 if fmt == "short" else 48
         story_beats = story.get("beats") if isinstance(story.get("beats"), list) else []
         structurally_valid = all(
@@ -2618,7 +2620,8 @@ def generate_story_package(
         fallback_title = clean_topic[:45].rstrip(" -—:") + (f" | Part {part}" if part > 1 else "")
         scored_titles = [check_title(fallback_title, "KAUN THA"), check_title(fallback_title, "MAT MUDNA")]
     scored_titles.sort(key=lambda r: -r["score"])
-    winning_pack = scored_titles[0]
+    winning_pack = next((t for t in scored_titles if planned and t["title"] == planned["title"]
+                        and t["thumb"] == planned["thumb"]), scored_titles[0])
 
     word_count = sum(len(str(b.get("vo", "")).split()) for b in beats)
     est_runtime_sec = round(word_count / 2.3, 1)
@@ -2632,7 +2635,7 @@ def generate_story_package(
         "id": story["id"],
         "series_id": eff_series,
         "part": eff_part,
-        "episode_badge": story.get("episode_badge") or (f"S1 • PART {eff_part}" if eff_series else None),
+        "episode_badge": None if planned else story.get("episode_badge") or (f"S1 • PART {eff_part}" if eff_series else None),
         "genre": story["genre"],
         "format": fmt,
         "topic": story["topic"],
@@ -2651,5 +2654,6 @@ def generate_story_package(
         "word_count": word_count,
         "est_runtime_sec": est_runtime_sec,
     }
-    save_series_state(eff_series, story, pkg)
+    if not planned:
+        save_series_state(eff_series, story, pkg)
     return pkg

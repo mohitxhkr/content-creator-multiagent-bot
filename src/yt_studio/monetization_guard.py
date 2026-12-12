@@ -46,9 +46,10 @@ def _find_terms(text: str, terms: tuple[str, ...]) -> list[str]:
     low = text.lower()
     hits = []
     for term in terms:
-        if re.search(rf"(?<!\w){re.escape(term)}(?!\w)", low) or (
-            any(ord(ch) > 127 for ch in term) and term in low
-        ):
+        # Python's \w excludes vowel signs. Treat Hindi combining marks as
+        # part of the word so कमरे and कैमरे don't match the standalone मरे.
+        if re.search(rf"(?<![\w\u0900-\u0903\u093a-\u094f\u0951-\u0957\u0962\u0963]){re.escape(term)}"
+                     rf"(?![\w\u0900-\u0903\u093a-\u094f\u0951-\u0957\u0962\u0963])", low):
             hits.append(term)
     return hits
 

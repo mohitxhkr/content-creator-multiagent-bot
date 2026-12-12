@@ -8,6 +8,25 @@ from zoneinfo import ZoneInfo
 
 from .config import ROOT_DIR, ensure_dirs, load_config
 
+
+def scheduled_story(day: str | None = None) -> dict[str, Any] | None:
+    """Use the same dated editorial brief for the calendar and cloud render."""
+    if day is None:
+        day = datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat()
+    path = Path(__file__).resolve().parents[2] / "config" / "survival_week.json"
+    story = json.loads(path.read_text(encoding="utf-8")).get(day)
+    if not story:
+        return None
+    for number, beat in enumerate(story["beats"], 1):
+        reveal = number == story["reveal"]
+        beat["scene"] = story["scene"]
+        beat["prompt"] = f'{story["topic"]}, India at midnight. {beat["prompt"]}'
+        beat["camera"] = "shake" if reveal else ("zoom_in", "pan_left", "zoom_out", "pan_right")[number % 4]
+        beat["tone"] = "panic" if reveal else ("whisper" if number in (1, story["reveal"] - 1) else "dread")
+        beat["sfx"] = "slam" if reveal else {1: "sting", 5: "tick", 8: "heartbeat", story["reveal"] - 1: "riser"}.get(number)
+        beat["pause_after"] = 0.28 if number == story["reveal"] - 1 else 0.06
+    return story
+
 _ROTATING_ARCHETYPES: list[dict[str, str]] = [
     {
         "pillar": "Fictional Railway Folklore Mystery",
@@ -82,7 +101,7 @@ def build_weekly_calendar(
     tz_name = cfg.get("channel", {}).get("timezone", "Asia/Kolkata")
     tz = ZoneInfo(tz_name)
 
-    short_slot_hhmm = (windows.get("shorts") or ["20:30"])[2] if len(windows.get("shorts") or []) >= 3 else (windows.get("shorts") or ["20:30"])[0]
+    short_slot_hhmm = (windows.get("shorts") or ["21:30"])[-1]
     long_slot_hhmm = (windows.get("long_form") or ["20:00"])[1] if len(windows.get("long_form") or []) >= 2 else (windows.get("long_form") or ["20:00"])[0]
     best_long_days = set(windows.get("best_days_long", ["Friday", "Sunday"]))
     # Prefer Friday + Sunday (or first two configured best days) for the 2x/week Long anchor limit
@@ -95,7 +114,6 @@ def build_weekly_calendar(
     winning_sg = winning_pattern.get("winning_subgenre") or (
         (playbook.get("hot_subgenres") or [["wilderness_survival"]])[0][0]
     )
-    top_questions = insights.get("top_viewer_questions") or []
     viral_examples = playbook.get("viral_examples_analyzed") or []
 
     now_utc = start_utc or datetime.now(timezone.utc)
@@ -109,16 +127,16 @@ def build_weekly_calendar(
         day_local = now_local + timedelta(days=day_offset)
         day_name = day_local.strftime("%A")
         date_str = day_local.strftime("%Y-%m-%d")
-        arch = _ROTATING_ARCHETYPES[day_offset % len(_ROTATING_ARCHETYPES)]
+        arch = _ROTATING_ARCHETYPES[day_local.date().toordinal() % len(_ROTATING_ARCHETYPES)]
 
-        # Prioritize Part-2 viewer demand / channel winning subgenre on Day 0 & Day 3
+        planned = scheduled_story(date_str)
         pillar = arch["pillar"]
         title_angle = arch["title_angle"]
         subgenre = arch["genre"]
-        if day_offset == 0 and top_questions:
-            pillar = f"Viewer Demand Sequel ({winning_sg})"
-            title_angle = f"Sequel Answering Top Comment: {top_questions[0][:42]}"
-            subgenre = winning_sg
+        if planned:
+            pillar = planned["topic"]
+            title_angle = planned["title"]
+            subgenre = planned["genre"]
         elif day_offset == 1 and viral_examples:
             ex = viral_examples[0]
             pillar = f"Viral Outlier Spin ({ex.get('subgenre', winning_sg)})"
@@ -127,10 +145,11 @@ def build_weekly_calendar(
 
         short_dt_local = day_local.replace(hour=sh_h, minute=sh_m, second=0, microsecond=0)
         if short_dt_local <= now_local + timedelta(minutes=20):
-            short_dt_local = day_local.replace(hour=22, minute=0, second=0, microsecond=0)
+            from .best_time import next_best_publish_at
+            short_dt_local = datetime.fromisoformat(next_best_publish_at(now_utc=now_utc, cfg=cfg)["publish_at_local"])
         social_cfg = cfg.get("social", {})
-        ig_hhmm = (social_cfg.get("instagram", {}).get("best_publish_windows_ist") or ["19:30"])[1 if len(social_cfg.get("instagram", {}).get("best_publish_windows_ist") or []) >= 2 else 0]
-        fb_hhmm = (social_cfg.get("facebook", {}).get("best_publish_windows_ist") or ["18:30"])[1 if len(social_cfg.get("facebook", {}).get("best_publish_windows_ist") or []) >= 2 else 0]
+        ig_hhmm = "After render"
+        fb_hhmm = (social_cfg.get("facebook", {}).get("best_publish_windows_ist") or ["21:00"])[-1]
         entries.append({
             "day": day_name,
             "date": date_str,
@@ -141,9 +160,9 @@ def build_weekly_calendar(
             "facebook_slot_ist": fb_hhmm,
             "subgenre": subgenre,
             "story_pillar": pillar,
-            "hook_formula": arch["hook_formula"],
+            "hook_formula": planned["hooks"][0] if planned else arch["hook_formula"],
             "title_angle": title_angle,
-            "thumbnail_concept": arch["thumb_concept"],
+            "thumbnail_concept": planned["thumb_prompt"] if planned else arch["thumb_concept"],
             "monetization_policy": "GREEN-$ + Meta Originality (No watermarks, <=89s Reels, 100% original 2D comic frames)",
         })
 
