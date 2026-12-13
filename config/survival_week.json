@@ -176,12 +176,12 @@
         "hud": {
           "alert": "00:40"
         },
-        "prompt": "Behind Brother holding down the red microphone key at the console. Through the window Sister runs toward an open, warmly lit blue train door below.",
+        "prompt": "Inside the glass booth Brother lunges forward across a green announcer desk. His frightened face fills the right foreground, both eyes visible looking down left. His white index finger pins a red button beside a fixed black desk microphone. Through the window at left, little Sister in a yellow sweater races toward the lit doorway of a blue train below.",
         "characters": [
           "Brother",
           "Sister"
         ],
-        "shot": "over_shoulder",
+        "shot": "three_quarter_close_up",
         "camera": "zoom_in"
       },
       {
@@ -199,7 +199,7 @@
       {
         "vo": "थोड़ी देर पहले, अनाउंसमेंट रूम से मुझे उसका पीला स्वेटर दिखा। प्लेटफ़ॉर्म दो पर।",
         "subtitle": "Thodi der pehle • Platform 2",
-        "prompt": "Minutes earlier, before the train arrives. Sister stranded beside the platform two ramp, a tiny yellow shape seen through streaked booth glass.",
+        "prompt": "Before the train arrives. Sister alone midway up the wet platform ramp, bracing one hand on the rail. She tilts her face up toward the booth, anxious. Rainwater reflects her yellow sweater on the empty concrete.",
         "directed": true,
         "characters": [
           "Sister"
@@ -270,7 +270,7 @@
       {
         "vo": "अब मेरी आवाज़ ट्रेन से भी तेज़ होनी चाहिए थी।",
         "subtitle": "Train se bhi tez bolna tha",
-        "prompt": "Brother braces himself against the console and leans toward the microphone to overpower the roar of the train through the window. His white hand clamps the red switch.",
+        "prompt": "Extreme side profile. Brother seated, chin lifted and mouth wide as he shouts into the black gooseneck microphone bolted on the green desk. His right hand clenches its edge. Blue train visible outside the glass.",
         "directed": true,
         "characters": [
           "Brother"
@@ -282,20 +282,19 @@
       {
         "vo": "मैं माइक पर ज़ोर से गिनने लगा। एक, दो, तीन।",
         "subtitle": "Ek, do, teen…",
-        "prompt": "Brother counts into the microphone in near profile. Beyond his shoulder Sister grabs the brass handrail at the bright blue train door.",
+        "prompt": "Sister pulls herself onto the blue passenger train, her white hand gripping the vertical brass handrail. One foot on the first step. She glances up at the booth, warm light on her yellow sweater.",
         "directed": true,
         "characters": [
-          "Brother",
           "Sister"
         ],
-        "cast": "hero_and_other",
-        "shot": "over_shoulder",
+        "cast": "other_character",
+        "shot": "side_view",
         "camera": "hold"
       },
       {
         "vo": "सात पर वो ट्रेन में चढ़ गई। आठ पर उतरी और मेरी तरफ़ भागी।",
         "subtitle": "Wapas kyun aa rahi hai?",
-        "prompt": "Sister jumps down from the coach and sprints back toward the booth up the ramp, leaving a red bag on the step behind her.",
+        "prompt": "Sister sprints toward the viewer away from the bright open door of a blue train. Her ponytail streams behind, arms pumping, frightened eyes raised to the booth. A red bag lies on the step behind her.",
         "directed": true,
         "characters": [
           "Sister"
@@ -319,7 +318,7 @@
       {
         "vo": "वो अपने कान पकड़कर इशारा करने लगी। बचपन वाला इशारा।",
         "subtitle": "Wahi puraana ishaara",
-        "prompt": "Sister looks up in panic at the booth, pinching BOTH her own earlobes between thumbs and forefingers, elbows out. Blue train out of focus behind her.",
+        "prompt": "Waist up, Sister looks up in alarm, urgently pinching both her own earlobes between thumbs and forefingers, elbows wide. Only one girl, blurred blue train carriage behind her.",
         "directed": true,
         "characters": [
           "Sister"
@@ -331,7 +330,7 @@
       {
         "vo": "लुका छिपी में इसका मतलब था, तेरे पीछे कोई है।",
         "subtitle": "Tere peeche koi hai",
-        "prompt": "First reveal in the booth window reflection. Brother freezes at the microphone, a second blank-eyed zombie face reflected immediately behind his right ear.",
+        "prompt": "Booth glass reflects two faces. Brother in orange beanie freezes, eyes darting right. Immediately behind his ear a bareheaded railway zombie with blank eyes and torn navy collar leans into view. A black microphone in the foreground.",
         "directed": true,
         "characters": [
           "Brother",
@@ -367,8 +366,8 @@
     ],
     "setting": "Rainy Indian railway station after dark, amber lamps and blue steel. Glass announcement booth above the ramp.",
     "cast_bible": {
-      "Brother": "Brother, white fringe under orange knit beanie, olive hoodie, dark trousers",
-      "Sister": "Sister, black ponytail tied in yellow, mustard yellow sweater, charcoal jeans",
+      "Brother": "Brother, wispy white fringe under a ribbed orange knit beanie, olive hoodie, dark trousers",
+      "Sister": "Sister, swept black bangs and high black ponytail tied in yellow, mustard yellow sweater, charcoal jeans",
       "Crowd": "Commuter zombies in frayed plaid shirts, faded cotton kurtas and navy uniforms",
       "Intruder": "Single railway zombie with frayed navy collar and one drooping eyelid"
     }
@@ -437,9 +436,9 @@
     "setting": "Pune mall, 10:50 pm. Arcade with a red-curtained instant photo booth, twin print slots and blue exit signs. Late amber shop spill against cold tiles",
     "cast_bible": {
       "Ritu": "Ritu, 23, square glasses, short black bob, plum arcade polo and black trousers",
-      "Pihu": "Pihu, 8, round cheeks and brown eyes, two braids, yellow wristband and red dungarees",
-      "Man": "Man, 39, long jaw and thin brows, neat side part, denim jacket with torn white cuff",
-      "Ma": "Ma, 34, dimpled chin, low black ponytail, rust kurta and yellow wristband",
+      "Pihu": "Pihu, 8, two braids with red ribbons, yellow wristband and red dungarees",
+      "Man": "Man, 39, thin brows, neat side part, denim jacket with torn white cuff",
+      "Ma": "Ma, 34, low black ponytail, rust kurta and yellow wristband",
       "Guard": "Guard, 44, wide brows, short grey crop, navy uniform",
       "Didi": "Didi, older sister with short bob and matching yellow wristband"
     },
@@ -693,7 +692,7 @@
     "setting": "Fictional winter fair in Indore, blue dusk. Yellow Ferris wheel with open red gondolas, adjacent green toy train, boarding stairs and corrugated blue shed behind the booth",
     "cast_bible": {
       "Kabir": "Kabir, 21, white fringe, orange knit beanie, olive hoodie, silver wristwatch and dark jeans",
-      "Baba": "Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers",
+      "Baba": "Baba, 49, salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers",
       "Chintu": "Chintu, 6, round cheeks and curly black hair, yellow dungarees and blinking green trainers",
       "Crowd": "Fairground zombies with tangled black hair, torn striped jerseys, faded shawls and crooked festive paper hats",
       "Visitors": "Living fairgoers in bright winter sweaters, wide alert eyes with black pupils"
@@ -702,7 +701,7 @@
       {
         "vo": "मैं झूले से चीखा, पापा!",
         "subtitle": "Main jhoole se cheekha, “Papa!”",
-        "prompt": "High above the fair, Kabir leans over the red gondola rim calling to his father. His wristwatch catches the last daylight.",
+        "prompt": "High above the fair, Kabir hooks one elbow over the red gondola rim and cups his free hand around his mouth, calling down to his father. His silver wristwatch catches the last daylight.",
         "cast": "hero",
         "directed": true,
         "hud": {},
@@ -949,7 +948,7 @@
     "description": "Maine haath hilaana band kar diya. 8 second baad meri parchhaai ne haath hilaaya.\n\nKonkan ke lighthouse mein meri pehli duty thi. Maine haath uthaaya toh deewar ne meri pichhli harkat dohraayi. Phir mujhe ek topi waala saaya dikha.\n\nLateNight Scares • Original 2D animated horror fiction. Made for entertainment only.\n#Lighthouse #HindiHorror #GhostStory",
     "setting": "Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and a flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold",
     "cast_bible": {
-      "Dev": "Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots"
+      "Dev": "Dev, 28, dark moustache, wet curls, mustard oilskin and tall black boots"
     },
     "beats": [
       {
@@ -1187,7 +1186,7 @@
     "setting": "Same Indore fair at night, yellow Ferris wheel, red gondola above boarding steps, green model train at booth. Track crosses the passage to the blue shed once each lap",
     "cast_bible": {
       "Kabir": "Kabir, 21, white fringe, orange knit beanie, olive hoodie, silver wristwatch and dark jeans",
-      "Baba": "Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers",
+      "Baba": "Baba, 49, salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers",
       "Chintu": "Chintu, 6, round cheeks and curly black hair, yellow dungarees and blinking green trainers",
       "Crowd": "Fairground zombies with tangled black hair, torn striped jerseys, faded shawls and crooked festive paper hats",
       "ChintuSocks": "Chintu, 6, curly black hair, yellow dungarees, white socks only"
@@ -1239,7 +1238,7 @@
       {
         "vo": "भीड़ अब भी सीढ़ी घेरे खड़ी थी। और मैं ऊपर सीट नंबर सात में।",
         "subtitle": "Main seat 7 mein",
-        "prompt": "Overhead unmoving crowd surrounds landing beneath red gondola",
+        "prompt": "Kabir curls low in the red gondola, knees drawn up, peering over its rim at the unmoving crowd around the landing below.",
         "cast": "hero_and_other",
         "directed": true,
         "hud": {},
@@ -1293,7 +1292,7 @@
       {
         "vo": "झूले की मोटर चली। अँधेरे में मेरी सीट नीचे आने लगी।",
         "subtitle": "Meri seat neeche aayi",
-        "prompt": "Dark wheel turns with bulbs off, anxious rider looks down at cleared stairs",
+        "prompt": "As the unlit wheel turns, Kabir kneels sideways on the red seat, gripping the chain with both hands and watching the cleared stairs.",
         "cast": "hero",
         "directed": true,
         "hud": {},
@@ -1449,7 +1448,7 @@
     "description": "Amma mere saamne rasoi mein thi. Toh ye darwaza unki awaaz mein kyun bol raha tha?\n\nBengaluru mein Appa ek puraana darwaza laaye the. Maine us par likhe do shabd mita diye. Usi raat lakdi par dastak hui.\n\nNaale Baa ke lok-vishwas se prerit. Darwaze ki kahani kalpanik hai.\nLateNight Scares • Original 2D animated horror fiction. Made for entertainment only.\n#NaaleBaa #IndianFolklore #HindiHorror",
     "setting": "Bengaluru rented courtyard house in monsoon rain. Retired teak door leans upright in workshop opposite freshly hung blue glass front door. Warm bulb, indigo street",
     "cast_bible": {
-      "Anu": "Anu, 25, almond eyes and round spectacles, black braid, indigo kurta dusted with sawdust",
+      "Anu": "Anu, 25, round spectacles, black braid, indigo kurta dusted with sawdust",
       "Appa": "Appa, 54, grey moustache and crow's feet, salt and pepper crop, white vest and brick red work apron",
       "Amma": "Amma, 52, arched brows and gold nose stud, grey-streaked bun, teal cotton sari"
     },
@@ -1687,7 +1686,7 @@
     "setting": "Same Indore fair in darkness. Unlit yellow wheel and red seat above steps, oval train track across lane, blue shed with opaque door beyond",
     "cast_bible": {
       "Kabir": "Kabir, 21, white fringe, orange knit beanie, olive hoodie, silver wristwatch and dark jeans",
-      "Baba": "Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers",
+      "Baba": "Baba, 49, salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers",
       "Chintu": "Chintu, 6, curly black hair, yellow dungarees, white socks only",
       "Crowd": "Fairground zombies with tangled black hair, torn striped jerseys, faded shawls and crooked festive paper hats",
       "Straggler": "One zombie in a frayed striped jersey and crooked paper hat"
@@ -1696,7 +1695,7 @@
       {
         "vo": "नीचे उतरने में बीस सेकंड लगते।",
         "subtitle": "Neeche utarne mein 20 second lagte.",
-        "prompt": "Match the two fingers raised by father at the booth. Looking down from the stranded gondola, Kabir checks his silver watch beside the red rail.",
+        "prompt": "Kabir twists his forearm toward his face, tapping the silver watch with his other hand. Far below the red gondola his father holds up two fingers.",
         "cast": "hero_and_other",
         "directed": true,
         "hud": {
@@ -1822,7 +1821,7 @@
       {
         "vo": "मैंने कलाई सीने से लगा ली। चमक गायब। वो पलटा और ट्रेन के पीछे चला गया।",
         "subtitle": "Chamak gayab",
-        "prompt": "Watch pressed under olive sleeve, glint gone, figure turns toward receding headlamp",
+        "prompt": "Kabir folds his arms tight against his chest and tucks his silver watch under his olive cuff. The last zombie turns toward the receding headlamp.",
         "cast": "hero_and_other",
         "directed": true,
         "hud": {},
@@ -1957,10 +1956,10 @@
     "description": "6 saal se laapata Papa ka voice note aaya. “Ira beta, main baahar hoon. Hare gate pe aa. Akeli aana.”\n\nDidi apna ghoonghat sambhaalkar gate ki taraf badhi. Maine message phir se suna. Papa ki awaaz ke peeche ek chheenk thi. Woh chheenk maine pehle bhi suni thi.\n\nLateNight Scares • Original 2D animated horror fiction. Made for entertainment only.\n#WeddingMystery #HindiThriller #AnimatedHorror",
     "setting": "Indore wedding hall, winter evening. Brass dressing mirror, marigold strings, green side exit and an old sound desk in the hall. Gold bulbs and cold green spill",
     "cast_bible": {
-      "Meher": "Meher, 22, heart-shaped face and a left cheek mole, high ponytail, royal blue lehenga and small silver hoops",
-      "Ira": "Ira, 28, long face and tearful brown eyes, braided bun under veil, maroon bridal sari with gold bangles",
+      "Meher": "Meher, 22, left cheek mole, high ponytail, royal blue lehenga and small silver hoops",
+      "Ira": "Ira, 28, tearful eyes, braided bun under veil, maroon bridal sari with gold bangles",
       "Papa": "Papa, 48 in archive, kind eyes and thick moustache, side-parted hair, white cotton shirt",
-      "Guard": "Guard, 42, oval face and short beard, black crop, grey suit with lapel badge",
+      "Guard": "Guard, 42, short beard, black crop, grey suit with lapel badge",
       "YoungMeher": "Meher aged nine, high ponytail and left cheek mole, pink birthday dress",
       "Assistant": "Editor assistant with thick brows, short hair and a pale linen shirt"
     },

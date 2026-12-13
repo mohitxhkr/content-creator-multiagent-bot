@@ -112,6 +112,23 @@ def _load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageF
     return ImageFont.load_default()
 
 
+def _reference_rgb(path: Path, max_side: int) -> Image.Image:
+    """Encode identity independently of the staging in the channel's full-body artwork."""
+    with Image.open(path) as source:
+        # This box belongs only to the bundled 768 x 1376 artwork. Do not crop
+        # episode frames, or apply its coordinates to a replacement character.
+        if (source.size == (768, 1376)
+                and path.resolve() == (ROOT_DIR / "config" / "hero_ref.png").resolve()
+                and hashlib.sha256(path.read_bytes()).hexdigest() ==
+                "6d2922a7c790136f8d4ad0e5ac0362f951188801e855a417fa3e660b06b0a7de"):
+            # Hat, white fringe, face and hoodie collar. Excludes arms, flashlight and legs.
+            ref = source.crop((352, 380, 624, 671)).convert("RGB")
+        else:
+            ref = source.convert("RGB")
+    ref.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
+    return ref
+
+
 def _try_gemini_frame(
     prompt: str,
     out_path: Path,
@@ -135,11 +152,9 @@ def _try_gemini_frame(
             parts_payload: list[Any] = [prompt]
             for rp in ref_images[:2]:
                 if rp and Path(rp).exists():
-                    with Image.open(rp) as ref_im:
-                        copy_im = ref_im.convert("RGB")
-                        copy_im.thumbnail((768, 768), Image.Resampling.LANCZOS)
-                        opened_refs.append(copy_im)
-                        parts_payload.append(copy_im)
+                    copy_im = _reference_rgb(Path(rp), 768)
+                    opened_refs.append(copy_im)
+                    parts_payload.append(copy_im)
             if opened_refs:
                 contents = parts_payload
         resp = client.models.generate_content(
@@ -179,22 +194,33 @@ def _fit_image_to_canvas(raw_bytes: bytes, out_path: Path, width: int, height: i
 
 def _prepare_ref_jpeg(ref_path: Path, max_side: int = 512) -> bytes:
     """Resize reference character image cleanly to <=max_side JPEG bytes for Cloud AI inputs."""
-    with Image.open(ref_path) as im:
-        copy_im = im.convert("RGB")
-        copy_im.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
+    with _reference_rgb(ref_path, max_side) as copy_im:
         buf = io.BytesIO()
         copy_im.save(buf, format="JPEG", quality=90)
         return buf.getvalue()
 
 
 def _select_beat_character_refs(beat: dict[str, Any], hero_path: Path | None = None) -> tuple[list[Path], Path | None]:
-    """Always use canonical config/hero_ref.png as the sole character and style reference."""
+    """Use only portraits of people in the shot. The hero also defines the default drawing style."""
     hero = next(
         (p for p in (hero_path, ROOT_DIR / "config" / "hero_ref.png") if p and p.exists()),
         None,
     )
     if hero is None:
         return [], None
+    # Resolve only local artwork from the studio cast library, never model-supplied paths.
+    story = str(beat.get("story_id") or "").lower()
+    if beat.get("cast") != "scene_only" and re.fullmatch(r"[a-z0-9_-]+", story):
+        folder = ROOT_DIR / "config" / "cast" / re.sub(r"-part-\d+$", "", story)
+        portraits = [hero] if shows_mascot(beat) else []
+        for role in beat.get("visible_cast") or {}:
+            if not re.fullmatch(r"[a-zA-Z0-9_-]+", role):
+                continue
+            portrait = folder / (role.lower() + ".png")
+            if portrait.is_file() and portrait.resolve().is_relative_to((ROOT_DIR / "config" / "cast").resolve()):
+                portraits.append(portrait)
+        if portraits:
+            return portraits[:2], portraits[0]
     return [hero], hero
 
 
@@ -1632,6 +1658,10 @@ def generate_story_frames(
             ai_prompt = _build_scene_prompt(beat, idx=idx)
             cast_mode, shot_type = _infer_beat_cast_and_shot(beat, idx=idx)
             beat_refs, _ = _select_beat_character_refs(beat, hero_path)
+            if cast_mode == "other_character" and beat_refs and beat_refs[0].name != "hero_ref.png":
+                cast_mode = "cast_portrait"
+            if len(beat_refs) > 1:
+                ai_prompt = f"{ai_prompt} Second portrait: {beat_refs[1].stem} only."
             seed = shot_seed(beat, idx)
             for attempt in range(2):
                 ok = _try_cloud_ai_frame(

@@ -36,8 +36,41 @@ class CartoonShots(unittest.TestCase):
                     self.assertNotIn(prompt, prompts)
                     prompts.add(prompt)
                     refs, _ = visuals._select_beat_character_refs(beat)
-                    self.assertEqual([p.name for p in refs], ["hero_ref.png"])
+                    identities = {role.lower() for role in beat["visible_cast"]}
+                    self.assertTrue(refs)
+                    self.assertTrue(all(p.stem in identities | {"hero_ref"} for p in refs))
         self.assertEqual(len(prompts), 108)
+
+    def test_face_reference_cannot_supply_the_standing_pose(self):
+        path = visuals.ROOT_DIR / "config" / "hero_ref.png"
+        with visuals._reference_rgb(path, 768) as face:
+            self.assertEqual(face.size, (272, 291))
+            with Image.open(path) as original:
+                self.assertEqual(face.tobytes(), original.convert("RGB").crop((352, 380, 624, 671)).tobytes())
+        with Image.open(io.BytesIO(visuals._prepare_ref_jpeg(path, 384))) as encoded:
+            self.assertEqual(encoded.size, (272, 291))
+        with tempfile.TemporaryDirectory() as tmp:
+            custom = Path(tmp) / "hero_ref.png"
+            Image.new("RGB", (768, 1376)).save(custom)
+            with visuals._reference_rgb(custom, 1600) as copied:
+                self.assertEqual(copied.size, (768, 1376))
+
+    def test_matching_sibling_portraits_and_distinct_opening_actions(self):
+        station = plan(13)
+        def portraits(beat):
+            return [p.name for p in visuals._select_beat_character_refs(beat)[0]]
+
+        self.assertEqual(portraits(station[0]), ["hero_ref.png", "sister.png"])
+        for index in (2, 9, 10, 12):
+            self.assertEqual(portraits(station[index]), ["sister.png"])
+        self.assertEqual(portraits(station[8]), ["hero_ref.png"])
+        self.assertEqual(portraits(dict(station[2], story_id="unrelated")), ["hero_ref.png"])
+        self.assertEqual(portraits(dict(station[2], story_id="zombie-platform-part-2")), ["sister.png"])
+        self.assertEqual(portraits(dict(station[2], story_id="../zombie-platform")), ["hero_ref.png"])
+        self.assertIn("both eyes visible", station[0]["prompt"])
+        self.assertIn("cups his free hand", plan(15)[0]["prompt"])
+        self.assertIn("tapping the silver watch", plan(19)[0]["prompt"])
+        self.assertEqual(len({plan(day)[0]["shot"] for day in (13, 15, 19)}), 3)
 
     def test_reveal_and_shoe_continuity(self):
         station = plan(13)
@@ -96,9 +129,11 @@ class CartoonShots(unittest.TestCase):
                 prompt = call.kwargs["data"]["prompt"]
                 self.assertIn("earlobes", prompt)
                 self.assertIn("yellow sweater", prompt)
-                self.assertIn("Style only", prompt)
+                self.assertIn("supplied cartoon portrait", prompt)
                 self.assertNotIn("orange", prompt)
-                self.assertTrue(call.kwargs["files"])
+                sent_image = call.kwargs["files"][0][1][1]
+                self.assertEqual(sent_image, visuals._prepare_ref_jpeg(
+                    visuals.ROOT_DIR / "config/cast/zombie-platform/sister.png", 384))
 
     def test_numbered_assets_cannot_jump_to_an_earlier_line(self):
         with tempfile.TemporaryDirectory() as tmp:

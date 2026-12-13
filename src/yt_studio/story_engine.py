@@ -2359,6 +2359,8 @@ Use only broad audience-interest signals (topic, format, curiosity gap). Do not 
 STRICT RETENTION, SCENE DIVERSITY, CAST VARIETY & LANGUAGE SPLIT RULES:
 1. REAL-LIFE LOGIC — Zero nonsensical random teleportation. Every clue obeys physical or folklore-rule logic.
 2. DYNAMIC SCENE & CHARACTER DIVERSITY (CRITICAL!):
+   - Every person, including the family, staff and crowd, has the same circular chalk-white cartoon face, outlined eyes, tiny dot pupils and slim limbs. Vary age, hair and clothing within that design.
+   - Stage the first visible lead in the middle of the hook action. Show the face clearly unless the plot requires concealment. Describe torso angle, occupied hands, gaze and what supports their weight. Change the gesture with each new action. No stock standing pose or flashlight unless the narration motivates it.
    - NEVER repeat the same corridor/hallway pose or same character framing in back-to-back beats!
    - Across all {beat_count} beats, rotate between `"cast": "hero"`, `"cast": "other_character"`, `"cast": "hero_and_other"`, and `"cast": "scene_only"` when the plot supports it. Keep cast and scene action consistent; do not add characters just to meet a quota.
    - Alternate `"shot"` across beats: `"wide_establishing"`, `"over_shoulder"`, `"low_angle"`, `"extreme_closeup"`, `"top_down"`, `"two_shot"`.

@@ -83,18 +83,26 @@ def illustration_prompt(beat: dict) -> str:
 
 
 CARTOON_STYLE = (
-    "One full-bleed 2D cartoon panel. Round heads, huge black-outlined circle eyes, simple ink mouth, "
-    "no nose, slim cartoon limbs. Living characters have paper-white faces and dot pupils. "
-    "Thick scratchy black ink, flat muted cel colors, deep graphic shadows. No realism, lettering or gore."
+    "Same 2D cartoon proportions on EVERY character, including extras. Circular heads, two large "
+    "black-outlined circle eyes, ink hatching below eyes, tiny ink mouth, no nose, slim limbs. "
+    "Living people have paper-white faces and hands, tiny dot pupils. Distinguish by hair and wardrobe. "
+    "Full bleed, scratchy ink contours, muted cel shading, deep shadows. No realism, lettering or gore."
 )
 
 
 def reference_direction(cast_mode: str) -> str:
     role = {
-        "hero": "Keep the exact reference boy and his outfit in the new action.",
-        "hero_and_other": "Only the beanie boy matches the reference identity. Give every other cartoon distinct hair and clothes.",
+        "hero": "Draw the same boy.",
+        "hero_and_other": "Only the boy wears the orange beanie. Other people have their own hair and clothes.",
         "scene_only": "Style only. Show just the specified detail, no added characters.",
         "other_character": "Style only. Draw only the listed cartoon characters. Omit the reference boy and his outfit.",
+        "cast_portrait": "Keep the exact face, hair and clothes of the supplied cartoon portrait. Redraw the body in action.",
         "cover": "Use the first reference for cartoon style and the episode frames for cast and location.",
     }[cast_mode]
+    if cast_mode in ("hero", "hero_and_other"):
+        return (
+            f"{role} Face reference only: preserve the white circular face, wispy white fringe, "
+            "large black-rimmed eyes, tiny pupils, ribbed orange beanie and olive hoodie. "
+            "Redraw gaze, expression, hands and body for this action. Follow the scene's framing."
+        )
     return f"{role} Match the reference linework and proportions. Replace its background, props and pose."
