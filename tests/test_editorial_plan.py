@@ -61,9 +61,23 @@ class EditorialTests(unittest.TestCase):
                 self.assertIsNone(pkg["episode_badge"])
             self.assertEqual(len(pkg["scored_hooks"]), 5)
             self.assertEqual(len(pkg["scored_titles"]), 10)
-            self.assertFalse(pkg["winning_package"]["issues"])
+            hook = " ".join(b["subtitle"] for b in pkg["beats"][:2])
+            self.assertEqual(row["hook_formula"], hook)
+            self.assertEqual(pkg["winning_hook"]["hook"], hook)
+            self.assertIn(pkg["winning_hook"], pkg["top_two_hooks"])
+            self.assertIn(pkg["winning_package"], pkg["top_three_titles"])
+            for pair in pkg["scored_titles"]:
+                headline, separator, label = pair["title"].partition(" | ")
+                self.assertTrue(separator and label)
+                self.assertLessEqual(len(headline), 40)
+                self.assertFalse(story_engine.check_title(headline, pair["thumb"])["issues"])
+                self.assertFalse([issue for issue in pair["issues"] if issue[0] != "mobile"])
+                if plan.get("arc"):
+                    self.assertEqual(label, f"Zombie Mela Part {plan['part']}")
             seo = team_runner._build_seo_package(pkg, None)
             self.assertEqual(row["title_angle"], seo["title"])
+            self.assertTrue(seo["description"].startswith(hook))
+            self.assertEqual(seo["thumbnail_text"], plan["thumb"])
             self.assertNotIn("#part", seo["description"].lower())
             self.assertEqual(audit_monetization_compliance(pkg, seo)["full_script_ad_flags"], [])
         self.assertTrue(story_engine.load_series_state("zombie-mela")["completed"])
@@ -94,6 +108,23 @@ class EditorialTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             story_engine.generate_story_package(planned=read("2026-12-17"))
 
+    def test_spoken_openings_include_both_halves_of_the_hook(self):
+        from src.yt_studio.audio_engine import _normalize_vo_for_hindi_tts
+        openings = {
+            14: ("बच्ची मुस्कुराई", "बचाओ"),
+            15: ("झूले से चीखा", "एक भी नहीं मुड़ा"),
+            16: ("हाथ हिलाना बंद", "आठ सेकंड बाद"),
+            17: ("जूता चमका", "चिंटू, स्टैचू"),
+            18: ("रसोई", "उनकी आवाज़"),
+            19: ("बीस सेकंड", "दस सेकंड"),
+            20: ("छह साल से लापता", "अकेली आना"),
+        }
+        for day, phrases in openings.items():
+            beats = weekly_planner.scheduled_story(f"2026-12-{day}")["beats"]
+            for beat, phrase in zip(beats[:2], phrases, strict=True):
+                self.assertIn(phrase, _normalize_vo_for_hindi_tts(beat["vo"]))
+                self.assertTrue(beat["directed"] and beat["prompt"].strip())
+
     def test_rank_and_resume_original_trilogy(self):
         row = dict(id="train", name="Aakhri Train", genre="rail", cover="BHAAGO",
                    hook="Aaj tum station par akele kyun khade ho?", cast="Ravi", rule="wait", stakes="family",
@@ -105,6 +136,8 @@ class EditorialTests(unittest.TestCase):
         rows = [cold, dict(row, name="Flat Lockdown"), dict(row, cover="Train"), row]
         ranked = editorial.rank_briefs(rows, intel, True)
         self.assertEqual([b["id"] for b in ranked], ["train", "tunnel"])
+        recent = {"insights": {"recent_uploads": [{"title": "Signal | Aakhri Train Part 3"}]}}
+        self.assertEqual(editorial.rank_briefs([row], recent, True), [])
         self.assertEqual([b["id"] for b in editorial.rank_briefs(rows, intel, False)], ["tunnel"])
         arc = ranked[0]
         with patch.object(editorial, "_pitch_candidates", return_value=rows):
@@ -118,10 +151,14 @@ class EditorialTests(unittest.TestCase):
             if part > 1:
                 self.assertEqual(editorial.choose_brief(date(2026, 12, 24), intel), (arc, part))
             story = dict(row, topic="Ravi", part=part, titles=[["Signal", "KAHAN"]],
-                         hooks=[row["hook"]], beats=[{"vo": "शब्द " * 11}] * 12)
+                         hooks=[row["hook"], "Tumhare paas sirf 40 second hain. Ab tum kya karoge?"],
+                         beats=[{"vo": "शब्द " * 11} for _ in range(12)])
+            story["beats"][0]["subtitle"] = "Aaj tum station par"
+            story["beats"][1]["subtitle"] = "akele kyun khade ho?"
             with patch.object(story_engine, "_gemini_story", return_value=story):
                 pkg = story_engine.generate_story_package(brief=arc, part=part)
-            self.assertIn(f"Part {part}", pkg["winning_package"]["title"])
+            self.assertEqual(pkg["winning_package"]["title"], f"Signal | Aakhri Train Part {part}")
+            self.assertEqual(pkg["winning_hook"]["hook"], row["hook"])
             pkg["youtube_video_id"] = str(part)
             story_engine.save_series_state("train", pkg, pkg)
         self.assertFalse(editorial.history())

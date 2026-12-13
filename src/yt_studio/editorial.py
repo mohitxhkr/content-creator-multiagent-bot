@@ -106,7 +106,9 @@ def rank_briefs(rows, intel, series):
         if not re.fullmatch(r"[a-z0-9-]{3,64}", row["id"]) or load_series_state(row["id"]):
             continue
         if (REJECTED.search(json.dumps(row, ensure_ascii=False)) or row["id"] == "zombie-mela"
-                or any(t.split(" · part ")[0] == row["name"].casefold() for t in previous)
+                or any(t.split(" · part ")[0] == row["name"].casefold()
+                       or t.rpartition(" | ")[2].split(" part ")[0] == row["name"].casefold()
+                       for t in previous)
                 or len(row["cover"].split()) > 3 or len(row["name"]) > 30):
             continue
         package = check_title(row["name"], row["cover"])

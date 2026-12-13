@@ -263,59 +263,59 @@
     "reveal": 6,
     "series_id": "photo-dec26",
     "part": 1,
-    "title": "Chauthi Photo Mein Bachao Kisne Likha?",
-    "thumb": "FOURTH FLASH",
-    "thumb_prompt": "Lens POV, frightened child flips blank slate above bowed adult. Pune mall, 10:50 pm. Arcade with a red-curtained instant photo booth, twin print slots and blue exit signs. Late amber shop spill against cold tiles",
+    "title": "Chauthi Photo Mein Likha Tha “Bachao” | Mall Mystery",
+    "thumb": "SIRF EK PAL",
+    "thumb_prompt": "A birthday photo strip pinched in an arcade attendant’s hand. Three matching smiles above a child holding a reversed white slate as the adult bends out of frame. Red curtain, blue mall light, clear space for lettering.",
     "hooks": [
-      "Chauthi photo mein usne likha tha, “Bachao.”",
-      "Har photo mein bachchi muskuraayi. Sirf chauthi mein usne madad maangi.",
-      "Chaar flash mein ek bachchi ne mujhse madad kaise maangi?",
-      "Mall ki aakhri photo ne ek aadmi ka jhooth pakad liya.",
-      "Das minute mein ek hi aadmi do alag bachchiyon ko kyun laaya?"
+      "Teen photo mein bachchi muskuraayi. Chauthi mein usne slate palti. “Bachao.”",
+      "Bachchi ne mujhe dekha aur slate palat di. Uske saath khade aadmi ne kuch nahi dekha.",
+      "Mere photo booth ki aakhri tasveer dekhte hi maine printer rok diya.",
+      "Ek bachchi ne birthday photo mein mujhse madad maangi.",
+      "Us aadmi ne kaha, “Meri beti hai.” Maine das minute pehle ki photo nikaali."
     ],
     "titles": [
       [
-        "Chauthi Photo Mein Bachao Kisne Likha?",
-        "FOURTH FLASH"
+        "Chauthi Photo Mein Likha Tha “Bachao” | Mall Mystery",
+        "SIRF EK PAL"
       ],
       [
-        "Peele Band Pe Kya Tha?",
-        "BACHAO"
+        "Bachchi Ne Chautha Flash Kyun Chuna? | Mall Mystery",
+        "SIRF EK PAL"
       ],
       [
-        "Do Behnon Ki Photo",
-        "BACHAO"
+        "Birthday Photo Mein Madad Ka Ishaara | Mall Mystery",
+        "SIRF EK PAL"
       ],
       [
-        "Mall Ki Aakhri Photo",
-        "BACHAO"
+        "Chauthi Tasveer Maine Chhupa Li | Mall Mystery",
+        "SIRF EK PAL"
       ],
       [
-        "Har Baar Chautha Flash",
-        "BACHAO"
+        "Photo Booth Ka Aakhri Flash | Mall Mystery",
+        "SIRF EK PAL"
       ],
       [
-        "Mall Mein Phata Cuff",
-        "BACHAO"
+        "Bachchi Ne Slate Kyun Palti? | Mall Mystery",
+        "SIRF EK PAL"
       ],
       [
-        "Photo Booth Ka Aakhri Print",
-        "BACHAO"
+        "Us Aadmi Ne Chauthi Photo Nahi Dekhi | Mall Mystery",
+        "SIRF EK PAL"
       ],
       [
-        "Usne Slate Kyun Palti?",
-        "BACHAO"
+        "Maine Photo Ka Print Kyun Roka? | Mall Mystery",
+        "SIRF EK PAL"
       ],
       [
-        "Mall Mein Kaun Tha?",
-        "BACHAO"
+        "3 Muskaan Aur Ek Chhupa Paigaam | Mall Mystery",
+        "SIRF EK PAL"
       ],
       [
-        "Do Print Kisne Maange?",
-        "BACHAO"
+        "Ek Aadmi, Do Birthday Photos | Mall Mystery",
+        "SIRF EK PAL"
       ]
     ],
-    "description": "Photo booth ki chauthi tasveer mein ek bachchi ne aisa kya dikhaya jo uske saath khada aadmi bhi nahi dekh saka? Pune ke ek mall ki Hindi animated suspense kahani.\n\nLateNight Scares • Original 2D animated horror fiction. Made for entertainment only.\n#HindiHorror #PhotoBooth #AnimatedShorts",
+    "description": "Teen photo mein bachchi muskuraayi. Chauthi mein usne slate palti. “Bachao.”\n\nPune ke mall mein mera photo booth tha. Us bachchi ko kaise pata tha ki aadmi theek chauthe flash pe nazar hataayega?\n\nLateNight Scares • Original 2D animated horror fiction. Made for entertainment only.\n#HindiHorror #PhotoBooth #AnimatedShorts",
     "setting": "Pune mall, 10:50 pm. Arcade with a red-curtained instant photo booth, twin print slots and blue exit signs. Late amber shop spill against cold tiles",
     "cast_bible": {
       "Ritu": "Ritu, 23, amber skin and square glasses, short black bob, plum arcade polo and black trousers",
@@ -326,9 +326,17 @@
     },
     "beats": [
       {
-        "vo": "चौथी फोटो में उसने लिखा था, बचाओ।",
-        "subtitle": "Chauthi photo mein...",
-        "prompt": "Macro on a glossy four-frame strip, fourth frame a child holding a blank white slate, Ritu's thumb stops short. Ritu, 23, amber skin and square glasses, short black bob, plum arcade polo and black trousers. Pune mall, 10:50 pm. Arcade with a red-curtained instant photo booth, twin print slots and blue exit signs. Late amber shop spill against cold tiles. Creep into the fourth frame as her thumb freezes",
+        "vo": "तीन फोटो में बच्ची मुस्कुराई।",
+        "subtitle": "Teen photo mein bachchi muskuraayi.",
+        "prompt": "First three frames of a glossy photo strip. The child holds a birthday slate smiling beside the same man in a torn sleeve. Crop the fourth frame out. Pihu, 8, round cheeks and brown eyes, two braids, yellow wristband and red dungarees. Man, 39, long jaw and thin brows, neat side part, denim jacket with torn white cuff. Pune mall, 10:50 pm. Arcade with a red-curtained instant photo booth, twin print slots and blue exit signs. Late amber shop spill against cold tiles. Track the three smiles in quick succession",
+        "cast": "other_character",
+        "directed": true,
+        "hud": {}
+      },
+      {
+        "vo": "चौथी में उसने स्लेट पलटी। बचाओ।",
+        "subtitle": "Chauthi mein usne slate palti. “Bachao.”",
+        "prompt": "Fourth print under the counter lamp, child turns the white slate toward the lens while the man bends out of shot. Reserve the slate for the word added in edit. Pihu, 8, round cheeks and brown eyes, two braids, yellow wristband and red dungarees. Man, 39, long jaw and thin brows, neat side part, denim jacket with torn white cuff. Pune mall, 10:50 pm. Arcade with a red-curtained instant photo booth, twin print slots and blue exit signs. Late amber shop spill against cold tiles. Snap down to the fourth print and hold",
         "cast": "other_character",
         "directed": true,
         "hud": {
@@ -336,15 +344,7 @@
         }
       },
       {
-        "vo": "पुणे के मॉल में मेरा फोटो बूथ था। रात के ग्यारह बजने वाले थे।",
-        "subtitle": "Mall band hone waala tha",
-        "prompt": "Wide down a deserted arcade, tired attendant folding her counter cloth. Ritu, 23, amber skin and square glasses, short black bob, plum arcade polo and black trousers. Pune mall, 10:50 pm. Arcade with a red-curtained instant photo booth, twin print slots and blue exit signs. Late amber shop spill against cold tiles. Slide behind the empty coin rides, neon winds down",
-        "cast": "other_character",
-        "directed": true,
-        "hud": {}
-      },
-      {
-        "vo": "एक आदमी बच्ची को लाया। मेरी बेटी है। बर्थडे फोटो लेनी है।",
+        "vo": "पुणे के मॉल में मेरा फोटो बूथ था। आदमी बोला था, मेरी बेटी है। बर्थडे फोटो लेनी है।",
         "subtitle": "Meri beti hai",
         "prompt": "Eye-level three shot, rehearsed smile, child holding a white reversible party slate and chalk against her chest. Man, 39, long jaw and thin brows, neat side part, denim jacket with torn white cuff, Pihu, 8, round cheeks and brown eyes, two braids, yellow wristband and red dungarees, Ritu, 23, amber skin and square glasses, short black bob, plum arcade polo and black trousers. Pune mall, 10:50 pm. Arcade with a red-curtained instant photo booth, twin print slots and blue exit signs. Late amber shop spill against cold tiles. Track their approach, stop when she looks down",
         "cast": "other_character",
@@ -449,59 +449,59 @@
     "reveal": 12,
     "series_id": "zombie-mela",
     "part": 1,
-    "title": "Papa Ne Mujhe Neeche Kyun Nahi Utara?",
-    "thumb": "RED GONDOLA",
-    "thumb_prompt": "Tearful curly child presses both knees to chest, soles dark at rest. Fictional winter fair in Indore, blue dusk. Yellow Ferris wheel with open red gondolas, adjacent green toy train, boarding stairs and corrugated blue shed behind the booth",
+    "title": "Zombies Meri Cheekh Pe Kyun Nahi Mude? | Zombie Mela Part 1",
+    "thumb": "UTARNA MAT",
+    "thumb_prompt": "View past Kabir’s white knuckles gripping the red Ferris wheel rail. Far below his father crosses both arms above a grey crowd closing in on the boarding stairs, Indore fair at dusk.",
     "hooks": [
-      "Papa ne mujhe neeche utaarne se mana kar diya.",
-      "Mere papa mujhe zameen pe utarne hi nahi de rahe the.",
-      "Poore mele mein sirf ek jhoola bacha tha jahan zombie nahi chadh sakte the.",
-      "Mera naam Kabir hai. Main zameen se bees metre upar phansa tha.",
-      "Seedhi ke neeche kya chamak raha tha?"
+      "Main jhoole se cheekha, “Papa!” Neeche zombies ki bheed thi. Ek bhi nahi muda.",
+      "Papa ka haath button pe tha. Phir bhi unhone mujhe neeche nahi utaara.",
+      "Mele mein zombies aa gaye. Main apne hi papa ke jhoole par phans gaya.",
+      "Papa ne dono haath utha kar mujhe oopar hi rehne ka ishaara kiya.",
+      "Mele ki saari battiyan bujh gayin. Ek hari roshni phir bhi chamak rahi thi."
     ],
     "titles": [
       [
-        "Papa Ne Mujhe Neeche Kyun Nahi Utara?",
-        "RED GONDOLA"
+        "Zombies Meri Cheekh Pe Kyun Nahi Mude? | Zombie Mela Part 1",
+        "UTARNA MAT"
       ],
       [
-        "Zombie Mela · Part 1 · Hari Roshni",
-        "NEECHE MAT AA"
+        "Jhoole Ke Neeche Zombies The | Zombie Mela Part 1",
+        "UTARNA MAT"
       ],
       [
-        "Zombie Mela · Part 1 · Kyun Roka?",
-        "NEECHE MAT AA"
+        "Mele Ki Aakhri Sawaari | Zombie Mela Part 1",
+        "UTARNA MAT"
       ],
       [
-        "Zombie Mela · Part 1 · Seedhi Ke Neeche",
-        "NEECHE MAT AA"
+        "Seat 7 Hawa Mein Atak Gayi | Zombie Mela Part 1",
+        "UTARNA MAT"
       ],
       [
-        "Zombie Mela · Part 1 · Jhoola Ruk Gaya",
-        "NEECHE MAT AA"
+        "Papa Ne Saari Battiyan Bujha Di | Zombie Mela Part 1",
+        "UTARNA MAT"
       ],
       [
-        "Zombie Mela · Part 1 · Neeche Kaun Hai?",
-        "NEECHE MAT AA"
+        "Meri Cheekh Kisi Ne Nahi Suni | Zombie Mela Part 1",
+        "UTARNA MAT"
       ],
       [
-        "Zombie Mela · Part 1 · Aakhri Sawaari",
-        "NEECHE MAT AA"
+        "Seedhi Ke Neeche Kya Chamka? | Zombie Mela Part 1",
+        "UTARNA MAT"
       ],
       [
-        "Zombie Mela · Part 1 · Papa Ka Ishaara",
-        "NEECHE MAT AA"
+        "Ek Gubbaare Ke Peechhe Zombies | Zombie Mela Part 1",
+        "UTARNA MAT"
       ],
       [
-        "Zombie Mela · Part 1 · Phansa Hua Jhoola",
-        "NEECHE MAT AA"
+        "Andhere Mein Ek Hari Chamak | Zombie Mela Part 1",
+        "UTARNA MAT"
       ],
       [
-        "Zombie Mela · Part 1 · Mela Khaali Hai",
-        "NEECHE MAT AA"
+        "Jhoole Par Main Akela Tha | Zombie Mela Part 1",
+        "UTARNA MAT"
       ]
     ],
-    "description": "Mele mein zombie phail gaye. Kabir jhoole par phansa hai aur neeche uske papa use utaarne se mana kar rahe hain. Seedhi ke neeche kya hai?\n\nLateNight Scares • Original 2D animated horror fiction. Made for entertainment only.\n#ZombieMela #ZombieSurvival #HindiHorror",
+    "description": "Main jhoole se cheekha, “Papa!” Neeche zombies ki bheed thi. Ek bhi nahi muda.\n\nZombie Mela • Part 1\nIndore ke mele mein Papa ne jhoola rok diya. Neeche khade zombies meri cheekh pe nahi hile. Phir ek gubbaara chhoota aur poori bheed daud padi.\n\nLateNight Scares • Original 2D animated horror fiction. Made for entertainment only.\n#ZombieMela #ZombieSurvival #HindiHorror",
     "setting": "Fictional winter fair in Indore, blue dusk. Yellow Ferris wheel with open red gondolas, adjacent green toy train, boarding stairs and corrugated blue shed behind the booth",
     "cast_bible": {
       "Kabir": "Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie,  silver wristwatch and dark jeans",
@@ -511,29 +511,29 @@
     },
     "beats": [
       {
-        "vo": "पापा ने मुझे नीचे उतारने से मना कर दिया।",
-        "subtitle": "Papa ne mana kar diya",
-        "prompt": "Steep POV over red gondola lip to father urgently crossing forearms at booth. Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie,  silver wristwatch and dark jeans, Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers. Fictional winter fair in Indore, blue dusk. Yellow Ferris wheel with open red gondolas, adjacent green toy train, boarding stairs and corrugated blue shed behind the booth. Push down along Kabir’s sightline",
-        "cast": "hero_and_other",
-        "directed": true,
-        "hud": {}
-      },
-      {
-        "vo": "इंदौर के मेले में पापा झूला चलाते हैं। मैं उनकी आख़िरी सवारी था।",
-        "subtitle": "Mele ki aakhri sawaari",
-        "prompt": "High profile of lone young rider gripping red rail above empty gondolas. Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie,  silver wristwatch and dark jeans. Fictional winter fair in Indore, blue dusk. Yellow Ferris wheel with open red gondolas, adjacent green toy train, boarding stairs and corrugated blue shed behind the booth. Pull out to establish height",
+        "vo": "मैं झूले से चीखा, पापा!",
+        "subtitle": "Main jhoole se cheekha, “Papa!”",
+        "prompt": "High above the fair, Kabir leans over the red gondola rim calling to his father. His wristwatch catches the last daylight. Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie, silver wristwatch and dark jeans. Fictional winter fair in Indore, blue dusk. Yellow Ferris wheel with open red gondolas, adjacent green toy train, boarding stairs and corrugated blue shed behind the booth. Tilt past his knuckles to the dizzying drop",
         "cast": "hero",
         "directed": true,
         "hud": {}
       },
       {
-        "vo": "नीचे खिलौना ट्रेन का एक चक्कर चालीस सेकंड का था। बचपन से गिनता आया हूँ।",
+        "vo": "नीचे ज़ॉम्बी की भीड़ थी। एक भी नहीं मुड़ा।",
+        "subtitle": "Neeche zombies ki bheed thi. Ek bhi nahi muda.",
+        "prompt": "From the high red gondola, dozens of grey-eyed zombies keep their heads down around the landing. Only the father looks up, crossing his arms at the booth. Conceal the underside of the stairs. Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers. Crowd, adults with vacant grey eyes and stiff posture, dishevelled black hair, faded fair clothes and no injuries. Fictional winter fair in Indore, blue dusk. Yellow Ferris wheel with open red gondolas, adjacent green toy train, boarding stairs and corrugated blue shed behind the booth. Rack from crossed forearms to the grey faces below",
+        "cast": "other_character",
+        "directed": true,
+        "hud": {}
+      },
+      {
+        "vo": "इंदौर के मेले में पापा झूला चलाते हैं। नीचे खिलौना ट्रेन चालीस सेकंड में एक चक्कर लगाती थी।",
         "subtitle": "Har 40 second",
-        "prompt": "Top view of green engine on oval track crossing the exit lane then curving away from shed. Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie,  silver wristwatch and dark jeans. Fictional winter fair in Indore, blue dusk. Yellow Ferris wheel with open red gondolas, adjacent green toy train, boarding stairs and corrugated blue shed behind the booth. Trace the loop once with a time cut",
+        "prompt": "A few minutes earlier, Kabir watches the green toy train far below his seat run one loop across the exit lane. Normal fair lights, no outbreak yet. Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie, silver wristwatch and dark jeans. Fictional winter fair in Indore, blue dusk. Yellow Ferris wheel with open red gondolas, adjacent green toy train, boarding stairs and corrugated blue shed behind the booth. Trace the loop with a time cut",
         "cast": "hero",
         "directed": true,
         "hud": {
-          "alert": "40 SECOND"
+          "alert": "KUCH MINUTE PEHLE"
         }
       },
       {
@@ -553,9 +553,9 @@
         "hud": {}
       },
       {
-        "vo": "मैंने ऊपर से चीख के बुलाया। किसी ने गर्दन तक नहीं घुमाई।",
-        "subtitle": "Kisi ne nahi suna",
-        "prompt": "Wide from below, rider cups hands, vacant faces ignore him. Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie,  silver wristwatch and dark jeans, Crowd, adults with vacant grey eyes and stiff posture, dishevelled black hair, faded fair clothes and no injuries. Fictional winter fair in Indore, blue dusk. Yellow Ferris wheel with open red gondolas, adjacent green toy train, boarding stairs and corrugated blue shed behind the booth. Hold the crowd still",
+        "vo": "मेरी चीख पे सिर्फ़ पापा ने ऊपर देखा। दोनों हाथों से इशारा किया, वहीं रह!",
+        "subtitle": "Sirf Papa ne dekha",
+        "prompt": "From behind Kabir at the top of the wheel, only his father looks up and crosses his forearms. The crowd keeps looking ahead. Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie, silver wristwatch and dark jeans. Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers. Crowd, adults with vacant grey eyes and stiff posture, dishevelled black hair, faded fair clothes and no injuries. Fictional winter fair in Indore, blue dusk. Yellow Ferris wheel with open red gondolas, adjacent green toy train, boarding stairs and corrugated blue shed behind the booth. Push past the rail and hold on father",
         "cast": "hero_and_other",
         "directed": true,
         "hud": {}
@@ -632,65 +632,65 @@
   },
   "2026-12-16": {
     "id": "shadow-dec26",
-    "topic": "A new keeper learns why his predecessor taped a footprint to the floor.",
+    "topic": "A new keeper learns why a boot print was marked on the floor.",
     "genre": "haunted_job_rules",
     "scene": "lighthouse_tower",
     "reveal": 8,
     "series_id": "shadow-dec26",
     "part": 1,
-    "title": "8 Second Baad Parchhaai Kyun Hili?",
-    "thumb": "PAIR ROKO",
-    "thumb_prompt": "Wall only, capped silhouette folds downward through straight bottom edge, no body or impact. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and an flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold",
+    "title": "Meri Parchhaai 8 Second Peechhe Thi | Lighthouse Horror",
+    "thumb": "AGLA KADAM?",
+    "thumb_prompt": "In a Konkan lighthouse Dev grips the brass rail with both hands. On the white wall his shadow waves a single raised hand in the gold beam. Keep hand silhouettes distinct.",
     "hooks": [
-      "Tumhaara haath neeche hai. Parchhaai ab bhi haath hila rahi hai.",
-      "Mera haath neeche tha. Parchhaai ab bhi haath hila rahi thi.",
-      "Tumhari parchhaai tumse aath second peeche thi.",
-      "Us lighthouse mein tumse pehle kisne galat kadam rakha tha?",
-      "Deewar ne tumhe us aadmi ka aakhri kadam dikhaya."
+      "Maine haath hilaana band kar diya. 8 second baad meri parchhaai ne haath hilaaya.",
+      "Mere dono haath rail pe the. Deewar pe ek haath mujhe bula raha tha.",
+      "Main do kadam hata. Mera saaya peechhe chhoot gaya.",
+      "Lighthouse ki pehli duty pe meri parchhaai mujhse der se hili.",
+      "Meri parchhaai ke bagal mein ek aur saaya tha. Usne topi pehni thi."
     ],
     "titles": [
       [
-        "8 Second Baad Parchhaai Kyun Hili?",
-        "PAIR ROKO"
+        "Meri Parchhaai 8 Second Peechhe Thi | Lighthouse Horror",
+        "AGLA KADAM?"
       ],
       [
-        "Tumhari Parchhaai Haath Hilaati Rahi",
-        "PAIR ROKO"
+        "Meri Parchhaai Ne Haath Hilaaya | Lighthouse Horror",
+        "AGLA KADAM?"
       ],
       [
-        "Lighthouse Ki Safed Deewar",
-        "PAIR ROKO"
+        "Lighthouse Mein Do Saaye | Lighthouse Horror",
+        "AGLA KADAM?"
       ],
       [
-        "Kiske Joote Ka Nishaan Tha?",
-        "PAIR ROKO"
+        "8 Second Der Se Hila Mera Saaya | Lighthouse Horror",
+        "AGLA KADAM?"
       ],
       [
-        "Har 8 Second Mein Kaun Aaya?",
-        "PAIR ROKO"
+        "Topi Waala Saaya Kiska Tha? | Lighthouse Horror",
+        "AGLA KADAM?"
       ],
       [
-        "Keeper Ka Aakhri Chakkar",
-        "PAIR ROKO"
+        "Deewar Ko Meri Har Harkat Yaad Thi | Lighthouse Horror",
+        "AGLA KADAM?"
       ],
       [
-        "Ek Kadam Aur",
-        "PAIR ROKO"
+        "Mera Saaya Peechhe Reh Gaya | Lighthouse Horror",
+        "AGLA KADAM?"
       ],
       [
-        "Roshni Lauti Toh Kaun Tha?",
-        "PAIR ROKO"
+        "Roshni Lauti Toh Saaya Badal Gaya | Lighthouse Horror",
+        "AGLA KADAM?"
       ],
       [
-        "Peechhe Kaun Jhuka?",
-        "PAIR ROKO"
+        "Pehli Duty Par Do Parchhaaiyaan | Lighthouse Horror",
+        "AGLA KADAM?"
       ],
       [
-        "Raat Ki Duty",
-        "PAIR ROKO"
+        "Safed Tape Ke Aage Kaun Tha? | Lighthouse Horror",
+        "AGLA KADAM?"
       ]
     ],
-    "description": "Ek purani lighthouse ki deewar par Dev ki parchhaai aath second der se chalti hai. Ek nishaan paar karte hi usse pichhle keeper ki aakhri duty dikh jaati hai.\n\nLateNight Scares • Original 2D animated horror fiction. Made for entertainment only.\n#Lighthouse #HindiHorror #GhostStory",
+    "description": "Maine haath hilaana band kar diya. 8 second baad meri parchhaai ne haath hilaaya.\n\nKonkan ke lighthouse mein meri pehli duty thi. Maine haath uthaaya toh deewar ne meri pichhli harkat dohraayi. Phir mujhe ek topi waala saaya dikha.\n\nLateNight Scares • Original 2D animated horror fiction. Made for entertainment only.\n#Lighthouse #HindiHorror #GhostStory",
     "setting": "Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and an flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold",
     "cast_bible": {
       "Dev": "Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots",
@@ -698,17 +698,17 @@
     },
     "beats": [
       {
-        "vo": "तुम्हारा हाथ नीचे है। परछाई अब भी हाथ हिला रही है।",
-        "subtitle": "Parchhaai hil rahi hai",
-        "prompt": "Side wide, man's hand at hip while a raised arm remains on white wall. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and an flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Lock on impossible mismatch, sweep away to dark",
+        "vo": "मैंने हाथ हिलाना बंद कर दिया।",
+        "subtitle": "Maine haath hilaana band kar diya.",
+        "prompt": "Inside the lighthouse Dev lowers his hand and curls his fingers around a brass rail. The rotating beam slips off the white wall. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and a flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Hold the hand still as the beam moves away",
         "cast": "other_character",
         "directed": true,
         "hud": {}
       },
       {
-        "vo": "कोंकण के लाइटहाउस में तुम्हारी पहली रात है। हर आठ सेकंड में रोशनी लौटती है।",
-        "subtitle": "Har 8 second",
-        "prompt": "High angle establishes lamp, gallery and wall across hatch, nervous keeper on safe side. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and an flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Circle around lamp then match cut to his view",
+        "vo": "आठ सेकंड बाद मेरी परछाई ने हाथ हिलाया।",
+        "subtitle": "8 second baad meri parchhaai ne haath hilaaya.",
+        "prompt": "The beam returns to the exact same wall. Both real hands grip the rail, yet the single shadow waves one hand above its head. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and a flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Match the previous frame, then tilt up to the waving shadow",
         "cast": "other_character",
         "directed": true,
         "hud": {
@@ -716,81 +716,81 @@
         }
       },
       {
-        "vo": "तुम दो उँगलियाँ दिखाते हो। दीवार पे हाथ अभी भी नीचे है।",
+        "vo": "कोंकण के लाइटहाउस में मेरी पहली रात थी। मैंने दो उँगलियाँ दिखाईं। दीवार पे हाथ नीचे था।",
         "subtitle": "Do ungliyaan",
-        "prompt": "Medium same axis, fingers form V, wall shows previous lowered arm. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and an flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Hold pose for beam, extinguish smoothly",
+        "prompt": "Medium same axis, fingers form V, wall shows previous lowered arm. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and a flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Hold pose for beam, extinguish smoothly",
         "cast": "other_character",
         "directed": true,
         "hud": {}
       },
       {
-        "vo": "अगला चक्कर। दो उँगलियाँ। तुम हाथ जेब में डाल लेते हो।",
+        "vo": "रोशनी लौटी। अब दीवार पे दो उँगलियाँ थीं। मेरे दोनों हाथ रेल पे थे।",
         "subtitle": "Ek chakkar der se",
-        "prompt": "Close wall silhouette V while both real hands are now flat on rail. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and an flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Dolly sideways to separate hands from wall",
+        "prompt": "Close wall silhouette V while both real hands are now flat on rail. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and a flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Dolly sideways to separate hands from wall",
         "cast": "other_character",
         "directed": true,
         "hud": {}
       },
       {
-        "vo": "दो कदम हटके देखो। दोनों जगह तुम्हारा साया है। हर जगह का आख़िरी साया वहीं रह जाता है।",
+        "vo": "मैं दो कदम हटा। मेरा साया दोनों जगह था। दीवार हर जगह मेरी आख़िरी हरकत याद रखती थी।",
         "subtitle": "Do jagah mera saaya",
-        "prompt": "Wide on twin residual shadows with distinct hand positions, lamp grazes his yellow cuff. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and an flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Follow beam along wet floor to taped toe",
+        "prompt": "Wide on twin residual shadows with distinct hand positions, lamp grazes his yellow cuff. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and a flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Follow beam along wet floor to taped toe",
         "cast": "other_character",
         "directed": true,
         "hud": {}
       },
       {
-        "vo": "आगे सफ़ेद टेप से जूते का निशान बना है। उसके सामने भी एक साया है।",
+        "vo": "आगे सफ़ेद टेप से जूते का निशान बना था। उसके सामने भी एक साया था।",
         "subtitle": "Tape ka nishaan",
-        "prompt": "Low profile, white tape outlines a boot on the floor, raised boot short of mark, his old V shadow still visible at left, new broad silhouette with unmistakable cap on wall. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots, Keeper, 58, broad jaw and silver beard, short silver hair, boxy rain cape and distinctive peaked cap. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and an flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Freeze boot as light reveals cap Show keeper only as a shadow, never a body.",
+        "prompt": "Low profile, white tape outlines a boot on the floor, raised boot short of mark, his old V shadow still visible at left, new broad silhouette with unmistakable cap on wall. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots, Keeper, 58, broad jaw and silver beard, short silver hair, boxy rain cape and distinctive peaked cap. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and a flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Freeze boot as light reveals cap Show keeper only as a shadow, never a body.",
         "cast": "other_character",
         "directed": true,
         "hud": {}
       },
       {
-        "vo": "सिर पे टोपी। तुमने तो टोपी पहनी ही नहीं।",
+        "vo": "सिर पे टोपी। मैंने तो टोपी पहनी ही नहीं थी।",
         "subtitle": "Topi kiski hai?",
-        "prompt": "Profile comparison bare curls beside peaked cap shadow only, no second body in gallery. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots, Keeper, 58, broad jaw and silver beard, short silver hair, boxy rain cape and distinctive peaked cap. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and an flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Hold as his pupils trace brim Show keeper only as a shadow, never a body.",
+        "prompt": "Profile comparison bare curls beside peaked cap shadow only, no second body in gallery. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots, Keeper, 58, broad jaw and silver beard, short silver hair, boxy rain cape and distinctive peaked cap. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and a flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Hold as his pupils trace brim Show keeper only as a shadow, never a body.",
         "cast": "other_character",
         "directed": true,
         "hud": {}
       },
       {
-        "vo": "वो एक कदम लेता है। झुकता है। और सीधा फ़र्श में समा जाता है।",
+        "vo": "उसने एक कदम लिया। झुका। और सीधा फ़र्श में समा गया।",
         "subtitle": "Farsh mein samaa gaya",
-        "prompt": "Wall only, capped silhouette folds downward through straight bottom edge, no body or impact. Keeper, 58, broad jaw and silver beard, short silver hair, boxy rain cape and distinctive peaked cap. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and an flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Tilt down just after shadow disappears Show keeper only as a shadow, never a body.",
+        "prompt": "Wall only, capped silhouette folds downward through straight bottom edge, no body or impact. Keeper, 58, broad jaw and silver beard, short silver hair, boxy rain cape and distinctive peaked cap. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and a flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Tilt down just after shadow disappears Show keeper only as a shadow, never a body.",
         "cast": "other_character",
         "directed": true,
         "hud": {}
       },
       {
-        "vo": "तुम पैर खींच लेते हो। टॉर्च की रोशनी में फ़र्श पे एक लकीर चमकती है।",
+        "vo": "मैंने पैर खींच लिया। टॉर्च की रोशनी में फ़र्श पे एक लकीर चमकी।",
         "subtitle": "Ek lakeer chamki",
-        "prompt": "Over shoulder boot retreats, hairline square seam encloses mark. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and an flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Ease back and tilt across seam",
+        "prompt": "Over shoulder boot retreats, hairline square seam encloses mark. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and a flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Ease back and tilt across seam",
         "cast": "other_character",
         "directed": true,
         "hud": {}
       },
       {
-        "vo": "नीचे सीढ़ियों का ढक्कन है। नई कुंडी भी ज़ंग खा चुकी है। ज़रा सा वज़न और…",
+        "vo": "नीचे सीढ़ियों का ढक्कन था। नई कुंडी भी ज़ंग खा चुकी थी। ज़रा सा वज़न और…",
         "subtitle": "Zang lagi kundi",
-        "prompt": "Ground macro on split catch and dark stairs under slightly rocking lid, observer distant. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and an flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Hold one brief lift as sea wind passes",
+        "prompt": "Ground macro on split catch and dark stairs under slightly rocking lid, observer distant. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and a flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Hold one brief lift as sea wind passes",
         "cast": "other_character",
         "directed": true,
         "hud": {}
       },
       {
-        "vo": "सुबह दफ़्तर में एक पुरानी फोटो मिलती है। नीचे आख़िरी सीढ़ी पे पिछले कीपर की टोपी है।",
+        "vo": "सुबह दफ़्तर में एक पुरानी फोटो मिली। आख़िरी सीढ़ी पे पिछले कीपर की टोपी थी।",
         "subtitle": "Pichhle keeper ki topi",
-        "prompt": "Dawn desk, archival print contains cap alone below hatch, no person visible. Keeper, 58, broad jaw and silver beard, short silver hair, boxy rain cape and distinctive peaked cap. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and an flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Match brim to earlier outline, warm dissolve Show keeper only as a shadow, never a body.",
+        "prompt": "Dawn desk, archival print contains cap alone below hatch, no person visible. Keeper, 58, broad jaw and silver beard, short silver hair, boxy rain cape and distinctive peaked cap. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and a flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Match brim to earlier outline, warm dissolve Show keeper only as a shadow, never a body.",
         "cast": "other_character",
         "directed": true,
         "hud": {}
       },
       {
-        "vo": "तुम पूछते हो, ये टेप किसने लगाई? जाँच वालों ने। वहीं उनका आख़िरी कदम पड़ा था।",
+        "vo": "मैंने पूछा, ये टेप किसने लगाई? जाँच वालों ने। वहीं उनका आख़िरी कदम पड़ा था।",
         "subtitle": "Unka aakhri kadam",
-        "prompt": "Tight on shaken keeper tracing taped mark in incident photo. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and an flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Push to thumb stopped outside outline",
+        "prompt": "Tight on shaken keeper tracing taped mark in incident photo. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and a flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Push to thumb stopped outside outline",
         "cast": "other_character",
         "directed": true,
         "hud": {}
@@ -798,7 +798,7 @@
       {
         "vo": "ऐसी और नाइट ड्यूटी की कहानी सुनोगे? कमेंट में बताओ।",
         "subtitle": "Aur night duty?",
-        "prompt": "High return to taped print with Dev far on safe side. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and an flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Light crosses the vacant print",
+        "prompt": "High return to taped print with Dev far on safe side. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and a flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Light crosses the vacant print",
         "cast": "other_character",
         "directed": true,
         "hud": {
@@ -815,59 +815,59 @@
     "reveal": 12,
     "series_id": "zombie-mela",
     "part": 2,
-    "title": "Zombies Chintu Ke Jooton Par Kyun Jhuke?",
-    "thumb": "JHOOLA ROKO",
-    "thumb_prompt": "From seat, father looks directly up, raises two fingers under booth canopy. Same Indore fair at night, yellow Ferris wheel, red gondola above boarding steps, green model train at booth. Track crosses the passage to the blue shed once each lap",
+    "title": "Chintu Ka Har Kadam Chamakta Tha | Zombie Mela Part 2",
+    "thumb": "HILNA MAT",
+    "thumb_prompt": "Under the Ferris wheel stairs, Chintu in yellow dungarees holds his knee still above a green flashing shoe. Grey faces tilt toward the light through gaps between steps. Dark teal crowd, single green accent.",
     "hooks": [
-      "Chintu ka pair kaanpa. Saare zombie ek saath jhuk gaye.",
-      "Chintu ka pair kaanpa aur saare zombie ek saath jhuk gaye.",
-      "Papa ki god mein bachcha tha. Main ab bhi jhoole pe tha.",
-      "Mere paas chaalees second the. Mujhe pachaas chahiye the.",
-      "Train mein ek bhi insaan nahi tha. Phir uske peeche kaun bhaaga?"
+      "Chintu ka joota chamka. Saare zombies jhuk gaye. Papa phusphusaaye, “Chintu, statue!”",
+      "Papa ne Chintu se kaha, “Statue.” Ek kadam bhi use phansa sakta tha.",
+      "Chintu ke joote chamke aur saari bheed seedhi ki taraf mud gayi.",
+      "Papa ko bachche ke joote utaarne the. Zombies bilkul paas the.",
+      "Bachcha seedhi ke neeche tha. Uske joote use bhaagne nahi de rahe the."
     ],
     "titles": [
       [
-        "Zombies Chintu Ke Jooton Par Kyun Jhuke?",
-        "JHOOLA ROKO"
+        "Chintu Ka Har Kadam Chamakta Tha | Zombie Mela Part 2",
+        "HILNA MAT"
       ],
       [
-        "Zombie Mela · Part 2 · Train Lautegi",
-        "JHOOLA ROKO"
+        "Chintu Ke Joote Kaise Utaarein? | Zombie Mela Part 2",
+        "HILNA MAT"
       ],
       [
-        "Zombie Mela · Part 2 · Do Joote",
-        "JHOOLA ROKO"
+        "Ek Kadam Aur Roshni Jal Jaati | Zombie Mela Part 2",
+        "HILNA MAT"
       ],
       [
-        "Zombie Mela · Part 2 · Chintu Ki Train",
-        "JHOOLA ROKO"
+        "Chintu Ko Statue Kyun Banna Pada? | Zombie Mela Part 2",
+        "HILNA MAT"
       ],
       [
-        "Zombie Mela · Part 2 · Khaali Engine",
-        "JHOOLA ROKO"
+        "Joote Chamakne Se Pehle | Zombie Mela Part 2",
+        "HILNA MAT"
       ],
       [
-        "Zombie Mela · Part 2 · 50 Second",
-        "JHOOLA ROKO"
+        "Zombies Seedhi Pe Jhuk Gaye | Zombie Mela Part 2",
+        "HILNA MAT"
       ],
       [
-        "Zombie Mela · Part 2 · Ghoomti Roshni",
-        "JHOOLA ROKO"
+        "Chintu Ek Kadam Bhi Nahi Chal Saka | Zombie Mela Part 2",
+        "HILNA MAT"
       ],
       [
-        "Zombie Mela · Part 2 · Waqt Kam Hai",
-        "JHOOLA ROKO"
+        "Papa Ne Bachche Se Khel Kyun Khela? | Zombie Mela Part 2",
+        "HILNA MAT"
       ],
       [
-        "Zombie Mela · Part 2 · Aakhri Chakkar",
-        "JHOOLA ROKO"
+        "Seedhi Ke Neeche Ek Bachcha | Zombie Mela Part 2",
+        "HILNA MAT"
       ],
       [
-        "Zombie Mela · Part 2 · Ek Aur Lap",
-        "JHOOLA ROKO"
+        "Chintu Ke Jooton Ne Phansa Diya | Zombie Mela Part 2",
+        "HILNA MAT"
       ]
     ],
-    "description": "Chintu ke joote utar gaye. Ab Kabir ko jhoole se neeche aane ke liye sirf chaalees second milenge. Zombie Mela ki doosri kadi.\n\nLateNight Scares • Original 2D animated horror fiction. Made for entertainment only.\n#ZombieMela #HindiShorts #ZombieStory",
+    "description": "Chintu ka joota chamka. Saare zombies jhuk gaye. Papa phusphusaaye, “Chintu, statue!”\n\nZombie Mela • Part 2\nChintu ke jooton mein battiyan lagi thi. Use bachne ke liye bhaagna tha. Lekin pehla kadam rakhte hi uski jagah sabko dikh jaati.\n\nLateNight Scares • Original 2D animated horror fiction. Made for entertainment only.\n#ZombieMela #HindiShorts #ZombieStory",
     "setting": "Same Indore fair at night, yellow Ferris wheel, red gondola above boarding steps, green model train at booth. Track crosses the passage to the blue shed once each lap",
     "cast_bible": {
       "Kabir": "Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie,  silver wristwatch and dark jeans",
@@ -877,17 +877,17 @@
     },
     "beats": [
       {
-        "vo": "चिंटू का पैर काँपा। सारे ज़ॉम्बी एक साथ झुक गए।",
-        "subtitle": "Chintu ka pair kaanpa",
-        "prompt": "Through risers one trembling shoe blinks, grey faces tilt toward it in unison. Chintu, 6, round cheeks and curly black hair, yellow dungarees and blinking green trainers, Crowd, adults with vacant grey eyes and stiff posture, dishevelled black hair, faded fair clothes and no injuries. Same Indore fair at night, yellow Ferris wheel, red gondola above boarding steps, green model train at booth. Track crosses the passage to the blue shed once each lap. Cut on the green flash",
+        "vo": "चिंटू का जूता चमका। सारे ज़ॉम्बी झुक गए।",
+        "subtitle": "Chintu ka joota chamka. Saare zombies jhuk gaye.",
+        "prompt": "Continue under the same boarding steps. A tremor in the child’s foot lights the green sole once. His other shoe stays still. Above the risers, grey faces bend toward the flash. Chintu, 6, round cheeks and curly black hair, yellow dungarees and blinking green trainers. Crowd, adults with vacant grey eyes and stiff posture, dishevelled black hair, faded fair clothes and no injuries. Same Indore fair at night, yellow Ferris wheel, red gondola above boarding steps, green model train at booth. Track crosses the passage to the blue shed once each lap. Start tight on the shoe exactly where the last shot ended",
         "cast": "other_character",
         "directed": true,
         "hud": {}
       },
       {
-        "vo": "पापा ने उसके दोनों पैर थाम लिए। बस स्टैचू खेलते हैं।",
-        "subtitle": "Statue khelte hain",
-        "prompt": "Father crouches at stairs, makes a playful still face under pressure. Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers, Chintu, 6, round cheeks and curly black hair, yellow dungarees and blinking green trainers. Same Indore fair at night, yellow Ferris wheel, red gondola above boarding steps, green model train at booth. Track crosses the passage to the blue shed once each lap. Descend to child height",
+        "vo": "पापा फुसफुसाए, चिंटू, स्टैचू!",
+        "subtitle": "Papa phusphusaaye, “Chintu, statue!”",
+        "prompt": "From under the stairs grey faces tilt toward the green glow together. Father crouches at the rear opening and cups the child’s feet. Chintu, 6, round cheeks and curly black hair, yellow dungarees and blinking green trainers. Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers. Crowd, adults with vacant grey eyes and stiff posture, dishevelled black hair, faded fair clothes and no injuries. Same Indore fair at night, yellow Ferris wheel, red gondola above boarding steps, green model train at booth. Track crosses the passage to the blue shed once each lap. Drop to the child’s eye level, freeze with him",
         "cast": "other_character",
         "directed": true,
         "hud": {}
@@ -1008,59 +1008,59 @@
     "reveal": 12,
     "series_id": "chalk-dec26",
     "part": 1,
-    "title": "Naye Darwaze Par Naale Baa Kisne Likha?",
-    "thumb": "CHALK DO",
-    "thumb_prompt": "Floor detail wet marks pivot away, mother visible far in kitchen, no visitor shown. Bengaluru rented courtyard house in monsoon rain. Retired teak door leans upright in workshop opposite freshly hung blue glass front door. Warm bulb, indigo street",
+    "title": "Darwaze Se Amma Ki Awaaz Kyun Aayi? | Naale Baa",
+    "thumb": "RASOI MEIN KAUN?",
+    "thumb_prompt": "A loose teak door leans against a wall with no hinges attached. Anu turns from the rattling wood to her mother calmly cooking in the warm kitchen behind her. Bengaluru workshop in monsoon rain.",
     "hooks": [
-      "Dastak us darwaze pe hui, jo humne abhi lagaya hi nahi tha.",
-      "Maa ne andar se poochha, “Baahar meri awaaz mein kaun hai?”",
-      "Papa puraana darwaza laaye. Uske saath kiski baari aayi?",
-      "Ek darwaze ke peeche bas deewar thi. Phir kaun khatkhata raha tha?",
-      "Chalk ke do shabd mitne se pehle hum us ghar mein akele the."
+      "Amma mere saamne rasoi mein thi. Toh ye darwaza unki awaaz mein kyun bol raha tha?",
+      "Dastak us darwaze pe hui jo abhi deewar se tika tha.",
+      "Rasoi mein Amma mere saamne thi. Appa ko kisne awaaz di?",
+      "Kisi ne Appa ko bulaaya. Awaaz Amma ki thi, par unke honth nahi hile.",
+      "Maine darwaze se chalk ke do shabd mitaaye. Raat ko kisi ne kundi khatkhatayi."
     ],
     "titles": [
       [
-        "Naye Darwaze Par Naale Baa Kisne Likha?",
-        "CHALK DO"
+        "Darwaze Se Amma Ki Awaaz Kyun Aayi? | Naale Baa",
+        "RASOI MEIN KAUN?"
       ],
       [
-        "Kabadi Ka Darwaza",
-        "CHALK DO"
+        "Darwaza Laga Hi Nahi Tha | Naale Baa",
+        "RASOI MEIN KAUN?"
       ],
       [
-        "Maa Ki Awaaz Kahaan Se Aayi?",
-        "CHALK DO"
+        "Amma Ki Awaaz Do Jagah Se Aayi | Naale Baa",
+        "RASOI MEIN KAUN?"
       ],
       [
-        "Kal Phir Aana",
-        "CHALK DO"
+        "Kundi Kholo Kisne Kaha? | Naale Baa",
+        "RASOI MEIN KAUN?"
       ],
       [
-        "Aadhi Miti Likhai",
-        "CHALK DO"
+        "Darwaze Se Do Shabd Mita Diye | Naale Baa",
+        "RASOI MEIN KAUN?"
       ],
       [
-        "Bengaluru Ki Dastak",
-        "CHALK DO"
+        "Bina Chaukhat Waale Darwaze Pe Dastak | Naale Baa",
+        "RASOI MEIN KAUN?"
       ],
       [
-        "Darwaza Deewar Se Alag Tha",
-        "CHALK DO"
+        "Puraane Darwaze Pe Kisne Dastak Di? | Naale Baa",
+        "RASOI MEIN KAUN?"
       ],
       [
-        "Lakdi Ke Peechhe Kaun?",
-        "CHALK DO"
+        "Deewar Se Tika Darwaza Bol Pada | Naale Baa",
+        "RASOI MEIN KAUN?"
       ],
       [
-        "Amma Ki Do Awaazein",
-        "CHALK DO"
+        "Kiski Awaaz Thi Us Lakdi Mein? | Naale Baa",
+        "RASOI MEIN KAUN?"
       ],
       [
-        "Buraade Mein Nishaan",
-        "CHALK DO"
+        "Darwaze Ke Peechhe Bas Deewar Thi | Naale Baa",
+        "RASOI MEIN KAUN?"
       ]
     ],
-    "description": "Bengaluru ki Naale Baa lok-katha se prerit kalpanik kahani. Ek puraane darwaze par chalk ke do shabd kyun bache the? Lakdi ke saath aayi mehmaan is kahani ki kalpana hai.\n\nNaale Baa ke lok-vishwas se prerit. Darwaze ki kahani kalpanik hai.\nLateNight Scares • Original 2D animated horror fiction. Made for entertainment only.\n#NaaleBaa #IndianFolklore #HindiHorror",
+    "description": "Amma mere saamne rasoi mein thi. Toh ye darwaza unki awaaz mein kyun bol raha tha?\n\nBengaluru mein Appa ek puraana darwaza laaye the. Maine us par likhe do shabd mita diye. Usi raat lakdi par dastak hui.\n\nNaale Baa ke lok-vishwas se prerit. Darwaze ki kahani kalpanik hai.\nLateNight Scares • Original 2D animated horror fiction. Made for entertainment only.\n#NaaleBaa #IndianFolklore #HindiHorror",
     "setting": "Bengaluru rented courtyard house in monsoon rain. Retired teak door leans upright in workshop opposite freshly hung blue glass front door. Warm bulb, indigo street",
     "cast_bible": {
       "Anu": "Anu, 25, almond eyes and round spectacles, black braid, indigo kurta dusted with sawdust",
@@ -1069,24 +1069,24 @@
     },
     "beats": [
       {
-        "vo": "दस्तक उस दरवाज़े पे हुई, जो हमने अभी लगाया ही नहीं था।",
-        "subtitle": "Darwaza laga hi nahi tha",
-        "prompt": "Low angle on upright loose timber slab beside clamps, young carpenter watches it shake. Anu, 25, almond eyes and round spectacles, black braid, indigo kurta dusted with sawdust. Bengaluru rented courtyard house in monsoon rain. Retired teak door leans upright in workshop opposite freshly hung blue glass front door. Warm bulb, indigo street. Hold on empty hinge sockets",
+        "vo": "अम्मा मेरे सामने रसोई में थीं।",
+        "subtitle": "Amma mere saamne rasoi mein thi.",
+        "prompt": "Anu can see Amma stirring a pot in the warm kitchen through the workshop arch. Both turn toward a knock from the workbench. Anu, 25, almond eyes and round spectacles, black braid, indigo kurta dusted with sawdust. Amma, 52, arched brows and gold nose stud, grey-streaked bun, teal cotton sari. Bengaluru rented courtyard house in monsoon rain. Retired teak door leans upright in workshop opposite freshly hung blue glass front door. Warm bulb, indigo street. Keep both faces in view as the knocking begins",
         "cast": "other_character",
         "directed": true,
         "hud": {}
       },
       {
-        "vo": "बेंगलुरु में अप्पा और मैं पुराने दरवाज़े ठीक करते हैं। वो वाला कल आया था।",
-        "subtitle": "Appa ki workshop",
-        "prompt": "Memory wide, two carpenters bring a salvaged slab into their courtyard shop. Appa, 54, grey moustache and crow's feet, salt and pepper crop, white vest and brick red work apron, Anu, 25, almond eyes and round spectacles, black braid, indigo kurta dusted with sawdust. Bengaluru rented courtyard house in monsoon rain. Retired teak door leans upright in workshop opposite freshly hung blue glass front door. Warm bulb, indigo street. Follow slab, show blue entry opposite",
+        "vo": "तो ये दरवाज़ा उनकी आवाज़ में क्यों बोल रहा था?",
+        "subtitle": "Toh ye darwaza unki awaaz mein kyun bol raha tha?",
+        "prompt": "A loose teak door shivers against the workshop wall. Empty hinge sockets and a gap under the slab are clearly visible. The real blue front door is far behind it. Anu, 25, almond eyes and round spectacles, black braid, indigo kurta dusted with sawdust. Bengaluru rented courtyard house in monsoon rain. Retired teak door leans upright in workshop opposite freshly hung blue glass front door. Warm bulb, indigo street. Slide sideways to reveal the slab has no frame",
         "cast": "other_character",
         "directed": true,
         "hud": {}
       },
       {
-        "vo": "उसपे कन्नड़ में लिखा था, नाळे बा। मतलब, कल आना।",
-        "subtitle": "Kal aana",
+        "vo": "पुराना दरवाज़ा था। अभी लगाया भी नहीं था। उसपे कन्नड़ में लिखा था, नाळे बा। मतलब, कल आना।",
+        "subtitle": "Darwaza laga bhi nahi tha",
         "prompt": "Macro on broad chalk strokes and scuffed varnish under her fingertips, letters added in edit. Anu, 25, almond eyes and round spectacles, black braid, indigo kurta dusted with sawdust. Bengaluru rented courtyard house in monsoon rain. Retired teak door leans upright in workshop opposite freshly hung blue glass front door. Warm bulb, indigo street. Glide with the grain and land on chalk",
         "cast": "other_character",
         "directed": true,
@@ -1188,59 +1188,59 @@
     "reveal": 9,
     "series_id": "zombie-mela",
     "part": 3,
-    "title": "Papa Ka Ishaara Do Chakkar Kyun Tha?",
-    "thumb": "BAS RUK JAA",
-    "thumb_prompt": "Child in socks peers through narrow blue doorway, holds a still pose. Same Indore fair in darkness. Unlit yellow wheel and red seat above steps, oval train track across lane, blue shed with opaque door beyond",
+    "title": "20 Second Chahiye The, Mile Sirf 10 | Zombie Mela Part 3",
+    "thumb": "DO CHAKKAR",
+    "thumb_prompt": "High above the fair Kabir checks a silver wristwatch over the lip of a red gondola. Father signals two fingers below as the bright train rounds the bend with the crowd on its heels.",
     "hooks": [
-      "Do ungliyaan. Do chakkar. Papa ka ishaara samajh aa gaya.",
-      "Papa ne do ungliyaan dikhaayin. Main galat gin raha tha.",
-      "Train mere neeche se guzri aur main bilkul nahi hila.",
-      "Sirf meri ghadi ne mujhe phansa diya.",
-      "Ek bachche ne mujhe wahi khel khilaaya jo Papa ne use sikhaaya tha."
+      "Neeche utarne mein 20 second lagte. Zombies 10 second mein lautne waale the.",
+      "Meri seat ruk gayi. Das second baad uske neeche se zombies guzre.",
+      "Papa ne do ungliyaan dikhaayin. Phir meri seat ke neeche se train nikli.",
+      "Mera pair seedhi tak pahunchta, usse pehle zombies laut aate.",
+      "Papa ne beech hawa mein jhoola roka. Das second baad mujhe wajah samajh aayi."
     ],
     "titles": [
       [
-        "Papa Ka Ishaara Do Chakkar Kyun Tha?",
-        "BAS RUK JAA"
+        "20 Second Chahiye The, Mile Sirf 10 | Zombie Mela Part 3",
+        "DO CHAKKAR"
       ],
       [
-        "Zombie Mela · Part 3 · Statue",
-        "BAS RUK JAA"
+        "Zombies 10 Second Door The | Zombie Mela Part 3",
+        "DO CHAKKAR"
       ],
       [
-        "Zombie Mela · Part 3 · Ghadi Ki Chamak",
-        "BAS RUK JAA"
+        "Papa Ki Ungliyon Ka Ishaara | Zombie Mela Part 3",
+        "DO CHAKKAR"
       ],
       [
-        "Zombie Mela · Part 3 · Papa Ka Ishaara",
-        "BAS RUK JAA"
+        "20 Second Kaise Milenge? | Zombie Mela Part 3",
+        "DO CHAKKAR"
       ],
       [
-        "Zombie Mela · Part 3 · Do Ungliyaan",
-        "BAS RUK JAA"
+        "Jhoole Se Abhi Utarta Toh Phansta | Zombie Mela Part 3",
+        "DO CHAKKAR"
       ],
       [
-        "Zombie Mela · Part 3 · Train Laut Aayi",
-        "BAS RUK JAA"
+        "Papa Ne Motor Kyun Band Ki? | Zombie Mela Part 3",
+        "DO CHAKKAR"
       ],
       [
-        "Zombie Mela · Part 3 · Seat Saat",
-        "BAS RUK JAA"
+        "Seedhi Tak Pahunchne Se Pehle | Zombie Mela Part 3",
+        "DO CHAKKAR"
       ],
       [
-        "Zombie Mela · Part 3 · Chintu Ka Khel",
-        "BAS RUK JAA"
+        "Meri Seat Ke Neeche Se Train Guzri | Zombie Mela Part 3",
+        "DO CHAKKAR"
       ],
       [
-        "Zombie Mela · Part 3 · Bina Hile",
-        "BAS RUK JAA"
+        "Zombies Mujhse Pehle Pahunch Gaye | Zombie Mela Part 3",
+        "DO CHAKKAR"
       ],
       [
-        "Zombie Mela · Part 3 · Aakhri Bees Second",
-        "BAS RUK JAA"
+        "Mere Paas Sirf 10 Second The | Zombie Mela Part 3",
+        "DO CHAKKAR"
       ]
     ],
-    "description": "Baba ne jhoola beech mein kyun roka? Zombie Mela ke finale mein Kabir ko bachne ke liye Chintu ka khel yaad rakhna hoga.\n\nLateNight Scares • Original 2D animated horror fiction. Made for entertainment only.\n#ZombieMela #HindiHorror #Finale",
+    "description": "Neeche utarne mein 20 second lagte. Zombies 10 second mein lautne waale the.\n\nZombie Mela • Part 3\nPapa ne jhoola beech mein rok diya. Mujhe laga unse galti hui hai. Phir unhone do ungliyaan dikhaayin.\n\nLateNight Scares • Original 2D animated horror fiction. Made for entertainment only.\n#ZombieMela #HindiHorror #Finale",
     "setting": "Same Indore fair in darkness. Unlit yellow wheel and red seat above steps, oval train track across lane, blue shed with opaque door beyond",
     "cast_bible": {
       "Kabir": "Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie,  silver wristwatch and dark jeans",
@@ -1250,25 +1250,27 @@
     },
     "beats": [
       {
-        "vo": "दो उँगलियाँ। दो चक्कर। पापा का इशारा समझ आ गया।",
-        "subtitle": "Do ungliyaan, do chakkar",
-        "prompt": "Match the two fingers from the prior shot to two circles drawn in the air. Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers, Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie,  silver wristwatch and dark jeans. Same Indore fair in darkness. Unlit yellow wheel and red seat above steps, oval train track across lane, blue shed with opaque door beyond. Start in identical POV, lift with fingertips",
+        "vo": "नीचे उतरने में बीस सेकंड लगते।",
+        "subtitle": "Neeche utarne mein 20 second lagte.",
+        "prompt": "Match the two fingers raised by father at the booth. Looking down from the stranded gondola, Kabir checks his silver watch beside the red rail. Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers. Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie, silver wristwatch and dark jeans. Same Indore fair in darkness. Unlit yellow wheel and red seat above steps, oval train track across lane, blue shed with opaque door beyond. Rack focus from the two fingers to the second hand",
         "cast": "hero_and_other",
         "directed": true,
-        "hud": {}
-      },
-      {
-        "vo": "मेरी सीट ऊपर रुक गई थी। दस सेकंड बाद ट्रेन मेरे पैरों के नीचे से निकली।",
-        "subtitle": "Train neeche se nikli",
-        "prompt": "Top-down from stationary red gondola, headlamp traverses below his shoes. Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie,  silver wristwatch and dark jeans. Same Indore fair in darkness. Unlit yellow wheel and red seat above steps, oval train track across lane, blue shed with opaque door beyond. Hold fixed as engine passes",
-        "cast": "hero",
-        "directed": true,
         "hud": {
-          "alert": "PEHLA CHAKKAR"
+          "alert": "20 SECOND"
         }
       },
       {
-        "vo": "उसके पीछे इतने ज़ॉम्बी थे कि सीढ़ी का रंग तक नहीं दिखा।",
+        "vo": "ज़ॉम्बी दस सेकंड में लौटने वाले थे।",
+        "subtitle": "Zombies 10 second mein lautne waale the.",
+        "prompt": "View from the stopped gondola. A moving headlamp rounds the far bend with the crowd behind it. The route crosses the empty landing directly below. Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie, silver wristwatch and dark jeans. Crowd, adults with vacant grey eyes and stiff posture, dishevelled black hair, faded fair clothes and no injuries. Same Indore fair in darkness. Unlit yellow wheel and red seat above steps, oval train track across lane, blue shed with opaque door beyond. Follow the lamp toward the landing, keeping the red seat fixed",
+        "cast": "hero_and_other",
+        "directed": true,
+        "hud": {
+          "alert": "10 SECOND"
+        }
+      },
+      {
+        "vo": "ट्रेन मेरे पैरों के नीचे से निकली। पीछे इतने ज़ॉम्बी थे कि सीढ़ी भी नहीं दिखी।",
         "subtitle": "Seedhi gayab thi",
         "prompt": "Crowd completely obscures boarding stair before clearing left. Crowd, adults with vacant grey eyes and stiff posture, dishevelled black hair, faded fair clothes and no injuries. Same Indore fair in darkness. Unlit yellow wheel and red seat above steps, oval train track across lane, blue shed with opaque door beyond. Pan with last grey shoulders",
         "cast": "other_character",
@@ -1276,25 +1278,25 @@
         "hud": {}
       },
       {
-        "vo": "अगर पापा झूला चलाते रहते, मैं सीधा उनके बीच उतरता।",
-        "subtitle": "Seedha unke beech",
+        "vo": "तब समझा, पापा की दो उँगलियाँ मतलब दो चक्कर। अभी उतरता तो सीधा उनके बीच।",
+        "subtitle": "Do ungliyaan, do chakkar",
         "prompt": "Close on rider swallowing as empty lower seat swings just above the pack. Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie,  silver wristwatch and dark jeans. Same Indore fair in darkness. Unlit yellow wheel and red seat above steps, oval train track across lane, blue shed with opaque door beyond. Slow tilt downward",
         "cast": "hero",
         "directed": true,
         "hud": {}
       },
       {
-        "vo": "भीड़ गुज़री। पापा ने फिर मोटर चालू की। अब नीचे पहुँचने में बस बीस सेकंड बचे थे।",
-        "subtitle": "Ab bas 20 second",
-        "prompt": "Father checks the clearing and brings unlit wheel down the remaining arc. Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers, Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie,  silver wristwatch and dark jeans. Same Indore fair in darkness. Unlit yellow wheel and red seat above steps, oval train track across lane, blue shed with opaque door beyond. Follow gondola into landing",
+        "vo": "भीड़ गुज़री। पापा ने मोटर चालू की। दूसरे चक्कर के पहले बीस सेकंड में मैं नीचे था।",
+        "subtitle": "20 second mein neeche",
+        "prompt": "Father checks the clearing and brings unlit wheel down the remaining arc Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers. Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie, silver wristwatch and dark jeans. Same Indore fair in darkness. Unlit yellow wheel and red seat above steps, oval train track across lane, blue shed with opaque door beyond. Follow gondola into landing",
         "cast": "hero_and_other",
         "directed": true,
         "hud": {
-          "alert": "20 SECOND BAAKI"
+          "alert": "DOOSRA CHAKKAR"
         }
       },
       {
-        "vo": "मैं उतरा। पापा ने मेरी कलाई पकड़ी। हम नीले शेड की तरफ़ भागे।",
+        "vo": "पापा ने मेरी कलाई पकड़ी। हम नीले शेड की तरफ़ भागे।",
         "subtitle": "Hum dono bhaage",
         "prompt": "Father helps son from seat, both dash over clear rails. Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie,  silver wristwatch and dark jeans, Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers. Same Indore fair in darkness. Unlit yellow wheel and red seat above steps, oval train track across lane, blue shed with opaque door beyond. Lateral tracking with linked hands",
         "cast": "hero_and_other",
@@ -1379,59 +1381,59 @@
     "reveal": 12,
     "series_id": "tape-dec26",
     "part": 1,
-    "title": "Papa Ki Tape Ko Shaadi Kaise Pata Thi?",
+    "title": "6 Saal Se Laapata Papa Ka Voice Note | Wedding Mystery",
     "thumb": "AKELI AANA",
-    "thumb_prompt": "Sisters at console, one hand resting on play key, bride hears uncut ending. Indore wedding hall, winter evening. Brass dressing mirror, marigold strings, green side exit and an old sound desk in the hall. Gold bulbs and cold green spill",
+    "thumb_prompt": "Bride in maroon and her sister in blue stare at a voice note waveform beside an old framed portrait of their father. Wedding marigolds, green exit in the mirror, warm gold against cold green.",
     "hooks": [
-      "Papa chhe saal se laapata the. Aaj Didi ki shaadi mein unka message aaya.",
-      "Papa ka message aaya. Unhe laapata hue chhe saal ho gaye the. Aaj Didi ki shaadi thi.",
-      "Didi ki shaadi rokne ke liye mujhe apni chheenk sunaani padi.",
-      "Papa ki awaaz asli thi. Bas woh baat unhone kabhi kahi hi nahi thi.",
-      "Chhe saal baad Papa ne Didi ko akele kyun bulaya?"
+      "6 saal se laapata Papa ka voice note aaya. “Ira beta, main baahar hoon. Hare gate pe aa. Akeli aana.”",
+      "Papa ki awaaz pe Didi uth gayi. Peechhe ki awaaz sunke main unke peechhe bhaagi.",
+      "Didi ki shaadi mein 6 saal baad Papa ki awaaz sunaayi di.",
+      "Papa ne Didi ko gate pe bulaaya. Phir maine apni chheenk suni.",
+      "Didi ko Papa ki awaaz par yakeen tha. Maine wahi message dobaara chalaaya."
     ],
     "titles": [
       [
-        "Papa Ki Tape Ko Shaadi Kaise Pata Thi?",
+        "6 Saal Se Laapata Papa Ka Voice Note | Wedding Mystery",
         "AKELI AANA"
       ],
       [
-        "Shaadi Ka Aakhri Message",
+        "Laapata Papa Ne Didi Ko Bulaaya | Wedding Mystery",
         "AKELI AANA"
       ],
       [
-        "Papa Ki Awaaz Kisne Bheji?",
+        "Didi Ki Shaadi Par Papa Ki Awaaz | Wedding Mystery",
         "AKELI AANA"
       ],
       [
-        "Hara Gate",
+        "Didi Ko Gate Pe Kisne Bulaaya? | Wedding Mystery",
         "AKELI AANA"
       ],
       [
-        "Ira Gate Tak Kyun Gayi?",
+        "Hare Gate Pe Kaun Tha? | Wedding Mystery",
         "AKELI AANA"
       ],
       [
-        "Ek Chheenk Ka Raaz",
+        "Papa Ke Message Mein Meri Chheenk | Wedding Mystery",
         "AKELI AANA"
       ],
       [
-        "Papa Ki Purani Cassette",
+        "Didi Ne Papa Ki Awaaz Pehchaan Li | Wedding Mystery",
         "AKELI AANA"
       ],
       [
-        "Woh Thaali Phir Giri",
+        "Maine Voice Note Phir Kyun Suna? | Wedding Mystery",
         "AKELI AANA"
       ],
       [
-        "Shaadi Mein Kisne Bulaya?",
+        "Papa Ko Shaadi Ka Kaise Pata Chala? | Wedding Mystery",
         "AKELI AANA"
       ],
       [
-        "Gate Pe Kaun Tha?",
+        "Phone Pe Wahi Puraani Awaaz | Wedding Mystery",
         "AKELI AANA"
       ]
     ],
-    "description": "Shaadi se pehle Ira ko chhe saal se laapata Papa ka message mila. Ek chheenk se Meher ne kya pehchaana? Ek kalpanik Hindi family thriller.\n\nLateNight Scares • Original 2D animated horror fiction. Made for entertainment only.\n#WeddingMystery #HindiThriller #AnimatedHorror",
+    "description": "6 saal se laapata Papa ka voice note aaya. “Ira beta, main baahar hoon. Hare gate pe aa. Akeli aana.”\n\nDidi apna ghoonghat sambhaalkar gate ki taraf badhi. Maine message phir se suna. Papa ki awaaz ke peeche ek chheenk thi. Woh chheenk maine pehle bhi suni thi.\n\nLateNight Scares • Original 2D animated horror fiction. Made for entertainment only.\n#WeddingMystery #HindiThriller #AnimatedHorror",
     "setting": "Indore wedding hall, winter evening. Brass dressing mirror, marigold strings, green side exit and an old sound desk in the hall. Gold bulbs and cold green spill",
     "cast_bible": {
       "Meher": "Meher, 22, heart-shaped face and a left cheek mole, high ponytail, royal blue lehenga and small silver hoops",
@@ -1441,23 +1443,23 @@
     },
     "beats": [
       {
-        "vo": "पापा का मैसेज आया। उन्हें लापता हुए छह साल हो गए थे। आज दीदी की शादी थी।",
-        "subtitle": "6 saal baad message",
-        "prompt": "Mirror portrait of shocked bride holding phone beside an old framed photo, younger sister leaning in. Ira, 28, long face and tearful brown eyes, braided bun under veil, maroon bridal sari with gold bangles, Meher, 22, heart-shaped face and a left cheek mole, high ponytail, royal blue lehenga and small silver hoops. Indore wedding hall, winter evening. Brass dressing mirror, marigold strings, green side exit and an old sound desk in the hall. Gold bulbs and cold green spill. Push past jewellery to eyes in mirror",
+        "vo": "छह साल से लापता पापा का वॉइस नोट आया।",
+        "subtitle": "6 saal se laapata Papa ka voice note aaya.",
+        "prompt": "The bride’s phone vibrates against a framed family photo. In the mirror her younger sister stares at their father’s face in the photograph. Ira, 28, long face and tearful brown eyes, braided bun under veil, maroon bridal sari with gold bangles. Meher, 22, heart-shaped face and a left cheek mole, high ponytail, royal blue lehenga and small silver hoops. Indore wedding hall, winter evening. Brass dressing mirror, marigold strings, green side exit and an old sound desk in the hall. Gold bulbs and cold green spill. Start on the portrait and shift focus to their eyes",
         "cast": "other_character",
         "directed": true,
         "hud": {}
       },
       {
         "vo": "इरा बेटा, मैं बाहर हूँ। हरे गेट पे आ। अकेली आना।",
-        "subtitle": "Akeli aana",
-        "prompt": "Macro on phone against gold bangles, generic waveform, green light through curtain. Ira, 28, long face and tearful brown eyes, braided bun under veil, maroon bridal sari with gold bangles. Indore wedding hall, winter evening. Brass dressing mirror, marigold strings, green side exit and an old sound desk in the hall. Gold bulbs and cold green spill. Move along wrist to tense fingers",
+        "subtitle": "“Ira beta, main baahar hoon. Hare gate pe aa. Akeli aana.”",
+        "prompt": "A thumb presses play on a phone held in the bride’s gold bangles. A narrow green exit glows through the wedding curtain. Ira, 28, long face and tearful brown eyes, braided bun under veil, maroon bridal sari with gold bangles. Indore wedding hall, winter evening. Brass dressing mirror, marigold strings, green side exit and an old sound desk in the hall. Gold bulbs and cold green spill. Push toward the waveform, then pull focus to the green gate",
         "cast": "other_character",
         "directed": true,
         "hud": {}
       },
       {
-        "vo": "मेहर, उन्हें मेरी शादी का कैसे पता चला?",
+        "vo": "दीदी ने घूँघट उठाया। मेहर, उन्हें मेरी शादी का कैसे पता चला?",
         "subtitle": "Papa ko kaise pata?",
         "prompt": "Tight two shot, fragile smile on bride as sister has no reply. Ira, 28, long face and tearful brown eyes, braided bun under veil, maroon bridal sari with gold bangles, Meher, 22, heart-shaped face and a left cheek mole, high ponytail, royal blue lehenga and small silver hoops. Indore wedding hall, winter evening. Brass dressing mirror, marigold strings, green side exit and an old sound desk in the hall. Gold bulbs and cold green spill. Hold in mirror without cutting",
         "cast": "other_character",
@@ -1465,7 +1467,7 @@
         "hud": {}
       },
       {
-        "vo": "फिर उन्होंने अपना घूँघट सँभाला और चल दीं। मैंने फिर सुना।",
+        "vo": "वो गेट की तरफ़ बढ़ीं। मैंने मैसेज फिर से सुना।",
         "subtitle": "Maine phir suna",
         "prompt": "Wide green-lit corridor beyond dressing room, sister retreats toward phone as bride walks. Ira, 28, long face and tearful brown eyes, braided bun under veil, maroon bridal sari with gold bangles, Meher, 22, heart-shaped face and a left cheek mole, high ponytail, royal blue lehenga and small silver hoops. Indore wedding hall, winter evening. Brass dressing mirror, marigold strings, green side exit and an old sound desk in the hall. Gold bulbs and cold green spill. Track two steps then stop",
         "cast": "other_character",

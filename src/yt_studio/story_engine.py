@@ -2325,7 +2325,7 @@ def _gemini_story(
                 f"- Final Scenes Recap: {last_recap}\n"
                 f"- Exact Cliffhanger Where Part {part - 1} Ended: {series_state.get('last_cliffhanger')}\n"
                 f"- Open Mysteries To Solve/Escalate Now: {series_state.get('open_mysteries')}\n"
-                f"- CRITICAL RULE FOR BEATS 0-1: Beat 0 MUST open with a crisp 3-second spoken recap ('पिछले पार्ट में तुमने देखा...' in Devanagari VO, 'Pichle part mein...' in subtitle), then Beat 1 resumes IMMEDIATELY at that exact locked door, staircase, or trap!"
+                "- Start at the previous final action. Recap through the immediate danger in the first three seconds, without a generic recap introduction."
             )
         assignment = "standalone, no episode labels" if part == 1 else "viewer-requested Part 2 finale"
         if arc:
@@ -2333,7 +2333,7 @@ def _gemini_story(
                           "Keep the cast, rule and setting consistent. Pay off a clue now. "
                           "Resolve the overall mystery only in the finale. End earlier chapters on the next "
                           "concrete danger. Leave all numbering and series branding to the editor, "
-                          "including in titles. Keep chapter titles under 20 characters.")
+                          f"including in titles. Keep chapter titles within {60 - len(arc['name']) - len(' |  Part 1')} characters.")
         prompt = f"""You are an Indian late-night 2D animated survival-horror showrunner writing high-retention, logical, 100% Advertiser-Friendly (Green $) stories.
 Follow this exact channel voice profile:
 {voice_md[:2400]}
@@ -2361,7 +2361,12 @@ STRICT RETENTION, SCENE DIVERSITY, CAST VARIETY & LANGUAGE SPLIT RULES:
    - Alternate `"shot"` across beats: `"wide_establishing"`, `"over_shoulder"`, `"low_angle"`, `"extreme_closeup"`, `"top_down"`, `"two_shot"`.
 3. RETENTION THROUGH CAUSE AND EFFECT (short: 50-80 seconds; long: 4-6 minutes):
    - Short format: exactly 12 beats and 130-180 spoken words total. Long format: exactly 48 beats and 550-850 spoken words total. Aim for a natural pace around 2.3 Hindi words/second.
-   - Open inside a specific urgent moment, establish a concrete goal and a personal/domestic stake, then reveal one clear prohibition.
+   - Open with two short spoken lines. Start with a concrete event affecting someone we care about.
+     Follow with the consequence, impossible detail or choice. Show each line in its own shot.
+     Write hooks[0] as the exact Roman Hindi of these two spoken lines together. Split it across
+     the first two subtitles, matching their Devanagari narration. Keep the narrator's POV consistent.
+     Make the title describe that same event or dilemma in natural Hindi. Distinguish a duration
+     from a deadline. Never invent a number or promise an answer the story does not give.
    - Give each beat a new piece of evidence, decision, cost, or reversal. Vary the timing and visual form of scares; do not force a jump scare into the same numbered beat every episode.
    - Build a fair twist from earlier physical clues. The viewer should be able to understand it on a rewatch.
    - End with a payoff and an optional viewer choice. No sequel promises, episode numbers or recap in standalone stories.
@@ -2634,7 +2639,9 @@ def generate_story_package(
         if h
     ] or ["Raat ko yeh niyam mat todna warna pachtaaoge!"]
     scored_hooks = score_hooks_list(norm_hooks)
-    winning_hook = next((h for h in scored_hooks if planned and h["hook"] == norm_hooks[0]), scored_hooks[0])
+    opening = " ".join(str(b.get("subtitle") or "").strip() for b in beats[:2])
+    selected = norm_hooks[0] if planned else opening
+    winning_hook = next((h for h in scored_hooks if h["hook"] == selected), scored_hooks[0])
 
     # Lint all title + thumb pairs using yt-package title.py (handle both [title, thumb] pairs and dicts)
     scored_titles = []
@@ -2649,9 +2656,12 @@ def generate_story_package(
         if not title_str:
             continue
         if arc and not planned:
-            title_str = f"{arc['name']} · Part {part} · {title_str}"
+            title_str = f"{title_str} | {arc['name']} Part {part}"
         res = check_title(title_str, thumb_str)
-        if brief and (res["issues"] or len(thumb_str.split()) > 3):
+        # A series label may be cropped. The entire premise must still fit on mobile.
+        issues = [code for code, _ in res["issues"]
+                  if not (arc and code == "mobile" and len(title_str.split(" | ")[0]) <= 40)]
+        if brief and (issues or len(thumb_str.split()) > 3):
             continue
         scored_titles.append(res)
     if arc and not scored_titles:
