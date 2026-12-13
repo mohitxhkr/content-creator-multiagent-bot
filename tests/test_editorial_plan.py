@@ -1,13 +1,13 @@
 """Regressions for dated releases, preflight and viewer-requested finales."""
 import json
 import os
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
 
-from src.yt_studio import config, story_engine, team_runner, weekly_planner, youtube_api
+from src.yt_studio import config, editorial, story_engine, team_runner, weekly_planner, youtube_api
 from src.yt_studio.monetization_guard import audit_monetization_compliance
 from src.yt_studio.sequels import requests_part_two, viewer_requests
 
@@ -36,22 +36,103 @@ class EditorialTests(unittest.TestCase):
         entries = [row for row in calendar["schedule"] if row["format"] == "short"]
         self.assertEqual(len(entries), 7)
         self.assertEqual(entries[0]["story_id"], "forest-bells")
-        self.assertEqual(entries[-1]["story_id"], "zombie-wedding-band")
+        self.assertEqual(entries[1]["story_id"], "zombie-platform")
         self.assertEqual(entries[0]["publish_at_local"][11:16], "23:59")
         self.assertEqual(entries[0]["facebook_slot_ist"], "23:59")
         self.assertEqual(entries[1]["publish_at_local"][11:16], "21:30")
         self.assertEqual(entries[1]["facebook_slot_ist"], "21:00")
-        self.assertIsNone(weekly_planner.scheduled_story("2026-12-19"))
+        self.assertIsNone(weekly_planner.scheduled_story("2026-12-21"))
+        now = datetime(2026, 12, 14, 10, 0, tzinfo=timezone.utc)
+        calendar = weekly_planner.build_weekly_calendar(start_utc=now)["calendar"]
+        entries = [row for row in calendar["schedule"] if row["format"] == "short"]
+        self.assertEqual([r["story_id"] for r in entries], [
+            "photo-dec26", "zombie-mela-part-1", "shadow-dec26", "zombie-mela-part-2",
+            "chalk-dec26", "zombie-mela-part-3", "tape-dec26",
+        ])
         for row in entries:
             plan = weekly_planner.scheduled_story(row["date"])
             pkg = story_engine.generate_story_package(planned=plan)
             self.assertEqual(row["story_id"], pkg["id"])
-            self.assertIsNone(pkg["episode_badge"])
+            if plan.get("arc"):
+                self.assertEqual(pkg["episode_badge"], f"PART {plan['part']}")
+                pkg["youtube_video_id"] = pkg["id"]
+                story_engine.save_series_state(pkg["series_id"], pkg, pkg)
+            else:
+                self.assertIsNone(pkg["episode_badge"])
+            self.assertEqual(len(pkg["scored_hooks"]), 5)
+            self.assertEqual(len(pkg["scored_titles"]), 10)
+            self.assertFalse(pkg["winning_package"]["issues"])
             seo = team_runner._build_seo_package(pkg, None)
             self.assertEqual(row["title_angle"], seo["title"])
             self.assertNotIn("#part", seo["description"].lower())
             self.assertEqual(audit_monetization_compliance(pkg, seo)["full_script_ad_flags"], [])
-        self.assertFalse((self.root / "output" / "series").exists())
+        self.assertTrue(story_engine.load_series_state("zombie-mela")["completed"])
+        self.assertFalse(editorial.history())
+
+    def test_failed_chapter_retry_recovery_and_carryover(self):
+        read = weekly_planner.scheduled_story
+        def due(n):
+            day = date(2026, 12, n)
+            return editorial.approved_chapter(day, read(day.isoformat()), read)
+        with self.assertRaises(ValueError):
+            story_engine.generate_story_package(planned=read("2026-12-17"))
+        story_engine.generate_story_package(planned=due(15))
+        self.assertIsNone(story_engine.load_series_state("zombie-mela"))
+        self.assertEqual(due(17)["part"], 1)
+        info = {"recent_uploads": [{"id": "a", "title": due(15)["title"]}],
+                "run_id": "old", "run_attempt": "1"}
+        editorial.recover_approved_history(info, read)
+        self.assertEqual(due(17)["part"], 1)
+        info["run_id"] = "test"
+        editorial.recover_approved_history(info, read)
+        self.assertEqual(due(19)["part"], 2)
+        self.assertEqual(due(20)["id"], "tape-dec26")
+        pkg = story_engine.generate_story_package(planned=due(19))
+        pkg["youtube_video_id"] = "b"
+        story_engine.save_series_state(pkg["series_id"], pkg, pkg)
+        self.assertEqual(due(22)["part"], 3)
+        with self.assertRaises(ValueError):
+            story_engine.generate_story_package(planned=read("2026-12-17"))
+
+    def test_rank_and_resume_original_trilogy(self):
+        row = dict(id="train", name="Aakhri Train", genre="rail", cover="BHAAGO",
+                   hook="Aaj tum station par akele kyun khade ho?", cast="Ravi", rule="wait", stakes="family",
+                   outline=["Ravi boards the empty train to look for his sister.",
+                            "The guard recognizes her ticket and stops the train.",
+                            "A signal reveals where she got off and Ravi finds her."])
+        cold = dict(row, id="tunnel", name="Aakhri Tunnel", genre="tunnel", outline=row["outline"][:1])
+        intel = {"playbook": {"hot_subgenres": [["rail", 3]]}, "insights": {}}
+        rows = [cold, dict(row, name="Flat Lockdown"), dict(row, cover="Train"), row]
+        ranked = editorial.rank_briefs(rows, intel, True)
+        self.assertEqual([b["id"] for b in ranked], ["train", "tunnel"])
+        self.assertEqual([b["id"] for b in editorial.rank_briefs(rows, intel, False)], ["tunnel"])
+        arc = ranked[0]
+        with patch.object(editorial, "_pitch_candidates", return_value=rows):
+            self.assertEqual(editorial.choose_brief(date(2026, 12, 22), intel), (arc, 1))
+            self.assertEqual(editorial.choose_brief(date(2026, 12, 23), intel)[0]["id"], "tunnel")
+        with patch.object(story_engine, "_gemini_story", return_value=None):
+            with self.assertRaises(story_engine.SequelUnavailable):
+                story_engine.generate_story_package(brief=arc)
+        self.assertFalse(editorial.history())
+        for part in range(1, 4):
+            if part > 1:
+                self.assertEqual(editorial.choose_brief(date(2026, 12, 24), intel), (arc, part))
+            story = dict(row, topic="Ravi", part=part, titles=[["Signal", "KAHAN"]],
+                         hooks=[row["hook"]], beats=[{"vo": "शब्द " * 11}] * 12)
+            with patch.object(story_engine, "_gemini_story", return_value=story):
+                pkg = story_engine.generate_story_package(brief=arc, part=part)
+            self.assertIn(f"Part {part}", pkg["winning_package"]["title"])
+            pkg["youtube_video_id"] = str(part)
+            story_engine.save_series_state("train", pkg, pkg)
+        self.assertFalse(editorial.history())
+
+    def test_retired_story_excluded_from_automatic_fallback_and_scout(self):
+        playbook = {"researched_topic_pool": [{"genre": "zombie_survival", "topic": "Flat Lockdown"}]}
+        genre, topic = story_engine._pick_daily_grounded_topic("zombie_survival", playbook)
+        self.assertFalse(editorial.REJECTED.search(topic))
+        for seed in range(5):
+            pkg = story_engine.generate_story_package(genre=genre, seed=seed, use_llm=False)
+            self.assertFalse(editorial.REJECTED.search(pkg["topic"]))
 
     def test_request_language(self):
         for text in ("part 2 please", "Bhai part2 kab aayega?", "पार्ट २ बनाओ", "दूसरा भाग चाहिए", "next part pls", "Part 2?"):

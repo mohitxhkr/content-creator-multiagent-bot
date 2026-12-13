@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from . import editorial
 from .best_time import next_best_social_slots
 from .config import ensure_dirs, load_config
 from .story_engine import eligible_sequel
@@ -22,7 +23,8 @@ def scheduled_story(day: str | None = None) -> dict[str, Any] | None:
     for number, beat in enumerate(story["beats"], 1):
         reveal = number == story["reveal"]
         beat["scene"] = story["scene"]
-        beat["prompt"] = f'{story["topic"]}, India at midnight. {beat["prompt"]}'
+        if not beat.get("directed"):
+            beat["prompt"] = f'{story["topic"]}, India at midnight. {beat["prompt"]}'
         beat["camera"] = "shake" if reveal else ("zoom_in", "pan_left", "zoom_out", "pan_right")[number % 4]
         beat["tone"] = "panic" if reveal else ("whisper" if number in (1, story["reveal"] - 1) else "dread")
         beat["sfx"] = "slam" if reveal else {1: "sting", 5: "tick", 8: "heartbeat", story["reveal"] - 1: "riser"}.get(number)
@@ -140,10 +142,16 @@ def build_weekly_calendar(
             pillar = planned["topic"]
             title_angle = planned["title"]
             subgenre = planned["genre"]
+        elif day_local.date() >= editorial.START and day_local.weekday() in editorial.SERIES_DAYS:
+            pillar = "Continue the active series or rank new series and standalone ideas"
+            title_angle, subgenre = "Chosen at generation", "automatic"
         elif requested:
             pillar = "Viewer-requested Part 2 finale"
             title_angle = requested["topic"]
             subgenre = requested["genre"]
+        elif day_local.date() >= editorial.START:
+            pillar = "Rank original standalone ideas"
+            title_angle, subgenre = "Chosen at generation", "automatic"
         elif day_offset == 1 and viral_examples:
             ex = viral_examples[0]
             pillar = f"Viral Outlier Spin ({ex.get('subgenre', winning_sg)})"
@@ -167,9 +175,9 @@ def build_weekly_calendar(
             "facebook_slot_ist": fb_hhmm,
             "subgenre": subgenre,
             "story_pillar": pillar,
-            "hook_formula": planned["hooks"][0] if planned else arch["hook_formula"],
+            "hook_formula": planned["hooks"][0] if planned else "Chosen at generation" if day_local.date() >= editorial.START else arch["hook_formula"],
             "title_angle": title_angle,
-            "thumbnail_concept": planned["thumb_prompt"] if planned else arch["thumb_concept"],
+            "thumbnail_concept": planned["thumb_prompt"] if planned else "Chosen at generation" if day_local.date() >= editorial.START else arch["thumb_concept"],
             "monetization_policy": "GREEN-$ + Meta Originality (No watermarks, <=89s Reels, 100% original 2D comic frames)",
         })
 
@@ -215,8 +223,8 @@ def build_weekly_calendar(
         f"# {channel_name} weekly calendar ({tz_name})",
         "",
         f"- {calendar['weekly_targets']['shorts_per_week']} Shorts and Reels planned. All times are IST. Final slots depend on render completion.",
-        "- Dated scripts take priority. Each story has its own ending.",
-        "- A Part 2 needs at least 1,000 YouTube views and a viewer asking for it on that same upload.",
+        "- Series continue in order on Tuesdays, Thursdays and Saturdays after confirmed YouTube uploads.",
+        "- An unplanned Part 2 needs at least 1,000 YouTube views and a viewer asking for it on that same upload.",
         "- Long videos are suggestions only. The daily workflow produces one Short.",
         "",
         "| Date | Day | Format | YouTube / Instagram / Facebook | Story | Opening | Title |",

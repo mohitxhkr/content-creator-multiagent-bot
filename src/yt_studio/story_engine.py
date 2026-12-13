@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from .config import ROOT_DIR, load_config, load_voice_profile
+from . import editorial
 from .sequels import MIN_VIEWS
 
 YT_TOOLS_DIR = ROOT_DIR / "src" / "yt_tools"
@@ -2033,7 +2034,7 @@ def _pick_daily_grounded_topic(
     for item in researched + _REALISTIC_SURVIVAL_TOPICS:
         t = str(item.get("topic") or "").strip()
         g = str(item.get("genre") or "village_folklore_prohibition").strip()
-        if t and t.lower() not in seen_topics:
+        if t and t.lower() not in seen_topics and not editorial.REJECTED.search(t):
             seen_topics.add(t.lower())
             combined.append({"genre": g, "topic": t, "source": str(item.get("source", "curated"))})
 
@@ -2050,7 +2051,8 @@ def _pick_daily_grounded_topic(
     return chosen["genre"], chosen["topic"]
 
 
-_RETIRED_SERIES_IDS = {"midnight-chakwa-bypass", "midnight-chakwa-bypass-part-2"}
+_RETIRED_SERIES_IDS = {"midnight-chakwa-bypass", "midnight-chakwa-bypass-part-2",
+                       "day-1-quarantine-flat-lockdown", "apartment-quarantine-outbreak-day1"}
 
 
 def eligible_sequel(insights: dict[str, Any], fmt: str = "short", series_id: str | None = None) -> dict[str, Any] | None:
@@ -2079,7 +2081,9 @@ def eligible_sequel(insights: dict[str, Any], fmt: str = "short", series_id: str
             state = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        if not isinstance(state, dict) or state.get("completed") or state.get("latest_part") != 1:
+        if not isinstance(state, dict) or state.get("completed") or state.get("arc") or state.get("latest_part") != 1:
+            continue
+        if editorial.REJECTED.search(json.dumps(state, ensure_ascii=False)):
             continue
         episodes = state.get("episodes") or []
         if len(episodes) != 1 or not isinstance(episodes[0], dict):
@@ -2193,6 +2197,9 @@ def save_series_state(series_id: str | None, story: dict[str, Any], pkg: dict[st
         "beat_recap": recap_lines,
     })
     episodes.sort(key=lambda e: int(e.get("part", 1)))
+    cliffhanger = beats[-1] if beats else {}
+    if len(beats) > 1 and cliffhanger.get("directed"):
+        cliffhanger = beats[-2]
     prev_bible = prev.get("story_bible") or {}
     story_bible = {
         "belief": story.get("belief") or prev_bible.get("belief", ""),
@@ -2204,8 +2211,11 @@ def save_series_state(series_id: str | None, story: dict[str, Any], pkg: dict[st
         "series_id": series_id,
         "genre": pkg["genre"],
         "latest_part": pkg["part"],
-        "completed": bool(prev.get("completed", False)) or int(pkg["part"]) >= 2,
-        "last_cliffhanger": beats[-1].get("vo", "") if beats else "",
+        "arc": pkg.get("arc"),
+        "completed": bool(prev.get("completed")) or int(pkg["part"]) >= (
+            len(pkg["arc"]["outline"]) if pkg.get("arc") else 2
+        ),
+        "last_cliffhanger": cliffhanger.get("vo", ""),
         "open_mysteries": story.get("open_mysteries", []),
         "story_bible": story_bible,
         "episodes": episodes,
@@ -2213,7 +2223,7 @@ def save_series_state(series_id: str | None, story: dict[str, Any], pkg: dict[st
     p.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
-def _cloudflare_llama_story(prompt: str) -> dict[str, Any] | None:
+def _cloudflare_llama_story(prompt: str, field: str = "beats") -> dict[str, Any] | None:
     """Fallback story JSON generator via Cloudflare Workers AI Llama-3.3-70B (supports primary + backup account)."""
     try:
         from .visual_generator import _cloudflare_credential_pairs, _discover_cloudflare_account_id
@@ -2234,7 +2244,7 @@ def _cloudflare_llama_story(prompt: str) -> dict[str, Any] | None:
                             {"role": "system", "content": "Return ONLY a valid JSON object matching the exact schema requested. No markdown fences."},
                             {"role": "user", "content": prompt},
                         ],
-                        "max_tokens": 3500,
+                        "max_tokens": 6000 if field == "beats" else 2500,
                     },
                     timeout=90,
                 )
@@ -2252,8 +2262,8 @@ def _cloudflare_llama_story(prompt: str) -> dict[str, Any] | None:
                 if not raw.startswith("{") and "{" in raw and "}" in raw:
                     raw = raw[raw.find("{") : raw.rfind("}") + 1]
                 data = json.loads(raw)
-                if isinstance(data, dict) and len(data.get("beats", [])) >= 5:
-                    print("[story_engine] Generated fresh AI story via Cloudflare Llama-3.3-70B fallback.")
+                if isinstance(data, dict) and isinstance(data.get(field), list) and data[field]:
+                    print("[story_engine] Generated draft via Cloudflare Llama-3.3-70B fallback.")
                     return data
                 break
     except Exception as exc:
@@ -2268,10 +2278,9 @@ def _gemini_story(
     series_id: str | None = None,
     part: int = 1,
     series_state: dict[str, Any] | None = None,
+    arc: dict[str, Any] | None = None,
 ) -> dict[str, Any] | None:
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        return None
     prompt = ""
     try:
         # pyrefly: ignore[missing-import]
@@ -2318,17 +2327,24 @@ def _gemini_story(
                 f"- Open Mysteries To Solve/Escalate Now: {series_state.get('open_mysteries')}\n"
                 f"- CRITICAL RULE FOR BEATS 0-1: Beat 0 MUST open with a crisp 3-second spoken recap ('पिछले पार्ट में तुमने देखा...' in Devanagari VO, 'Pichle part mein...' in subtitle), then Beat 1 resumes IMMEDIATELY at that exact locked door, staircase, or trap!"
             )
+        assignment = "standalone, no episode labels" if part == 1 else "viewer-requested Part 2 finale"
+        if arc:
+            assignment = (f"planned chapter {part} of 3. Cover ONLY this chapter: {arc['outline'][part-1]}. "
+                          "Keep the cast, rule and setting consistent. Pay off a clue now. "
+                          "Resolve the overall mystery only in the finale. End earlier chapters on the next "
+                          "concrete danger. Leave all numbering and series branding to the editor, "
+                          "including in titles. Keep chapter titles under 20 characters.")
         prompt = f"""You are an Indian late-night 2D animated survival-horror showrunner writing high-retention, logical, 100% Advertiser-Friendly (Green $) stories.
 Follow this exact channel voice profile:
 {voice_md[:2400]}
 
-Task: Create a 100% ORIGINAL {fmt.upper()} story — {"standalone, no episode labels" if part == 1 else "viewer-requested Part 2 finale"} (series: {series_id or 'auto'}, genre: {genre}, topic/angle: {topic}).
+Task: Create a 100% ORIGINAL {fmt.upper()} story — {assignment} (series: {series_id or 'auto'}, genre: {genre}, topic/angle: {topic}).
 Use grounded Indian daily-life details, real physical constraints, and researched folklore as inspiration. Do not invent a real witness, date, quote, incident, statistic, or historical claim. Unless a verifiable source URL and factual notes are supplied in the topic, label the story as fictional and describe its basis only as a location, custom, or folklore inspiration. Never call it a true/sachchi incident.{continuity_block}{channel_notes}
 
 CORE 3-PART HORROR FORMULA (REQUIRED IN EVERY STORY):
 1. PRE-EXISTING BELIEF — Start from a superstition, elder warning, or common night rule Indian audiences already believe (e.g., raat 1 baje peeche se naam pukaarne par mudna mat, amavas ki chaukhat, chhat par sookhe kapde/jooton ki manaahi, bypass par garm chai).
 2. DOMESTIC REFERENCE — Root the hero in everyday Indian home/family life (maa ka call/voice note, kitchen ki chai, papa ki bike, society guard kaka, chhat ki tanki, nani ke ghar ka kamra) so viewers immediately think "yeh mere ghar/raaste par bhi ho sakta hai!".
-3. PROHIBITION — State 1 crisp rule early and make its danger follow from evidence. Escalate with varied suspense and at least one memorable scare, then pay off the setup with a fair twist. Resolve the central mystery in this video. Never advertise another part.
+3. PROHIBITION — State 1 crisp rule early and make its danger follow from evidence. Escalate with varied suspense and at least one memorable scare, then pay off the setup with a fair twist. Resolve this chapter's central question. Avoid release promises.
 
 TREND SIGNALS (public listing observations; not evidence that a video went viral or why):
 {chr(10).join(viral_notes) if viral_notes else '- No current public trend observations available. Write a strong original premise without claiming it is trending.'}
@@ -2362,7 +2378,7 @@ Return ONLY valid JSON with keys:
 - "id": clean kebab-case slug derived from the story (include "-part-{part}" when serialized)
 - "series_id": "{series_id or 'auto-from-id'}"
 - "part": {part}
-- "episode_badge": {"null" if part == 1 else "PART 2"}
+- "episode_badge": null
 - "genre": "{genre}"
 - "format": "{fmt}"
 - "topic": string
@@ -2372,7 +2388,7 @@ Return ONLY valid JSON with keys:
 - "setting": exact consistent location description
 - "open_mysteries": []
 - "next_part_hook": ""
-- "thumb_prompt": concise <=45-word rule-of-thirds horror comic prompt (TERRIFIED wide-mouthed screaming 2d cartoon boy orange knit beanie olive hoodie clutching face on RIGHT, giant looming scary ghost/chudail silhouette with glowing red eyes on LEFT in crimson fog, haunted dead trees, dark lower-left space, bold ink outlines, zero text)
+- "thumb_prompt": concise <=45-word rule-of-thirds horror comic prompt (the actual protagonist reacting on RIGHT, one unmistakable story-specific clue on LEFT, high contrast, dark lower-left space, bold ink outlines, zero text)
 - "cast_bible": REQUIRED object defining 3-5 DISTINCT recurring characters matching THIS storyline (all drawn in hero_ref's paper-white round cartoon head + thick charcoal comic ink style, e.g. hero, Dadi/elder/station_master/guard/friend/driver/warden, ghost/Chudail entity) with distinct clothing & props
 - "hooks": array of 5 distinct ROMAN HINGLISH opening hook sentences (ZERO Devanagari, 9-24 words each)
 - "titles": array of 10 [title, thumb_text] pairs in ROMAN HINGLISH (title <= 60 chars, thumb_text <= 3 words with ZERO shared meaningful words from the title)
@@ -2394,6 +2410,8 @@ Return ONLY valid JSON with keys:
   - "threat": null or {{"kind": "shadow_far|entity_near|entity_close|horde_door|torch_far"}}
   - "pause_after": float (0.04 on fast beats, 0.28 on whisper beat right before jumpscare, 0.14 after jumpscare)
 """
+        if not api_key:
+            return _cloudflare_llama_story(prompt)
         client = genai.Client(api_key=api_key)
         gemini_models = ("gemini-2.5-flash", "gemini-2.5-flash-lite")
         for g_model in gemini_models:
@@ -2465,7 +2483,14 @@ class SequelUnavailable(ValueError):
     """The requested story has no usable continuation available."""
 
 
-def require_sequel_request(fmt: str, series_id: str | None, part: int) -> None:
+def require_sequel_request(fmt: str, series_id: str | None, part: int, arc: dict | None = None) -> None:
+    if arc:
+        state = load_series_state(series_id)
+        if (fmt != "short" or not series_id or series_id != arc.get("id")
+                or len(arc.get("outline", [])) != 3 or part not in (1, 2, 3)
+                or editorial.next_part(state) != part or (state and state.get("arc") != arc)):
+            raise ValueError("Planned chapters must follow the same outline in confirmed YouTube order.")
+        return
     if part == 1:
         return
     if part != 2 or not series_id or not eligible_sequel(_load_studio_intelligence()["insights"], fmt, series_id):
@@ -2495,9 +2520,20 @@ def generate_story_package(
     series_id: str | None = None,
     part: int = 1,
     planned: dict[str, Any] | None = None,
+    brief: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Prepare a standalone story or a verified Part 2 without advancing publication history."""
-    require_sequel_request(fmt, series_id, part)
+    """Prepare a story without advancing publication history."""
+    arc = (planned or {}).get("arc")
+    if planned and arc:
+        if (series_id and series_id != planned["series_id"]) or part not in (1, planned["part"]):
+            raise ValueError("Mismatched scheduled chapter")
+        series_id, part = planned["series_id"], planned["part"]
+    if brief:
+        series_id, genre = brief["id"], brief["genre"]
+        topic = json.dumps(brief, ensure_ascii=False)
+        if len(brief["outline"]) == 3:
+            arc = brief
+    require_sequel_request(fmt, series_id, part, arc)
     if part == 2 and not topic:
         topic = f"Resolve the original story for {series_id}"
     series_state = load_series_state(series_id)
@@ -2521,6 +2557,7 @@ def generate_story_package(
             series_id=series_id,
             part=part,
             series_state=series_state,
+            arc=arc,
         )
 
     if story is not None and not planned:
@@ -2536,19 +2573,27 @@ def generate_story_package(
         )
         minimum_words = 120 if fmt == "short" else 525
         if (not structurally_valid or len(story_beats) != expected_beats or spoken_words < minimum_words
-                or _unexpected_serialization(story, part)):
+                or editorial.REJECTED.search(json.dumps(story, ensure_ascii=False))
+                or _unexpected_serialization(story, part)
+                or (arc and _unexpected_serialization({**story, "part": 1}, 1))):
             print(
                 f"[story_engine] Rejecting malformed or incomplete model draft ({len(story_beats)} beats, "
                 f"{spoken_words} words); expected {expected_beats} beats and at least {minimum_words} words."
             )
             story = None
+        elif brief:
+            story["id"] = f"{series_id}-part-{part}" if arc else series_id
+            story["genre"] = brief["genre"]
 
     if story is None:
+        if arc:
+            raise SequelUnavailable("No usable draft for this chapter. Keep the series in place.")
+        if brief:
+            series_id = None
         pool = [s for s in ORIGINAL_STORIES if s["format"] == fmt]
         if not series_id:
             non_retired = [s for s in pool if s.get("series_id") not in _RETIRED_SERIES_IDS and s.get("id") not in _RETIRED_SERIES_IDS]
-            if non_retired:
-                pool = non_retired
+            pool = non_retired
         if part > 1:
             part_pool = [s for s in pool if int(s.get("part", 1)) == part]
             if part_pool:
@@ -2557,6 +2602,10 @@ def generate_story_package(
             part1_pool = [s for s in pool if int(s.get("part", 1)) == 1]
             if part1_pool:
                 pool = part1_pool
+        if not series_id and part == 1:
+            fresh = [s for s in pool if not load_series_state(s.get("series_id") or s["id"])]
+            if fresh:
+                pool = fresh
         if genre:
             gpool = [s for s in pool if s["genre"] == genre]
             if gpool:
@@ -2585,7 +2634,7 @@ def generate_story_package(
         if h
     ] or ["Raat ko yeh niyam mat todna warna pachtaaoge!"]
     scored_hooks = score_hooks_list(norm_hooks)
-    winning_hook = scored_hooks[0]
+    winning_hook = next((h for h in scored_hooks if planned and h["hook"] == norm_hooks[0]), scored_hooks[0])
 
     # Lint all title + thumb pairs using yt-package title.py (handle both [title, thumb] pairs and dicts)
     scored_titles = []
@@ -2599,8 +2648,16 @@ def generate_story_package(
             title_str, thumb_str = str(entry), "MAT DEKHNA"
         if not title_str:
             continue
+        if arc and not planned:
+            title_str = f"{arc['name']} · Part {part} · {title_str}"
         res = check_title(title_str, thumb_str)
+        if brief and (res["issues"] or len(thumb_str.split()) > 3):
+            continue
         scored_titles.append(res)
+    if arc and not scored_titles:
+        raise SequelUnavailable("No usable chapter title.")
+    if brief and series_id and not scored_titles:
+        scored_titles = [check_title(brief["name"], brief["cover"])]
     if not scored_titles:
         # Keep the production pipeline recoverable when a model omits packaging fields.
         clean_topic = re.sub(r"\s+", " ", str(story.get("topic") or topic or "Raat Ka Raaz")).strip()
@@ -2622,7 +2679,9 @@ def generate_story_package(
         "id": story["id"],
         "series_id": eff_series,
         "part": eff_part,
-        "episode_badge": "PART 2" if eff_part == 2 else None,
+        "arc": arc,
+        "episode_badge": f"PART {eff_part}" if arc or eff_part > 1 else None,
+        "description": (planned or {}).get("description"),
         "genre": story["genre"],
         "format": fmt,
         "topic": story["topic"],

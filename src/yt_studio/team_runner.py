@@ -8,13 +8,15 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from . import editorial
 from .audio_engine import synthesize_beats_audio
 from .best_time import evaluate_viral_momentum, next_best_publish_at, next_best_social_slots
 from .config import ROOT_DIR, ensure_dirs, load_config
 from .meta_api import has_ig_video_hosting, prepare_reel_mp4, upload_facebook_reel, upload_instagram_reel
 from .monetization_guard import audit_cross_platform_monetization, audit_monetization_compliance
 from .story_engine import (
-    SequelUnavailable, generate_story_package, require_sequel_request, save_series_state, select_next_story_plan,
+    SequelUnavailable, _load_studio_intelligence, eligible_sequel, generate_story_package,
+    require_sequel_request, save_series_state, select_next_story_plan,
 )
 from .thumbnail_gen import generate_thumbnail
 from .video_composer import compose_video, extract_short_from_long
@@ -165,6 +167,8 @@ def _build_seo_package(pkg: dict[str, Any], chapters_data: dict[str, Any] | None
         f"{fmt_hash}#hindihorrorstory #2danimation #animatedhorror #hindimystery #scarystories {niche_hashes} {ch_hash}"
         + (f" #part{part_num}" if part_num > 1 else "")
     )
+    if pkg.get("description"):
+        description = _ensure_hinglish_text(pkg["description"]) + " #shorts"
     tags = [
         ch_name,
         ch_handle,
@@ -221,9 +225,10 @@ def _build_social_packages(pkg: dict[str, Any], seo: dict[str, Any], cfg: dict[s
         "[Original 2D Animated Mystery Fiction]"
     )
     fb_title = _ensure_hinglish_text(str(seo["title"]))
+    ig_title = fb_title + "\n\n" if pkg.get("arc") else ""
     return {
         "instagram": {
-            "caption": f"{base_story_body}\n\n{' '.join(ig_tags)}",
+            "caption": f"{ig_title}{base_story_body}\n\n{' '.join(ig_tags)}",
             "hashtags": ig_tags,
         },
         "facebook": {
@@ -366,16 +371,17 @@ def _distribute_multi_platform(
 
 
 def _prepare_daily_story(fmt: str, genre: str | None, topic: str | None, use_llm: bool,
-                         series_id: str | None, part: int, planned: dict | None, automatic: bool) -> dict:
+                         series_id: str | None, part: int, planned: dict | None, automatic: bool,
+                         brief: dict | None = None) -> dict:
     """Keep automatic runs usable when the model fails. Never replace a directed render."""
     try:
         pkg = generate_story_package(
-            fmt=fmt, genre=genre, topic=topic, use_llm=use_llm, series_id=series_id, part=part, planned=planned,
+            fmt=fmt, genre=genre, topic=topic, use_llm=use_llm, series_id=series_id, part=part, planned=planned, brief=brief,
         )
     except SequelUnavailable:
         if not automatic:
             raise
-        print("[team_runner] No matching finale available. Deferring the request and using a standalone.")
+        print("[team_runner] No usable chapter available. Deferring the chapter and using a standalone.")
     else:
         if not automatic:
             return pkg
@@ -410,18 +416,35 @@ def run_production_pipeline(
     # 1. Viral Niche Scout + Own-Channel Feedback Sequel Planner
     viral_report = None
     automatic = False
-    planned = scheduled_story() if fmt == "short" and not any((series_id, genre, topic)) and part == 1 else None
+    brief = None
+    day = editorial.local_day()
+    daily = fmt == "short" and not any((series_id, genre, topic)) and part == 1
+    planned = scheduled_story(day.isoformat()) if daily else None
+    if daily and day >= editorial.START:
+        if publish_mode != "dry-run":
+            editorial.recover_approved_history(_load_studio_intelligence()["insights"], scheduled_story)
+        planned = editorial.approved_chapter(day, planned, scheduled_story)
     if run_scout and not planned:
         viral_report = scan_viral_niches(out_dir=dirs["viral_cache"])
 
     if planned:
-        print(f"[team_runner] Dated standalone script: {planned['id']}")
+        print(f"[team_runner] Scheduled script: {planned['id']}")
     elif use_llm and series_id is None and topic is None and part == 1:
         automatic = True
-        plan = select_next_story_plan(
-            fmt=fmt,
-            genre=genre or (viral_report.get("recommended_subgenre") if viral_report else None),
-        )
+        choice = None
+        if daily and day >= editorial.START:
+            intel = _load_studio_intelligence()
+            if day.weekday() in editorial.SERIES_DAYS or not eligible_sequel(intel["insights"], fmt):
+                choice = editorial.choose_brief(day, intel)
+        if choice:
+            brief, part = choice
+            plan = {"mode": "editorial", "reason": brief["name"], "series_id": brief["id"],
+                    "part": part, "genre": brief["genre"]}
+        else:
+            plan = select_next_story_plan(
+                fmt=fmt,
+                genre=genre or (viral_report.get("recommended_subgenre") if viral_report else None),
+            )
         genre = plan.get("genre") or genre
         topic = plan.get("topic") or topic
         if plan.get("series_id"):
@@ -441,6 +464,7 @@ def run_production_pipeline(
         part=part,
         planned=planned,
         automatic=automatic,
+        brief=brief,
     )
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     base_dir = dirs["shorts_dir"] if fmt == "short" else dirs["episodes_dir"]
@@ -618,7 +642,7 @@ def publish_episode_dir(
     if package_path.exists():
         pkg = json.loads(package_path.read_text(encoding="utf-8"))
         if mode != "dry-run":
-            require_sequel_request(fmt, pkg.get("series_id"), int(pkg.get("part", part)))
+            require_sequel_request(fmt, pkg.get("series_id"), int(pkg.get("part", part)), pkg.get("arc"))
     else:
         # Backward compatibility for episodes created before packages were persisted.
         pkg = generate_story_package(

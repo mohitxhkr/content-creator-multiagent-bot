@@ -735,6 +735,8 @@ def _extract_character_cast_hints(beat: dict[str, Any]) -> str:
 
 
 def _build_scene_prompt(beat: dict[str, Any], idx: int = 0) -> str:
+    if beat.get("directed") and beat.get("prompt"):
+        return beat["prompt"] + ". 2D horror comic, bold ink outlines, cel shading, no lettering."
     cast_mode, shot_type = _infer_beat_cast_and_shot(beat, idx=idx)
     shot_dir = _SHOT_FRAMING_RULES.get(shot_type, "")
     prot = beat.get("protagonist") or {}

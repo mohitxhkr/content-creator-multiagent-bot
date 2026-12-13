@@ -1,5 +1,6 @@
 """Exercise the production media pipeline without publishing or cloud credentials."""
 import json
+from datetime import date
 import os
 from contextlib import redirect_stdout
 from io import StringIO
@@ -52,6 +53,10 @@ class PipelineRenderTest(unittest.TestCase):
                 patch.object(story_engine, "_gemini_story", side_effect=AssertionError("unexpected rewrite")):
             self._render_preview(plan)
 
+    def test_zombie_mela_opener(self):
+        with patch.object(team_runner.editorial, "local_day", return_value=date(2026, 12, 15)):
+            self._render_preview(team_runner.scheduled_story("2026-12-15"))
+
     def _render_preview(self, plan=None):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.enterContext(patch.object(config, "ROOT_DIR", root))
@@ -72,9 +77,9 @@ class PipelineRenderTest(unittest.TestCase):
         )
         if plan:
             self.assertIsNone(report["viral_scout_summary"])
-            self.assertEqual(report["story_id"], "zombie-platform")
+            self.assertEqual(report["story_id"], plan["id"])
             self.assertEqual(report["seo"]["title"], plan["title"])
-            self.assertIsNone(report["episode_badge"])
+            self.assertEqual(report["episode_badge"], "PART 1" if plan.get("arc") else None)
         else:
             self.assertEqual(report["viral_scout_summary"]["collected"], 0)
         self.assertFalse((root / "output" / "series").exists())

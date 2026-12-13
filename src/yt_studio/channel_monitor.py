@@ -272,6 +272,8 @@ def run_channel_monitor(
         "channel_video_count": winner_report["total_videos"],
         "best_video": winner_report.get("best_video"),
         "top_videos": winner_report.get("top_videos", []),
+        "recent_uploads": [{"id": v.get("id"), "title": v.get("title", ""),
+                            "genre": infer_subgenre(v.get("title", ""))} for v in videos],
         "best_ig_reel": top_ig_reels[0] if top_ig_reels else None,
         "top_ig_reels": top_ig_reels,
         "momentum": winner_report.get("momentum"),

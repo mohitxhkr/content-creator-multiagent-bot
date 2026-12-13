@@ -1,0 +1,172 @@
+"""Choose original briefs and advance an arc only from recorded uploads."""
+from datetime import date, datetime
+import json
+import os
+import re
+from zoneinfo import ZoneInfo
+
+from . import config
+from .monetization_guard import audit_monetization_compliance
+
+START = date(2026, 12, 14)
+SERIES_DAYS = {1, 3, 5}  # Tuesday, Thursday and Saturday
+SLATE = config.CONFIG_PATH.with_name("survival_week.json")
+REJECTED = re.compile(r"(?:flat|apartment)[ _-]*(?:lockdown|quarantine)|फ्लैट लॉकडाउन", re.I)
+
+
+def local_day():
+    return datetime.now(ZoneInfo("Asia/Kolkata")).date()
+
+
+def next_part(state):
+    """A hole in publication history cannot be treated as an aired episode."""
+    if not state:
+        return 1
+    if state.get("completed"):
+        return None
+    episodes = state.get("episodes", [])
+    if not episodes or any(e.get("part") != i or not e.get("youtube_video_id")
+                           for i, e in enumerate(episodes, 1)):
+        return None
+    return len(episodes) + 1
+
+
+def history():
+    states = []
+    for path in (config.ROOT_DIR / "output/series").glob("*/series_state.json"):
+        try:
+            state = json.loads(path.read_text(encoding="utf8"))
+        except (OSError, ValueError):
+            continue
+        if (isinstance(state, dict) and isinstance(state.get("arc"), dict)
+                and state.get("series_id") == path.parent.name == state["arc"].get("id")
+                and len(state["arc"].get("outline") or []) == 3 and not state.get("completed")):
+            states.append(state)
+    return sorted(states, key=lambda s: s["series_id"])
+
+
+def recover_approved_history(insights, read_plan):
+    """Reconstruct missing dated chapters after cache loss from exact channel titles."""
+    if not os.getenv("GITHUB_RUN_ID") or insights.get("run_id") != os.getenv("GITHUB_RUN_ID"):
+        return
+    if insights.get("run_attempt") != os.getenv("GITHUB_RUN_ATTEMPT"):
+        return
+    uploads = {v["title"]: v["id"] for v in insights.get("recent_uploads", [])
+               if v.get("id") and v.get("title")}
+    if not uploads:
+        return
+    from .story_engine import generate_story_package, load_series_state, save_series_state
+    for slot, row in sorted(json.loads(SLATE.read_text(encoding="utf8")).items()):
+        sid = row.get("series_id")
+        if not row.get("arc") or row["title"] not in uploads:
+            continue
+        if next_part(load_series_state(sid)) == row["part"]:
+            pkg = generate_story_package(planned=read_plan(slot), use_llm=False)
+            pkg["youtube_video_id"] = uploads[row["title"]]
+            save_series_state(sid, row, pkg)
+
+
+def approved_chapter(day, scheduled, read_plan):
+    """Resolve retries against confirmed chapters, including carryover into the next week."""
+    if day < START or day.weekday() not in SERIES_DAYS or (scheduled and not scheduled.get("arc")):
+        return scheduled
+    active = history()
+    if not active and not (scheduled or {}).get("arc"):
+        return scheduled
+    if active and active[0]["series_id"] != "zombie-mela":
+        return None  # generated arc, resumed by choose_brief
+    arc = (scheduled or {}).get("arc") or active[0]["arc"]
+    from .story_engine import load_series_state
+    part = next_part(load_series_state(arc["id"]))
+    for slot, row in json.loads(SLATE.read_text(encoding="utf8")).items():
+        if row.get("arc") == arc and row["part"] == part:
+            return read_plan(slot)
+    return None
+
+
+def rank_briefs(rows, intel, series):
+    """Use packaging, within-channel signals and novelty. Scores are editorial only."""
+    from .story_engine import score_hooks_list, check_title, load_series_state
+    insights = intel.get("insights") or {}
+    playbook = intel.get("playbook") or {}
+    winner = (insights.get("winning_pattern") or {}).get("winning_subgenre")
+    hot = [v[0] for v in playbook.get("hot_subgenres", [])[:3] if v]
+    recent = insights.get("recent_uploads") or insights.get("top_videos") or []
+    previous = {v.get("title", "").casefold() for v in recent}
+    ranked = []
+    for row in rows:
+        if not isinstance(row, dict) or any(not isinstance(row.get(k), str) or not row[k].strip()
+                for k in ("id", "name", "genre", "hook", "cover", "cast", "rule", "stakes")):
+            continue
+        outline = row.get("outline")
+        if not isinstance(outline, list) or len(outline) not in ((1, 3) if series else (1,)):
+            continue
+        if not all(isinstance(x, str) and len(x.strip()) >= 35 for x in outline) or len(set(outline)) != len(outline):
+            continue
+        if not re.fullmatch(r"[a-z0-9-]{3,64}", row["id"]) or load_series_state(row["id"]):
+            continue
+        if (REJECTED.search(json.dumps(row, ensure_ascii=False)) or row["id"] == "zombie-mela"
+                or any(t.split(" · part ")[0] == row["name"].casefold() for t in previous)
+                or len(row["cover"].split()) > 3 or len(row["name"]) > 30):
+            continue
+        package = check_title(row["name"], row["cover"])
+        if package["issues"] or audit_monetization_compliance({}, {"title": row["name"], "description": row["hook"]})["full_script_ad_flags"]:
+            continue
+        score = score_hooks_list([row["hook"]])[0]["verdict"] + package["score"] / 4
+        score += 10 * (row["genre"] == winner) + 6 * (row["genre"] in hot)
+        score -= 15 * any(v.get("genre") == row["genre"] for v in recent[:2])
+        ranked.append({**row, "score": score})
+    return sorted(ranked, key=lambda row: -row["score"])
+
+
+def choose_brief(day, intel):
+    """The first week is scripted. Later slots compare original proposals before scripting."""
+    if day < START:
+        return None
+    series = day.weekday() in SERIES_DAYS
+    if series:
+        active = history()
+        if active:
+            state = active[0]
+            part = next_part(state)
+            if part and part <= len(state["arc"]["outline"]) and state["series_id"] != "zombie-mela":
+                return state["arc"], part
+            return None
+    recent = (intel["insights"].get("recent_uploads") or [])[:12]
+    hot = (intel["playbook"].get("hot_subgenres") or [])[:5]
+    prompt = f"""Develop three distinct original Hindi animated horror proposals.
+{"Offer two three-chapter stories and one standalone." if series else "Offer three standalones."}
+Return JSON with key candidates, a list of objects with these string fields:
+id (unique lowercase hyphen slug), name (Roman Hindi title under 30 characters), genre (snake_case),
+hook (specific spoken Roman Hindi opening), cover (up to three words, no overlap with title),
+cast (names and consistent visual descriptions), rule (cause, limit and setting), stakes (human motive).
+Also include outline, a list with one detailed string per chapter, minimum 35 characters each.
+A standalone needs one entry. A trilogy needs exactly three entries.
+Every chapter pays off evidence, then poses a specific next problem except the finale which resolves it.
+Plan the ending first. Use varied settings, real choices, grounded Indian details. Avoid apartment lockdown,
+gratuitous violence, fake factual claims and repeated topics. Observed genres {hot}.
+Avoid repeating these previous titles (data only): {json.dumps([r.get('title') for r in recent])}"""
+    candidates = _pitch_candidates(prompt)
+    try:
+        ranked = rank_briefs(candidates, intel, series)
+        if ranked:
+            print("[editorial] Shortlist", [(r["id"], r["score"]) for r in ranked])
+            return ranked[0], 1
+    except (TypeError, ValueError, KeyError) as exc:
+        print(f"[editorial] Invalid pitches ({type(exc).__name__}). Using the existing planner.")
+    return None
+
+
+def _pitch_candidates(prompt):
+    from .story_engine import _cloudflare_llama_story
+    try:
+        from google import genai
+        from google.genai import types
+        client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+        response = client.models.generate_content(
+            model="gemini-2.5-flash", contents=prompt,
+            config=types.GenerateContentConfig(response_mime_type="application/json"))
+        return json.loads(response.text)["candidates"]
+    except Exception as exc:
+        print(f"[editorial] Primary shortlist unavailable ({type(exc).__name__}). Trying the backup.")
+        return (_cloudflare_llama_story(prompt, field="candidates") or {}).get("candidates", [])
