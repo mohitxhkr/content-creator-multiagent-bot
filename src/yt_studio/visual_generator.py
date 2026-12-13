@@ -18,12 +18,13 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 import requests
 
+from . import cartoon_direction
 from .config import ROOT_DIR, load_config
 from .shot_direction import illustration_prompt, reference_direction, shot_seed, shows_mascot
 
 
 def _strict_visuals() -> bool:
-    return os.getenv("REQUIRE_AI_VISUALS", "").strip().lower() in ("1", "true", "yes")
+    return cartoon_direction.enabled() or os.getenv("REQUIRE_AI_VISUALS", "").strip().lower() in ("1", "true", "yes")
 
 _SD_STYLE_PREFIX = (
     "2d dark horror cartoon comic panel, thick bold black ink outlines, flat muted cel shading, "
@@ -150,7 +151,7 @@ def _try_gemini_frame(
         contents: Any = prompt
         if ref_images:
             parts_payload: list[Any] = [prompt]
-            for rp in ref_images[:2]:
+            for rp in ref_images[:4]:
                 if rp and Path(rp).exists():
                     copy_im = _reference_rgb(Path(rp), 768)
                     opened_refs.append(copy_im)
@@ -291,6 +292,7 @@ def _try_cloudflare_flux_frame(
     ref_images: list[Path] | None = None,
     cast_mode: str = "hero",
     shot_type: str = "",
+    retake: int = 0,
 ) -> bool:
     """Generate a hero-universe consistent 2D comic panel via Cloudflare Workers AI (with multi-account failover)."""
     if getattr(_try_cloudflare_flux_frame, "_disabled", False):
@@ -301,20 +303,30 @@ def _try_cloudflare_flux_frame(
     disabled_accts: set[str] = getattr(_try_cloudflare_flux_frame, "_disabled_accts", set())
     _try_cloudflare_flux_frame._disabled_accts = disabled_accts
 
-    valid_refs = [Path(r) for r in (ref_images or []) if r and Path(r).exists()][:2]
+    valid_refs = [Path(r) for r in (ref_images or []) if r and Path(r).exists()][:4]
     framing = (
         "vertical 9:16 portrait comic framing"
         if height > width
         else "wide 16:9 horizontal cinematic comic framing"
     )
     gen_w, gen_h = (448, 768) if height > width else (768, 448)
-    ref_jpegs = [_prepare_ref_jpeg(r, max_side=384) for r in valid_refs] if valid_refs else []
+    if cartoon_direction.enabled():
+        gen_w, gen_h = (576, 1024) if height > width else (1024, 576)
+        if shot_type == "portrait":
+            gen_w, gen_h = 576, 768
+            framing = "portrait, fill the frame with the head"
+    ref_jpegs = [_prepare_ref_jpeg(r, max_side=384) for r in valid_refs]
 
     # Lead with the narrated moment so even shorter model contexts preserve the action.
     ref_prompt = f"{prompt}. {framing}. {reference_direction(cast_mode)}"
 
     pref = os.getenv("CLOUDFLARE_FLUX_MODEL", "").strip()
     flux2_models = [pref] if pref else []
+    if cartoon_direction.enabled():
+        variants = ("klein-9b", "dev", "klein-4b")
+        choice = "@cf/black-forest-labs/flux-2-" + variants[retake % len(variants)]
+        if choice not in flux2_models:
+            flux2_models.insert(0, choice)
     for m in ("@cf/black-forest-labs/flux-2-klein-4b", "@cf/black-forest-labs/flux-2-dev"):
         if m not in flux2_models:
             flux2_models.append(m)
@@ -377,6 +389,8 @@ def _try_cloudflare_flux_frame(
                         "width": str(gen_w),
                         "height": str(gen_h),
                     }
+                    if cartoon_direction.enabled():
+                        form_data["seed"] = str(seed)
                     if "flux-2-dev" in model_id:
                         form_data.update({"steps": "14", "guidance": "4.5", "seed": str(seed)})
                     files = [
@@ -532,6 +546,7 @@ def _try_cloud_ai_frame(
     ref_images: list[Path] | None = None,
     cast_mode: str = "hero",
     shot_type: str = "",
+    retake: int = 0,
 ) -> bool:
     """Try free/configured cloud AI image generators: Gemini -> Cloudflare Flux -> Pollinations -> HuggingFace."""
     if _strict_visuals() and not ref_images:
@@ -550,6 +565,7 @@ def _try_cloud_ai_frame(
             ref_images=ref_images,
             cast_mode=cast_mode,
             shot_type=shot_type,
+            retake=retake,
         ):
             return True
     if _strict_visuals():
@@ -1636,6 +1652,7 @@ def generate_story_frames(
     visual_backend: str = "twin_only",
     frames_per_beat: int = 1,
     custom_frames_dir: Path | None = None,
+    series_id: str | None = None,
 ) -> list[list[Path]]:
     """Generate per-beat keyframes strictly conditioned on hero_ref.png via Cloud AI (same output locally & in cloud)."""
     frames_dir.mkdir(parents=True, exist_ok=True)
@@ -1645,7 +1662,15 @@ def generate_story_frames(
     hero_path = (ROOT_DIR / str(hero_rel)) if hero_rel else None
     all_paths: list[list[Path]] = []
     rendered: set[bytes] = set()
+    directed = {}
+    if cartoon_direction.enabled():
+        if visual_backend == "procedural" or custom_frames_dir is not None:
+            raise RuntimeError("Automatic review requires generated shots without manual overrides.")
+        directed = cartoon_direction.direct_frames(beats, frames_dir, width, height, hero_path, series_id)
     for idx, beat in enumerate(beats):
+        if idx in directed:
+            all_paths.append([directed[idx]])
+            continue
         ai_path = frames_dir / f"beat_{idx:02d}_ai.png"
         custom_src = _resolve_custom_frame(custom_frames_dir, idx)
         if custom_src is not None:

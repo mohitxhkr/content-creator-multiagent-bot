@@ -25,7 +25,7 @@ permissions:
 jobs:
   daily-horror-reel:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
 
     steps:
       - name: Checkout repository
@@ -122,6 +122,7 @@ jobs:
         env:
           MODE: ${{ inputs.publish_mode }}
           REQUIRE_AI_VISUALS: "1"
+          YT_AUTO_ART_DIRECTION: "1"
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

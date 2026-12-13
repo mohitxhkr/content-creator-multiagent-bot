@@ -1,0 +1,182 @@
+"""Automated portrait continuity and per-line retakes for cloud episodes."""
+from collections import Counter
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+
+from PIL import Image
+
+from .config import ROOT_DIR
+from .shot_direction import CARTOON_STYLE, shot_seed, shows_mascot
+from .visual_review import review_batch
+
+
+def enabled() -> bool:
+    return os.getenv("YT_AUTO_ART_DIRECTION") == "1"
+
+
+def identity(role: str, design: str) -> str:
+    # A named wardrobe variant (ChintuSocks) keeps the same face as Chintu.
+    name = design.split(",", 1)[0].strip()
+    if name and role.casefold().startswith(name.casefold()):
+        return name.casefold()
+    return role.casefold()
+
+
+def portrait_path(series: str, person: str) -> Path:
+    scope = sha256(series.casefold().encode()).hexdigest()[:24]
+    key = sha256(person.encode()).hexdigest()[:24]
+    return ROOT_DIR / "output" / "series" / "portraits" / scope / f"{key}.png"
+
+
+def _render_checked(items, references, hero, draw, log, phase):
+    """Batch adjacent shots. Carry the previous image across batch boundaries."""
+    seen = set()
+    previous = None
+    ids = list(items)
+    for start in range(0, len(ids), 6):
+        chunk = ids[start:start + 6]
+        fixes = {i: "" for i in chunk}
+        for attempt in range(3):
+            targets = {}
+            refs = {"channel cartoon style (mascot only where specified)": hero}
+            retry = {}
+            for i, instruction in fixes.items():
+                beat, path = items[i]
+                if not draw(i, beat, path, attempt, instruction) or not path.is_file():
+                    retry[i] = "Generation failed. Redraw this exact moment."
+                    continue
+                with Image.open(path) as art:
+                    digest = sha256(art.convert("RGB").tobytes()).digest()
+                if digest in seen:
+                    retry[i] = "Duplicate drawing. Change the staging to the requested action."
+                    continue
+                seen.add(digest)
+                targets[i] = beat, path
+                refs.update(references(beat))
+            if targets:
+                context = previous
+                if phase == "frames" and min(targets) > chunk[0]:
+                    context = items[chunk[chunk.index(min(targets)) - 1]][1]
+                verdicts = review_batch(targets, refs, context if context and context.exists() else None)
+                retry.update({i: fix for i, fix in verdicts.items() if fix})
+            with log.open("a", encoding="utf8") as out:
+                out.write(json.dumps(dict(phase=phase, attempt=attempt + 1, checked=list(fixes),
+                                          retry=retry), ensure_ascii=False) + "\n")
+            if not retry:
+                break
+            fixes = retry
+        else:
+            failed = ", ".join(str(i + 1) for i in fixes)
+            raise RuntimeError(f"Cartoon review failed for {phase} {failed}. Upload stopped. See {log.name}.")
+        if phase == "frames":
+            previous = items[chunk[-1]][1]
+
+
+def _make_portraits(beats, series, hero, folder, log):
+    from .visual_generator import _select_beat_character_refs, _try_cloud_ai_frame
+
+    people = {}
+    counts = Counter()
+    portraits = {}
+    for beat in beats:
+        for role, design in beat.get("visible_cast", {}).items():
+            key = identity(role, design)
+            solo = dict(beat, visible_cast={role: design}, characters=[role], cast="hero")
+            if shows_mascot(solo):
+                portraits[key] = hero
+                continue
+            refs, _ = _select_beat_character_refs(solo, hero)
+            if refs and refs[0] != hero:
+                portraits[key] = refs[0]
+                continue
+            if not design or re.search(
+                r"\b(crowd|horde|mob|visitors|extras|zombies|commuters|fairgoers|passengers|villagers|group)\b",
+                role + " " + design, re.I
+            ):
+                continue
+            counts[key] += 1
+            people.setdefault(key, (role, design))
+
+    studies = {}
+    keys = {}
+    for key, count in counts.most_common():
+        cache = portrait_path(series, key)
+        if key in portraits:
+            continue
+        if cache.exists():
+            portraits[key] = cache
+            continue
+        if count < 2 or len(studies) >= 6:
+            continue
+        role, design = people[key]
+        idx = len(studies)
+        keys[idx] = key
+        study = dict(story_id=series, shot="face study", visible_cast={role: design},
+                     prompt=f"Single cartoon face study of {role}: {design}. Close crop from hair to collar, "
+                            "front three-quarter view on plain slate. No hands, props, lettering or other faces.")
+        studies[idx] = study, folder / f"portrait_{idx}.png"
+
+    def draw(i, beat, path, attempt, fix):
+        return _try_cloud_ai_frame(
+            f"{fix} {beat['prompt']} {CARTOON_STYLE}", path, 576, 768,
+            seed=shot_seed(beat, i) + attempt, ref_images=[hero], cast_mode="other_character",
+            shot_type="portrait", retake=attempt,
+        )
+
+    _render_checked(studies, lambda b: {}, hero, draw, log, "portraits")
+    for i, (_, path) in studies.items():
+        cache = portrait_path(series, keys[i])
+        cache.parent.mkdir(exist_ok=True, parents=True)
+        cache.write_bytes(path.read_bytes())
+        portraits[keys[i]] = cache
+    return portraits
+
+
+def direct_frames(beats, frames_dir, width, height, hero, series):
+    from .visual_generator import (
+        _build_scene_prompt, _infer_beat_cast_and_shot, _text_insert, _try_cloud_ai_frame,
+    )
+
+    if not hero or not hero.is_file() or not beats:
+        raise RuntimeError("Automatic art direction requires a story and a cartoon model.")
+    if not os.getenv("GEMINI_API_KEY", "").strip():
+        raise RuntimeError("Missing Gemini key for cartoon review. Upload stopped.")
+    folder = frames_dir.parent / "art-direction"
+    folder.mkdir(parents=True, exist_ok=True)
+    log = folder / "review.jsonl"
+    log.write_text("", encoding="utf8")
+    series = series or re.sub(r"-part-\d+$", "", beats[0]["story_id"])
+    portraits = _make_portraits(beats, series, hero, folder, log)
+
+    def references(beat):
+        refs = {}
+        for role, design in beat.get("visible_cast", {}).items():
+            portrait = portraits.get(identity(role, design))
+            if portrait:
+                refs[role] = portrait
+        return dict(sorted(refs.items(), key=lambda item: item[1] != hero))
+
+    def draw(i, beat, path, attempt, fix):
+        mode, shot = _infer_beat_cast_and_shot(beat, i)
+        refs = references(beat)
+        prompt = _build_scene_prompt(beat, idx=i)
+        if refs:
+            if mode == "other_character":
+                mode = "cast_portrait"
+            labels = ", ".join(f"{n + 1} = {role}" for n, role in enumerate(list(refs)[:4]))
+            prompt = f"Face models only ({labels}). {prompt}"
+        if fix:
+            prompt = f"Redraw priority: {fix} Scene: {prompt}"
+        return _try_cloud_ai_frame(
+            prompt, path, width, height, seed=shot_seed(beat, i) + attempt,
+            ref_images=list(refs.values())[:4] or [hero], cast_mode=mode, shot_type=shot,
+            retake=attempt,
+        )
+
+    items = {i: (beat, frames_dir / f"beat_{i:02d}_ai.png")
+             for i, beat in enumerate(beats) if not _text_insert(beat)}
+    _render_checked(items, references, hero, draw, log, "frames")
+    return {i: path for i, (_, path) in items.items()}

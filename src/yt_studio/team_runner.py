@@ -22,6 +22,7 @@ from .thumbnail_gen import generate_thumbnail
 from .video_composer import compose_video, extract_short_from_long
 from .viral_scout import scan_viral_niches
 from .weekly_planner import scheduled_story
+from . import cartoon_direction
 from .visual_generator import generate_story_frames
 from .youtube_api import fetch_recent_channel_videos, has_oauth_credentials, triage_comments, upload_video_package
 
@@ -504,6 +505,7 @@ def run_production_pipeline(
         visual_backend="procedural" if custom_clips_dir else eff_visual_backend,
         frames_per_beat=2,
         custom_frames_dir=custom_frames_dir,
+        series_id=pkg.get("series_id"),
     )
 
     # 6. Compose final 2D animated MP4
@@ -527,7 +529,10 @@ def run_production_pipeline(
         thumb_text=pkg["winning_package"]["thumb"] or "MAT KHOLNA",
         scene=pkg["beats"][0].get("scene", "hospital_corridor"),
         out_path=thumb_path,
-        use_ai=(eff_visual_backend in ("twin_only", "hybrid", "gemini", "local_sd", "cloudflare")),
+        # Use reviewed story frames for the cover, too.
+        use_ai=not cartoon_direction.enabled() and eff_visual_backend in (
+            "twin_only", "hybrid", "gemini", "local_sd", "cloudflare",
+        ),
         episode_badge=pkg.get("episode_badge"),
         thumb_prompt=pkg.get("thumb_prompt"),
         beats=pkg["beats"],
