@@ -237,7 +237,7 @@ Or simply open this workspace in **Antigravity** and ask in plain English (e.g.,
 
 ## Weekly Content Calendar & Automation
 
-The [Cloudflare worker](scripts/cloudflare_cron_worker.js) dispatches the [daily workflow](.github/workflows/daily_horror_pipeline.yml) on `main` at **19:50 IST** when deployed with its cron trigger. It produces one Short. With the [configured slots](config/channel_config.json) and a 20-minute scheduling buffer, a render completed between 19:50 and 20:39 IST targets **21:30 IST on YouTube** and **21:00 IST on Facebook**. Instagram publishes immediately after rendering. Later completions use the next available slots.
+The [Cloudflare worker](scripts/cloudflare_cron_worker.js) dispatches the [daily workflow](.github/workflows/daily_horror_pipeline.yml) on `main` at **19:50 IST** when deployed with its cron trigger. It produces one Short. With the [configured slots](config/channel_config.json) and a 20-minute scheduling buffer, a render completed between 19:50 and 20:39 IST targets **22:00 IST on YouTube** and **21:00 IST on Facebook**. Instagram publishes immediately after rendering. Later completions use the next available slots.
 
 The calendar and the daily Short use the same [dated scripts](config/survival_week.json). A script for the current IST date takes priority. Run `python -m src.yt_studio.weekly_planner` to refresh the local [calendar](output/analytics/weekly_calendar.md). The Friday and Sunday long videos are optional ideas.
 

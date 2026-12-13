@@ -113,52 +113,88 @@
     "id": "zombie-platform",
     "genre": "zombie_survival",
     "topic": "Zombie apocalypse • last rescue train",
-    "title": "40 Second Mein Aakhri Train Kyun Ruki?",
+    "title": "Aakhri Train Sirf 40 Second Rukegi | Zombie Survival",
     "thumb": "PEELA SWEATER",
     "thumb_prompt": "A girl in a yellow sweater on an empty platform, a crowd one track away, and the hero’s thumb over a red microphone key.",
     "hooks": [
-      "Tumhari behen platform 2 par hai. Aakhri train chhodkar woh tumhare paas kyun bhaagi?",
-      "Aakhri train mein sirf 40 second bache hain. Tumhara mic band hua toh kya hoga?"
+      "Behen ke paas sirf 40 second the. Mic chhodta, toh zombies uski taraf laut aate.",
+      "Meri behen train mein chadh gayi thi. Phir woh meri taraf kyun bhaagi?",
+      "Meri awaaz band hote hi poori bheed meri behen ki taraf mud jaati.",
+      "Meri behen ko bachaane ke liye mujhe bas bolte rehna tha.",
+      "Station pe sab bhaag rahe the. Main mic pakad ke ginti gin raha tha."
     ],
     "titles": [
       [
-        "40 Second Mein Aakhri Train Kyun Ruki?",
+        "Aakhri Train Sirf 40 Second Rukegi | Zombie Survival",
         "PEELA SWEATER"
       ],
       [
-        "Zombie Attack Ke Baad Sirf 40 Second",
-        "BEHEN KO DEKHO"
+        "Behen Ne Aakhri Train Kyun Chhodi?",
+        "MIC MAT CHHOD"
       ],
       [
-        "Zombie Outbreak Mein Tum Kise Bachaoge?",
-        "EK MIC"
+        "Zombies Ko Meri Awaaz Chahiye Thi",
+        "40 SECOND"
+      ],
+      [
+        "Aakhri Train Sirf 40 Second Rukegi",
+        "PEELA SWEATER"
+      ],
+      [
+        "Mic Chhodta Toh Behen Phans Jaati",
+        "AAKHRI TRAIN"
+      ],
+      [
+        "Saat Pe Chadhi, Aath Pe Utar Gayi",
+        "TRAIN KYUN CHHODI?"
+      ],
+      [
+        "Platform 2 Par Meri Behen Akeli Thi",
+        "BOLTE RAHO"
+      ],
+      [
+        "40 Second Tak Bolna Kyun Zaroori Tha?",
+        "ZOMBIE STATION"
+      ],
+      [
+        "Behen Ka Bachpan Wala Ishaara",
+        "MUDNA MAT"
+      ],
+      [
+        "Zombies Ke Beech Ginti Kyun Gin Raha Tha?",
+        "MIC CHAALU HAI"
       ]
     ],
     "scene": "metro_train",
     "reveal": 14,
     "beats": [
       {
-        "vo": "आख़िरी ट्रेन सिर्फ़ चालीस सेकंड रुकेगी।",
-        "subtitle": "40 second baaki",
-        "prompt": "Red arrival board. A rescue train is still approaching. Show the 40-second stop time."
+        "vo": "बहन के पास सिर्फ़ चालीस सेकंड थे।",
+        "subtitle": "Behen ke paas sirf 40 second the.",
+        "directed": true,
+        "cast": "hero_and_other",
+        "hud": {"alert": "00:40"},
+        "prompt": "Night at an Indian railway station. Over the orange-beanie brother’s shoulder in the glass booth, his thumb holds a red microphone key. Focus on his younger sister in a yellow sweater sprinting for an open train door below."
       },
       {
-        "vo": "ज़ॉम्बी पूरे स्टेशन पर फैल चुके हैं। तुम अनाउंसमेंट रूम में फँसे हो।",
-        "subtitle": "Zombie outbreak • Day 1",
-        "prompt": "Overhead cutaway. Booth above two parallel platforms. A single ramp leads down."
+        "vo": "माइक छोड़ता, तो ज़ॉम्बी उसकी तरफ़ लौट आते।",
+        "subtitle": "Mic chhodta, toh zombies uski taraf laut aate.",
+        "directed": true,
+        "cast": "hero_and_other",
+        "prompt": "Extreme close-up of trembling thumb keeping the red microphone button down. Reflected in the booth window, grey-eyed zombies face the opposite platform’s loudspeaker, away from the girl in a yellow sweater."
       },
       {
-        "vo": "प्लेटफ़ॉर्म दो पर पीले स्वेटर में तुम्हारी छोटी बहन खड़ी है।",
-        "subtitle": "Platform 2 • Chhoti behen",
-        "prompt": "Pick out a yellow sweater against the grey crowd."
+        "vo": "थोड़ी देर पहले, अनाउंसमेंट रूम से मुझे उसका पीला स्वेटर दिखा। प्लेटफ़ॉर्म दो पर।",
+        "subtitle": "Thodi der pehle • Platform 2",
+        "prompt": "Flash back to the empty track before the train arrives. From the elevated announcement booth pick out the younger sister in a yellow sweater on platform two beside a ramp."
       },
       {
-        "vo": "उसके सामने इतने ज़ॉम्बी हैं कि पटरी तक नहीं दिखती।",
+        "vo": "उसके सामने इतने ज़ॉम्बी थे कि पटरी तक नहीं दिख रही थी।",
         "subtitle": "Raasta band hai",
         "prompt": "Low view along a solid wall of shuffling shoes."
       },
       {
-        "vo": "पापा यहीं काम करते थे। उनकी एक बात तुम्हें याद है।",
+        "vo": "पापा यहीं काम करते थे। उनकी बात याद आई।",
         "subtitle": "Papa ki duty yahin thi",
         "prompt": "A faded family photo taped to the old sound desk."
       },
@@ -168,32 +204,32 @@
         "prompt": "A worn fingertip hovers over the selector."
       },
       {
-        "vo": "तुमने खाली प्लेटफ़ॉर्म एक चुना। टन टन। सारी गर्दनें एक साथ घूमीं।",
+        "vo": "मैंने खाली प्लेटफ़ॉर्म एक चुना। टन टन। सारी गर्दनें एक साथ घूमीं।",
         "subtitle": "Platform 1 • Khaali",
         "prompt": "Snap every head left on the second note."
       },
       {
-        "vo": "ये तेज़ आवाज़ के पीछे जाते हैं। ट्रेन आ गई।",
-        "subtitle": "Sabse tez awaaz",
+        "vo": "सब स्पीकर की तरफ़ भागे। बोर्ड चमका। आख़िरी ट्रेन सिर्फ़ चालीस सेकंड रुकेगी।",
+        "subtitle": "Aakhri train sirf 40 second rukegi.",
         "prompt": "Track the crowd to the far speaker. Train rolls in on the cleared side. Start the 40-second stop clock."
       },
       {
-        "vo": "जब तक वो ट्रेन में न चढ़े, बटन मत छोड़ना।",
-        "subtitle": "Button mat chhodna",
+        "vo": "अब मेरी आवाज़ ट्रेन से भी तेज़ होनी चाहिए थी।",
+        "subtitle": "Train se bhi tez bolna tha",
         "prompt": "White knuckles hold the key. The girl sprints for the open coach."
       },
       {
-        "vo": "भीड़ को उधर रोके रखने के लिए तुम माइक पर गिनने लगे।",
-        "subtitle": "Bas ek kadam",
+        "vo": "मैं माइक पर ज़ोर से गिनने लगा। एक, दो, तीन।",
+        "subtitle": "Ek, do, teen…",
         "prompt": "Count rhythmically into the mic. Through the glass her hand grabs the train rail."
       },
       {
-        "vo": "सात तक वो ट्रेन में चढ़ गई। आठ पर उतरी और तुम्हारी तरफ़ भागी।",
+        "vo": "सात पर वो ट्रेन में चढ़ गई। आठ पर उतरी और मेरी तरफ़ भागी।",
         "subtitle": "Wapas kyun aa rahi hai?",
         "prompt": "She drops her bag and runs back up the ramp."
       },
       {
-        "vo": "तुम शीशे से मुँह सटाकर चिल्लाए, पागल है क्या? ट्रेन पकड़!",
+        "vo": "मैं शीशे से मुँह सटाकर चिल्लाया, पागल है क्या? ट्रेन पकड़!",
         "subtitle": "Train pakad!",
         "prompt": "His palm hits the glass. Her eyes never leave the booth."
       },
@@ -208,12 +244,12 @@
         "prompt": "Return to the window. A second face comes into focus in the reflection."
       },
       {
-        "vo": "तुम्हारी गर्दन पर किसी की साँस लगी। बटन अब भी दबा है।",
+        "vo": "मेरी गर्दन पर किसी की साँस लगी। बटन अब भी दबा है।",
         "subtitle": "Mic abhi bhi chaalu hai",
         "prompt": "A shadow leans over the orange beanie. Steam curls across the mic."
       },
       {
-        "vo": "बटन छोड़कर भागोगे, या दबाए रखोगे ताकि बहन ट्रेन तक लौट सके?",
+        "vo": "मेरी जगह होते तो भागते, या बहन के लिए बोलते रहते?",
         "subtitle": "A • Bhaago / B • Ruko",
         "prompt": "The finger trembles on the key. Cut on an unfinished breath."
       }

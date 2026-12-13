@@ -85,7 +85,18 @@ class PipelineRenderTest(unittest.TestCase):
         self.assertFalse((root / "output" / "series").exists())
         folder = Path(report["work_dir"])
         story = json.loads((folder / "story_package.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(story["beats"]), len(team_runner.load_srt(report["srt_path"])))
+        cues = team_runner.load_srt(report["srt_path"])
+        self.assertEqual(len(story["beats"]), len(cues))
+        if story["id"] == "zombie-platform":
+            hook = "Behen ke paas sirf 40 second the. Mic chhodta, toh zombies uski taraf laut aate."
+            self.assertEqual(report["seo"]["title"], "Aakhri Train Sirf 40 Second Rukegi | Zombie Survival")
+            self.assertEqual(report["seo"]["thumbnail_text"], "PEELA SWEATER")
+            self.assertEqual(story["winning_hook"]["hook"], hook)
+            self.assertEqual(" ".join(b["subtitle"] for b in story["beats"][:2]), hook)
+            self.assertEqual([cue[2] for cue in cues[:2]], [
+                "बहन के पास सिर्फ़ चालीस सेकंड थे।",
+                "माइक छोड़ता, तो ज़ॉम्बी उसकी तरफ़ लौट आते।",
+            ])
         self.assertEqual(len(report["top_two_hooks"]), 2)
         self.assertEqual(len(report["top_three_titles"]), 3)
         with Image.open(report["thumbnail_path"]) as image:
