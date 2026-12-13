@@ -22,10 +22,10 @@ def scheduled_story(day: str | None = None) -> dict[str, Any] | None:
         return None
     for number, beat in enumerate(story["beats"], 1):
         reveal = number == story["reveal"]
-        beat["scene"] = story["scene"]
+        beat.setdefault("scene", story["scene"])
         if not beat.get("directed"):
             beat["prompt"] = f'{story["topic"]}, India at midnight. {beat["prompt"]}'
-        beat["camera"] = "shake" if reveal else ("zoom_in", "pan_left", "zoom_out", "pan_right")[number % 4]
+        beat.setdefault("camera", "shake" if reveal else ("zoom_in", "pan_left", "zoom_out", "pan_right")[number % 4])
         beat["tone"] = "panic" if reveal else ("whisper" if number in (1, story["reveal"] - 1) else "dread")
         beat["sfx"] = "slam" if reveal else {1: "sting", 5: "tick", 8: "heartbeat", story["reveal"] - 1: "riser"}.get(number)
         beat["pause_after"] = 0.28 if number == story["reveal"] - 1 else 0.06

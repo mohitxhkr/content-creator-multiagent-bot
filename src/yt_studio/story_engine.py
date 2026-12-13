@@ -10,6 +10,7 @@ from typing import Any
 from .config import ROOT_DIR, load_config, load_voice_profile
 from . import editorial
 from .sequels import MIN_VIEWS
+from .shot_direction import prepare_shots
 
 YT_TOOLS_DIR = ROOT_DIR / "src" / "yt_tools"
 if str(YT_TOOLS_DIR) not in sys.path:
@@ -2205,7 +2206,8 @@ def save_series_state(series_id: str | None, story: dict[str, Any], pkg: dict[st
         "belief": story.get("belief") or prev_bible.get("belief", ""),
         "domestic_reference": story.get("domestic_reference") or prev_bible.get("domestic_reference", ""),
         "prohibition": story.get("prohibition") or prev_bible.get("prohibition", ""),
-        "setting": story.get("setting") or story.get("topic") or prev_bible.get("setting", ""),
+        "setting": story.get("setting") or (pkg.get("story_bible") or {}).get("setting") or story.get("topic") or prev_bible.get("setting", ""),
+        "cast_bible": pkg.get("cast_bible") or prev_bible.get("cast_bible", {}),
     }
     state = {
         "series_id": series_id,
@@ -2319,6 +2321,7 @@ def _gemini_story(
                 f"\nMANDATORY PART-{part - 1} -> PART-{part} LINKED CONTINUITY (NEVER START AN UNRELATED NEW STORY!):\n"
                 f"- Previous Episode: '{prev_title}'\n"
                 f"- Exact Setting & Props (MUST STAY IDENTICAL): {bible.get('setting') or topic}\n"
+                f"- Keep these exact cartoon character keys, designs and wardrobes: {bible.get('cast_bible', {})}\n"
                 f"- Pre-Existing Belief: {bible.get('belief', 'Continue Part 1 belief')}\n"
                 f"- Domestic Reference: {bible.get('domestic_reference', 'Continue same home/family/commute anchor')}\n"
                 f"- Prohibition Rule: {bible.get('prohibition', 'Same strict rule from Part 1')}\n"
@@ -2394,16 +2397,17 @@ Return ONLY valid JSON with keys:
 - "open_mysteries": []
 - "next_part_hook": ""
 - "thumb_prompt": concise <=45-word rule-of-thirds horror comic prompt (the actual protagonist reacting on RIGHT, one unmistakable story-specific clue on LEFT, high contrast, dark lower-left space, bold ink outlines, zero text)
-- "cast_bible": REQUIRED object defining 3-5 DISTINCT recurring characters matching THIS storyline (all drawn in hero_ref's paper-white round cartoon head + thick charcoal comic ink style, e.g. hero, Dadi/elder/station_master/guard/friend/driver/warden, ghost/Chudail entity) with distinct clothing & props
+- "cast_bible": object mapping stable character keys to the exact hair, clothing, age and prop colors of this story. Everyone including creatures uses the reference boy's paper-white circular cartoon head, huge outlined eyes and slim limbs. Only that boy wears his beanie and hoodie. Give this story its own cast and lighting.
 - "hooks": array of 5 distinct ROMAN HINGLISH opening hook sentences (ZERO Devanagari, 9-24 words each)
 - "titles": array of 10 [title, thumb_text] pairs in ROMAN HINGLISH (title <= 60 chars, thumb_text <= 3 words with ZERO shared meaningful words from the title)
 - "chapters": array of {{"title": string, "beat_start": int}} (at least 3 if format=="long", starting at beat_start 0)
 - "beats": array of exactly {beat_count} rapid objects tightly SYNCED line-by-line to `"vo"` with story-specific poses, expressions, horror visuals, and varied shots. Finish the story here:
   - "scene": one of ["village_well_kuan","village_dadi_room","peepal_chudail","forest_cabin_cctv","haunted_mall","mountain_fog_trail","kala_jadu_chowk","zombie_mall_glass","wide_exterior_crowd","aisle_shelves","pillar_ambush","shutter_peek_low","shutter_breach_hand","whisper_two_shot","face_closeup_fear","phone_drop_impact","elevator_doors","hospital_corridor","metro_train","mountain_road","bunker_room","lighthouse_tower","apartment_peephole","forest_watchtower","hydro_dam_tunnel","cold_storage_lock","offshore_boat","parking_garage","phone_pov","clipboard_note","cliffhanger_end"]
-  - "cast": one of ["hero","other_character","hero_and_other","scene_only"] (Use "other_character" and "hero_and_other" on at least 5-6 beats so multiple story characters like Dadi, Station Master, Ranger, Guard, Friend, Chaiwala, Doctor, or Chudail actively appear in the animation!)
-  - "characters": array of character roles/objects appearing on THIS beat (e.g. ["dadi"] or ["hero", "station_master"] or ["chudail"]) matching `cast_bible`
-  - "shot": one of ["wide_establishing","over_shoulder","low_angle","extreme_closeup","top_down","two_shot"] (Never repeat the same shot twice in a row!)
-  - "prompt": REQUIRED 20-32 word vivid HAUNTED 2D comic visual matching THAT EXACT `"vo"` action (name exact pose like leaning over well/crouching/sprinting/hiding/screaming, creepy haunted fog, dead trees, spectral hands/glowing eyes; only mention orange-beanie boy if cast is hero/hero_and_other).
+  - "cast": one of ["hero","other_character","hero_and_other","scene_only"]. Use scene_only for object inserts. Only show people the viewer actually sees.
+  - "characters": array of exact cast_bible keys visible now. Use [] for inserts. Exclude speakers off screen and people only remembered or heard.
+  - "shot": one of ["wide_establishing","over_shoulder","low_angle","extreme_closeup","top_down","two_shot","profile","detail"]. Choose for the action.
+  - "location": brief visible backdrop with exact time, light source and consistent physical landmarks for THIS shot, including flashbacks.
+  - "prompt": REQUIRED unique English single cartoon frame depicting this exact Hindi vo. Name the visible subject, action, expression, prop and direction. Show the evidence before the reaction. Preserve handedness and wardrobe. Keep the reveal hidden until spoken. Never add unrelated ghosts, fog or trees. For visible zombies only use grey-green cartoon heads, vacant circle eyes, ragged everyday clothes and tilted poses.
   - "vo": Natural punchy spoken Hindi STRICTLY in pure Devanagari script (short: 10-15 words per beat; long: 11-18 words per beat; zero Roman letters, numbers in Hindi words)!
   - "subtitle": tight ROMAN HINGLISH caption (<= 7 words, ZERO Devanagari)
   - "tone": one of ["dread","whisper","normal","panic","shout"]
@@ -2411,7 +2415,7 @@ Return ONLY valid JSON with keys:
   - "camera": one of ["zoom_in","zoom_out","pan_left","pan_right","shake","pulse"]
   - "sfx": one of ["tick","slam","buzz","heartbeat","riser","sting","breath","creak","shriek", null]
   - "hud": dict (only add "clock", "rule", "cliffhanger", "phone_from", "phone_msgs", "note_title", "note_lines" when strictly needed on that beat)
-  - "protagonist": {{"pose": "walking|crouching|hiding_peeking|looking_back|leaning_over|sprinting_away|fallen_backward|reaching_out|screaming_closeup|phone", "expr": "uneasy|suspicious|nervous|trembling|shocked|terrified|screaming|sweat", "flashlight": bool}} (CHANGE pose and expr scene-by-scene matching `"vo"` — NEVER repeat the same pose!)
+  - "protagonist": null unless visible, otherwise {{"pose": "action just described", "expr": "emotion just described", "flashlight": bool}}
   - "threat": null or {{"kind": "shadow_far|entity_near|entity_close|horde_door|torch_far"}}
   - "pause_after": float (0.04 on fast beats, 0.28 on whisper beat right before jumpscare, 0.14 after jumpscare)
 """
@@ -2685,6 +2689,15 @@ def generate_story_package(
     eff_series = raw_series
     eff_part = part
 
+    cast = story.get("cast_bible") or {}
+    if not isinstance(cast, dict):
+        cast = {}
+    if part > 1 and not planned:
+        prior_cast = ((series_state or {}).get("story_bible") or {}).get("cast_bible")
+        if isinstance(prior_cast, dict):
+            cast = {**cast, **prior_cast}
+    beats = prepare_shots(beats, cast, story.get("setting") or "", story["id"])
+
     pkg = {
         "id": story["id"],
         "series_id": eff_series,
@@ -2695,7 +2708,7 @@ def generate_story_package(
         "genre": story["genre"],
         "format": fmt,
         "topic": story["topic"],
-        "cast_bible": story.get("cast_bible", {}),
+        "cast_bible": cast,
         "story_bible": {key: story.get(key) for key in ("belief", "domestic_reference", "prohibition", "setting")},
         "next_part_hook": "",
         "open_mysteries": story.get("open_mysteries", []),

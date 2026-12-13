@@ -173,87 +173,205 @@
         "subtitle": "Behen ke paas sirf 40 second the.",
         "directed": true,
         "cast": "hero_and_other",
-        "hud": {"alert": "00:40"},
-        "prompt": "Night at an Indian railway station. Over the orange-beanie brother’s shoulder in the glass booth, his thumb holds a red microphone key. Focus on his younger sister in a yellow sweater sprinting for an open train door below."
+        "hud": {
+          "alert": "00:40"
+        },
+        "prompt": "Behind Brother holding down the red microphone key at the console. Through the window Sister runs toward an open, warmly lit blue train door below.",
+        "characters": [
+          "Brother",
+          "Sister"
+        ],
+        "shot": "over_shoulder",
+        "camera": "zoom_in"
       },
       {
         "vo": "माइक छोड़ता, तो ज़ॉम्बी उसकी तरफ़ लौट आते।",
         "subtitle": "Mic chhodta, toh zombies uski taraf laut aate.",
         "directed": true,
-        "cast": "hero_and_other",
-        "prompt": "Extreme close-up of trembling thumb keeping the red microphone button down. Reflected in the booth window, grey-eyed zombies face the opposite platform’s loudspeaker, away from the girl in a yellow sweater."
+        "cast": "other_character",
+        "prompt": "A mass of commuter zombies strain toward the horn loudspeaker high on the left, away from the train. Three distinct blank faces fill the foreground.",
+        "characters": [
+          "Crowd"
+        ],
+        "shot": "low_angle",
+        "camera": "pan_left"
       },
       {
         "vo": "थोड़ी देर पहले, अनाउंसमेंट रूम से मुझे उसका पीला स्वेटर दिखा। प्लेटफ़ॉर्म दो पर।",
         "subtitle": "Thodi der pehle • Platform 2",
-        "prompt": "Flash back to the empty track before the train arrives. From the elevated announcement booth pick out the younger sister in a yellow sweater on platform two beside a ramp."
+        "prompt": "Minutes earlier, before the train arrives. Sister stranded beside the platform two ramp, a tiny yellow shape seen through streaked booth glass.",
+        "directed": true,
+        "characters": [
+          "Sister"
+        ],
+        "cast": "other_character",
+        "shot": "high_angle",
+        "camera": "zoom_out"
       },
       {
         "vo": "उसके सामने इतने ज़ॉम्बी थे कि पटरी तक नहीं दिख रही थी।",
         "subtitle": "Raasta band hai",
-        "prompt": "Low view along a solid wall of shuffling shoes."
+        "prompt": "A dense wall of shuffling zombie commuters in profile blocks the view of the rails from the ramp. Dozens of uneven shoulders recede into the dark.",
+        "directed": true,
+        "characters": [
+          "Crowd"
+        ],
+        "cast": "other_character",
+        "shot": "wide_establishing",
+        "camera": "pan_right"
       },
       {
         "vo": "पापा यहीं काम करते थे। उनकी बात याद आई।",
         "subtitle": "Papa ki duty yahin thi",
-        "prompt": "A faded family photo taped to the old sound desk."
+        "prompt": "Faded snapshot taped to the sound console of Dad, a round white cartoon railway announcer with a thin moustache, sitting at this very desk. Only the print in view.",
+        "directed": true,
+        "characters": [],
+        "cast": "scene_only",
+        "shot": "detail",
+        "camera": "hold"
       },
       {
         "vo": "माइक का बटन दबाते ही बाहर की घंटी बजती है।",
         "subtitle": "Button dabaate hi ghanti",
-        "prompt": "A worn fingertip hovers over the selector."
+        "prompt": "A white cartoon fingertip pushes the red key on a black gooseneck microphone. A tiny brass bell on the outside wall vibrates beyond the glass.",
+        "directed": true,
+        "characters": [],
+        "cast": "scene_only",
+        "shot": "extreme_closeup",
+        "camera": "zoom_in"
       },
       {
         "vo": "मैंने खाली प्लेटफ़ॉर्म एक चुना। टन टन। सारी गर्दनें एक साथ घूमीं।",
         "subtitle": "Platform 1 • Khaali",
-        "prompt": "Snap every head left on the second note."
+        "prompt": "As the platform one speaker rings at upper left, all the commuter zombie heads snap left together while their bodies still face right.",
+        "directed": true,
+        "characters": [
+          "Crowd"
+        ],
+        "cast": "other_character",
+        "shot": "profile",
+        "camera": "pan_left"
       },
       {
         "vo": "सब स्पीकर की तरफ़ भागे। बोर्ड चमका। आख़िरी ट्रेन सिर्फ़ चालीस सेकंड रुकेगी।",
         "subtitle": "Aakhri train sirf 40 second rukegi.",
-        "prompt": "Track the crowd to the far speaker. Train rolls in on the cleared side. Start the 40-second stop clock."
+        "prompt": "From above, zombies race left across the ramp to the far loudspeaker. A blue train pulls in on the cleared right beside the lit stop clock.",
+        "directed": true,
+        "characters": [
+          "Crowd"
+        ],
+        "cast": "other_character",
+        "shot": "wide_establishing",
+        "camera": "zoom_out",
+        "hud": {
+          "alert": "00:40"
+        }
       },
       {
         "vo": "अब मेरी आवाज़ ट्रेन से भी तेज़ होनी चाहिए थी।",
         "subtitle": "Train se bhi tez bolna tha",
-        "prompt": "White knuckles hold the key. The girl sprints for the open coach."
+        "prompt": "Brother braces himself against the console and leans toward the microphone to overpower the roar of the train through the window. His white hand clamps the red switch.",
+        "directed": true,
+        "characters": [
+          "Brother"
+        ],
+        "cast": "hero",
+        "shot": "profile",
+        "camera": "zoom_in"
       },
       {
         "vo": "मैं माइक पर ज़ोर से गिनने लगा। एक, दो, तीन।",
         "subtitle": "Ek, do, teen…",
-        "prompt": "Count rhythmically into the mic. Through the glass her hand grabs the train rail."
+        "prompt": "Brother counts into the microphone in near profile. Beyond his shoulder Sister grabs the brass handrail at the bright blue train door.",
+        "directed": true,
+        "characters": [
+          "Brother",
+          "Sister"
+        ],
+        "cast": "hero_and_other",
+        "shot": "over_shoulder",
+        "camera": "hold"
       },
       {
         "vo": "सात पर वो ट्रेन में चढ़ गई। आठ पर उतरी और मेरी तरफ़ भागी।",
         "subtitle": "Wapas kyun aa rahi hai?",
-        "prompt": "She drops her bag and runs back up the ramp."
+        "prompt": "Sister jumps down from the coach and sprints back toward the booth up the ramp, leaving a red bag on the step behind her.",
+        "directed": true,
+        "characters": [
+          "Sister"
+        ],
+        "cast": "other_character",
+        "shot": "low_angle",
+        "camera": "zoom_out"
       },
       {
         "vo": "मैं शीशे से मुँह सटाकर चिल्लाया, पागल है क्या? ट्रेन पकड़!",
         "subtitle": "Train pakad!",
-        "prompt": "His palm hits the glass. Her eyes never leave the booth."
+        "prompt": "From outside the booth looking in, Brother presses his open left palm and face to the glass shouting down at the ramp. Right thumb still on the mic. Crop tight at his temples.",
+        "directed": true,
+        "characters": [
+          "Brother"
+        ],
+        "cast": "hero",
+        "shot": "close_up",
+        "camera": "zoom_in"
       },
       {
         "vo": "वो अपने कान पकड़कर इशारा करने लगी। बचपन वाला इशारा।",
         "subtitle": "Wahi puraana ishaara",
-        "prompt": "Match cut to a childhood game of hide and seek behind a curtain."
+        "prompt": "Sister looks up in panic at the booth, pinching BOTH her own earlobes between thumbs and forefingers, elbows out. Blue train out of focus behind her.",
+        "directed": true,
+        "characters": [
+          "Sister"
+        ],
+        "cast": "other_character",
+        "shot": "medium",
+        "camera": "hold"
       },
       {
         "vo": "लुका छिपी में इसका मतलब था, तेरे पीछे कोई है।",
         "subtitle": "Tere peeche koi hai",
-        "prompt": "Return to the window. A second face comes into focus in the reflection."
+        "prompt": "First reveal in the booth window reflection. Brother freezes at the microphone, a second blank-eyed zombie face reflected immediately behind his right ear.",
+        "directed": true,
+        "characters": [
+          "Brother",
+          "Intruder"
+        ],
+        "cast": "hero_and_other",
+        "shot": "reflection",
+        "camera": "zoom_in"
       },
       {
         "vo": "मेरी गर्दन पर किसी की साँस लगी। बटन अब भी दबा है।",
         "subtitle": "Mic abhi bhi chaalu hai",
-        "prompt": "A shadow leans over the orange beanie. Steam curls across the mic."
+        "prompt": "Tight side view of Brother. A thread of breath from the railway zombie curls against the back of his neck below his beanie. Red microphone light still lit.",
+        "directed": true,
+        "characters": [
+          "Brother",
+          "Intruder"
+        ],
+        "cast": "hero_and_other",
+        "shot": "profile",
+        "camera": "hold"
       },
       {
         "vo": "मेरी जगह होते तो भागते, या बहन के लिए बोलते रहते?",
         "subtitle": "A • Bhaago / B • Ruko",
-        "prompt": "The finger trembles on the key. Cut on an unfinished breath."
+        "prompt": "One trembling white cartoon thumb from an olive sleeve keeps the red microphone key pressed, warm light between the fingers. The open booth exit blurs behind.",
+        "directed": true,
+        "characters": [],
+        "cast": "scene_only",
+        "shot": "extreme_closeup",
+        "camera": "zoom_in"
       }
-    ]
+    ],
+    "setting": "Rainy Indian railway station after dark, amber lamps and blue steel. Glass announcement booth above the ramp.",
+    "cast_bible": {
+      "Brother": "Brother, white fringe under orange knit beanie, olive hoodie, dark trousers",
+      "Sister": "Sister, black ponytail tied in yellow, mustard yellow sweater, charcoal jeans",
+      "Crowd": "Commuter zombies in frayed plaid shirts, faded cotton kurtas and navy uniforms",
+      "Intruder": "Single railway zombie with frayed navy collar and one drooping eyelid"
+    }
   },
   "2026-12-14": {
     "id": "photo-dec26",
@@ -318,126 +436,196 @@
     "description": "Teen photo mein bachchi muskuraayi. Chauthi mein usne slate palti. “Bachao.”\n\nPune ke mall mein mera photo booth tha. Us bachchi ko kaise pata tha ki aadmi theek chauthe flash pe nazar hataayega?\n\nLateNight Scares • Original 2D animated horror fiction. Made for entertainment only.\n#HindiHorror #PhotoBooth #AnimatedShorts",
     "setting": "Pune mall, 10:50 pm. Arcade with a red-curtained instant photo booth, twin print slots and blue exit signs. Late amber shop spill against cold tiles",
     "cast_bible": {
-      "Ritu": "Ritu, 23, amber skin and square glasses, short black bob, plum arcade polo and black trousers",
+      "Ritu": "Ritu, 23, square glasses, short black bob, plum arcade polo and black trousers",
       "Pihu": "Pihu, 8, round cheeks and brown eyes, two braids, yellow wristband and red dungarees",
       "Man": "Man, 39, long jaw and thin brows, neat side part, denim jacket with torn white cuff",
       "Ma": "Ma, 34, dimpled chin, low black ponytail, rust kurta and yellow wristband",
-      "Guard": "Guard, 44, wide brows, short grey crop, navy uniform"
+      "Guard": "Guard, 44, wide brows, short grey crop, navy uniform",
+      "Didi": "Didi, older sister with short bob and matching yellow wristband"
     },
     "beats": [
       {
         "vo": "तीन फोटो में बच्ची मुस्कुराई।",
         "subtitle": "Teen photo mein bachchi muskuraayi.",
-        "prompt": "First three frames of a glossy photo strip. The child holds a birthday slate smiling beside the same man in a torn sleeve. Crop the fourth frame out. Pihu, 8, round cheeks and brown eyes, two braids, yellow wristband and red dungarees. Man, 39, long jaw and thin brows, neat side part, denim jacket with torn white cuff. Pune mall, 10:50 pm. Arcade with a red-curtained instant photo booth, twin print slots and blue exit signs. Late amber shop spill against cold tiles. Track the three smiles in quick succession",
+        "prompt": "First three frames of a glossy photo strip. The child holds a birthday slate smiling beside the same man in a torn sleeve. Crop the fourth frame out.",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Pihu",
+          "Man"
+        ],
+        "shot": "detail",
+        "camera": "pan_right"
       },
       {
         "vo": "चौथी में उसने स्लेट पलटी। बचाओ।",
         "subtitle": "Chauthi mein usne slate palti. “Bachao.”",
-        "prompt": "Fourth print under the counter lamp, child turns the white slate toward the lens while the man bends out of shot. Reserve the slate for the word added in edit. Pihu, 8, round cheeks and brown eyes, two braids, yellow wristband and red dungarees. Man, 39, long jaw and thin brows, neat side part, denim jacket with torn white cuff. Pune mall, 10:50 pm. Arcade with a red-curtained instant photo booth, twin print slots and blue exit signs. Late amber shop spill against cold tiles. Snap down to the fourth print and hold",
+        "prompt": "Fourth print under the counter lamp, child turns the white slate toward the lens while the man bends out of shot. Reserve the slate for the word added in edit.",
         "cast": "other_character",
         "directed": true,
         "hud": {
           "alert": "BACHAO"
-        }
+        },
+        "characters": [
+          "Pihu",
+          "Man"
+        ],
+        "shot": "detail",
+        "camera": "hold"
       },
       {
         "vo": "पुणे के मॉल में मेरा फोटो बूथ था। आदमी बोला था, मेरी बेटी है। बर्थडे फोटो लेनी है।",
         "subtitle": "Meri beti hai",
-        "prompt": "Eye-level three shot, rehearsed smile, child holding a white reversible party slate and chalk against her chest. Man, 39, long jaw and thin brows, neat side part, denim jacket with torn white cuff, Pihu, 8, round cheeks and brown eyes, two braids, yellow wristband and red dungarees, Ritu, 23, amber skin and square glasses, short black bob, plum arcade polo and black trousers. Pune mall, 10:50 pm. Arcade with a red-curtained instant photo booth, twin print slots and blue exit signs. Late amber shop spill against cold tiles. Track their approach, stop when she looks down",
+        "prompt": "Eye-level three shot, rehearsed smile, child holding a white reversible party slate and chalk against her chest",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Man",
+          "Pihu",
+          "Ritu"
+        ],
+        "shot": "medium",
+        "camera": "pan_right"
       },
       {
         "vo": "तीसरे फ़्लैश पे मशीन नीचे सिक्का लौटाती थी। चौथे पे मेरे पास फोटो आती थी।",
         "subtitle": "3 flash, phir sikka",
-        "prompt": "Cutaway side profile of coin tray below twin print mouths and a four-lamp strip. Ritu, 23, amber skin and square glasses, short black bob, plum arcade polo and black trousers. Pune mall, 10:50 pm. Arcade with a red-curtained instant photo booth, twin print slots and blue exit signs. Late amber shop spill against cold tiles. Tilt from countdown lamps to paired slots",
-        "cast": "other_character",
+        "prompt": "Cutaway side profile of coin tray below twin print mouths and a four-lamp strip",
+        "cast": "scene_only",
         "directed": true,
         "hud": {
           "alert": "2 COPIES"
-        }
+        },
+        "characters": [],
+        "shot": "detail",
+        "camera": "zoom_in"
       },
       {
         "vo": "तीन बार दोनों मुस्कुराए। वो सिक्का लेने झुका।",
         "subtitle": "Woh jhuka",
-        "prompt": "Inside booth, his white cuff drops toward a coin in the return slot, her forced smile collapses. Man, 39, long jaw and thin brows, neat side part, denim jacket with torn white cuff, Pihu, 8, round cheeks and brown eyes, two braids, yellow wristband and red dungarees. Pune mall, 10:50 pm. Arcade with a red-curtained instant photo booth, twin print slots and blue exit signs. Late amber shop spill against cold tiles. Let three flashes pass, follow his shoulder down",
+        "prompt": "Inside booth, his white cuff drops toward a coin in the return slot, her forced smile collapses",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Man",
+          "Pihu"
+        ],
+        "shot": "profile",
+        "camera": "zoom_in"
       },
       {
         "vo": "आख़िरी फ़्लैश। बच्ची ने बर्थडे वाली स्लेट पलट दी। पीछे चॉक से लिखा था, बचाओ।",
         "subtitle": "Slate palat gayi",
-        "prompt": "Lens POV, frightened child flips blank slate above bowed adult. Pihu, 8, round cheeks and brown eyes, two braids, yellow wristband and red dungarees, Man, 39, long jaw and thin brows, neat side part, denim jacket with torn white cuff. Pune mall, 10:50 pm. Arcade with a red-curtained instant photo booth, twin print slots and blue exit signs. Late amber shop spill against cold tiles. Lock lens, flip then flash to white for one frame",
+        "prompt": "Lens POV, frightened child flips blank slate above bowed adult",
         "cast": "other_character",
         "directed": true,
         "hud": {
           "alert": "BACHAO"
-        }
+        },
+        "characters": [
+          "Pihu",
+          "Man"
+        ],
+        "shot": "lens_pov",
+        "camera": "hold"
       },
       {
         "vo": "उनकी कॉपी रोक ली। प्रिंट फँस गया। काउंटर के नीचे से गार्ड को मैसेज किया।",
         "subtitle": "Guard ko bulaaya",
-        "prompt": "Low counter angle, tight jaw above a phone hidden below the lip. Ritu, 23, amber skin and square glasses, short black bob, plum arcade polo and black trousers. Pune mall, 10:50 pm. Arcade with a red-curtained instant photo booth, twin print slots and blue exit signs. Late amber shop spill against cold tiles. Rack from her composed face to trembling thumb",
+        "prompt": "Low counter angle, tight jaw above a phone hidden below the lip",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Ritu"
+        ],
+        "shot": "low_angle",
+        "camera": "zoom_in"
       },
       {
         "vo": "उसके पीले बैंड पर हाथ से बना तोता देखा। ऐसा ही एक और देखा था।",
         "subtitle": "Wahi peela band",
-        "prompt": "Insert on yellow wristband with tiny hand-drawn parrot, hand gripping slate against overalls. Pihu, 8, round cheeks and brown eyes, two braids, yellow wristband and red dungarees. Pune mall, 10:50 pm. Arcade with a red-curtained instant photo booth, twin print slots and blue exit signs. Late amber shop spill against cold tiles. Push slowly, match yellow to next print",
-        "cast": "other_character",
+        "prompt": "Only a small white cartoon wrist gripping the slot, yellow band with a tiny hand-drawn parrot.",
+        "cast": "scene_only",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [],
+        "shot": "extreme_closeup",
+        "camera": "zoom_in"
       },
       {
         "vo": "दस मिनट पहले की स्ट्रिप निकाली। वही फटी आस्तीन। साथ में दूसरी बच्ची।",
         "subtitle": "Aasteen bhi wahi",
-        "prompt": "Top view of two photo strips with matching torn cuff and different children with matching parrot wristbands, older strip shows a girl with a bob. Ritu, 23, amber skin and square glasses, short black bob, plum arcade polo and black trousers, Man, 39, long jaw and thin brows, neat side part, denim jacket with torn white cuff. Pune mall, 10:50 pm. Arcade with a red-curtained instant photo booth, twin print slots and blue exit signs. Late amber shop spill against cold tiles. Align both cuffs by sliding paper together",
-        "cast": "other_character",
+        "prompt": "Two prints side by side under the lamp. Same man's torn white cuff visible in each beside two different children, one in braids and one with a bob. Hands at edges.",
+        "cast": "scene_only",
         "directed": true,
         "hud": {
           "alert": "10 MIN PEHLE"
-        }
+        },
+        "characters": [],
+        "shot": "top_down",
+        "camera": "zoom_in"
       },
       {
         "vo": "गार्ड आया तो आदमी खिसकने लगा। बच्ची गार्ड के पीछे जा छुपी।",
         "subtitle": "Woh khisakne laga",
-        "prompt": "Wide, guard shields girl behind navy legs, denim man edging away. Guard, 44, wide brows, short grey crop, navy uniform, Man, 39, long jaw and thin brows, neat side part, denim jacket with torn white cuff, Pihu, 8, round cheeks and brown eyes, two braids, yellow wristband and red dungarees. Pune mall, 10:50 pm. Arcade with a red-curtained instant photo booth, twin print slots and blue exit signs. Late amber shop spill against cold tiles. Move with the child, settle behind guard",
+        "prompt": "Wide, guard shields girl behind navy legs, denim man edging away",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Guard",
+          "Man",
+          "Pihu"
+        ],
+        "shot": "wide_establishing",
+        "camera": "zoom_in"
       },
       {
         "vo": "दूसरी वाली माँ को ले आई। यही है! ऑडिशन के बहाने हमें ले गया था!",
         "subtitle": "Audition ka bahaana",
-        "prompt": "Medium on reunited sisters, second girl with bob, mother kneeling by lost desk, man led away in distance. Ma, 34, dimpled chin, low black ponytail, rust kurta and yellow wristband, Pihu, 8, round cheeks and brown eyes, two braids, yellow wristband and red dungarees, Guard, 44, wide brows, short grey crop, navy uniform. Pune mall, 10:50 pm. Arcade with a red-curtained instant photo booth, twin print slots and blue exit signs. Late amber shop spill against cold tiles. Drop to child's height, hold embrace",
+        "prompt": "Medium on reunited sisters, second girl with bob, mother kneeling by lost desk, man led away in distance",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Ma",
+          "Pihu",
+          "Didi",
+          "Guard"
+        ],
+        "shot": "medium",
+        "camera": "hold"
       },
       {
         "vo": "तुमने लिखा कब? बोली, दीदी की बारी में। तभी देखा था, ये सिक्का लेने झुकता है।",
         "subtitle": "Didi ki baari mein",
-        "prompt": "Tight on exhausted eyes over mother's shoulder, four lamps reflected in glasses behind. Pihu, 8, round cheeks and brown eyes, two braids, yellow wristband and red dungarees, Ma, 34, dimpled chin, low black ponytail, rust kurta and yellow wristband. Pune mall, 10:50 pm. Arcade with a red-curtained instant photo booth, twin print slots and blue exit signs. Late amber shop spill against cold tiles. Ease back to the four lights in sequence",
+        "prompt": "Tight on exhausted eyes over mother's shoulder, four lamps reflected in glasses behind",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Pihu",
+          "Ma"
+        ],
+        "shot": "close_up",
+        "camera": "zoom_out"
       },
       {
         "vo": "ऐसी और मॉल मिस्ट्री चाहिए? कमेंट में बताओ।",
         "subtitle": "Aur mall mystery?",
-        "prompt": "Overhead two strips, fingers leave the evidence visible. Ritu, 23, amber skin and square glasses, short black bob, plum arcade polo and black trousers. Pune mall, 10:50 pm. Arcade with a red-curtained instant photo booth, twin print slots and blue exit signs. Late amber shop spill against cold tiles. Hold on matching torn cuffs",
-        "cast": "other_character",
+        "prompt": "Twin photo strips with the same torn white cuff beside a girl in braids in one and a girl with a bob in the other. Fingers slide away.",
+        "cast": "scene_only",
         "directed": true,
         "hud": {
           "alert": "KAUN SA CLUE?"
-        }
+        },
+        "characters": [],
+        "shot": "top_down",
+        "camera": "hold"
       }
     ]
   },
@@ -504,119 +692,187 @@
     "description": "Main jhoole se cheekha, “Papa!” Neeche zombies ki bheed thi. Ek bhi nahi muda.\n\nZombie Mela • Part 1\nIndore ke mele mein Papa ne jhoola rok diya. Neeche khade zombies meri cheekh pe nahi hile. Phir ek gubbaara chhoota aur poori bheed daud padi.\n\nLateNight Scares • Original 2D animated horror fiction. Made for entertainment only.\n#ZombieMela #ZombieSurvival #HindiHorror",
     "setting": "Fictional winter fair in Indore, blue dusk. Yellow Ferris wheel with open red gondolas, adjacent green toy train, boarding stairs and corrugated blue shed behind the booth",
     "cast_bible": {
-      "Kabir": "Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie,  silver wristwatch and dark jeans",
+      "Kabir": "Kabir, 21, white fringe, orange knit beanie, olive hoodie, silver wristwatch and dark jeans",
       "Baba": "Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers",
       "Chintu": "Chintu, 6, round cheeks and curly black hair, yellow dungarees and blinking green trainers",
-      "Crowd": "Crowd, adults with vacant grey eyes and stiff posture, dishevelled black hair, faded fair clothes and no injuries"
+      "Crowd": "Fairground zombies with tangled black hair, torn striped jerseys, faded shawls and crooked festive paper hats",
+      "Visitors": "Living fairgoers in bright winter sweaters, wide alert eyes with black pupils"
     },
     "beats": [
       {
         "vo": "मैं झूले से चीखा, पापा!",
         "subtitle": "Main jhoole se cheekha, “Papa!”",
-        "prompt": "High above the fair, Kabir leans over the red gondola rim calling to his father. His wristwatch catches the last daylight. Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie, silver wristwatch and dark jeans. Fictional winter fair in Indore, blue dusk. Yellow Ferris wheel with open red gondolas, adjacent green toy train, boarding stairs and corrugated blue shed behind the booth. Tilt past his knuckles to the dizzying drop",
+        "prompt": "High above the fair, Kabir leans over the red gondola rim calling to his father. His wristwatch catches the last daylight.",
         "cast": "hero",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Kabir"
+        ],
+        "shot": "high_angle",
+        "camera": "zoom_in"
       },
       {
         "vo": "नीचे ज़ॉम्बी की भीड़ थी। एक भी नहीं मुड़ा।",
         "subtitle": "Neeche zombies ki bheed thi. Ek bhi nahi muda.",
-        "prompt": "From the high red gondola, dozens of grey-eyed zombies keep their heads down around the landing. Only the father looks up, crossing his arms at the booth. Conceal the underside of the stairs. Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers. Crowd, adults with vacant grey eyes and stiff posture, dishevelled black hair, faded fair clothes and no injuries. Fictional winter fair in Indore, blue dusk. Yellow Ferris wheel with open red gondolas, adjacent green toy train, boarding stairs and corrugated blue shed behind the booth. Rack from crossed forearms to the grey faces below",
+        "prompt": "From the high red gondola, dozens of grey-eyed zombies keep their heads down around the landing. Only the father looks up, crossing his arms at the booth. Conceal the underside of the stairs.",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Baba",
+          "Crowd"
+        ],
+        "shot": "top_down",
+        "camera": "zoom_in"
       },
       {
         "vo": "इंदौर के मेले में पापा झूला चलाते हैं। नीचे खिलौना ट्रेन चालीस सेकंड में एक चक्कर लगाती थी।",
         "subtitle": "Har 40 second",
-        "prompt": "A few minutes earlier, Kabir watches the green toy train far below his seat run one loop across the exit lane. Normal fair lights, no outbreak yet. Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie, silver wristwatch and dark jeans. Fictional winter fair in Indore, blue dusk. Yellow Ferris wheel with open red gondolas, adjacent green toy train, boarding stairs and corrugated blue shed behind the booth. Trace the loop with a time cut",
+        "prompt": "A few minutes earlier, Kabir watches the green toy train far below his seat run one loop across the exit lane. Normal fair lights, no outbreak yet.",
         "cast": "hero",
         "directed": true,
         "hud": {
           "alert": "KUCH MINUTE PEHLE"
-        }
+        },
+        "characters": [
+          "Kabir"
+        ],
+        "shot": "wide_establishing",
+        "camera": "zoom_in"
       },
       {
         "vo": "उस रात ट्रेन खाली खड़ी थी। और टिकट घर की तरफ़ से लोग भागते आ रहे थे।",
         "subtitle": "Log bhaag rahe the",
-        "prompt": "Abandoned train by booth, fleeing fairgoers beyond, long shadows cross mud. Crowd, adults with vacant grey eyes and stiff posture, dishevelled black hair, faded fair clothes and no injuries. Fictional winter fair in Indore, blue dusk. Yellow Ferris wheel with open red gondolas, adjacent green toy train, boarding stairs and corrugated blue shed behind the booth. Track toward running feet",
+        "prompt": "Abandoned train by booth, fleeing fairgoers beyond, long shadows cross mud",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Visitors"
+        ],
+        "shot": "low_angle",
+        "camera": "pan_right"
       },
       {
         "vo": "उनके पीछे ज़ॉम्बी थे। पापा ने सारी बत्तियाँ बुझा दीं। झूला वहीं रुक गया।",
         "subtitle": "Jhoola wahin ruk gaya",
-        "prompt": "Inside booth father drops lights, wheel dark against remaining dusk. Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers, Crowd, adults with vacant grey eyes and stiff posture, dishevelled black hair, faded fair clothes and no injuries. Fictional winter fair in Indore, blue dusk. Yellow Ferris wheel with open red gondolas, adjacent green toy train, boarding stairs and corrugated blue shed behind the booth. Cut wide as lights fade together",
+        "prompt": "At the switchboard Baba cuts the power, freezing the wheel. Through the glass zombies pursue the visitors in the last dusk light.",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Baba",
+          "Crowd"
+        ],
+        "shot": "profile",
+        "camera": "zoom_out"
       },
       {
         "vo": "मेरी चीख पे सिर्फ़ पापा ने ऊपर देखा। दोनों हाथों से इशारा किया, वहीं रह!",
         "subtitle": "Sirf Papa ne dekha",
-        "prompt": "From behind Kabir at the top of the wheel, only his father looks up and crosses his forearms. The crowd keeps looking ahead. Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie, silver wristwatch and dark jeans. Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers. Crowd, adults with vacant grey eyes and stiff posture, dishevelled black hair, faded fair clothes and no injuries. Fictional winter fair in Indore, blue dusk. Yellow Ferris wheel with open red gondolas, adjacent green toy train, boarding stairs and corrugated blue shed behind the booth. Push past the rail and hold on father",
+        "prompt": "From behind Kabir at the top of the wheel, only his father looks up and crosses his forearms. The crowd keeps looking ahead.",
         "cast": "hero_and_other",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Kabir",
+          "Baba",
+          "Crowd"
+        ],
+        "shot": "over_shoulder",
+        "camera": "hold"
       },
       {
         "vo": "फिर एक चमकता गुब्बारा हाथ से छूटा। पूरी भीड़ उसके पीछे दौड़ी।",
         "subtitle": "Gubbaare ke peeche",
-        "prompt": "Blue LED balloon drifts across faces all turning together. Crowd, adults with vacant grey eyes and stiff posture, dishevelled black hair, faded fair clothes and no injuries. Fictional winter fair in Indore, blue dusk. Yellow Ferris wheel with open red gondolas, adjacent green toy train, boarding stairs and corrugated blue shed behind the booth. Pan with balloon at eye level",
+        "prompt": "Blue LED balloon drifts across faces all turning together",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Crowd"
+        ],
+        "shot": "tracking",
+        "camera": "pan_right"
       },
       {
         "vo": "गुब्बारा तार में अटका। रोशनी जलती रही। वो सब रुक गए।",
         "subtitle": "Gubbaara ruka, bheed ruki",
-        "prompt": "Balloon snagged motionless on bunting, frozen silhouettes below. Crowd, adults with vacant grey eyes and stiff posture, dishevelled black hair, faded fair clothes and no injuries. Fictional winter fair in Indore, blue dusk. Yellow Ferris wheel with open red gondolas, adjacent green toy train, boarding stairs and corrugated blue shed behind the booth. Stop tracking at snag",
+        "prompt": "Balloon snagged motionless on bunting, frozen silhouettes below",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Crowd"
+        ],
+        "shot": "wide_establishing",
+        "camera": "hold"
       },
       {
         "vo": "इन्हें हिलती हुई रोशनी दिखती थी। मैंने फ़ोन जेब में दबा लिया।",
         "subtitle": "Hilti hui roshni",
-        "prompt": "Tight on son's hand hiding glowing phone, eyes fixed below. Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie,  silver wristwatch and dark jeans. Fictional winter fair in Indore, blue dusk. Yellow Ferris wheel with open red gondolas, adjacent green toy train, boarding stairs and corrugated blue shed behind the booth. Follow light fading into pocket",
+        "prompt": "Tight on son's hand hiding glowing phone, eyes fixed below",
         "cast": "hero",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Kabir"
+        ],
+        "shot": "close_up",
+        "camera": "zoom_in"
       },
       {
         "vo": "तभी झूले की सीढ़ी के नीचे हरा सा कुछ चमका। सारे पलट गए।",
         "subtitle": "Seedhi ke neeche",
-        "prompt": "A lime glint moves low behind metal risers, grey faces pivot. Crowd, adults with vacant grey eyes and stiff posture, dishevelled black hair, faded fair clothes and no injuries. Fictional winter fair in Indore, blue dusk. Yellow Ferris wheel with open red gondolas, adjacent green toy train, boarding stairs and corrugated blue shed behind the booth. Fast rack to steps",
+        "prompt": "A lime glint moves low behind metal risers, grey faces pivot",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Crowd"
+        ],
+        "shot": "low_angle",
+        "camera": "zoom_in"
       },
       {
         "vo": "पापा घुटनों पे बैठे। नीचे से एक जूते की नोक निकली। फिर दूसरी।",
         "subtitle": "Do chhote joote",
-        "prompt": "Low side view beneath stairs, small green shoe tips inch toward father. Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers, Chintu, 6, round cheeks and curly black hair, yellow dungarees and blinking green trainers. Fictional winter fair in Indore, blue dusk. Yellow Ferris wheel with open red gondolas, adjacent green toy train, boarding stairs and corrugated blue shed behind the booth. Slide under rail",
+        "prompt": "Baba kneels as just the tips of two small green shoes emerge from beneath the metal steps. Keep their owner concealed.",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Baba"
+        ],
+        "shot": "detail",
+        "camera": "pan_right"
       },
       {
         "vo": "एक बच्चा था। रोता हुआ बोला, अंकल, मैं चलूँगा तो जूते फिर जलेंगे।",
         "subtitle": "Chala toh joote jalenge",
-        "prompt": "Tearful curly child presses both knees to chest, soles dark at rest. Chintu, 6, round cheeks and curly black hair, yellow dungarees and blinking green trainers. Fictional winter fair in Indore, blue dusk. Yellow Ferris wheel with open red gondolas, adjacent green toy train, boarding stairs and corrugated blue shed behind the booth. Slow push as the foot stops shaking",
+        "prompt": "Tearful curly child presses both knees to chest, soles dark at rest",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Chintu"
+        ],
+        "shot": "close_up",
+        "camera": "zoom_in"
       },
       {
         "vo": "उसे कैसे निकालोगे? पार्ट दो के लिए कमेंट करो।",
         "subtitle": "Use kaise nikaaloge?",
-        "prompt": "Tiny shoes between father's extended palms. Chintu, 6, round cheeks and curly black hair, yellow dungarees and blinking green trainers, Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers. Fictional winter fair in Indore, blue dusk. Yellow Ferris wheel with open red gondolas, adjacent green toy train, boarding stairs and corrugated blue shed behind the booth. Hold gap, cut to black",
-        "cast": "other_character",
+        "prompt": "Two green shoe tips between the blue-sleeved mechanic's open white palms beneath the boarding steps.",
+        "cast": "scene_only",
         "directed": true,
         "hud": {
           "alert": "PART 2?"
-        }
+        },
+        "characters": [],
+        "shot": "detail",
+        "camera": "hold"
       }
     ],
     "arc": {
@@ -691,119 +947,179 @@
       ]
     ],
     "description": "Maine haath hilaana band kar diya. 8 second baad meri parchhaai ne haath hilaaya.\n\nKonkan ke lighthouse mein meri pehli duty thi. Maine haath uthaaya toh deewar ne meri pichhli harkat dohraayi. Phir mujhe ek topi waala saaya dikha.\n\nLateNight Scares • Original 2D animated horror fiction. Made for entertainment only.\n#Lighthouse #HindiHorror #GhostStory",
-    "setting": "Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and an flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold",
+    "setting": "Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and a flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold",
     "cast_bible": {
-      "Dev": "Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots",
-      "Keeper": "Keeper, 58, broad jaw and silver beard, short silver hair, boxy rain cape and distinctive peaked cap"
+      "Dev": "Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots"
     },
     "beats": [
       {
         "vo": "मैंने हाथ हिलाना बंद कर दिया।",
         "subtitle": "Maine haath hilaana band kar diya.",
-        "prompt": "Inside the lighthouse Dev lowers his hand and curls his fingers around a brass rail. The rotating beam slips off the white wall. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and a flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Hold the hand still as the beam moves away",
+        "prompt": "Inside the lighthouse Dev lowers his hand and curls his fingers around a brass rail. The rotating beam slips off the white wall.",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Dev"
+        ],
+        "shot": "medium",
+        "camera": "hold"
       },
       {
         "vo": "आठ सेकंड बाद मेरी परछाई ने हाथ हिलाया।",
         "subtitle": "8 second baad meri parchhaai ne haath hilaaya.",
-        "prompt": "The beam returns to the exact same wall. Both real hands grip the rail, yet the single shadow waves one hand above its head. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and a flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Match the previous frame, then tilt up to the waving shadow",
+        "prompt": "The beam returns to the exact same wall. Both real hands grip the rail, yet the single shadow waves one hand above its head.",
         "cast": "other_character",
         "directed": true,
         "hud": {
           "alert": "8 SECOND"
-        }
+        },
+        "characters": [
+          "Dev"
+        ],
+        "shot": "matched_medium",
+        "camera": "hold"
       },
       {
         "vo": "कोंकण के लाइटहाउस में मेरी पहली रात थी। मैंने दो उँगलियाँ दिखाईं। दीवार पे हाथ नीचे था।",
         "subtitle": "Do ungliyaan",
-        "prompt": "Medium same axis, fingers form V, wall shows previous lowered arm. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and a flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Hold pose for beam, extinguish smoothly",
+        "prompt": "Medium same axis, fingers form V, wall shows previous lowered arm",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Dev"
+        ],
+        "shot": "profile",
+        "camera": "hold"
       },
       {
         "vo": "रोशनी लौटी। अब दीवार पे दो उँगलियाँ थीं। मेरे दोनों हाथ रेल पे थे।",
         "subtitle": "Ek chakkar der se",
-        "prompt": "Close wall silhouette V while both real hands are now flat on rail. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and a flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Dolly sideways to separate hands from wall",
+        "prompt": "Close wall silhouette V while both real hands are now flat on rail",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Dev"
+        ],
+        "shot": "detail",
+        "camera": "zoom_in"
       },
       {
         "vo": "मैं दो कदम हटा। मेरा साया दोनों जगह था। दीवार हर जगह मेरी आख़िरी हरकत याद रखती थी।",
         "subtitle": "Do jagah mera saaya",
-        "prompt": "Wide on twin residual shadows with distinct hand positions, lamp grazes his yellow cuff. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and a flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Follow beam along wet floor to taped toe",
+        "prompt": "Wide on twin residual shadows with distinct hand positions, lamp grazes his yellow cuff",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Dev"
+        ],
+        "shot": "wide_establishing",
+        "camera": "zoom_in"
       },
       {
         "vo": "आगे सफ़ेद टेप से जूते का निशान बना था। उसके सामने भी एक साया था।",
         "subtitle": "Tape ka nishaan",
-        "prompt": "Low profile, white tape outlines a boot on the floor, raised boot short of mark, his old V shadow still visible at left, new broad silhouette with unmistakable cap on wall. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots, Keeper, 58, broad jaw and silver beard, short silver hair, boxy rain cape and distinctive peaked cap. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and a flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Freeze boot as light reveals cap Show keeper only as a shadow, never a body.",
+        "prompt": "Dev approaches a taped white boot outline. On the wall a lone boot shadow hangs above the mark, owner unseen.",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Dev"
+        ],
+        "shot": "low_angle",
+        "camera": "hold"
       },
       {
         "vo": "सिर पे टोपी। मैंने तो टोपी पहनी ही नहीं थी।",
         "subtitle": "Topi kiski hai?",
-        "prompt": "Profile comparison bare curls beside peaked cap shadow only, no second body in gallery. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots, Keeper, 58, broad jaw and silver beard, short silver hair, boxy rain cape and distinctive peaked cap. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and a flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Hold as his pupils trace brim Show keeper only as a shadow, never a body.",
+        "prompt": "Bare curls of Dev beside the shadow of a peaked cap on the white wall. A single actual person and a mismatched shadow.",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Dev"
+        ],
+        "shot": "profile",
+        "camera": "hold"
       },
       {
         "vo": "उसने एक कदम लिया। झुका। और सीधा फ़र्श में समा गया।",
         "subtitle": "Farsh mein samaa gaya",
-        "prompt": "Wall only, capped silhouette folds downward through straight bottom edge, no body or impact. Keeper, 58, broad jaw and silver beard, short silver hair, boxy rain cape and distinctive peaked cap. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and a flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Tilt down just after shadow disappears Show keeper only as a shadow, never a body.",
-        "cast": "other_character",
+        "prompt": "On the wall only a peaked-cap silhouette folds down through the floor line. Empty gallery.",
+        "cast": "scene_only",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [],
+        "shot": "detail",
+        "camera": "zoom_in"
       },
       {
         "vo": "मैंने पैर खींच लिया। टॉर्च की रोशनी में फ़र्श पे एक लकीर चमकी।",
         "subtitle": "Ek lakeer chamki",
-        "prompt": "Over shoulder boot retreats, hairline square seam encloses mark. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and a flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Ease back and tilt across seam",
+        "prompt": "Over shoulder boot retreats, hairline square seam encloses mark",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Dev"
+        ],
+        "shot": "over_shoulder",
+        "camera": "zoom_out"
       },
       {
         "vo": "नीचे सीढ़ियों का ढक्कन था। नई कुंडी भी ज़ंग खा चुकी थी। ज़रा सा वज़न और…",
         "subtitle": "Zang lagi kundi",
-        "prompt": "Ground macro on split catch and dark stairs under slightly rocking lid, observer distant. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and a flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Hold one brief lift as sea wind passes",
-        "cast": "other_character",
+        "prompt": "Ground macro on split catch and dark stairs under slightly rocking lid, observer distant",
+        "cast": "scene_only",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [],
+        "shot": "extreme_closeup",
+        "camera": "hold"
       },
       {
         "vo": "सुबह दफ़्तर में एक पुरानी फोटो मिली। आख़िरी सीढ़ी पे पिछले कीपर की टोपी थी।",
         "subtitle": "Pichhle keeper ki topi",
-        "prompt": "Dawn desk, archival print contains cap alone below hatch, no person visible. Keeper, 58, broad jaw and silver beard, short silver hair, boxy rain cape and distinctive peaked cap. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and a flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Match brim to earlier outline, warm dissolve Show keeper only as a shadow, never a body.",
-        "cast": "other_character",
+        "prompt": "Archival print on a dawn desk. A peaked cap rests on the last stair below an open hatch. No figure.",
+        "cast": "scene_only",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [],
+        "shot": "top_down",
+        "location": "Lighthouse office at dawn, amber desk lamp",
+        "camera": "zoom_in"
       },
       {
         "vo": "मैंने पूछा, ये टेप किसने लगाई? जाँच वालों ने। वहीं उनका आख़िरी कदम पड़ा था।",
         "subtitle": "Unka aakhri kadam",
-        "prompt": "Tight on shaken keeper tracing taped mark in incident photo. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and a flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Push to thumb stopped outside outline",
+        "prompt": "Tight on shaken keeper tracing taped mark in incident photo",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Dev"
+        ],
+        "shot": "close_up",
+        "location": "Lighthouse office at dawn, amber desk lamp",
+        "camera": "zoom_in"
       },
       {
         "vo": "ऐसी और नाइट ड्यूटी की कहानी सुनोगे? कमेंट में बताओ।",
         "subtitle": "Aur night duty?",
-        "prompt": "High return to taped print with Dev far on safe side. Dev, 28, thin face and dark moustache, wet curls, mustard oilskin and tall black boots. Fictional Konkan lighthouse at midnight. Circular gallery, white service wall and a flush maintenance hatch across the beam. Sea-green dark, eight-second sweep in gold. Light crosses the vacant print",
+        "prompt": "High return to taped print with Dev far on safe side",
         "cast": "other_character",
         "directed": true,
         "hud": {
           "alert": "EK KADAM?"
-        }
+        },
+        "characters": [
+          "Dev"
+        ],
+        "shot": "high_angle",
+        "camera": "zoom_in"
       }
     ]
   },
@@ -870,123 +1186,193 @@
     "description": "Chintu ka joota chamka. Saare zombies jhuk gaye. Papa phusphusaaye, “Chintu, statue!”\n\nZombie Mela • Part 2\nChintu ke jooton mein battiyan lagi thi. Use bachne ke liye bhaagna tha. Lekin pehla kadam rakhte hi uski jagah sabko dikh jaati.\n\nLateNight Scares • Original 2D animated horror fiction. Made for entertainment only.\n#ZombieMela #HindiShorts #ZombieStory",
     "setting": "Same Indore fair at night, yellow Ferris wheel, red gondola above boarding steps, green model train at booth. Track crosses the passage to the blue shed once each lap",
     "cast_bible": {
-      "Kabir": "Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie,  silver wristwatch and dark jeans",
+      "Kabir": "Kabir, 21, white fringe, orange knit beanie, olive hoodie, silver wristwatch and dark jeans",
       "Baba": "Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers",
       "Chintu": "Chintu, 6, round cheeks and curly black hair, yellow dungarees and blinking green trainers",
-      "Crowd": "Crowd, adults with vacant grey eyes and stiff posture, dishevelled black hair, faded fair clothes and no injuries"
+      "Crowd": "Fairground zombies with tangled black hair, torn striped jerseys, faded shawls and crooked festive paper hats",
+      "ChintuSocks": "Chintu, 6, curly black hair, yellow dungarees, white socks only"
     },
     "beats": [
       {
         "vo": "चिंटू का जूता चमका। सारे ज़ॉम्बी झुक गए।",
         "subtitle": "Chintu ka joota chamka. Saare zombies jhuk gaye.",
-        "prompt": "Continue under the same boarding steps. A tremor in the child’s foot lights the green sole once. His other shoe stays still. Above the risers, grey faces bend toward the flash. Chintu, 6, round cheeks and curly black hair, yellow dungarees and blinking green trainers. Crowd, adults with vacant grey eyes and stiff posture, dishevelled black hair, faded fair clothes and no injuries. Same Indore fair at night, yellow Ferris wheel, red gondola above boarding steps, green model train at booth. Track crosses the passage to the blue shed once each lap. Start tight on the shoe exactly where the last shot ended",
+        "prompt": "Continue under the same boarding steps. A tremor in the child’s foot lights the green sole once. His other shoe stays still. Above the risers, grey faces bend toward the flash.",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Chintu",
+          "Crowd"
+        ],
+        "shot": "detail",
+        "camera": "zoom_in"
       },
       {
         "vo": "पापा फुसफुसाए, चिंटू, स्टैचू!",
         "subtitle": "Papa phusphusaaye, “Chintu, statue!”",
-        "prompt": "From under the stairs grey faces tilt toward the green glow together. Father crouches at the rear opening and cups the child’s feet. Chintu, 6, round cheeks and curly black hair, yellow dungarees and blinking green trainers. Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers. Crowd, adults with vacant grey eyes and stiff posture, dishevelled black hair, faded fair clothes and no injuries. Same Indore fair at night, yellow Ferris wheel, red gondola above boarding steps, green model train at booth. Track crosses the passage to the blue shed once each lap. Drop to the child’s eye level, freeze with him",
+        "prompt": "From under the stairs grey faces tilt toward the green glow together. Father crouches at the rear opening and cups the child’s feet.",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Chintu",
+          "Baba",
+          "Crowd"
+        ],
+        "shot": "low_angle",
+        "camera": "hold"
       },
       {
         "vo": "धीरे से फीते खोले। चिंटू बाहर आ गया। जूते वहीं छोड़ दिए।",
         "subtitle": "Joote wahin reh gaye",
-        "prompt": "Small socked feet slide backward leaving dark green shoes still, child crawls toward father. Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers, Chintu, 6, round cheeks and curly black hair, yellow dungarees and blinking green trainers. Same Indore fair at night, yellow Ferris wheel, red gondola above boarding steps, green model train at booth. Track crosses the passage to the blue shed once each lap. Stay low on abandoned shoes",
+        "prompt": "Baba undoes the laces. Chintu pulls his socked feet back leaving both green trainers motionless beneath the stairs.",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Baba",
+          "ChintuSocks"
+        ],
+        "shot": "close_up",
+        "camera": "zoom_in"
       },
       {
         "vo": "भीड़ अब भी सीढ़ी घेरे खड़ी थी। और मैं ऊपर सीट नंबर सात में।",
         "subtitle": "Main seat 7 mein",
-        "prompt": "Overhead unmoving crowd surrounds landing beneath red gondola. Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie,  silver wristwatch and dark jeans, Crowd, adults with vacant grey eyes and stiff posture, dishevelled black hair, faded fair clothes and no injuries. Same Indore fair at night, yellow Ferris wheel, red gondola above boarding steps, green model train at booth. Track crosses the passage to the blue shed once each lap. Rise vertically to trapped rider",
+        "prompt": "Overhead unmoving crowd surrounds landing beneath red gondola",
         "cast": "hero_and_other",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Kabir",
+          "Crowd"
+        ],
+        "shot": "top_down",
+        "camera": "zoom_out"
       },
       {
         "vo": "पापा चिंटू को पीछे वाले नीले शेड तक ले गए। फिर अकेले लौट आए।",
         "subtitle": "Papa akele laute",
-        "prompt": "Back route behind stairs leads across empty rails to blue shed, boy stays inside. Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers, Chintu, 6, round cheeks and curly black hair, yellow dungarees and blinking green trainers. Same Indore fair at night, yellow Ferris wheel, red gondola above boarding steps, green model train at booth. Track crosses the passage to the blue shed once each lap. Track father back toward booth",
+        "prompt": "Back route behind stairs leads across empty rails to blue shed, boy stays inside",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Baba",
+          "ChintuSocks"
+        ],
+        "shot": "wide_establishing",
+        "camera": "pan_left"
       },
       {
         "vo": "उन्होंने खिलौना ट्रेन का बटन दबाया। इंजन की पीली बत्ती जली।",
         "subtitle": "Peeli batti jali",
-        "prompt": "Father at double console, headlamp of parked green engine blooms yellow. Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers. Same Indore fair at night, yellow Ferris wheel, red gondola above boarding steps, green model train at booth. Track crosses the passage to the blue shed once each lap. Rack from thumb to lamp",
+        "prompt": "Father at double console, headlamp of parked green engine blooms yellow",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Baba"
+        ],
+        "shot": "profile",
+        "camera": "zoom_in"
       },
       {
         "vo": "कोई नहीं हिला। फिर इंजन सरका। पूरा मैदान उसके पीछे दौड़ पड़ा।",
         "subtitle": "Engine ke peeche",
-        "prompt": "Lamp travels left, crowd breaks away following train round outer oval. Crowd, adults with vacant grey eyes and stiff posture, dishevelled black hair, faded fair clothes and no injuries. Same Indore fair at night, yellow Ferris wheel, red gondola above boarding steps, green model train at booth. Track crosses the passage to the blue shed once each lap. Accelerate into lateral tracking",
+        "prompt": "Lamp travels left, crowd breaks away following train round outer oval",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Crowd"
+        ],
+        "shot": "tracking",
+        "camera": "pan_right"
       },
       {
         "vo": "झूले की मोटर चली। अँधेरे में मेरी सीट नीचे आने लगी।",
         "subtitle": "Meri seat neeche aayi",
-        "prompt": "Dark wheel turns with bulbs off, anxious rider looks down at cleared stairs. Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie,  silver wristwatch and dark jeans. Same Indore fair at night, yellow Ferris wheel, red gondola above boarding steps, green model train at booth. Track crosses the passage to the blue shed once each lap. Descend smoothly beside gondola",
+        "prompt": "Dark wheel turns with bulbs off, anxious rider looks down at cleared stairs",
         "cast": "hero",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Kabir"
+        ],
+        "shot": "high_angle",
+        "camera": "zoom_in"
       },
       {
         "vo": "घड़ी देखी। पूरा नीचे आने में पचास सेकंड लगते हैं। पापा का काम जो सीख रहा था।",
         "subtitle": "50 second lagenge",
-        "prompt": "Close on watch dial and grime on apprentice's fingers. Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie,  silver wristwatch and dark jeans. Same Indore fair at night, yellow Ferris wheel, red gondola above boarding steps, green model train at booth. Track crosses the passage to the blue shed once each lap. Tilt from wheel spoke to watch",
-        "cast": "hero",
+        "prompt": "Only Kabir's white cartoon fingers and olive sleeve beside his silver watch face as the second hand sweeps.",
+        "cast": "scene_only",
         "directed": true,
         "hud": {
           "alert": "50 SECOND"
-        }
+        },
+        "characters": [],
+        "shot": "extreme_closeup",
+        "camera": "zoom_in"
       },
       {
         "vo": "लेकिन ट्रेन चालीस में लौटेगी। सीढ़ी और शेड के बीच से। साथ में सारे ज़ॉम्बी।",
         "subtitle": "Train pehle lautegi",
-        "prompt": "Overhead track crosses narrow escape lane, moving headlamp rounds far bend trailed by pack. Crowd, adults with vacant grey eyes and stiff posture, dishevelled black hair, faded fair clothes and no injuries. Same Indore fair at night, yellow Ferris wheel, red gondola above boarding steps, green model train at booth. Track crosses the passage to the blue shed once each lap. Follow bend toward steps",
+        "prompt": "Overhead track crosses narrow escape lane, moving headlamp rounds far bend trailed by pack",
         "cast": "other_character",
         "directed": true,
         "hud": {
           "alert": "40 SECOND"
-        }
+        },
+        "characters": [
+          "Crowd"
+        ],
+        "shot": "top_down",
+        "camera": "zoom_in"
       },
       {
         "vo": "तीस सेकंड हुए। मैं अभी भी छत जितना ऊँचा था। पापा ने मोटर बंद कर दी।",
         "subtitle": "Motor band kar di",
-        "prompt": "Red seat halts at roof height with father below at lever. Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie,  silver wristwatch and dark jeans, Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers. Same Indore fair at night, yellow Ferris wheel, red gondola above boarding steps, green model train at booth. Track crosses the passage to the blue shed once each lap. Firm stop and slight realistic sway",
+        "prompt": "Red seat halts at roof height with father below at lever",
         "cast": "hero_and_other",
         "directed": true,
         "hud": {
           "alert": "30 SECOND"
-        }
+        },
+        "characters": [
+          "Kabir",
+          "Baba"
+        ],
+        "shot": "wide_establishing",
+        "camera": "zoom_in"
       },
       {
         "vo": "पापा, क्या कर रहे हो? उन्होंने दो उँगलियाँ दिखाईं।",
         "subtitle": "Do ungliyaan kyun?",
-        "prompt": "From seat, father looks directly up, raises two fingers under booth canopy. Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie,  silver wristwatch and dark jeans, Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers. Same Indore fair at night, yellow Ferris wheel, red gondola above boarding steps, green model train at booth. Track crosses the passage to the blue shed once each lap. Push to steady fingers",
+        "prompt": "From seat, father looks directly up, raises two fingers under booth canopy",
         "cast": "hero_and_other",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Kabir",
+          "Baba"
+        ],
+        "shot": "low_angle",
+        "camera": "hold"
       },
       {
         "vo": "तुम समझे उनका इशारा? पार्ट तीन के लिए कमेंट करो।",
         "subtitle": "Ishaara samjhe?",
-        "prompt": "Two fingers framed by approaching headlamp beyond. Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers. Same Indore fair at night, yellow Ferris wheel, red gondola above boarding steps, green model train at booth. Track crosses the passage to the blue shed once each lap. Hold, then dip to black",
-        "cast": "other_character",
+        "prompt": "Two upright white cartoon fingers above a blue mechanic cuff against a distant yellow headlamp.",
+        "cast": "scene_only",
         "directed": true,
         "hud": {
           "alert": "PART 3?"
-        }
+        },
+        "characters": [],
+        "shot": "detail",
+        "camera": "hold"
       }
     ],
     "arc": {
@@ -1071,112 +1457,169 @@
       {
         "vo": "अम्मा मेरे सामने रसोई में थीं।",
         "subtitle": "Amma mere saamne rasoi mein thi.",
-        "prompt": "Anu can see Amma stirring a pot in the warm kitchen through the workshop arch. Both turn toward a knock from the workbench. Anu, 25, almond eyes and round spectacles, black braid, indigo kurta dusted with sawdust. Amma, 52, arched brows and gold nose stud, grey-streaked bun, teal cotton sari. Bengaluru rented courtyard house in monsoon rain. Retired teak door leans upright in workshop opposite freshly hung blue glass front door. Warm bulb, indigo street. Keep both faces in view as the knocking begins",
+        "prompt": "Anu can see Amma stirring a pot in the warm kitchen through the workshop arch. Both turn toward a knock from the workbench.",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Anu",
+          "Amma"
+        ],
+        "shot": "two_shot",
+        "camera": "zoom_in"
       },
       {
         "vo": "तो ये दरवाज़ा उनकी आवाज़ में क्यों बोल रहा था?",
         "subtitle": "Toh ye darwaza unki awaaz mein kyun bol raha tha?",
-        "prompt": "A loose teak door shivers against the workshop wall. Empty hinge sockets and a gap under the slab are clearly visible. The real blue front door is far behind it. Anu, 25, almond eyes and round spectacles, black braid, indigo kurta dusted with sawdust. Bengaluru rented courtyard house in monsoon rain. Retired teak door leans upright in workshop opposite freshly hung blue glass front door. Warm bulb, indigo street. Slide sideways to reveal the slab has no frame",
-        "cast": "other_character",
+        "prompt": "A loose teak door shivers against the workshop wall. Empty hinge sockets and a gap under the slab are clearly visible. The real blue front door is far behind it.",
+        "cast": "scene_only",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [],
+        "shot": "profile",
+        "camera": "pan_right"
       },
       {
         "vo": "पुराना दरवाज़ा था। अभी लगाया भी नहीं था। उसपे कन्नड़ में लिखा था, नाळे बा। मतलब, कल आना।",
         "subtitle": "Darwaza laga bhi nahi tha",
-        "prompt": "Macro on broad chalk strokes and scuffed varnish under her fingertips, letters added in edit. Anu, 25, almond eyes and round spectacles, black braid, indigo kurta dusted with sawdust. Bengaluru rented courtyard house in monsoon rain. Retired teak door leans upright in workshop opposite freshly hung blue glass front door. Warm bulb, indigo street. Glide with the grain and land on chalk",
-        "cast": "other_character",
+        "prompt": "Macro on broad chalk strokes and scuffed varnish under her fingertips, letters added in edit",
+        "cast": "scene_only",
         "directed": true,
         "hud": {
           "alert": "NAALE BAA"
-        }
+        },
+        "characters": [],
+        "shot": "extreme_closeup",
+        "camera": "pan_right"
       },
       {
         "vo": "अज्जी की कहानी थी। रात को कोई अपनों की आवाज़ में बुलाए, तो जवाब मत देना।",
         "subtitle": "Jawaab mat dena",
-        "prompt": "Inside shop, guarded expression in old brass plate, family portrait on shelf. Anu, 25, almond eyes and round spectacles, black braid, indigo kurta dusted with sawdust. Bengaluru rented courtyard house in monsoon rain. Retired teak door leans upright in workshop opposite freshly hung blue glass front door. Warm bulb, indigo street. Focus from grandmother portrait to her eyes",
+        "prompt": "Inside shop, guarded expression in old brass plate, family portrait on shelf",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Anu"
+        ],
+        "shot": "reflection",
+        "camera": "zoom_in"
       },
       {
         "vo": "ये दो शब्द पढ़ के वो लौट जाती है। मैंने हँस के लिखाई घिस दी।",
         "subtitle": "Maine likhaai mita di",
-        "prompt": "Over shoulder last of the chalk erased by sanding block, white dust on sleeve. Anu, 25, almond eyes and round spectacles, black braid, indigo kurta dusted with sawdust. Bengaluru rented courtyard house in monsoon rain. Retired teak door leans upright in workshop opposite freshly hung blue glass front door. Warm bulb, indigo street. Follow arc of sanding hand, light falls with dusk",
+        "prompt": "Over shoulder last of the chalk erased by sanding block, white dust on sleeve",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Anu"
+        ],
+        "shot": "over_shoulder",
+        "camera": "zoom_in"
       },
       {
         "vo": "रात को आवाज़ आई, सुनो जी, कुंडी खोलो। अप्पा ने फ़ौरन चश्मा उतारा।",
         "subtitle": "Kundi kholo",
-        "prompt": "Medium at workbench, father lowers reading glasses, head turns to blue front door. Appa, 54, grey moustache and crow's feet, salt and pepper crop, white vest and brick red work apron. Bengaluru rented courtyard house in monsoon rain. Retired teak door leans upright in workshop opposite freshly hung blue glass front door. Warm bulb, indigo street. Pan across to blue door",
+        "prompt": "Medium at workbench, father lowers reading glasses, head turns to blue front door",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Appa"
+        ],
+        "shot": "medium",
+        "camera": "pan_right"
       },
       {
         "vo": "रसोई से अम्मा बोलीं, मैं तो यहाँ हूँ।",
         "subtitle": "Amma andar thi",
-        "prompt": "Deep focus mother holding ladle in warm kitchen arch, father's shoulders rigid. Amma, 52, arched brows and gold nose stud, grey-streaked bun, teal cotton sari, Appa, 54, grey moustache and crow's feet, salt and pepper crop, white vest and brick red work apron. Bengaluru rented courtyard house in monsoon rain. Retired teak door leans upright in workshop opposite freshly hung blue glass front door. Warm bulb, indigo street. Hold both figures, let ladle lower",
+        "prompt": "Deep focus mother holding ladle in warm kitchen arch, father's shoulders rigid",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Amma",
+          "Appa"
+        ],
+        "shot": "two_shot",
+        "camera": "hold"
       },
       {
         "vo": "तेज़ बारिश थी। नीले दरवाज़े के काँच से देखा। बाहर कोई नहीं था।",
         "subtitle": "Baahar koi nahi",
-        "prompt": "Ground view on empty porch seen through rain-streaked blue glass and downpour. Anu, 25, almond eyes and round spectacles, black braid, indigo kurta dusted with sawdust. Bengaluru rented courtyard house in monsoon rain. Retired teak door leans upright in workshop opposite freshly hung blue glass front door. Warm bulb, indigo street. Slide backwards along dry floor",
-        "cast": "other_character",
+        "prompt": "Ground view on empty porch seen through rain-streaked blue glass and downpour",
+        "cast": "scene_only",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [],
+        "shot": "low_angle",
+        "camera": "zoom_out"
       },
       {
         "vo": "वर्कशॉप के बुरादे में दो गीले पैरों के निशान थे। सीधे उस पुरानी लकड़ी के सामने।",
         "subtitle": "Geele pairon ke nishaan",
-        "prompt": "Overhead isolated pair of wet footprints in pale dust pointing to loose slab. Anu, 25, almond eyes and round spectacles, black braid, indigo kurta dusted with sawdust. Bengaluru rented courtyard house in monsoon rain. Retired teak door leans upright in workshop opposite freshly hung blue glass front door. Warm bulb, indigo street. Travel along untouched sawdust into paired prints",
-        "cast": "other_character",
+        "prompt": "Overhead isolated pair of wet footprints in pale dust pointing to loose slab",
+        "cast": "scene_only",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [],
+        "shot": "top_down",
+        "camera": "zoom_in"
       },
       {
         "vo": "फिर वही आवाज़। इस बार लकड़ी से। अप्पा के बोलने से पहले मैंने उनका हाथ पकड़ लिया।",
         "subtitle": "Lakdi se awaaz",
-        "prompt": "Two shot, daughter catches father's wrist as he inhales, brass knob trembles. Appa, 54, grey moustache and crow's feet, salt and pepper crop, white vest and brick red work apron, Anu, 25, almond eyes and round spectacles, black braid, indigo kurta dusted with sawdust. Bengaluru rented courtyard house in monsoon rain. Retired teak door leans upright in workshop opposite freshly hung blue glass front door. Warm bulb, indigo street. Short push on unspoken reaction",
+        "prompt": "Two shot, daughter catches father's wrist as he inhales, brass knob trembles",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Appa",
+          "Anu"
+        ],
+        "shot": "two_shot",
+        "camera": "zoom_in"
       },
       {
         "vo": "चॉक उठाई। दोनों शब्द फिर से लिखे। नाळे बा।",
         "subtitle": "Naale Baa",
-        "prompt": "Tight on trembling fingers restoring chalk on the same face of door, leave surface for lettering. Anu, 25, almond eyes and round spectacles, black braid, indigo kurta dusted with sawdust. Bengaluru rented courtyard house in monsoon rain. Retired teak door leans upright in workshop opposite freshly hung blue glass front door. Warm bulb, indigo street. Track fingertip, hold edit layer steady",
-        "cast": "other_character",
+        "prompt": "Tight on trembling fingers restoring chalk on the same face of door, leave surface for lettering",
+        "cast": "scene_only",
         "directed": true,
         "hud": {
           "alert": "NAALE BAA"
-        }
+        },
+        "characters": [],
+        "shot": "detail",
+        "camera": "hold"
       },
       {
         "vo": "बुरादे में एड़ियों के निशान घूमने लगे। और अम्मा की आवाज़ में जवाब आया, ठीक है। कल।",
         "subtitle": "Theek hai. Kal.",
-        "prompt": "Floor detail wet marks pivot away, mother visible far in kitchen, no visitor shown. Amma, 52, arched brows and gold nose stud, grey-streaked bun, teal cotton sari. Bengaluru rented courtyard house in monsoon rain. Retired teak door leans upright in workshop opposite freshly hung blue glass front door. Warm bulb, indigo street. Rotate slightly with crescent prints, fade on heel",
+        "prompt": "Floor detail wet marks pivot away, mother visible far in kitchen, no visitor shown",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Amma"
+        ],
+        "shot": "low_angle",
+        "camera": "zoom_in"
       },
       {
         "vo": "तुम्हारे यहाँ ऐसी क्या कहानी है? कमेंट में सुनाओ।",
         "subtitle": "Tumhari kahani?",
-        "prompt": "Morning workshop, chalk remains on wood, sanding block untouched. Anu, 25, almond eyes and round spectacles, black braid, indigo kurta dusted with sawdust. Bengaluru rented courtyard house in monsoon rain. Retired teak door leans upright in workshop opposite freshly hung blue glass front door. Warm bulb, indigo street. Pull back toward doorway",
-        "cast": "other_character",
+        "prompt": "Morning workshop, chalk remains on wood, sanding block untouched",
+        "cast": "scene_only",
         "directed": true,
         "hud": {
           "alert": "TUMHARI KAHANI?"
-        }
+        },
+        "characters": [],
+        "shot": "wide_establishing",
+        "location": "Bengaluru workshop in morning light",
+        "camera": "zoom_out"
       }
     ]
   },
@@ -1243,123 +1686,201 @@
     "description": "Neeche utarne mein 20 second lagte. Zombies 10 second mein lautne waale the.\n\nZombie Mela • Part 3\nPapa ne jhoola beech mein rok diya. Mujhe laga unse galti hui hai. Phir unhone do ungliyaan dikhaayin.\n\nLateNight Scares • Original 2D animated horror fiction. Made for entertainment only.\n#ZombieMela #HindiHorror #Finale",
     "setting": "Same Indore fair in darkness. Unlit yellow wheel and red seat above steps, oval train track across lane, blue shed with opaque door beyond",
     "cast_bible": {
-      "Kabir": "Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie,  silver wristwatch and dark jeans",
+      "Kabir": "Kabir, 21, white fringe, orange knit beanie, olive hoodie, silver wristwatch and dark jeans",
       "Baba": "Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers",
-      "Chintu": "Chintu, 6, round cheeks and curly black hair, yellow dungarees and blinking green trainers",
-      "Crowd": "Crowd, adults with vacant grey eyes and stiff posture, dishevelled black hair, faded fair clothes and no injuries"
+      "Chintu": "Chintu, 6, curly black hair, yellow dungarees, white socks only",
+      "Crowd": "Fairground zombies with tangled black hair, torn striped jerseys, faded shawls and crooked festive paper hats",
+      "Straggler": "One zombie in a frayed striped jersey and crooked paper hat"
     },
     "beats": [
       {
         "vo": "नीचे उतरने में बीस सेकंड लगते।",
         "subtitle": "Neeche utarne mein 20 second lagte.",
-        "prompt": "Match the two fingers raised by father at the booth. Looking down from the stranded gondola, Kabir checks his silver watch beside the red rail. Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers. Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie, silver wristwatch and dark jeans. Same Indore fair in darkness. Unlit yellow wheel and red seat above steps, oval train track across lane, blue shed with opaque door beyond. Rack focus from the two fingers to the second hand",
+        "prompt": "Match the two fingers raised by father at the booth. Looking down from the stranded gondola, Kabir checks his silver watch beside the red rail.",
         "cast": "hero_and_other",
         "directed": true,
         "hud": {
           "alert": "20 SECOND"
-        }
+        },
+        "characters": [
+          "Baba",
+          "Kabir"
+        ],
+        "shot": "top_down",
+        "camera": "zoom_in"
       },
       {
         "vo": "ज़ॉम्बी दस सेकंड में लौटने वाले थे।",
         "subtitle": "Zombies 10 second mein lautne waale the.",
-        "prompt": "View from the stopped gondola. A moving headlamp rounds the far bend with the crowd behind it. The route crosses the empty landing directly below. Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie, silver wristwatch and dark jeans. Crowd, adults with vacant grey eyes and stiff posture, dishevelled black hair, faded fair clothes and no injuries. Same Indore fair in darkness. Unlit yellow wheel and red seat above steps, oval train track across lane, blue shed with opaque door beyond. Follow the lamp toward the landing, keeping the red seat fixed",
+        "prompt": "View from the stopped gondola. A moving headlamp rounds the far bend with the crowd behind it. The route crosses the empty landing directly below.",
         "cast": "hero_and_other",
         "directed": true,
         "hud": {
           "alert": "10 SECOND"
-        }
+        },
+        "characters": [
+          "Kabir",
+          "Crowd"
+        ],
+        "shot": "high_angle",
+        "camera": "zoom_in"
       },
       {
         "vo": "ट्रेन मेरे पैरों के नीचे से निकली। पीछे इतने ज़ॉम्बी थे कि सीढ़ी भी नहीं दिखी।",
         "subtitle": "Seedhi gayab thi",
-        "prompt": "Crowd completely obscures boarding stair before clearing left. Crowd, adults with vacant grey eyes and stiff posture, dishevelled black hair, faded fair clothes and no injuries. Same Indore fair in darkness. Unlit yellow wheel and red seat above steps, oval train track across lane, blue shed with opaque door beyond. Pan with last grey shoulders",
+        "prompt": "The moving toy train passes directly below the gondola. A mass of running zombies completely obscures the boarding stairs.",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Crowd"
+        ],
+        "shot": "wide_establishing",
+        "camera": "pan_right"
       },
       {
         "vo": "तब समझा, पापा की दो उँगलियाँ मतलब दो चक्कर। अभी उतरता तो सीधा उनके बीच।",
         "subtitle": "Do ungliyaan, do chakkar",
-        "prompt": "Close on rider swallowing as empty lower seat swings just above the pack. Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie,  silver wristwatch and dark jeans. Same Indore fair in darkness. Unlit yellow wheel and red seat above steps, oval train track across lane, blue shed with opaque door beyond. Slow tilt downward",
+        "prompt": "Close on rider swallowing as empty lower seat swings just above the pack",
         "cast": "hero",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Kabir"
+        ],
+        "shot": "profile",
+        "camera": "zoom_in"
       },
       {
         "vo": "भीड़ गुज़री। पापा ने मोटर चालू की। दूसरे चक्कर के पहले बीस सेकंड में मैं नीचे था।",
         "subtitle": "20 second mein neeche",
-        "prompt": "Father checks the clearing and brings unlit wheel down the remaining arc Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers. Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie, silver wristwatch and dark jeans. Same Indore fair in darkness. Unlit yellow wheel and red seat above steps, oval train track across lane, blue shed with opaque door beyond. Follow gondola into landing",
+        "prompt": "Father checks the clearing and brings unlit wheel down the remaining arc",
         "cast": "hero_and_other",
         "directed": true,
         "hud": {
           "alert": "DOOSRA CHAKKAR"
-        }
+        },
+        "characters": [
+          "Baba",
+          "Kabir"
+        ],
+        "shot": "low_angle",
+        "camera": "zoom_in"
       },
       {
         "vo": "पापा ने मेरी कलाई पकड़ी। हम नीले शेड की तरफ़ भागे।",
         "subtitle": "Hum dono bhaage",
-        "prompt": "Father helps son from seat, both dash over clear rails. Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie,  silver wristwatch and dark jeans, Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers. Same Indore fair in darkness. Unlit yellow wheel and red seat above steps, oval train track across lane, blue shed with opaque door beyond. Lateral tracking with linked hands",
+        "prompt": "Father helps son from seat, both dash over clear rails",
         "cast": "hero_and_other",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Kabir",
+          "Baba"
+        ],
+        "shot": "tracking",
+        "camera": "pan_right"
       },
       {
         "vo": "तभी पीछे से एक ज़ॉम्बी हमारी तरफ़ मुड़ा। मैं रुक गया।",
         "subtitle": "Ek zombie muda",
-        "prompt": "A slow straggler veers toward the boy close to the blue door. Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie,  silver wristwatch and dark jeans, Crowd, adults with vacant grey eyes and stiff posture, dishevelled black hair, faded fair clothes and no injuries. Same Indore fair in darkness. Unlit yellow wheel and red seat above steps, oval train track across lane, blue shed with opaque door beyond. Snap focus from shoulder to face",
+        "prompt": "A slow straggler veers toward the boy close to the blue door",
         "cast": "hero_and_other",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Kabir",
+          "Straggler"
+        ],
+        "shot": "over_shoulder",
+        "camera": "zoom_in"
       },
       {
         "vo": "इंजन की रोशनी मेरी घड़ी से टकरा के दीवार पे नाच रही थी।",
         "subtitle": "Ghadi ki chamak",
-        "prompt": "Macro on watch glass throwing small yellow streak on wall as wrist trembles. Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie,  silver wristwatch and dark jeans. Same Indore fair in darkness. Unlit yellow wheel and red seat above steps, oval train track across lane, blue shed with opaque door beyond. Match wrist tremor to moving streak",
-        "cast": "hero",
+        "prompt": "A silver wristwatch on a white cartoon wrist at the edge of an olive cuff casts a streak of yellow light on the shed wall.",
+        "cast": "scene_only",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [],
+        "shot": "extreme_closeup",
+        "camera": "zoom_in"
       },
       {
         "vo": "शेड के अंदर से चिंटू की पतली सी आवाज़ आई। भैया, स्टैचू।",
         "subtitle": "Bhaiya, statue",
-        "prompt": "Child in socks peers through narrow blue doorway, holds a still pose. Chintu, 6, round cheeks and curly black hair, yellow dungarees and blinking green trainers. Same Indore fair in darkness. Unlit yellow wheel and red seat above steps, oval train track across lane, blue shed with opaque door beyond. Tight push then freeze camera",
+        "prompt": "Child in socks peers through narrow blue doorway, holds a still pose",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Chintu"
+        ],
+        "shot": "close_up",
+        "camera": "hold"
       },
       {
         "vo": "मैंने कलाई सीने से लगा ली। चमक गायब। वो पलटा और ट्रेन के पीछे चला गया।",
         "subtitle": "Chamak gayab",
-        "prompt": "Watch pressed under olive sleeve, glint gone, figure turns toward receding headlamp. Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie,  silver wristwatch and dark jeans, Crowd, adults with vacant grey eyes and stiff posture, dishevelled black hair, faded fair clothes and no injuries. Same Indore fair in darkness. Unlit yellow wheel and red seat above steps, oval train track across lane, blue shed with opaque door beyond. Rack back to train",
+        "prompt": "Watch pressed under olive sleeve, glint gone, figure turns toward receding headlamp",
         "cast": "hero_and_other",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Kabir",
+          "Straggler"
+        ],
+        "shot": "profile",
+        "camera": "zoom_in"
       },
       {
         "vo": "दरवाज़ा बंद हुआ। पापा ने मुझे इतनी ज़ोर से पकड़ा कि मेरी साँस अटक गई।",
         "subtitle": "Hum pahunch gaye",
-        "prompt": "Inside shed behind closed blue door, trembling father hugs adult son while child watches. Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers, Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie,  silver wristwatch and dark jeans, Chintu, 6, round cheeks and curly black hair, yellow dungarees and blinking green trainers. Same Indore fair in darkness. Unlit yellow wheel and red seat above steps, oval train track across lane, blue shed with opaque door beyond. Ease to human eye level",
+        "prompt": "Inside shed behind closed blue door, trembling father hugs adult son while child watches",
         "cast": "hero_and_other",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Baba",
+          "Kabir",
+          "Chintu"
+        ],
+        "shot": "medium",
+        "location": "Inside the dim corrugated shed, closed blue door",
+        "camera": "zoom_in"
       },
       {
         "vo": "फिर चिंटू बोला, अंकल, अब हिल सकते हैं? पापा पहली बार हँसे।",
         "subtitle": "Ab hil sakte hain?",
-        "prompt": "Small socked boy still rigid with fingers spread, exhausted mechanic laughs through tears. Chintu, 6, round cheeks and curly black hair, yellow dungarees and blinking green trainers, Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers. Same Indore fair in darkness. Unlit yellow wheel and red seat above steps, oval train track across lane, blue shed with opaque door beyond. Lower to his eye line and hold",
+        "prompt": "Small socked boy still rigid with fingers spread, exhausted mechanic laughs through tears",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Chintu",
+          "Baba"
+        ],
+        "shot": "two_shot",
+        "location": "Inside the dim corrugated shed, closed blue door",
+        "camera": "hold"
       },
       {
         "vo": "ऐसी और कहानी चाहिए? कमेंट में बताओ।",
         "subtitle": "Aur survival kahani?",
-        "prompt": "Three figures sit together in closed shed as yellow light passes outside through a high pane. Kabir, 21, round pale cartoon face with expressive black eyes, short black fringe in orange beanie, olive hoodie,  silver wristwatch and dark jeans, Baba, 49, angular face and salt-and-pepper moustache, short greying hair, blue mechanic shirt and brown trousers, Chintu, 6, round cheeks and curly black hair, yellow dungarees and blinking green trainers. Same Indore fair in darkness. Unlit yellow wheel and red seat above steps, oval train track across lane, blue shed with opaque door beyond. Fade slowly after reflection crosses",
+        "prompt": "Three figures sit together in closed shed as yellow light passes outside through a high pane",
         "cast": "hero_and_other",
         "directed": true,
         "hud": {
           "alert": "AGLI JAGAH?"
-        }
+        },
+        "characters": [
+          "Kabir",
+          "Baba",
+          "Chintu"
+        ],
+        "shot": "wide_establishing",
+        "location": "Inside the dim corrugated shed, closed blue door",
+        "camera": "zoom_in"
       }
     ],
     "arc": {
@@ -1439,122 +1960,199 @@
       "Meher": "Meher, 22, heart-shaped face and a left cheek mole, high ponytail, royal blue lehenga and small silver hoops",
       "Ira": "Ira, 28, long face and tearful brown eyes, braided bun under veil, maroon bridal sari with gold bangles",
       "Papa": "Papa, 48 in archive, kind eyes and thick moustache, side-parted hair, white cotton shirt",
-      "Guard": "Guard, 42, oval face and short beard, black crop, grey suit with lapel badge"
+      "Guard": "Guard, 42, oval face and short beard, black crop, grey suit with lapel badge",
+      "YoungMeher": "Meher aged nine, high ponytail and left cheek mole, pink birthday dress",
+      "Assistant": "Editor assistant with thick brows, short hair and a pale linen shirt"
     },
     "beats": [
       {
         "vo": "छह साल से लापता पापा का वॉइस नोट आया।",
         "subtitle": "6 saal se laapata Papa ka voice note aaya.",
-        "prompt": "The bride’s phone vibrates against a framed family photo. In the mirror her younger sister stares at their father’s face in the photograph. Ira, 28, long face and tearful brown eyes, braided bun under veil, maroon bridal sari with gold bangles. Meher, 22, heart-shaped face and a left cheek mole, high ponytail, royal blue lehenga and small silver hoops. Indore wedding hall, winter evening. Brass dressing mirror, marigold strings, green side exit and an old sound desk in the hall. Gold bulbs and cold green spill. Start on the portrait and shift focus to their eyes",
+        "prompt": "The bride’s phone vibrates against a framed family photo. In the mirror her younger sister stares at their father’s face in the photograph.",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Ira",
+          "Meher"
+        ],
+        "shot": "reflection",
+        "camera": "zoom_in"
       },
       {
         "vo": "इरा बेटा, मैं बाहर हूँ। हरे गेट पे आ। अकेली आना।",
         "subtitle": "“Ira beta, main baahar hoon. Hare gate pe aa. Akeli aana.”",
-        "prompt": "A thumb presses play on a phone held in the bride’s gold bangles. A narrow green exit glows through the wedding curtain. Ira, 28, long face and tearful brown eyes, braided bun under veil, maroon bridal sari with gold bangles. Indore wedding hall, winter evening. Brass dressing mirror, marigold strings, green side exit and an old sound desk in the hall. Gold bulbs and cold green spill. Push toward the waveform, then pull focus to the green gate",
-        "cast": "other_character",
+        "prompt": "A thumb presses play on a phone held in the bride’s gold bangles. A narrow green exit glows through the wedding curtain.",
+        "cast": "scene_only",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [],
+        "shot": "detail",
+        "camera": "zoom_in"
       },
       {
         "vo": "दीदी ने घूँघट उठाया। मेहर, उन्हें मेरी शादी का कैसे पता चला?",
         "subtitle": "Papa ko kaise pata?",
-        "prompt": "Tight two shot, fragile smile on bride as sister has no reply. Ira, 28, long face and tearful brown eyes, braided bun under veil, maroon bridal sari with gold bangles, Meher, 22, heart-shaped face and a left cheek mole, high ponytail, royal blue lehenga and small silver hoops. Indore wedding hall, winter evening. Brass dressing mirror, marigold strings, green side exit and an old sound desk in the hall. Gold bulbs and cold green spill. Hold in mirror without cutting",
+        "prompt": "Tight two shot, fragile smile on bride as sister has no reply",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Ira",
+          "Meher"
+        ],
+        "shot": "two_shot",
+        "camera": "hold"
       },
       {
         "vo": "वो गेट की तरफ़ बढ़ीं। मैंने मैसेज फिर से सुना।",
         "subtitle": "Maine phir suna",
-        "prompt": "Wide green-lit corridor beyond dressing room, sister retreats toward phone as bride walks. Ira, 28, long face and tearful brown eyes, braided bun under veil, maroon bridal sari with gold bangles, Meher, 22, heart-shaped face and a left cheek mole, high ponytail, royal blue lehenga and small silver hoops. Indore wedding hall, winter evening. Brass dressing mirror, marigold strings, green side exit and an old sound desk in the hall. Gold bulbs and cold green spill. Track two steps then stop",
+        "prompt": "Wide green-lit corridor beyond dressing room, sister retreats toward phone as bride walks",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Ira",
+          "Meher"
+        ],
+        "shot": "wide_establishing",
+        "camera": "pan_right"
       },
       {
         "vo": "मैं बाहर हूँ। पीछे एक छींक। और स्टील की थाली घूमने की आवाज़।",
         "subtitle": "Ek chheenk, ek thaali",
-        "prompt": "Profile listening, hand slowly comes up toward nose, brass plate in mirror. Meher, 22, heart-shaped face and a left cheek mole, high ponytail, royal blue lehenga and small silver hoops. Indore wedding hall, winter evening. Brass dressing mirror, marigold strings, green side exit and an old sound desk in the hall. Gold bulbs and cold green spill. Circular tilt into memory",
+        "prompt": "Profile listening, hand slowly comes up toward nose, brass plate in mirror",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Meher"
+        ],
+        "shot": "profile",
+        "camera": "zoom_in"
       },
       {
         "vo": "थाली तीन बार घूमी। अरे, ये तो मेरे नौवें बर्थडे की रिकॉर्डिंग थी!",
         "subtitle": "Mera nauva birthday",
-        "prompt": "Memory insert small nine-year-old version of Meher, same mole and ponytail, yellow T-shirt, laughing over dropped plate. Meher, 22, heart-shaped face and a left cheek mole, high ponytail, royal blue lehenga and small silver hoops. Indore wedding hall, winter evening. Brass dressing mirror, marigold strings, green side exit and an old sound desk in the hall. Gold bulbs and cold green spill. Match nose touch from present to memory",
+        "prompt": "Birthday memory in a family dining room, young Meher sneezes beside a spinning steel plate on the floor.",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "YoungMeher"
+        ],
+        "shot": "close_up",
+        "location": "Childhood home. Warm amber home-video grain",
+        "camera": "zoom_in"
       },
       {
         "vo": "वो छींक मेरी थी। सुबह ही तो वो वीडियो वेडिंग एडिटर को दिया था।",
         "subtitle": "Editor ke paas video",
-        "prompt": "Flashback adult Meher at sound desk handing over old family drive, three crew badges in distance. Meher, 22, heart-shaped face and a left cheek mole, high ponytail, royal blue lehenga and small silver hoops. Indore wedding hall, winter evening. Brass dressing mirror, marigold strings, green side exit and an old sound desk in the hall. Gold bulbs and cold green spill. Follow small drive to console",
+        "prompt": "Flashback adult Meher at sound desk handing over old family drive, three crew badges in distance",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Meher"
+        ],
+        "shot": "medium",
+        "location": "Wedding hall sound desk in morning light",
+        "camera": "zoom_in"
       },
       {
         "vo": "मैं दौड़ी। दीदी, रुको! गेट की जाली से एक आदमी उनके कंगन की तरफ़ हाथ बढ़ा रहा था।",
         "subtitle": "Didi, ruko!",
-        "prompt": "Medium from inside, stranger's linen cuff through grille approaching gold, bride draws back. Ira, 28, long face and tearful brown eyes, braided bun under veil, maroon bridal sari with gold bangles, Meher, 22, heart-shaped face and a left cheek mole, high ponytail, royal blue lehenga and small silver hoops. Indore wedding hall, winter evening. Brass dressing mirror, marigold strings, green side exit and an old sound desk in the hall. Gold bulbs and cold green spill. Brief tracking burst, freeze on wrist pulling clear",
+        "prompt": "Medium from inside, stranger's linen cuff through grille approaching gold, bride draws back",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Ira",
+          "Meher"
+        ],
+        "shot": "over_shoulder",
+        "camera": "hold"
       },
       {
         "vo": "गार्ड को देख के वो भागा। कैमरे में उसका चेहरा आ गया।",
         "subtitle": "Camera mein chehra",
-        "prompt": "High fixed venue angle, man in linen retreats beyond gate as guard arrives at bride. Guard, 42, oval face and short beard, black crop, grey suit with lapel badge, Ira, 28, long face and tearful brown eyes, braided bun under veil, maroon bridal sari with gold bangles. Indore wedding hall, winter evening. Brass dressing mirror, marigold strings, green side exit and an old sound desk in the hall. Gold bulbs and cold green spill. Switch to static monochrome, hold for recognition",
+        "prompt": "High fixed venue angle, man in linen retreats beyond gate as guard arrives at bride",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Guard",
+          "Ira",
+          "Assistant"
+        ],
+        "shot": "high_angle",
+        "camera": "hold"
       },
       {
         "vo": "साउंड डेस्क पे उसी चेहरे का स्टाफ़ पास था। वीडियो वाला असिस्टेंट।",
         "subtitle": "Video waala assistant",
-        "prompt": "Overhead badge with matching angular jaw and linen collar beside rough cut monitor. Meher, 22, heart-shaped face and a left cheek mole, high ponytail, royal blue lehenga and small silver hoops. Indore wedding hall, winter evening. Brass dressing mirror, marigold strings, green side exit and an old sound desk in the hall. Gold bulbs and cold green spill. Match cut face to badge, then timeline",
-        "cast": "other_character",
+        "prompt": "Staff badge showing the assistant's angular cartoon jaw and linen collar, beside editing timeline at sound desk.",
+        "cast": "scene_only",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [],
+        "shot": "top_down",
+        "camera": "zoom_in"
       },
       {
         "vo": "स्क्रीन पे पापा की आवाज़ के टुकड़े थे। हरे गेट पे आ, हमारे पुराने स्कूल का था।",
         "subtitle": "Awaaz ke tukde",
-        "prompt": "Archival family video father waiting at old green school gate, two separate clips in edit view. Papa, 48 in archive, kind eyes and thick moustache, side-parted hair, white cotton shirt. Indore wedding hall, winter evening. Brass dressing mirror, marigold strings, green side exit and an old sound desk in the hall. Gold bulbs and cold green spill. Scrub to gate and pause on father's smile",
+        "prompt": "Archival family video father waiting at old green school gate, two separate clips in edit view",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Papa"
+        ],
+        "shot": "detail",
+        "location": "Old family video on monitor, green school gate in daylight",
+        "camera": "zoom_in"
       },
       {
         "vo": "असली टेप पे था, अकेली आना मत। मेहर को भी लाना। मैं यहीं हूँ।",
         "subtitle": "Meher ko bhi laana",
-        "prompt": "Sisters at console, one hand resting on play key, bride hears uncut ending. Ira, 28, long face and tearful brown eyes, braided bun under veil, maroon bridal sari with gold bangles, Meher, 22, heart-shaped face and a left cheek mole, high ponytail, royal blue lehenga and small silver hoops. Indore wedding hall, winter evening. Brass dressing mirror, marigold strings, green side exit and an old sound desk in the hall. Gold bulbs and cold green spill. Rest on their shared reflection",
+        "prompt": "Sisters at console, one hand resting on play key, bride hears uncut ending",
         "cast": "other_character",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [
+          "Ira",
+          "Meher"
+        ],
+        "shot": "reflection",
+        "camera": "zoom_in"
       },
       {
         "vo": "दीदी ने मेरी कलाई पकड़ी। एक बार और चला ना। पूरा वाला।",
         "subtitle": "Poora waala chala na",
-        "prompt": "Close on gold bangles gently closing around blue sleeve, both seated safe in hall. Ira, 28, long face and tearful brown eyes, braided bun under veil, maroon bridal sari with gold bangles, Meher, 22, heart-shaped face and a left cheek mole, high ponytail, royal blue lehenga and small silver hoops. Indore wedding hall, winter evening. Brass dressing mirror, marigold strings, green side exit and an old sound desk in the hall. Gold bulbs and cold green spill. Dolly back until sisters share frame",
-        "cast": "other_character",
+        "prompt": "Close crop on a white cartoon hand with gold wedding bangles gently closing around a royal blue sleeve.",
+        "cast": "scene_only",
         "directed": true,
-        "hud": {}
+        "hud": {},
+        "characters": [],
+        "shot": "close_up",
+        "camera": "zoom_out"
       },
       {
         "vo": "ऐसी और ऑडियो मिस्ट्री सुनोगे? कमेंट में बताओ।",
         "subtitle": "Aur audio mystery?",
-        "prompt": "Archive still paused, two sisters in foreground. Meher, 22, heart-shaped face and a left cheek mole, high ponytail, royal blue lehenga and small silver hoops. Indore wedding hall, winter evening. Brass dressing mirror, marigold strings, green side exit and an old sound desk in the hall. Gold bulbs and cold green spill. Fade to steady gold",
+        "prompt": "Archive still paused, two sisters in foreground",
         "cast": "other_character",
         "directed": true,
         "hud": {
           "alert": "AUR SUNOGE?"
-        }
+        },
+        "characters": [
+          "Meher",
+          "Ira"
+        ],
+        "shot": "wide_establishing",
+        "camera": "hold"
       }
     ]
   }

@@ -1,5 +1,6 @@
 """Multi-scene 24fps 2D horror/survival comic animation engine conditioned on hero_ref.png via Cloud AI."""
 import base64
+import hashlib
 from functools import lru_cache
 import io
 import math
@@ -18,6 +19,11 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 import requests
 
 from .config import ROOT_DIR, load_config
+from .shot_direction import illustration_prompt, reference_direction, shot_seed, shows_mascot
+
+
+def _strict_visuals() -> bool:
+    return os.getenv("REQUIRE_AI_VISUALS", "").strip().lower() in ("1", "true", "yes")
 
 _SD_STYLE_PREFIX = (
     "2d dark horror cartoon comic panel, thick bold black ink outlines, flat muted cel shading, "
@@ -271,50 +277,15 @@ def _try_cloudflare_flux_frame(
 
     valid_refs = [Path(r) for r in (ref_images or []) if r and Path(r).exists()][:2]
     framing = (
-        "vertical 9:16 portrait comic framing, keep character centered"
+        "vertical 9:16 portrait comic framing"
         if height > width
         else "wide 16:9 horizontal cinematic comic framing"
     )
     gen_w, gen_h = (448, 768) if height > width else (768, 448)
     ref_jpegs = [_prepare_ref_jpeg(r, max_side=384) for r in valid_refs] if valid_refs else []
 
-    style_lock = (
-        "stark paper-white circular cartoon head, huge black-outlined expressive eyes, simple stick-cartoon "
-        "proportions, bold hand-drawn black comic pen outlines, charcoal cross-hatching, flat muted cel colors. "
-        "ZERO anime hair, ZERO blue hair, ZERO glossy shading, ZERO realistic faces. Full-bleed edge-to-edge "
-        "borderless art, NO white frame margins."
-    )
-    if cast_mode == "other_character":
-        cast_rule = (
-            "ART-STYLE & UNIVERSE REFERENCE ONLY from input_image_0 — DO NOT draw the orange-beanie olive-hoodie boy! "
-            "Draw ONLY the NEW character(s) explicitly named in the Scene below (such as elderly grandmother Dadi, "
-            "witch Chudail, forest ranger, security guard, villager, or zombies) reimagined in input_image_0's exact "
-            f"drawing universe: {style_lock}"
-        )
-    elif cast_mode == "hero_and_other":
-        cast_rule = (
-            "Draw BOTH the boy from input_image_0 (paper-white round cartoon head, orange knit beanie, olive hoodie) "
-            "AND the distinct second character/entity from the Scene below, keeping every figure inside input_image_0's "
-            f"same drawing universe: {style_lock}"
-        )
-    elif cast_mode == "scene_only":
-        cast_rule = (
-            "PURE ENVIRONMENT & ART-STYLE REFERENCE ONLY from input_image_0 — DO NOT show the orange-beanie boy "
-            "in this shot! Render the pure atmospheric setting/object/threat described in Scene using input_image_0's "
-            "exact bold black ink outlines, charcoal hatching, zero anime shine, and full-bleed borderless comic art."
-        )
-    else:
-        cast_rule = (
-            "COMPLETELY NEW DYNAMIC POSE & EXPRESSION (DO NOT copy the static front-facing standing pose of input_image_0!): "
-            "redraw the boy from input_image_0 (paper-white round head, orange knit beanie, olive hoodie, dark pants, "
-            f"{style_lock}) in the exact new action pose and terrified facial expression described in Scene."
-        )
-    shot_clause = f"Camera: {_SHOT_FRAMING_RULES.get(shot_type, shot_type)}. " if shot_type else ""
-    ref_prompt = (
-        f"{cast_rule} {shot_clause}Scene: {prompt}. {framing}, "
-        "haunted horror atmosphere with swirling midnight fog, gnarled dead shadows, flickering crimson-cyan light, "
-        "distinct varied setting (NEVER repeat identical corridors or standing poses), zero text, zero speech bubbles"
-    )
+    # Lead with the narrated moment so even shorter model contexts preserve the action.
+    ref_prompt = f"{prompt}. {framing}. {reference_direction(cast_mode)}"
 
     pref = os.getenv("CLOUDFLARE_FLUX_MODEL", "").strip()
     flux2_models = [pref] if pref else []
@@ -395,8 +366,7 @@ def _try_cloudflare_flux_frame(
                     if code == 400 and ("3030" in last_err_text or "flagged" in last_err_text.lower()) and "flux-2" in model_id:
                         safe_form = dict(form_data)
                         safe_form["prompt"] = (
-                            "2d dark mystery cartoon comic panel matching reference input_image_0 bold black ink outlines "
-                            f"and paper-white round cartoon eyes, moody teal night fog, tense surprised expression. {framing}"
+                            f"Family-friendly cartoon, indirect suspense, no injury. {ref_prompt}"
                         )
                         ok2, code2 = _post_and_save(model_id, data=safe_form, files=files)
                         if ok2:
@@ -414,9 +384,12 @@ def _try_cloudflare_flux_frame(
                 if acct_exhausted:
                     continue
 
-                # Fallback 1: SD 1.5 img2img conditioned on hero_ref pixels
+                if _strict_visuals():
+                    # Pixel transforms can reproduce the reference pose and background.
+                    continue
+                # Local preview fallback only.
                 img2img_payload = {
-                    "prompt": ref_prompt[:450],
+                    "prompt": ref_prompt,
                     "negative_prompt": _SD_NEGATIVE_PROMPT,
                     "image_b64": base64.b64encode(ref_jpegs[0]).decode("ascii"),
                     "strength": 0.72,
@@ -437,7 +410,9 @@ def _try_cloudflare_flux_frame(
                     disabled_accts.add(account_id)
                     continue
 
-            # Final text-to-image fallback (not ref-locked; skipped only if all ref models fail)
+            if _strict_visuals():
+                continue
+            # Text-only fallback for non-production previews.
             schnell_payload = {
                 "prompt": f"{prompt}, {framing}, dramatic high-contrast cartoon shadows, clean sharp ink art",
                 "steps": 6,
@@ -533,8 +508,11 @@ def _try_cloud_ai_frame(
     shot_type: str = "",
 ) -> bool:
     """Try free/configured cloud AI image generators: Gemini -> Cloudflare Flux -> Pollinations -> HuggingFace."""
+    if _strict_visuals() and not ref_images:
+        return False
     if os.getenv("GEMINI_API_KEY", "").strip():
-        if _try_gemini_frame(prompt, out_path, width, height, ref_images=ref_images):
+        instruction = f"{prompt} {reference_direction(cast_mode)}"
+        if _try_gemini_frame(instruction, out_path, width, height, ref_images=ref_images):
             return True
     if os.getenv("CLOUDFLARE_ACCOUNT_ID", "").strip() and os.getenv("CLOUDFLARE_API_TOKEN", "").strip():
         if _try_cloudflare_flux_frame(
@@ -548,6 +526,8 @@ def _try_cloud_ai_frame(
             shot_type=shot_type,
         ):
             return True
+    if _strict_visuals():
+        return False
     if os.getenv("POLLINATIONS_API_KEY", "").strip():
         if _try_pollinations_frame(prompt, out_path, width, height, seed=seed):
             return True
@@ -574,6 +554,15 @@ def _infer_beat_cast_and_shot(beat: dict[str, Any], idx: int = 0) -> tuple[str, 
 
     prompt_low = (beat.get("prompt") or "").lower()
     scene = str(beat.get("scene") or "").strip().lower()
+
+    if "visible_cast" in beat or beat.get("directed"):
+        # A viewpoint, a name in narration, or a shot number cannot add a character.
+        if explicit_cast == "scene_only" or beat.get("characters") == []:
+            return "scene_only", explicit_shot
+        if shows_mascot(beat):
+            shared = len(beat.get("visible_cast") or {}) > 1 or explicit_cast == "hero_and_other"
+            return ("hero_and_other" if shared else "hero"), explicit_shot
+        return "other_character", explicit_shot
 
     if explicit_cast in ("hero", "other_character", "hero_and_other", "scene_only"):
         cast_mode = explicit_cast
@@ -735,8 +724,8 @@ def _extract_character_cast_hints(beat: dict[str, Any]) -> str:
 
 
 def _build_scene_prompt(beat: dict[str, Any], idx: int = 0) -> str:
-    if beat.get("directed") and beat.get("prompt"):
-        return beat["prompt"] + ". 2D horror comic, bold ink outlines, cel shading, no lettering."
+    if ("visible_cast" in beat or beat.get("directed")) and beat.get("prompt"):
+        return illustration_prompt(beat)
     cast_mode, shot_type = _infer_beat_cast_and_shot(beat, idx=idx)
     shot_dir = _SHOT_FRAMING_RULES.get(shot_type, "")
     prot = beat.get("protagonist") or {}
@@ -1485,10 +1474,6 @@ class SceneAnimationRenderer:
 
     def render_ai_frame(self, ai_rgb: np.ndarray, beat: dict[str, Any], t_norm: float, subtitle: str | None) -> np.ndarray:
         """Animate an illustrated keyframe at 24fps with impact shakes, shiver/breath FX, flashlight & HUD."""
-        scene = beat.get("scene", "hospital_corridor")
-        # Keep crisp interactive UI readability on phone POV and handwritten clipboard notes
-        if scene in ("phone_pov", "clipboard_note"):
-            return self.render_frame(beat, t_norm=t_norm, subtitle=subtitle)
 
         rgb = ai_rgb
         cam = beat.get("camera", "zoom_in")
@@ -1524,18 +1509,21 @@ class SceneAnimationRenderer:
         w, h = self.w, self.h
         hud = beat.get("hud") or {}
 
-        # Fast pre-blurred drifting mist overlay (zero per-frame blur/division!)
-        shift_x = int(t_norm * 180) % w
-        fog_rgb = np.roll(self._fog_rgb_f, shift_x, axis=1)
-        fog_inv = np.roll(self._fog_inv, shift_x, axis=1)
-        rgb = np.clip(base_rgb.astype(np.float32) * fog_inv + fog_rgb, 0, 255).astype(np.uint8)
+        rgb = base_rgb
+        if beat.get("mist") or (beat.get("scene") == "mountain_fog_trail" and "visible_cast" not in beat):
+            shift_x = int(t_norm * 180) % w
+            fog_rgb = np.roll(self._fog_rgb_f, shift_x, axis=1)
+            fog_inv = np.roll(self._fog_inv, shift_x, axis=1)
+            rgb = np.clip(base_rgb.astype(np.float32) * fog_inv + fog_rgb, 0, 255).astype(np.uint8)
 
         # Smooth eased camera push/pan/shake so 2.5s storyboard cuts feel kinetic
         eased = 1.0 - (1.0 - t_norm) ** 2
         cam = beat.get("camera", "zoom_in")
         zoom = 1.0 + 0.12 * eased
         dx_pan, dy_pan = 0.0, 0.0
-        if cam == "zoom_out":
+        if cam == "hold":
+            zoom = 1.0
+        elif cam == "zoom_out":
             zoom = 1.15 - 0.12 * eased
         elif cam == "pan_left":
             zoom = 1.13; dx_pan = (0.5 - eased) * w * 0.10
@@ -1586,44 +1574,32 @@ def _resolve_custom_frame(custom_dir: Path | None, idx: int) -> Path | None:
     if not custom_dir or not custom_dir.exists():
         return None
     exts = (".png", ".jpg", ".jpeg", ".webp")
-    for pat in (f"beat_{idx:02d}*", f"{idx:02d}*", f"scene_{idx + 1}*", f"twin_scene_{idx + 1}*"):
-        hits = sorted(p for p in custom_dir.glob(pat) if p.suffix.lower() in exts)
-        if hits:
-            return hits[0]
-    # Only use positional fallback when files aren't explicitly beat_XX-indexed
-    has_named = any(p.name.lower().startswith("beat_") for p in custom_dir.iterdir() if p.is_file())
-    if has_named:
-        return None
-    all_imgs = sorted(p for p in custom_dir.iterdir() if p.is_file() and p.suffix.lower() in exts)
-    if idx < len(all_imgs):
-        return all_imgs[idx]
+    return _matching_asset(custom_dir, idx, exts, images=True)
+
+
+def _matching_asset(folder: Path, idx: int, extensions: tuple[str, ...], *, images: bool) -> Path | None:
+    """Keep holes in numbered asset collections instead of moving the next shot up."""
+    assets = sorted(p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in extensions)
+    prefixes = ("beat_", "", "scene_", "twin_scene_") if images else ("clip_", "beat_", "")
+    numbered = {}
+    for path in assets:
+        match = re.match(r"(beat_|clip_|scene_|twin_scene_|^)(\d+)", path.stem.lower())
+        if match and match[1] in prefixes:
+            numbered.setdefault((match[1], int(match[2])), path)
+    if not numbered:
+        return assets[idx] if idx < len(assets) else None
+    for prefix in prefixes:
+        number = idx + 1 if prefix in ("scene_", "twin_scene_") else idx
+        if (prefix, number) in numbered:
+            return numbered[prefix, number]
     return None
 
 
-def _derive_ai_variation(src_path: Path, out_path: Path, beat: dict[str, Any], idx: int, width: int, height: int) -> bool:
-    """Create a fresh dramatic crop/horror-grade variant from an already-rendered hero_ref AI frame on late-beat quota limits."""
-    try:
-        with Image.open(src_path) as im:
-            rgb = im.convert("RGB")
-            w0, h0 = rgb.size
-            # Alternate mirrored close-ups / skewed pans so reused AI artwork still feels dynamic
-            if idx % 2 == 1:
-                rgb = ImageOps.mirror(rgb)
-            if beat.get("jumpscare") or idx % 3 == 2:
-                box = (int(w0 * 0.14), int(h0 * 0.08), int(w0 * 0.86), int(h0 * 0.78))
-            else:
-                box = (int(w0 * 0.06), int(h0 * 0.04), int(w0 * 0.94), int(h0 * 0.92))
-            cropped = rgb.crop(box).resize((width, height), Image.Resampling.LANCZOS)
-            if beat.get("jumpscare") or (beat.get("tone") in ("panic", "shout")):
-                arr = np.asarray(cropped, dtype=np.float32)
-                arr[:, :, 0] = np.clip(arr[:, :, 0] * 1.24, 0, 255)
-                arr[:, :, 1] *= 0.82
-                arr[:, :, 2] *= 0.82
-                cropped = Image.fromarray(arr.astype(np.uint8))
-            cropped.save(out_path)
-            return out_path.exists()
-    except Exception:
-        return False
+def _text_insert(beat: dict) -> bool:
+    # These inserts carry literal clues. The compositor draws the exact words.
+    hud = beat.get("hud") or {}
+    field = {"phone_pov": "phone_msgs", "clipboard_note": "note_lines"}.get(beat.get("scene"))
+    return bool(field and hud.get(field) and not beat.get("characters"))
 
 
 def generate_story_frames(
@@ -1641,67 +1617,48 @@ def generate_story_frames(
     renderer = SceneAnimationRenderer(width, height)
     hero_rel = cfg.get("hero_ref_image")
     hero_path = (ROOT_DIR / str(hero_rel)) if hero_rel else None
-    hero_refs = [hero_path] if (hero_path and hero_path.exists()) else None
-
     all_paths: list[list[Path]] = []
-    ai_rendered_paths: list[Path] = []
+    rendered: set[bytes] = set()
     for idx, beat in enumerate(beats):
-        scene = beat.get("scene", "hospital_corridor")
-        # Keep phone POV and handwritten clipboard beats as crisp procedural UI cards without wasting Cloud AI quota
-        if scene in ("phone_pov", "clipboard_note"):
-            p0 = frames_dir / f"beat_{idx:02d}_f0.png"
-            arr = renderer.render_frame(beat, t_norm=0.25, subtitle=None)
-            Image.fromarray(arr).save(p0)
-            all_paths.append([p0])
-            continue
-
         ai_path = frames_dir / f"beat_{idx:02d}_ai.png"
         custom_src = _resolve_custom_frame(custom_frames_dir, idx)
         if custom_src is not None:
             with Image.open(custom_src) as im:
                 im.convert("RGB").resize((width, height), Image.Resampling.LANCZOS).save(ai_path)
             all_paths.append([ai_path])
-            ai_rendered_paths.append(ai_path)
             continue
 
-        ai_prompt = _build_scene_prompt(beat, idx=idx)
-        cast_mode, shot_type = _infer_beat_cast_and_shot(beat, idx=idx)
-        beat_refs, _ = _select_beat_character_refs(beat, hero_path)
-        used_ai = False
-
-        if visual_backend != "procedural":
-            used_ai = _try_cloud_ai_frame(
-                ai_prompt,
-                ai_path,
-                width,
-                height,
-                seed=4200 + idx * 17,
-                ref_images=beat_refs or hero_refs,
-                cast_mode=cast_mode,
-                shot_type=shot_type,
-            )
-
-        if used_ai and ai_path.exists():
-            ai_rendered_paths.append(ai_path)
-            all_paths.append([ai_path])
-        elif len(ai_rendered_paths) >= 3 and _derive_ai_variation(ai_rendered_paths[-2 if len(ai_rendered_paths) >= 2 else -1], ai_path, beat, idx, width, height):
-            print(f"[visual_generator] Beat {idx}: derived hero_ref AI variation after late quota exhaustion.")
-            all_paths.append([ai_path])
-        else:
-            if visual_backend != "procedural" and os.getenv("REQUIRE_AI_VISUALS", "").strip().lower() in ("1", "true", "yes"):
+        if visual_backend != "procedural" and not _text_insert(beat):
+            ai_prompt = _build_scene_prompt(beat, idx=idx)
+            cast_mode, shot_type = _infer_beat_cast_and_shot(beat, idx=idx)
+            beat_refs, _ = _select_beat_character_refs(beat, hero_path)
+            seed = shot_seed(beat, idx)
+            for attempt in range(2):
+                ok = _try_cloud_ai_frame(
+                    ai_prompt, ai_path, width, height, seed=seed + attempt,
+                    ref_images=beat_refs, cast_mode=cast_mode, shot_type=shot_type,
+                )
+                if not ok or not ai_path.exists():
+                    break
+                with Image.open(ai_path) as im:
+                    digest = hashlib.sha256(im.convert("RGB").tobytes()).digest()
+                if digest not in rendered:
+                    rendered.add(digest)
+                    all_paths.append([ai_path])
+                    break
+                print(f"[visual_generator] Duplicate image for beat {idx + 1}, rejecting.")
+            if len(all_paths) == idx + 1:
+                continue
+            if _strict_visuals():
                 raise RuntimeError(
-                    "AI visual generation with config/hero_ref.png failed across Gemini, Cloudflare FLUX.2, and "
-                    "Pollinations (REQUIRE_AI_VISUALS=1). Refusing procedural Image-1 fallback — check "
-                    "CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN or GEMINI_API_KEY secrets."
+                    f"Beat {idx + 1} has no unique hero_ref cartoon for its narration. "
+                    "REQUIRE_AI_VISUALS=1 prevents publishing an unrelated or repeated frame."
                 )
-            if idx == 0:
-                print(
-                    "[visual_generator] No cloud AI image key succeeded (Gemini/Cloudflare/Pollinations); "
-                    "falling back to procedural 2D renderer."
-                )
-            p0 = frames_dir / f"beat_{idx:02d}_f0.png"
-            arr = renderer.render_frame(beat, t_norm=0.25, subtitle=None)
-            Image.fromarray(arr).save(p0)
-            all_paths.append([p0])
+            print(f"[visual_generator] Beat {idx + 1}: using procedural preview.")
+
+        p0 = frames_dir / f"beat_{idx:02d}_f0.png"
+        arr = renderer.render_frame(beat, t_norm=0.25, subtitle=None)
+        Image.fromarray(arr).save(p0)
+        all_paths.append([p0])
 
     return all_paths

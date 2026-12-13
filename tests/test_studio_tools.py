@@ -478,7 +478,9 @@ class TestStudioTools(unittest.TestCase):
         # Exercise use_llm=True intelligence + grounded topic selection path cleanly in temp dir
         with tempfile.TemporaryDirectory() as tmp_story, patch.dict(
             os.environ, {"GEMINI_API_KEY": ""}, clear=False
-        ), patch("src.yt_studio.story_engine.ROOT_DIR", Path(tmp_story)):
+        ), patch("src.yt_studio.story_engine.ROOT_DIR", Path(tmp_story)), patch(
+            "src.yt_studio.story_engine._cloudflare_llama_story", return_value=None
+        ):
             auto_pkg = generate_story_package(fmt="short", use_llm=True)
             self.assertIn("winning_hook", auto_pkg)
             self.assertIn("winning_package", auto_pkg)
@@ -929,16 +931,7 @@ class TestStudioTools(unittest.TestCase):
         self.assertIn("tattered old saree", hints.lower())
         self.assertIn("cast designs", _build_scene_prompt(b_cast, idx=2).lower())
 
-        # Late-beat 429 protection derives hero_ref variations when >=3 AI frames already rendered
-        from src.yt_studio.visual_generator import _derive_ai_variation
         from PIL import Image
-        with tempfile.TemporaryDirectory() as td:
-            src = Path(td) / "beat_01_ai.png"
-            out = Path(td) / "beat_08_ai.png"
-            Image.new("RGB", (540, 960), (40, 60, 80)).save(src)
-            self.assertTrue(_derive_ai_variation(src, out, {"jumpscare": True}, idx=8, width=1080, height=1920))
-            with Image.open(out) as res_im:
-                self.assertEqual(res_im.size, (1080, 1920))
 
         # Cloudflare backup account failover when primary hits 429
         from src.yt_studio.config import ROOT_DIR

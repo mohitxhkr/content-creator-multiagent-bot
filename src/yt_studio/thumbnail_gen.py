@@ -14,6 +14,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
 from .config import ROOT_DIR, load_config
+from .shot_direction import CARTOON_STYLE, reference_direction, shot_seed
 from .visual_generator import (
     _build_corridor_bg,
     _build_metro_bg,
@@ -23,7 +24,6 @@ from .visual_generator import (
     _load_font,
     _try_cloudflare_flux_frame,
     _try_gemini_frame,
-    _try_pollinations_frame,
 )
 
 _REACTION_SCENES = {"face_closeup_fear", "cliffhanger_end", "phone_pov", "flashlight_beam"}
@@ -459,50 +459,26 @@ def generate_thumbnail(
         candidates = _collect_episode_candidates(video_frames, twin_ref_path, video_path, tmp_dir)
         threat_ref, react_ref = _pick_hero_and_climax_frames(candidates, beats=beats)
 
-        base_prompt = thumb_prompt or (
-            f"high CTR YouTube 16:9 widescreen 2d thick-ink horror cartoon comic thumbnail for '{topic or scene}', "
-            "terrified SCREAMING round pale cartoon boy from input_image_0 (orange knit beanie, olive hoodie, clutching face, wide bulging bulging eyes) on RIGHT side, "
-            "giant looming terrifying horror ghost/chudail/monster silhouette with glowing red eyes emerging from eerie mist on LEFT side in crimson warning rim light, "
-            "haunted dead trees, creepy shadows, clear dark negative space in bottom-left corner, bold charcoal comic outlines, zero anime, no text"
+        opening = (beats or [{}])[0]
+        moment = thumb_prompt or opening.get("prompt") or topic or scene
+        base_prompt = (
+            f"{moment}. {CARTOON_STYLE} Widescreen composition, clear story clue at left, "
+            "reaction on right, dark lower left for caption. Match this episode's wardrobe and props."
         )
-        if threat_ref and react_ref:
-            base_prompt = (
-                f"{base_prompt}. Match the exact 2D thick-ink cartoon universe and story setting from these reference video frames "
-                "recomposed into a spine-chilling 16:9 high-CTR horror thumbnail with a dynamic terrified screaming pose (NEVER standing calmly) and clean dark lower-left corner for text."
-            )
+        hero_rel = load_config().get("production", {}).get("hero_ref_image") or "config/hero_ref.png"
+        hero_ref = ROOT_DIR / hero_rel
+        refs = [p for p in (hero_ref, react_ref or threat_ref) if p and p.exists()]
 
-        ref_list = [p for p in (react_ref, threat_ref) if p and p.exists()]
-        unique_refs: list[Path] = []
-        for p in ref_list:
-            if p not in unique_refs:
-                unique_refs.append(p)
-
-        cfg = load_config().get("production", {})
-        hero_rel = cfg.get("hero_ref_image")
-        hero_ref = (ROOT_DIR / str(hero_rel)) if hero_rel else (ROOT_DIR / "config" / "hero_ref.png")
-
-        # 1. Try Gemini multimodal recomposition conditioned directly on THIS video's key frames
-        if use_ai and os.getenv("GEMINI_API_KEY", "").strip():
-            if _try_gemini_frame(base_prompt, out_path, w, h, ref_images=unique_refs or None):
-                with Image.open(out_path) as base:
-                    img = _enhance_horror_contrast(base.convert("RGB"))
-                    _stamp_thumb_text(img, words_3, episode_badge=episode_badge)
-                    img.save(out_path)
-                return out_path
-
-        # 2. Dedicated 16:9 Cloudflare FLUX.2-dev scary horror thumbnail conditioned strictly on hero_ref.png
-        if use_ai:
-            thumb_refs = ([hero_ref] if hero_ref.exists() else unique_refs) or None
-            if _try_cloudflare_flux_frame(
-                base_prompt,
-                out_path,
-                w,
-                h,
-                seed=9104,
-                ref_images=thumb_refs,
-                cast_mode="hero_and_other",
-                shot_type="two_shot",
-            ) or _try_pollinations_frame(base_prompt, out_path, w, h, seed=9104):
+        if use_ai and hero_ref.exists():
+            generated = False
+            if os.getenv("GEMINI_API_KEY", "").strip():
+                generated = _try_gemini_frame(
+                    f"{base_prompt} {reference_direction('cover')}", out_path, w, h, ref_images=refs,
+                )
+            if generated or _try_cloudflare_flux_frame(
+                base_prompt, out_path, w, h, seed=shot_seed(opening, -1),
+                ref_images=refs, cast_mode="cover",
+            ):
                 with Image.open(out_path) as base:
                     img = _enhance_horror_contrast(base.convert("RGB"))
                     _stamp_thumb_text(img, words_3, episode_badge=episode_badge)

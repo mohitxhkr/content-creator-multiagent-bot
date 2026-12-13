@@ -1,0 +1,160 @@
+"""The style reference must never change who or what is in a narrated moment."""
+import base64
+import io
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import Mock, patch
+import wave
+
+import cv2
+
+from PIL import Image
+
+from src.yt_studio import shot_direction as shots, video_composer, visual_generator as visuals, weekly_planner
+
+
+def plan(day):
+    story = weekly_planner.scheduled_story(f"2026-12-{day}")
+    return shots.prepare_shots(story["beats"], story["cast_bible"], story["setting"], story["id"])
+
+
+class CartoonShots(unittest.TestCase):
+    def test_each_scheduled_line_has_a_distinct_cartoon_brief(self):
+        prompts = set()
+        for day in range(13, 21):
+            for idx, beat in enumerate(plan(day)):
+                with self.subTest(day=day, number=idx + 1):
+                    prompt = visuals._build_scene_prompt(beat, idx)
+                    self.assertIn(beat["prompt"], prompt)
+                    self.assertIn("paper-white", prompt)
+                    self.assertTrue(beat["shot"])
+                    self.assertTrue(beat["camera"])
+                    self.assertEqual(set(beat["characters"]), set(beat["visible_cast"]))
+                    self.assertTrue(all(beat["visible_cast"].values()))
+                    self.assertNotIn(prompt, prompts)
+                    prompts.add(prompt)
+                    refs, _ = visuals._select_beat_character_refs(beat)
+                    self.assertEqual([p.name for p in refs], ["hero_ref.png"])
+        self.assertEqual(len(prompts), 108)
+
+    def test_reveal_and_shoe_continuity(self):
+        station = plan(13)
+        self.assertEqual(visuals._infer_beat_cast_and_shot(station[0])[0], "hero_and_other")
+        self.assertEqual(visuals._infer_beat_cast_and_shot(station[12])[0], "other_character")
+        self.assertNotIn("Intruder", " ".join(map(shots.illustration_prompt, station[:13])))
+        self.assertIn("Intruder", shots.illustration_prompt(station[13]))
+        self.assertIn("earlobes", shots.illustration_prompt(station[12]))
+        self.assertEqual(station[12]["camera"], "hold")
+        fair = plan(15)
+        self.assertIn("blank white circle eyes", shots.illustration_prompt(fair[1]))
+        self.assertNotIn("zombie", shots.illustration_prompt(fair[3]).lower())
+        self.assertNotIn("Chintu", shots.illustration_prompt(fair[10]))
+        self.assertIn("white socks only", shots.illustration_prompt(plan(17)[4]))
+        self.assertNotIn("blinking green trainers", shots.illustration_prompt(plan(19)[8]))
+        self.assertNotIn("beanie", shots.illustration_prompt(plan(16)[1]))
+
+    def test_future_story_shows_only_onscreen_roles(self):
+        rows = [
+            dict(vo="तभी घंटी बजी।", prompt="A brass bell vibrates", cast="scene_only",
+                 characters=[], shot="detail", scene="phone_pov"),
+            dict(vo="मेरी माँ दौड़ीं।", prompt="Mother runs to the counter", cast="hero",
+                 characters=["Mother"], shot="profile", location="Front desk at dawn"),
+        ]
+        cast = {"Mother": "blue sari and glasses", "Caller": "red cap"}
+        a = shots.prepare_shots(rows, cast, "Jaipur hotel", "desk")
+        b = shots.prepare_shots(rows, cast, "Jaipur hotel", "bell")
+        self.assertNotEqual(shots.shot_seed(a[0], 0), shots.shot_seed(b[0], 0))
+        self.assertEqual(visuals._infer_beat_cast_and_shot(a[0]), ("scene_only", "detail"))
+        self.assertFalse(visuals._text_insert(a[0]))
+        self.assertTrue(visuals._text_insert(dict(a[0], hud={"phone_msgs": ["Run"]})))
+        self.assertEqual(visuals._infer_beat_cast_and_shot(a[1])[0], "other_character")
+        prompt = visuals._build_scene_prompt(a[1])
+        self.assertIn("blue sari", prompt)
+        self.assertIn("Front desk at dawn", prompt)
+        for extra in ("red cap", "beanie", "fog", "zombie", "spectral"):
+            self.assertNotIn(extra, prompt)
+
+    def test_retry_keeps_reference_action_and_costume(self):
+        error = Mock(status_code=400, text="flagged")
+        data = io.BytesIO()
+        Image.new("RGB", (90, 160), "blue").save(data, format="PNG")
+        ok = Mock(status_code=200, text="")
+        ok.json.return_value = {"result": {"image": base64.b64encode(data.getvalue()).decode()}}
+        beat = plan(13)[12]
+        provider = visuals._try_cloudflare_flux_frame
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {
+            "CLOUDFLARE_ACCOUNT_ID": "unit", "CLOUDFLARE_API_TOKEN": "test",
+            "REQUIRE_AI_VISUALS": "1",
+        }, clear=True), patch.object(provider, "_disabled_accts", set(), create=True), patch.object(
+            visuals.requests, "post", side_effect=[error, ok]
+        ) as post:
+            visuals.generate_story_frames([beat], Path(tmp), 90, 160)
+            self.assertEqual(post.call_count, 2)
+            for call in post.call_args_list:
+                prompt = call.kwargs["data"]["prompt"]
+                self.assertIn("earlobes", prompt)
+                self.assertIn("yellow sweater", prompt)
+                self.assertIn("Style only", prompt)
+                self.assertNotIn("orange", prompt)
+                self.assertTrue(call.kwargs["files"])
+
+    def test_numbered_assets_cannot_jump_to_an_earlier_line(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "scene_10.png").touch()
+            (folder / "beat_03.mp4").touch()
+            self.assertIsNone(visuals._resolve_custom_frame(folder, 0))
+            self.assertEqual(visuals._resolve_custom_frame(folder, 9).name, "scene_10.png")
+            self.assertIsNone(video_composer._resolve_custom_clip(folder, 0))
+
+    def test_encoded_cuts_match_audio_and_reject_stale_script(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            frames = []
+            beats = plan(13)[:3]
+            timings = []
+            start = 0
+            for i, (color, end) in enumerate(zip(("red", "lime", "blue"), (0.31, 0.75, 1.25))):
+                frame = root / f"beat_{i:02d}_ai.png"
+                Image.new("RGB", (180, 320), color).save(frame)
+                frames.append([frame])
+                timings.append(dict(index=i, start=start, end=end, vo=beats[i]["vo"]))
+                start = end
+            with wave.open(str(root / "audio.wav"), "wb") as wav:
+                wav.setparams((1, 2, 16000, 0, "NONE", "NONE"))
+                wav.writeframes(bytes(40000))
+            audio = {"beat_timings": timings, "master_audio": str(root / "audio.wav")}
+            args = (beats, frames, audio, root, root / "test.mp4", 180, 320)
+            video = video_composer.compose_video(*args, captions_enabled=False)
+            reader = cv2.VideoCapture(str(video))
+            colors = []
+            try:
+                while True:
+                    ok, bgr = reader.read()
+                    if not ok:
+                        break
+                    colors.append(int(bgr[160, 90].argmax()))
+            finally:
+                reader.release()
+            # BGR channel switches at ceil(0.31 * 24) and exactly 0.75 * 24.
+            self.assertEqual(colors[:30], [2] * 8 + [1] * 10 + [0] * 12)
+            timings[1]["vo"] = beats[0]["vo"]
+            with self.assertRaisesRegex(ValueError, "visual beat 2"):
+                video_composer.compose_video(*args, captions_enabled=False)
+
+    def test_failed_or_identical_fourth_image_cannot_reuse_earlier_art(self):
+        for failure in ("duplicate", "quota"):
+            def render(prompt, path, width, height, **kwargs):
+                idx = int(path.stem.split("_")[1])
+                if idx == 3 and failure == "quota":
+                    return False
+                Image.new("RGB", (width, height), (idx % 3, 25, 20)).save(path)
+                return True
+
+            with self.subTest(failure=failure), tempfile.TemporaryDirectory() as tmp, patch.dict(
+                os.environ, {"REQUIRE_AI_VISUALS": "1"}
+            ), patch.object(visuals, "_try_cloud_ai_frame", side_effect=render):
+                with self.assertRaisesRegex(RuntimeError, "Beat 4"):
+                    visuals.generate_story_frames(plan(15)[:4], Path(tmp), 90, 160)
