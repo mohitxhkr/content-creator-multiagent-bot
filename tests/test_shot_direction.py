@@ -232,3 +232,48 @@ class CartoonShots(unittest.TestCase):
                 self.assertEqual(sorted(res.keys()), [0, 1, 2])
                 self.assertTrue(cartoon_direction.portrait_path("photo-dec26", "pihu").exists())
                 self.assertFalse(cartoon_direction.portrait_path("photo-dec26", "ma").exists())
+
+    def test_strict_cloud_ai_fallback_and_review_429_resilience(self):
+        import requests
+        from src.yt_studio import cartoon_direction, visual_review
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            hero = root / "hero.png"
+            out = root / "pol.png"
+            Image.new("RGB", (64, 64), "teal").save(hero)
+
+            png = io.BytesIO()
+            Image.new("RGB", (90, 160), "purple").save(png, format="PNG")
+            pol_resp = Mock(status_code=200, headers={"Content-Type": "image/png"}, content=png.getvalue() * 64)
+
+            with patch.dict(
+                os.environ,
+                {"YT_AUTO_ART_DIRECTION": "1", "REQUIRE_AI_VISUALS": "1", "GEMINI_API_KEY": "", "CLOUDFLARE_ACCOUNT_ID": "", "CLOUDFLARE_API_TOKEN": "", "POLLINATIONS_API_KEY": "pk_live"},
+                clear=True,
+            ):
+                visuals._try_pollinations_frame._disabled = False
+                with patch.object(visuals.requests, "get", return_value=pol_resp) as get_mock, patch.object(
+                    visuals, "_fit_image_to_canvas", side_effect=lambda raw, p, w, h: Image.new("RGB", (w, h), "purple").save(p)
+                ):
+                    ok = visuals._try_cloud_ai_frame("Dark hallway", out, 90, 160, ref_images=[hero])
+                self.assertTrue(ok)
+                self.assertTrue(out.exists())
+                self.assertEqual(get_mock.call_count, 1)
+
+            resp_429 = Mock(status_code=429)
+            err_429 = requests.HTTPError("429 Too Many Requests", response=resp_429)
+            with patch.dict(os.environ, {"GEMINI_API_KEY": "gk_test"}), patch.object(
+                visual_review.requests, "post", side_effect=err_429
+            ), patch.object(visual_review.time, "sleep"):
+                verdicts = visual_review.review_batch({0: (plan(14)[0], out)}, {"hero": hero})
+            self.assertEqual(verdicts, {0: ""})
+
+            # Generation failure (not cosmetic review) in frames still raises RuntimeError
+            frames_dir = root / "frames"
+            beats = plan(14)[:1]
+            with patch.object(cartoon_direction, "ROOT_DIR", root), patch.dict(
+                os.environ, {"GEMINI_API_KEY": "gk_test"}
+            ), patch.object(visuals, "_try_cloud_ai_frame", return_value=False):
+                with self.assertRaisesRegex(RuntimeError, "Cartoon review failed for frames 1"):
+                    cartoon_direction.direct_frames(beats, frames_dir, 90, 160, hero, "photo-dec26")

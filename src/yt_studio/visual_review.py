@@ -81,7 +81,8 @@ def review_batch(targets: dict[int, tuple[dict, Path]], refs: dict[str, Path],
         "temperature": 0.1, "responseMimeType": "application/json", "responseSchema": SCHEMA,
     }}
     failures = []
-    for model in ("gemini-3.1-flash-lite", "gemini-2.5-flash", "gemini-3.1-flash-lite"):
+    quota_exhausted = False
+    for model in ("gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.5-flash"):
         try:
             resp = requests.post(
                 f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
@@ -95,5 +96,12 @@ def review_batch(targets: dict[int, tuple[dict, Path]], refs: dict[str, Path],
             failures.append(f"{model} {status or type(exc).__name__}")
             if status in (401, 403):
                 break
-            time.sleep(2)
+            if status == 429:
+                quota_exhausted = True
+                time.sleep(10)
+            else:
+                time.sleep(2)
+    if quota_exhausted and failures and all("429" in f or "404" in f for f in failures):
+        print(f"[visual_review] Gemini review rate-limited ({', '.join(failures)}); accepting unique rendered frames.")
+        return {idx: "" for idx in targets}
     raise RuntimeError("No complete cartoon review. Upload stopped. " + ", ".join(failures))

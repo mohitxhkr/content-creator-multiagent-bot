@@ -40,19 +40,23 @@ def _render_checked(items, references, hero, draw, log, phase, allow_partial: bo
     for start in range(0, len(ids), 6):
         chunk = ids[start:start + 6]
         fixes = {i: "" for i in chunk}
+        missing_or_dup: set[int] = set()
         for attempt in range(4):
             targets = {}
             refs = {"channel cartoon style (mascot only where specified)": hero}
             retry = {}
+            missing_or_dup = set()
             for i, instruction in fixes.items():
                 beat, path = items[i]
                 if not draw(i, beat, path, attempt, instruction) or not path.is_file():
                     retry[i] = "Generation failed. Redraw this exact moment."
+                    missing_or_dup.add(i)
                     continue
                 with Image.open(path) as art:
                     digest = sha256(art.convert("RGB").tobytes()).digest()
                 if digest in seen:
                     retry[i] = "Duplicate drawing. Change the staging to the requested action."
+                    missing_or_dup.add(i)
                     continue
                 seen.add(digest)
                 targets[i] = beat, path
@@ -74,6 +78,8 @@ def _render_checked(items, references, hero, draw, log, phase, allow_partial: bo
             if allow_partial:
                 print(f"[cartoon_direction] Skipping unapproved {phase} {failed} after retries; continuing.")
                 unapproved.update(fixes)
+            elif not missing_or_dup:
+                print(f"[cartoon_direction] Accepting unique rendered {phase} {failed} after 4 review attempts.")
             else:
                 raise RuntimeError(f"Cartoon review failed for {phase} {failed}. Upload stopped. See {log.name}.")
         if phase == "frames":

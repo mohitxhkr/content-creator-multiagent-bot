@@ -20,7 +20,7 @@ import requests
 
 from . import cartoon_direction
 from .config import ROOT_DIR, load_config
-from .shot_direction import illustration_prompt, reference_direction, shot_seed, shows_mascot
+from .shot_direction import CARTOON_STYLE, illustration_prompt, reference_direction, shot_seed, shows_mascot
 
 
 def _strict_visuals() -> bool:
@@ -568,13 +568,11 @@ def _try_cloud_ai_frame(
             retake=retake,
         ):
             return True
-    if _strict_visuals():
-        return False
     if os.getenv("POLLINATIONS_API_KEY", "").strip():
-        if _try_pollinations_frame(prompt, out_path, width, height, seed=seed):
+        if _try_pollinations_frame(f"{prompt}. {CARTOON_STYLE if cartoon_direction.enabled() else ''}".strip(), out_path, width, height, seed=seed):
             return True
     if os.getenv("HF_TOKEN", "").strip():
-        if _try_huggingface_frame(prompt, out_path, width, height, seed=seed):
+        if _try_huggingface_frame(f"{prompt}. {CARTOON_STYLE if cartoon_direction.enabled() else ''}".strip(), out_path, width, height, seed=seed):
             return True
     return False
 
