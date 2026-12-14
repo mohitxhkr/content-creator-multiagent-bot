@@ -228,6 +228,42 @@ def fetch_channel_comment_threads(video_ids: list[str], max_per_video: int = 20)
     return threads
 
 
+def post_first_comment(video_id: str, text: str) -> dict[str, Any]:
+    """Post an engagement debate question as a top-level comment on our newly uploaded video."""
+    vid = str(video_id or "").strip()
+    body_text = str(text or "").strip()
+    if not vid or not body_text:
+        return {"posted": False, "reason": "missing_video_id_or_text"}
+    creds_ok = has_oauth_credentials()
+    if not (creds_ok[0] if isinstance(creds_ok, tuple) else bool(creds_ok)):
+        return {"posted": False, "reason": "oauth_credentials_missing"}
+
+    yt = get_youtube_service()
+    resp = yt.commentThreads().insert(
+        part="snippet",
+        body={
+            "snippet": {
+                "videoId": vid,
+                "topLevelComment": {
+                    "snippet": {
+                        "textOriginal": body_text[:500],
+                    }
+                },
+            }
+        },
+    ).execute()
+    top_id = (
+        ((resp.get("snippet") or {}).get("topLevelComment") or {}).get("id")
+        or resp.get("id")
+    )
+    return {
+        "posted": True,
+        "video_id": vid,
+        "comment_id": top_id,
+        "text": body_text[:500],
+    }
+
+
 def reply_to_comment(parent_id: str, text: str) -> dict[str, Any]:
     """Post a concise reply under an existing YouTube top-level comment."""
     yt = get_youtube_service()

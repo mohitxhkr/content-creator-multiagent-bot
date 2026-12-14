@@ -86,7 +86,7 @@ def approved_chapter(day, scheduled, read_plan):
 
 def rank_briefs(rows, intel, series):
     """Use packaging, within-channel signals and novelty. Scores are editorial only."""
-    from .story_engine import score_hooks_list, check_title, load_series_state
+    from .story_engine import score_hooks_list, check_title, load_series_state, count_hinglish_cues
     insights = intel.get("insights") or {}
     playbook = intel.get("playbook") or {}
     winner = (insights.get("winning_pattern") or {}).get("winning_subgenre")
@@ -115,6 +115,8 @@ def rank_briefs(rows, intel, series):
         if package["issues"] or audit_monetization_compliance({}, {"title": row["name"], "description": row["hook"]})["full_script_ad_flags"]:
             continue
         score = score_hooks_list([row["hook"]])[0]["verdict"] + package["score"] / 4
+        hinglish_ok = count_hinglish_cues(row["name"]) >= 1 and count_hinglish_cues(row["hook"]) >= 2
+        score += 18 if hinglish_ok else -30
         score += 10 * (row["genre"] == winner) + 6 * (row["genre"] in hot)
         score -= 15 * any(v.get("genre") == row["genre"] for v in recent[:2])
         ranked.append({**row, "score": score})
@@ -139,8 +141,8 @@ def choose_brief(day, intel):
     prompt = f"""Develop three distinct original Hindi animated horror proposals.
 {"Offer two three-chapter stories and one standalone." if series else "Offer three standalones."}
 Return JSON with key candidates, a list of objects with these string fields:
-id (unique lowercase hyphen slug), name (Roman Hindi title under 30 characters), genre (snake_case),
-hook (specific spoken Roman Hindi opening), cover (up to three words, no overlap with title),
+id (unique lowercase hyphen slug), name (crisp Roman Hinglish title under 30 chars, ZERO pure-English titles like 'Haunted Lab' - example: '1:18 AM Chakwa Bypass' or 'Raat Ka Peepal'), genre (snake_case),
+hook (specific spoken Roman Hinglish opening starting in the first 5 words with time/consequence/question, at least 3 Hindi words, NEVER English 'You are locked in...'), cover (1 to 3 ALL-CAPS Roman Hinglish words like 'MAT MUDNA', no overlap with title),
 cast (names and consistent visual descriptions), rule (cause, limit and setting), stakes (human motive).
 Also include outline, a list with one detailed string per chapter, minimum 35 characters each.
 A standalone needs one entry. A trilogy needs exactly three entries.

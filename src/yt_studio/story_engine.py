@@ -17,7 +17,7 @@ if str(YT_TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(YT_TOOLS_DIR))
 
 # pyrefly: ignore[missing-import]
-from hookscore import score_hooks_list  # noqa: E402
+from hookscore import count_hinglish_cues, score_hooks_list  # noqa: E402
 # pyrefly: ignore[missing-import]
 from title import check as check_title  # noqa: E402
 
@@ -2374,14 +2374,14 @@ STRICT RETENTION, SCENE DIVERSITY, CAST VARIETY & LANGUAGE SPLIT RULES:
      from a deadline. Never invent a number or promise an answer the story does not give.
    - Give each beat a new piece of evidence, decision, cost, or reversal. Vary the timing and visual form of scares; do not force a jump scare into the same numbered beat every episode.
    - Build a fair twist from earlier physical clues. The viewer should be able to understand it on a rewatch.
-   - End with a payoff and an optional viewer choice. No sequel promises, episode numbers or recap in standalone stories.
+   - End cleanly with a twist payoff AND a sharp 2-4 word viewer debate question in beats[-1]["vo"] (e.g. "दरवाज़ा खोलोगे या नहीं?" / "कौन झूठ बोल रहा है?") that flows naturally back into beat 0 on auto-loop. No sequel promises, episode numbers or recap in standalone stories.
    - Avoid filler recaps except at the start of a genuine sequel, where the recap must be under 4 seconds and immediately resume the prior scene.
 3. LANGUAGE SPLIT RULE (CRITICAL!):
    - `"vo"` MUST be 100% pure Devanagari Hindi (देवनागरी लिपि ONLY) for fluent Hindi TTS pronunciation!
      WRONG "vo": "raat ke do baje kitchen ki meja par chai thandi ho gayi"
      RIGHT "vo": "रात के दो बजे किचन की मेज़ पर रखी चाय ठंडी हो गई।"
      Write EVERY English loanword phonetically in Devanagari (बिल्डिंग, लैच, इंटरकॉम, फ़्लैशलाइट, पीपहोल, गार्ड, जूते) and numbers in Hindi words — ZERO Roman A-Z letters inside `"vo"`! End every sentence with पूर्णविराम `।` or `?` cleanly.
-   - `"hooks"`, `"titles"`, `"subtitle"`, and `"next_part_hook"` MUST be 100% crisp ROMAN HINGLISH (Latin alphabet ONLY — ZERO Devanagari characters!) so Instagram/Facebook Reels & YouTube descriptions are clean readable Hinglish!
+   - `"hooks"`, `"titles"`, `"subtitle"`, `"comment_question"`, and `"next_part_hook"` MUST be 100% crisp ROMAN HINGLISH (Latin alphabet ONLY — ZERO Devanagari characters!) using at least 3 natural Hindi words in every hook and unmistakable Hindi words in every title. NEVER output pure-English titles like "Haunted Lab Nightmare" or pure-English hooks like "You're locked in...".
 4. GREEN ($) SAFETY — Zero gore, blood/khoon, maut/death, corpse/lash, or morgue words anywhere.
 
 Return ONLY valid JSON with keys:
@@ -2398,10 +2398,11 @@ Return ONLY valid JSON with keys:
 - "setting": exact consistent location description
 - "open_mysteries": []
 - "next_part_hook": ""
+- "comment_question": crisp <=160-char ROMAN HINGLISH binary/1-word debate question to pin in comments (e.g. "Tumhara faisla: 1 (Andar jaoge) ya 2 (Bhaag jaoge)? Vote in comments!")
 - "thumb_prompt": concise <=45-word rule-of-thirds horror comic prompt (the actual protagonist reacting on RIGHT, one unmistakable story-specific clue on LEFT, high contrast, dark lower-left space, bold ink outlines, zero text)
 - "cast_bible": object mapping stable character keys to the exact hair, clothing, age and prop colors of this story. Everyone including creatures uses the reference boy's paper-white circular cartoon head, huge outlined eyes and slim limbs. Only that boy wears his beanie and hoodie. Give this story its own cast and lighting.
-- "hooks": array of 5 distinct ROMAN HINGLISH opening hook sentences (ZERO Devanagari, 9-24 words each)
-- "titles": array of 10 [title, thumb_text] pairs in ROMAN HINGLISH (title <= 60 chars, thumb_text <= 3 words with ZERO shared meaningful words from the title)
+- "hooks": array of 5 distinct ROMAN HINGLISH opening hook sentences (ZERO Devanagari, 9-24 words each, >=3 Hindi words, no English-only hooks)
+- "titles": array of 10 [title, thumb_text] pairs in ROMAN HINGLISH (headline <= 40 chars with unmistakable Hindi words, ZERO pure-English titles, thumb_text <= 3 ALL-CAPS Hinglish words with ZERO shared meaningful words from the title)
 - "chapters": array of {{"title": string, "beat_start": int}} (at least 3 if format=="long", starting at beat_start 0)
 - "beats": array of exactly {beat_count} rapid objects tightly SYNCED line-by-line to `"vo"` with story-specific poses, expressions, horror visuals, and varied shots. Finish the story here:
   - "scene": one of ["village_well_kuan","village_dadi_room","peepal_chudail","forest_cabin_cctv","haunted_mall","mountain_fog_trail","kala_jadu_chowk","zombie_mall_glass","wide_exterior_crowd","aisle_shelves","pillar_ambush","shutter_peek_low","shutter_breach_hand","whisper_two_shot","face_closeup_fear","phone_drop_impact","elevator_doors","hospital_corridor","metro_train","mountain_road","bunker_room","lighthouse_tower","apartment_peephole","forest_watchtower","hydro_dam_tunnel","cold_storage_lock","offshore_boat","parking_garage","phone_pov","clipboard_note","cliffhanger_end"]
@@ -2645,6 +2646,9 @@ def generate_story_package(
         if h
     ] or ["Raat ko yeh niyam mat todna warna pachtaaoge!"]
     scored_hooks = score_hooks_list(norm_hooks)
+    scored_hooks.sort(
+        key=lambda r: -(r["verdict"] - (60 if count_hinglish_cues(r["hook"]) == 0 else 0))
+    )
     opening = " ".join(str(b.get("subtitle") or "").strip() for b in beats[:2])
     selected = norm_hooks[0] if planned else opening
     winning_hook = next((h for h in scored_hooks if h["hook"] == selected), scored_hooks[0])
@@ -2679,7 +2683,13 @@ def generate_story_package(
         clean_topic = re.sub(r"\s+", " ", str(story.get("topic") or topic or "Raat Ka Raaz")).strip()
         fallback_title = clean_topic[:45].rstrip(" -—:") + (f" | Part {part}" if part > 1 else "")
         scored_titles = [check_title(fallback_title, "KAUN THA"), check_title(fallback_title, "MAT MUDNA")]
-    scored_titles.sort(key=lambda r: -r["score"])
+    scored_titles.sort(
+        key=lambda r: -(
+            r["score"]
+            - (60 if count_hinglish_cues(r["title"].split(" | ")[0]) == 0 else 0)
+            - (20 if count_hinglish_cues(r.get("thumb") or "") == 0 else 0)
+        )
+    )
     winning_pack = next((t for t in scored_titles if planned and t["title"] == planned["title"]
                         and t["thumb"] == planned["thumb"]), scored_titles[0])
 
@@ -2713,6 +2723,7 @@ def generate_story_package(
         "cast_bible": cast,
         "story_bible": {key: story.get(key) for key in ("belief", "domestic_reference", "prohibition", "setting")},
         "next_part_hook": "",
+        "comment_question": str(story.get("comment_question") or "").strip(),
         "open_mysteries": story.get("open_mysteries", []),
         "thumb_prompt": story.get("thumb_prompt"),
         "scored_hooks": scored_hooks,

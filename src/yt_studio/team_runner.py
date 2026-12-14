@@ -24,7 +24,10 @@ from .viral_scout import scan_viral_niches
 from .weekly_planner import scheduled_story
 from . import cartoon_direction
 from .visual_generator import generate_story_frames
-from .youtube_api import fetch_recent_channel_videos, has_oauth_credentials, triage_comments, upload_video_package
+from .youtube_api import (
+    fetch_recent_channel_videos, has_oauth_credentials, post_first_comment,
+    triage_comments, upload_video_package,
+)
 
 YT_TOOLS_DIR = ROOT_DIR / "src" / "yt_tools"
 if str(YT_TOOLS_DIR) not in sys.path:
@@ -95,6 +98,22 @@ def _ensure_hinglish_text(text: str) -> str:
     return res
 
 
+def _build_pinned_comment_question(pkg: dict[str, Any]) -> str:
+    """Return a sharp Hinglish 1-word debate prompt for YouTube pinned comments & Reels captions."""
+    raw = _ensure_hinglish_text(str(pkg.get("comment_question") or "").strip())
+    if raw:
+        return raw[:180]
+    genre_key = str(pkg.get("genre", "")).lower()
+    story_slug = str(pkg.get("id", "")).lower()
+    if genre_key == "zombie_survival" or "zombie" in story_slug:
+        return "Tumhare paas 40 second hain: 1 (Shutter band rakho) ya 2 (Bahar niklo)? Comment karo!"
+    if any(k in story_slug for k in ("kuan", "chudail", "peepal", "dadi", "nani", "pahaad")):
+        return "Sach batana: 1 (Raat ko bahar jaate) ya 2 (Chupchap andar rukte)? Vote karo!"
+    if any(k in story_slug for k in ("job", "shift", "guard", "mall", "hospital", "lighthouse", "forest")):
+        return "Aisi night shift mein tum kya karte: 1 (Rule todte) ya 2 (Naukri chhodte)? Comment karo!"
+    return "Tumhara faisla kya hota: 1 (Wapas mudte) ya 2 (Aage badhte)? Comment mein likho!"
+
+
 def _build_seo_package(pkg: dict[str, Any], chapters_data: dict[str, Any] | None) -> dict[str, Any]:
     title = _ensure_hinglish_text(pkg["winning_package"]["title"])
     genre_key = str(pkg.get("genre", "horror"))
@@ -159,8 +178,10 @@ def _build_seo_package(pkg: dict[str, Any], chapters_data: dict[str, Any] | None
     ch_name = ch_cfg.get("name", "LateNight Scares")
     ch_handle = ch_cfg.get("handle", "@latenight_scares")
     ch_hash = "#" + "".join(c for c in ch_name.lower() if c.isalnum())
+    comment_q = _build_pinned_comment_question(pkg)
     description = (
         f"{raw_hook}\n\n"
+        f"{comment_q}\n\n"
         f"Aisi original animated mysteries ke liye {ch_name} / Late Night Scares ({ch_handle}) ko follow karo.\n"
         + f"{chap_lines}\n\n"
         f"More on {ch_name} ({ch_handle}): Village Folklore, Dadi-Nani Chudail Stories, Haunted Night Job Rules & Zombie Outbreak Series (Daily 8:30 PM IST).\n"
@@ -197,6 +218,7 @@ def _build_seo_package(pkg: dict[str, Any], chapters_data: dict[str, Any] | None
         "title": title,
         "thumbnail_text": pkg["winning_package"]["thumb"],
         "description": description,
+        "pinned_comment_question": comment_q,
         "tags": tags,
         "target_queries": target_queries,
     }
@@ -224,9 +246,10 @@ def _build_social_packages(pkg: dict[str, Any], seo: dict[str, Any], cfg: dict[s
     fb_tags = ["#HindiHorror", "#AnimatedStories", "#ScaryReels", niche_tag, brand_hash][: int(cfg.get("social", {}).get("facebook", {}).get("max_hashtags", 5))]
 
     ch_handle = cfg.get("channel", {}).get("handle", "@latenight_scares")
+    comment_q = seo.get("pinned_comment_question") or _build_pinned_comment_question(pkg)
     base_story_body = (
         f"{hook}\n\n"
-        + f"Aap kya karte? Comment mein likho aur {ch_name} ({ch_handle}) ko Follow karo!\n\n"
+        + f"{comment_q} ({ch_name} {ch_handle} ko Follow karo!)\n\n"
         "[Original 2D Animated Mystery Fiction]"
     )
     fb_title = _ensure_hinglish_text(str(seo["title"]))
@@ -358,6 +381,13 @@ def _distribute_multi_platform(
     youtube = manifests.get("youtube", {})
     if publish_mode != "dry-run" and youtube.get("uploaded") and youtube.get("youtube_video_id"):
         pkg["youtube_video_id"] = youtube["youtube_video_id"]
+        comment_q = str(seo.get("pinned_comment_question") or _build_pinned_comment_question(pkg)).strip()
+        if comment_q:
+            try:
+                youtube["first_comment"] = post_first_comment(youtube["youtube_video_id"], comment_q)
+            except Exception as exc:
+                print(f"[team_runner] First comment skipped (non-fatal): {exc}")
+                youtube["first_comment"] = {"posted": False, "error": str(exc)}
         bible = pkg.get("story_bible") or {}
         save_series_state(pkg.get("series_id"), {**pkg, **bible}, pkg)
 

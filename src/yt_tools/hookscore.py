@@ -49,6 +49,38 @@ def words(t: str) -> list[str]:
     return re.findall(r"[a-z0-9'%$:\u0900-\u097f]+", t.lower())
 
 
+HINGLISH_MARKERS = {
+    "kya", "kyun", "kaun", "kahan", "kab", "kaise", "kitne", "kisko", "kisne", "ka", "ki", "ke", "ko",
+    "se", "par", "pe", "mein", "aur", "ya", "toh", "hi", "bhi", "mat", "na", "nahi", "tha", "thi", "the",
+    "hai", "hain", "ho", "hua", "hui", "hoga", "hogi", "tum", "tumhe", "tumko", "tumhara", "tumhari",
+    "tumhare", "aap", "aapka", "aapki", "main", "mera", "meri", "mere", "hum", "woh", "yeh", "is", "us",
+    "ek", "do", "teen", "chaar", "paanch", "raat", "baje", "din", "subah", "shaam", "ghar", "kamra",
+    "darwaza", "khidki", "chhat", "kuan", "gaon", "jungle", "rasta", "pahaad", "chudail", "bhoot", "pret",
+    "aakhri", "peeche", "aage", "andar", "bahar", "neeche", "upar", "zinda", "khatra", "dar", "aawaz",
+    "chehra", "haath", "aankh", "aankhein", "dekhna", "dekha", "sunna", "suna", "bhaago", "mudna", "mudo",
+    "rukna", "ruko", "khula", "band", "rahasya", "rahasyami", "raaz", "kahani", "sacchi", "asli", "dadi",
+    "nani", "maa", "bhai", "behen", "bacha", "bache", "bachi", "ladki", "ladka", "chowkidar", "sannata",
+    "saaya", "parchhai", "sheesha", "nazar", "galat", "galti", "shart", "niyam", "waqt", "pal", "sirf",
+    "tabhi", "lekin", "magar", "agar", "warna", "abhi", "phir", "jab", "tab", "baad", "pehle", "wapas",
+    "khauf", "haveli", "kothi", "naukri", "chakwa", "bypass", "peepal", "shamshan", "kabristan", "kapde",
+    "jhooth", "jhoot", "karoge", "karo", "batao", "chhupa", "bina", "akele", "akela", "akeli", "kala",
+    "jadu", "sookhe", "nadi", "pul", "gaadi", "raasta",
+}
+
+
+def count_hinglish_cues(t: str) -> int:
+    """Count distinct Roman Hinglish words or Devanagari tokens in text."""
+    toks = words(str(t or ""))
+    dev = sum(1 for w in toks if re.search(r"[\u0900-\u097f]", w))
+    rom = len({w for w in toks if w in HINGLISH_MARKERS})
+    return dev + rom
+
+
+def has_hinglish_cues(t: str, min_cues: int = 2) -> bool:
+    """Return True when text carries at least min_cues Hinglish/Hindi markers."""
+    return count_hinglish_cues(t) >= min_cues
+
+
 def specificity(t: str) -> int:
     w = words(t)
     if not w:

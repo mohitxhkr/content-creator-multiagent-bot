@@ -1016,6 +1016,80 @@ class TestStudioTools(unittest.TestCase):
                 self.assertIn(g1, ("true_incident_horror", "haunted_job_rules", "village_folklore_prohibition", "zombie_survival", "locked_building_entity"))
                 self.assertTrue(bool(g2))
 
+    def test_hinglish_priority_and_pinned_comment_engagement(self):
+        from unittest.mock import MagicMock, patch
+        from src.yt_studio import editorial, story_engine, team_runner, youtube_api
+
+        # Hinglish pitches always outrank pure-English pitches in editorial.rank_briefs
+        en_row = dict(
+            id="research-lab-trap",
+            name="Research Institute Trap",
+            genre="locked_building_entity",
+            hook="You are locked inside the basement floor with three doors.",
+            cover="NIGHTMARE",
+            cast="Scientist",
+            rule="Never open door three",
+            stakes="escape",
+            outline=["Someone locks the empty hallway behind him after midnight."],
+        )
+        hi_row = dict(
+            en_row,
+            id="raat-ka-kuan",
+            name="Raat Ka Rahasyami Kuan",
+            hook="Aaj tum us kuan ke paas akele kyun khade ho?",
+            cover="MAT JHAANKNA",
+        )
+        ranked = editorial.rank_briefs([en_row, hi_row], {"insights": {}, "playbook": {}}, False)
+        self.assertEqual([b["id"] for b in ranked], ["raat-ka-kuan", "research-lab-trap"])
+
+        # Hinglish titles & hooks beat English candidates in story_engine, and comment_question flows to SEO/Reels
+        brief = dict(hi_row)
+        mock_story = {
+            "id": "raat-ka-kuan",
+            "genre": "village_folklore_prohibition",
+            "topic": "Raat Ka Rahasyami Kuan",
+            "belief": "Village belief",
+            "domestic_reference": "Courtyard well",
+            "prohibition": "Do not look in after 11 PM",
+            "setting": "Dark courtyard",
+            "comment_question": "Aap kya karte: 1 (Ghar bhaagte) ya 2 (Kuan mein jhaankte)? Vote karo!",
+            "hooks": [
+                "You are locked near a haunted well with 30 seconds left.",
+                "Raat 11 baje tumhare ghar ke kuan se kisi ne tumhara naam kyun pukara?",
+            ],
+            "titles": [
+                ["The Haunted Courtyard Well", "NIGHTMARE"],
+                ["Raat 11 Baje Kuan Ka Raaz", "MAT JHAANKNA"],
+            ],
+            "beats": [{"vo": "शब्द " * 11, "subtitle": "Raat gyarah baje aawaz aayi"} for _ in range(12)],
+        }
+        with patch.object(story_engine, "_gemini_story", return_value=mock_story):
+            pkg = story_engine.generate_story_package(brief=brief, use_llm=True)
+        self.assertEqual(pkg["winning_package"]["title"], "Raat 11 Baje Kuan Ka Raaz")
+        self.assertEqual(pkg["winning_hook"]["hook"], mock_story["hooks"][1])
+
+        seo = team_runner._build_seo_package(pkg, None)
+        social = team_runner._build_social_packages(pkg, seo, team_runner.load_config())
+        self.assertEqual(seo["pinned_comment_question"], mock_story["comment_question"])
+        self.assertIn(mock_story["comment_question"], seo["description"])
+        self.assertIn(mock_story["comment_question"], social["instagram"]["caption"])
+
+        # First engagement comment posts cleanly via YouTube commentThreads.insert
+        yt_mock = MagicMock()
+        yt_mock.commentThreads.return_value.insert.return_value.execute.return_value = {
+            "id": "th_1",
+            "snippet": {"topLevelComment": {"id": "cm_top_1"}},
+        }
+        with patch.object(youtube_api, "has_oauth_credentials", return_value=(True, None, None)), patch.object(
+            youtube_api, "get_youtube_service", return_value=yt_mock
+        ):
+            posted = youtube_api.post_first_comment("vid_123", mock_story["comment_question"])
+        self.assertTrue(posted["posted"])
+        self.assertEqual(posted["comment_id"], "cm_top_1")
+        body = yt_mock.commentThreads.return_value.insert.call_args.kwargs["body"]
+        self.assertEqual(body["snippet"]["videoId"], "vid_123")
+        self.assertEqual(body["snippet"]["topLevelComment"]["snippet"]["textOriginal"], mock_story["comment_question"])
+
 
 if __name__ == "__main__":
     unittest.main()
