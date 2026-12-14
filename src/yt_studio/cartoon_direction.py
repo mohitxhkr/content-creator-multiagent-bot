@@ -31,15 +31,16 @@ def portrait_path(series: str, person: str) -> Path:
     return ROOT_DIR / "output" / "series" / "portraits" / scope / f"{key}.png"
 
 
-def _render_checked(items, references, hero, draw, log, phase):
+def _render_checked(items, references, hero, draw, log, phase, allow_partial: bool = False):
     """Batch adjacent shots. Carry the previous image across batch boundaries."""
     seen = set()
     previous = None
+    unapproved: set[int] = set()
     ids = list(items)
     for start in range(0, len(ids), 6):
         chunk = ids[start:start + 6]
         fixes = {i: "" for i in chunk}
-        for attempt in range(3):
+        for attempt in range(4):
             targets = {}
             refs = {"channel cartoon style (mascot only where specified)": hero}
             retry = {}
@@ -70,9 +71,32 @@ def _render_checked(items, references, hero, draw, log, phase):
             fixes = retry
         else:
             failed = ", ".join(str(i + 1) for i in fixes)
-            raise RuntimeError(f"Cartoon review failed for {phase} {failed}. Upload stopped. See {log.name}.")
+            if allow_partial:
+                print(f"[cartoon_direction] Skipping unapproved {phase} {failed} after retries; continuing.")
+                unapproved.update(fixes)
+            else:
+                raise RuntimeError(f"Cartoon review failed for {phase} {failed}. Upload stopped. See {log.name}.")
         if phase == "frames":
             previous = items[chunk[-1]][1]
+    return unapproved
+
+
+def _face_study_design(design: str) -> str:
+    """Keep face, age, hair, glasses and collar/top garment; drop wrist/lower-body/prop clauses."""
+    parts = [
+        p.strip()
+        for p in re.split(r",|\band\b|\bwith\b", str(design or ""), flags=re.I)
+        if p.strip()
+    ]
+    kept = [
+        p for p in parts
+        if not re.search(
+            r"\b(wristband|band|bracelet|watch|cuff|sleeve|trousers|pants|jeans|dungarees|shorts|skirt|"
+            r"shoes|sneakers|boots|chappal|sandals|socks|torch|flashlight|bag|backpack|ribbon?s?)\b",
+            p, re.I,
+        )
+    ]
+    return ", ".join(kept) or str(design or "")
 
 
 def _make_portraits(beats, series, hero, folder, log):
@@ -112,22 +136,26 @@ def _make_portraits(beats, series, hero, folder, log):
         if count < 2 or len(studies) >= 6:
             continue
         role, design = people[key]
+        head_design = _face_study_design(design)
         idx = len(studies)
         keys[idx] = key
-        study = dict(story_id=series, shot="face study", visible_cast={role: design},
-                     prompt=f"Single cartoon face study of {role}: {design}. Close crop from hair to collar, "
-                            "front three-quarter view on plain slate. No hands, props, lettering or other faces.")
+        study = dict(story_id=series, shot="face study", visible_cast={role: head_design},
+                     prompt=f"Single cartoon face study of {role}: {head_design}. Close crop from top of hair to collar, "
+                            "front three-quarter view on plain slate background. Head and shoulders only, no hands or props.")
         studies[idx] = study, folder / f"portrait_{idx}.png"
 
     def draw(i, beat, path, attempt, fix):
+        prefix = f"Apply this fix: {fix}. " if fix else ""
         return _try_cloud_ai_frame(
-            f"{fix} {beat['prompt']} {CARTOON_STYLE}", path, 576, 768,
+            f"{prefix}{beat['prompt']} {CARTOON_STYLE}", path, 576, 768,
             seed=shot_seed(beat, i) + attempt, ref_images=[hero], cast_mode="other_character",
             shot_type="portrait", retake=attempt,
         )
 
-    _render_checked(studies, lambda b: {}, hero, draw, log, "portraits")
+    unapproved = _render_checked(studies, lambda b: {}, hero, draw, log, "portraits", allow_partial=True)
     for i, (_, path) in studies.items():
+        if i in unapproved or not path.is_file():
+            continue
         cache = portrait_path(series, keys[i])
         cache.parent.mkdir(exist_ok=True, parents=True)
         cache.write_bytes(path.read_bytes())
@@ -145,6 +173,7 @@ def direct_frames(beats, frames_dir, width, height, hero, series):
     if not os.getenv("GEMINI_API_KEY", "").strip():
         raise RuntimeError("Missing Gemini key for cartoon review. Upload stopped.")
     folder = frames_dir.parent / "art-direction"
+    frames_dir.mkdir(parents=True, exist_ok=True)
     folder.mkdir(parents=True, exist_ok=True)
     log = folder / "review.jsonl"
     log.write_text("", encoding="utf8")

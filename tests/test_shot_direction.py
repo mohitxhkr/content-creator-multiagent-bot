@@ -193,3 +193,42 @@ class CartoonShots(unittest.TestCase):
             ), patch.object(visuals, "_try_cloud_ai_frame", side_effect=render):
                 with self.assertRaisesRegex(RuntimeError, "Beat 4"):
                     visuals.generate_story_frames(plan(15)[:4], Path(tmp), 90, 160)
+
+    def test_failed_optional_portrait_is_skipped_without_blocking_frames(self):
+        from src.yt_studio import cartoon_direction
+
+        self.assertEqual(
+            cartoon_direction._face_study_design("Ma, 34, low black ponytail, rust kurta and yellow wristband"),
+            "Ma, 34, low black ponytail, rust kurta",
+        )
+        beats = plan(14)[:3]
+        beats[0]["visible_cast"] = {"Pihu": "Pihu, 8, braids", "Ma": "Ma, 34, rust kurta and yellow wristband"}
+        beats[1]["visible_cast"] = {"Pihu": "Pihu, 8, braids", "Ma": "Ma, 34, rust kurta and yellow wristband"}
+        beats[2]["visible_cast"] = {"Pihu": "Pihu, 8, braids"}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            hero = root / "hero.png"
+            Image.new("RGB", (64, 64), "teal").save(hero)
+            frames_dir = root / "frames"
+
+            def fake_draw(prompt, path, width, height, shot_type="", **kwargs):
+                color = (10 + kwargs.get("retake", 0), 10, 10) if ("Ma" in prompt and shot_type == "portrait") else ((len(prompt) + kwargs.get("retake", 0) * 17) % 240, 90, 120)
+                Image.new("RGB", (width, height), color).save(path)
+                return True
+
+            def fake_review(targets, refs, previous=None):
+                return {
+                    idx: ("Redraw hair cleanly." if (beat.get("shot") == "face study" and "Ma" in (beat.get("visible_cast") or {})) else "")
+                    for idx, (beat, _path) in targets.items()
+                }
+
+            with patch.object(cartoon_direction, "ROOT_DIR", root), patch.dict(
+                os.environ, {"GEMINI_API_KEY": "test-key"}
+            ), patch.object(visuals, "_try_cloud_ai_frame", side_effect=fake_draw), patch.object(
+                cartoon_direction, "review_batch", side_effect=fake_review
+            ):
+                res = cartoon_direction.direct_frames(beats, frames_dir, 90, 160, hero, "photo-dec26")
+                self.assertEqual(sorted(res.keys()), [0, 1, 2])
+                self.assertTrue(cartoon_direction.portrait_path("photo-dec26", "pihu").exists())
+                self.assertFalse(cartoon_direction.portrait_path("photo-dec26", "ma").exists())
