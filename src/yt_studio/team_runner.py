@@ -161,17 +161,22 @@ def _build_seo_package(pkg: dict[str, Any], chapters_data: dict[str, Any] | None
     ch_hash = "#" + "".join(c for c in ch_name.lower() if c.isalnum())
     description = (
         f"{raw_hook}\n\n"
-        f"Aisi original animated mysteries ke liye {ch_name} ({ch_handle}) ko follow karo.\n"
+        f"Aisi original animated mysteries ke liye {ch_name} / Late Night Scares ({ch_handle}) ko follow karo.\n"
         + f"{chap_lines}\n\n"
-        f"More on {ch_name} ({ch_handle}): Village Folklore, Dadi-Nani Chudail Stories, Haunted Night Job Rules & Zombie Outbreak Series.\n"
+        f"More on {ch_name} ({ch_handle}): Village Folklore, Dadi-Nani Chudail Stories, Haunted Night Job Rules & Zombie Outbreak Series (Daily 8:30 PM IST).\n"
         f"[Original 2D Animated Mystery & Horror Fiction — Made for Entertainment Only]\n"
         f"{fmt_hash}#hindihorrorstory #2danimation #animatedhorror #hindimystery #scarystories {niche_hashes} {ch_hash}"
         + (f" #part{part_num}" if part_num > 1 else "")
     )
     if pkg.get("description"):
-        description = _ensure_hinglish_text(pkg["description"]) + " #shorts"
+        base_d = _ensure_hinglish_text(pkg["description"]).strip()
+        if "@latenight_scares" not in base_d.lower():
+            base_d = f"{base_d}\n\nSubscribe {ch_name} / Late Night Scares ({ch_handle}) — Daily 8:30 PM IST"
+        description = base_d + (" #shorts" if fmt == "short" else "")
     tags = [
         ch_name,
+        "Late Night Scares",
+        "LateNightScares",
         ch_handle,
         f"{ch_name.lower()} animated horror",
         "hindi horror story animated",
@@ -179,7 +184,6 @@ def _build_seo_package(pkg: dict[str, Any], chapters_data: dict[str, Any] | None
         "animated horror story",
         "scary animated story hindi",
         "2d horror cartoon hindi",
-        "khooni monday style horror",
         genre_tag,
         story_slug,
         *niche_tags,

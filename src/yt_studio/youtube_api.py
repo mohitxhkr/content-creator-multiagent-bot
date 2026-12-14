@@ -307,9 +307,11 @@ def optimize_channel_search_seo(cfg: dict[str, Any] | None = None) -> dict[str, 
         ch_cfg.get("keywords")
         or [
             ch_name,
+            "Late Night Scares",
+            "LateNightScares",
             f"{ch_name} - Animated Horror",
             handle,
-            "latenight scares",
+            "late night scares hindi",
             "hindi horror story 2d animation",
             "gaon ki chudail story",
             "rahasyami kuan kahani",
@@ -337,22 +339,21 @@ def optimize_channel_search_seo(cfg: dict[str, Any] | None = None) -> dict[str, 
     ch_brand = dict(branding.get("channel") or {})
     existing_desc = str(ch_brand.get("description") or (ch.get("snippet") or {}).get("description") or "").strip()
 
+    import re as _re
+    base_desc = _re.split(r"\n+Search & Official Channel:", existing_desc)[0].strip()
     seo_footer = (
-        f"\n\nSearch & Official Channel: {ch_name} ({handle}) — Original 2D Animated Hindi Horror, "
+        f"Search & Official Channel: {ch_name} / Late Night Scares ({handle}) — Original 2D Animated Hindi Horror, "
         "Village Folklore (Chudail, Rahasyami Kuan, Kala Jadu, Dadi-Nani Kahani), Night Shift Rules & Zombie Survival Series.\n"
         "Daily new Shorts & Episodes at 8:30 PM IST."
-    ).strip()
-    if handle.lower() not in existing_desc.lower() or "8:30 pm ist" not in existing_desc.lower():
-        if existing_desc:
-            new_desc = f"{existing_desc}\n\n{seo_footer}"[:1000]
-        else:
-            new_desc = (
-                f"Welcome to {ch_name} ({handle})! Har raat 8:30 PM IST asli Indian village folklore, "
-                "Dadi-Nani ki rahasyami kahaniyan, Haunted Night Job Rules aur Zombie Outbreak 2D animated horror stories.\n\n"
-                f"{seo_footer}"
-            )[:1000]
+    )
+    if base_desc:
+        new_desc = f"{base_desc}\n\n{seo_footer}"[:1000]
     else:
-        new_desc = existing_desc
+        new_desc = (
+            f"Welcome to {ch_name} / Late Night Scares ({handle})! Har raat 8:30 PM IST asli Indian village folklore, "
+            "Dadi-Nani ki rahasyami kahaniyan, Haunted Night Job Rules aur Zombie Outbreak 2D animated horror stories.\n\n"
+            f"{seo_footer}"
+        )[:1000]
 
     ch_brand["keywords"] = kw_str
     ch_brand["country"] = country
@@ -373,3 +374,87 @@ def optimize_channel_search_seo(cfg: dict[str, Any] | None = None) -> dict[str, 
         "keywords": upd_ch.get("keywords", kw_str),
         "description_len": len(str(upd_ch.get("description", new_desc))),
     }
+
+
+def backfill_channel_brand_seo(max_videos: int = 20) -> dict[str, Any]:
+    """Ensure existing channel videos & branded playlists include LateNight Scares / Late Night Scares search signals."""
+    creds_ok = has_oauth_credentials()
+    if not (creds_ok[0] if isinstance(creds_ok, tuple) else bool(creds_ok)):
+        return {"updated_videos": 0, "playlists": []}
+
+    yt = get_youtube_service()
+    ch_resp = yt.channels().list(part="contentDetails,snippet", mine=True).execute()
+    items = ch_resp.get("items") or []
+    if not items:
+        return {"updated_videos": 0, "playlists": []}
+    ch = items[0]
+    cid = ch["id"]
+    upl = ch["contentDetails"]["relatedPlaylists"]["uploads"]
+
+    pl_resp = yt.playlistItems().list(part="contentDetails", playlistId=upl, maxResults=max_videos).execute()
+    vid_ids = [i["contentDetails"]["videoId"] for i in pl_resp.get("items", [])]
+    updated_videos = 0
+    brand_tags = ["LateNight Scares", "Late Night Scares", "LateNightScares", "@latenight_scares"]
+
+    if vid_ids:
+        vids = yt.videos().list(part="snippet", id=",".join(vid_ids)).execute()
+        for v in vids.get("items", []):
+            sn = dict(v.get("snippet") or {})
+            tags = list(sn.get("tags") or [])
+            desc = str(sn.get("description") or "")
+            changed = False
+
+            low_tags = {t.lower() for t in tags}
+            missing_bt = [bt for bt in brand_tags if bt.lower() not in low_tags]
+            if missing_bt:
+                merged = list(dict.fromkeys(brand_tags + tags))
+                sn["tags"] = merged[:15]
+                changed = True
+
+            if "late night scares" not in desc.lower() or "@latenight_scares" not in desc.lower():
+                brand_line = "\n\nWatch more on LateNight Scares / Late Night Scares (@latenight_scares) — Daily 8:30 PM IST #LateNightScares"
+                sn["description"] = (desc.rstrip() + brand_line)[:4950]
+                changed = True
+
+            if changed:
+                yt.videos().update(part="snippet", body={"id": v["id"], "snippet": sn}).execute()
+                updated_videos += 1
+
+    # Ensure 2 keyword-indexed branded playlists exist containing recent uploads
+    existing_pls = yt.playlists().list(part="snippet", channelId=cid, maxResults=25).execute().get("items", [])
+    by_title = {p["snippet"]["title"].lower(): p["id"] for p in existing_pls}
+    target_pls = [
+        (
+            "LateNight Scares - Hindi Animated Horror Shorts",
+            "Official LateNight Scares (Late Night Scares @latenight_scares) 2D animated Hindi horror stories, daily 8:30 PM IST.",
+            vid_ids[:12],
+        ),
+        (
+            "Late Night Scares - Indian Folklore & Haunted Night Rules",
+            "Binge-watch Late Night Scares (@latenight_scares): gaon ki chudail, night job rules, and survival horror mysteries.",
+            vid_ids[:8],
+        ),
+    ]
+    created_or_verified: list[dict[str, Any]] = []
+    for pl_title, pl_desc, vids_for_pl in target_pls:
+        pid = by_title.get(pl_title.lower())
+        if not pid:
+            pl_new = yt.playlists().insert(
+                part="snippet,status",
+                body={
+                    "snippet": {"title": pl_title, "description": pl_desc, "defaultLanguage": "hi"},
+                    "status": {"privacyStatus": "public"},
+                },
+            ).execute()
+            pid = pl_new["id"]
+            for vid in vids_for_pl:
+                try:
+                    yt.playlistItems().insert(
+                        part="snippet",
+                        body={"snippet": {"playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": vid}}},
+                    ).execute()
+                except Exception:
+                    pass
+        created_or_verified.append({"title": pl_title, "id": pid})
+
+    return {"updated_videos": updated_videos, "total_checked": len(vid_ids), "playlists": created_or_verified}
