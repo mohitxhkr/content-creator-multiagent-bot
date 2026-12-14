@@ -301,3 +301,7 @@ class CartoonShots(unittest.TestCase):
             ):
                 with self.assertRaisesRegex(RuntimeError, "Cartoon review failed for frames 1"):
                     cartoon_direction.direct_frames(beats, frames_dir, 90, 160, hero, "photo-dec26")
+
+            self.assertTrue(cartoon_direction._ANATOMY_RE.search("Prop is floating in mid air without grip"))
+            self.assertTrue(cartoon_direction._ANATOMY_RE.search("Arm clipping through solid door"))
+            self.assertTrue(cartoon_direction._ANATOMY_RE.search("Physically impossible pose with backwards knee"))

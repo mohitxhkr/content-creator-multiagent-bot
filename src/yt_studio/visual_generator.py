@@ -33,14 +33,15 @@ _SD_STYLE_PREFIX = (
 _SD_QUALITY_DIRECTIVE = (
     "cinematic readable composition with one dominant story action, distinct foreground/midground/background, "
     "clean silhouette separation, motivated cyan and restrained crimson practical lighting, "
-    "strictly two arms and two hands per person in physically possible natural poses, "
+    "strictly two arms and two hands per person in physically possible natural poses, grounded gravity, natural grip on held props, zero floating items or wall clipping, "
     "mobile-feed contrast, coherent perspective, no lettering or decorative clutter"
 )
 _SD_HERO_ANCHOR = "2d thick-ink cartoon boy with round pale face, wide expressive cartoon eyes, olive hoodie, orange knit beanie"
 _SD_NEGATIVE_PROMPT = (
     "nsfw, nude, cleavage, lingerie, bikini, shirtless, suggestive, sexy, waifu, swimsuit, anime, bishonen, spiky hair, "
     "photorealistic, photo, 3d render, cgi, painterly, oil painting, smooth airbrush, glowing aura, cyberpunk, text, watermark, "
-    "signature, logo, speech bubble, blurry, extra limbs, extra hands, extra arms, three hands, third hand, deformed hands, fused fingers, impossible pose, overlapping people, merged bodies, fused faces, double head"
+    "signature, logo, speech bubble, blurry, extra limbs, extra hands, extra arms, three hands, third hand, deformed hands, fused fingers, impossible pose, "
+    "overlapping people, merged bodies, fused faces, double head, floating object, clipping limbs, backwards joint, impossible physics"
 )
 
 _SHOT_FRAMING_RULES: dict[str, str] = {

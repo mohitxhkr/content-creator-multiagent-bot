@@ -36,7 +36,9 @@ _ANATOMY_RE = re.compile(
     r"three arms?|3 arms?|broken anatomy|impossible pose|detached hand|mutated|"
     r"overlap(?:ping)?\s+(?:people|person|bod(?:y|ies)|figures?|heads?|silhouettes?)|"
     r"merged\s+(?:bod(?:y|ies)|figures?|silhouettes?)|fused\s+(?:heads?|faces?|bod(?:y|ies))|"
-    r"double\s+head|conjoined)\b",
+    r"double\s+head|conjoined|clipping|floating\s+(?:in\s+mid[- ]?air|object|prop|person|body)|"
+    r"backwards?\s+(?:head|arm|leg|hand|knee|elbow|body)|twisted\s+neck|physically\s+impossible|"
+    r"impossible\s+physics|defies?\s+gravity)\b",
     re.I,
 )
 
