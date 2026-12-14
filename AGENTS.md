@@ -16,3 +16,8 @@ This workspace implements an end-to-end automated multi-agent YouTube channel st
 4. **Never invent numbers or stats** in analytics, viral research, or claims. If live YouTube API or `yt-dlp` data is unavailable, state clearly what is cached vs live.
 5. **Safe publishing default**: Default upload mode is `scheduled` (`privacyStatus="private"` + ISO `publishAt` computed by `src/yt_studio/best_time.py`), unless explicitly overridden to `public` or `dry-run`.
 6. **Code quality & workspace paths**: Keep production assets under `output/episodes/` and `output/shorts/`, credentials under `credentials/` (gitignored), and tests under `tests/`.
+7. **Trending Topic Scouting & Original Adaptation Rule (for finding new topics)**:
+   - Before choosing any new unscheduled story topic, scan recently uploaded, high-performing YouTube horror Shorts/videos via `src/yt_studio/viral_scout.py` (`--scout` / `scan_viral_niches`), ranking outliers against each channel's own median (`swipe.py`).
+   - Pick the **same core topic/theme or a closely similar premise** as a recently viral YouTube horror video getting strong views, and feed its `viral_examples_analyzed` / `recent_trending_topics` into `editorial.choose_brief` and `story_engine`.
+   - **Never copy** the exact plot, title, characters, or scenes from a trending competitor video or `RefrenceReels/`.
+   - Always rebuild the adapted topic from scratch using the 3-part formula (**Pre-Existing Belief + Domestic Reference + Prohibition**), a crisp Roman Hinglish **0–3s shock hook** (scored with `hookscore.py` across 21 formulas), **cause-and-effect beats for high audience retention**, and a **looping 1-word debate ending** for comments.

@@ -1090,6 +1090,50 @@ class TestStudioTools(unittest.TestCase):
         self.assertEqual(body["snippet"]["videoId"], "vid_123")
         self.assertEqual(body["snippet"]["topLevelComment"]["snippet"]["textOriginal"], mock_story["comment_question"])
 
+    def test_trending_topic_scouting_and_similar_original_rule(self):
+        from datetime import date, datetime, timezone
+        from unittest.mock import patch
+        from src.yt_studio import editorial, viral_scout
+
+        today_ymd = datetime.now(timezone.utc).strftime("%Y%m%d")
+        pb = viral_scout.analyze_viral_playbook(
+            rows=[
+                {"channel": "TrendCh", "title": "Raat Ko Peepal Ke Neeche Kyun Mat Jaana", "views": 950000, "upload_date": today_ymd, "url": "https://yt/recent"},
+                {"channel": "OldCh", "title": "Purani Haveli Ka Raaz", "views": 1200000, "upload_date": "20200101", "url": "https://yt/old"},
+            ],
+            ranked={"outliers": []},
+        )
+        self.assertTrue(pb.get("recent_trending_topics"))
+        self.assertEqual(pb["recent_trending_topics"][0]["title"], "Raat Ko Peepal Ke Neeche Kyun Mat Jaana")
+
+        captured_prompt = {}
+
+        def fake_pitch(prompt):
+            captured_prompt["text"] = prompt
+            return [
+                {
+                    "id": "peepal-gali-chor",
+                    "name": "Gali Ka Peepal Kyun Kaampa?",
+                    "genre": "village_folklore_prohibition",
+                    "hook": "Raat 1 baje tumne peepal ke neeche chappal kyun chhodi?",
+                    "cover": "MAT MUDNA",
+                    "cast": "Arjun",
+                    "rule": "Never pick dropped slippers after 1 AM",
+                    "stakes": "safety",
+                    "outline": ["Arjun steps under the courtyard tree to grab his sister's shoe at midnight."],
+                }
+            ]
+
+        with patch.object(editorial, "_pitch_candidates", side_effect=fake_pitch):
+            brief, part = editorial.choose_brief(date(2026, 12, 23), {"insights": {}, "playbook": pb})
+        self.assertEqual(brief["id"], "peepal-gali-chor")
+        self.assertEqual(part, 1)
+        self.assertIn("Raat Ko Peepal Ke Neeche Kyun Mat Jaana", captured_prompt["text"])
+        self.assertIn("Pre-Existing Belief", captured_prompt["text"])
+        self.assertIn("Domestic Reference", captured_prompt["text"])
+        self.assertIn("Prohibition", captured_prompt["text"])
+        self.assertIn("NEVER copy", captured_prompt["text"])
+
 
 if __name__ == "__main__":
     unittest.main()

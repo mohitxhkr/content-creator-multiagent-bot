@@ -80,6 +80,8 @@ def _extract_viral_breakdown(row: dict[str, Any]) -> dict[str, Any]:
         "channel": row.get("channel", ""),
         "title": title,
         "views": int(row.get("views", 0)),
+        "upload_date": str(row.get("upload_date") or ""),
+        "multiple": row.get("multiple"),
         "url": row.get("url", ""),
         "subgenre": subgenre,
         "title_score": title_eval.get("score", 0),
@@ -155,10 +157,36 @@ def _build_researched_topic_pool(dissections: list[dict[str, Any]]) -> list[dict
     return pool
 
 
+def _is_recent_upload(upload_date: str, max_age_days: int = 45) -> bool:
+    """Return True when YYYYMMDD upload_date is within max_age_days."""
+    if not upload_date or len(upload_date) != 8 or not upload_date.isdigit():
+        return False
+    try:
+        dt = datetime.strptime(upload_date, "%Y%m%d").replace(tzinfo=timezone.utc)
+        return (datetime.now(timezone.utc) - dt).days <= max_age_days
+    except ValueError:
+        return False
+
+
 def analyze_viral_playbook(rows: list[dict[str, Any]], ranked: dict[str, Any]) -> dict[str, Any]:
     """Build a structured non-copying viral playbook (titles, 21-hook map, thumbnails, structure) for story_engine."""
-    top_pool = ranked.get("outliers") or sorted(rows, key=lambda r: -int(r.get("views", 0)))
-    dissections = [_extract_viral_breakdown(r) for r in top_pool[:10]]
+    outliers = list(ranked.get("outliers") or [])
+    recent_viral = sorted(
+        [r for r in rows if _is_recent_upload(str(r.get("upload_date") or ""))],
+        key=lambda r: -int(r.get("views", 0) or 0),
+    )
+    by_views = sorted(rows, key=lambda r: -int(r.get("views", 0) or 0))
+    merged_top: list[dict[str, Any]] = []
+    seen_keys: set[str] = set()
+    for candidate in recent_viral[:6] + outliers[:6] + by_views[:10]:
+        key = str(candidate.get("url") or candidate.get("title") or "").strip().lower()
+        if key and key in seen_keys:
+            continue
+        if key:
+            seen_keys.add(key)
+        merged_top.append(candidate)
+
+    dissections = [_extract_viral_breakdown(r) for r in merged_top[:10]]
     formula_counts: dict[str, int] = {}
     subgenre_counts: dict[str, int] = {}
     for d in dissections:
@@ -173,6 +201,17 @@ def analyze_viral_playbook(rows: list[dict[str, Any]], ranked: dict[str, Any]) -
         "hot_subgenres": sorted(subgenre_counts.items(), key=lambda kv: -kv[1]),
         "available_21_formulas": [{"id": f["id"], "name": f["name"], "shape": f["shape"]} for f in _HOOK_FORMULAS],
         "viral_examples_analyzed": dissections,
+        "recent_trending_topics": [
+            {
+                "title": d["title"],
+                "subgenre": d["subgenre"],
+                "views": d["views"],
+                "upload_date": d.get("upload_date", ""),
+                "hook_formula": d["inferred_hook_formula"],
+                "adaptation_angle": d["original_adaptation_angle"],
+            }
+            for d in dissections[:6]
+        ],
         "researched_topic_pool": _build_researched_topic_pool(dissections),
     }
 
@@ -202,10 +241,16 @@ def _ytdlp_search(query: str, max_results: int = 12) -> list[dict[str, Any]]:
         ch = entry.get("channel") or entry.get("uploader")
         if views is None or not ch:
             continue
+        ts = entry.get("timestamp")
+        up_date = str(entry.get("upload_date") or "")
+        if not up_date and isinstance(ts, (int, float)) and ts > 0:
+            up_date = datetime.fromtimestamp(float(ts), tz=timezone.utc).strftime("%Y%m%d")
         rows.append({
             "channel": ch,
+            "channel_url": entry.get("channel_url") or entry.get("uploader_url") or "",
             "title": entry.get("title", ""),
             "views": int(views),
+            "upload_date": up_date,
             "url": entry.get("url") or f"https://www.youtube.com/watch?v={entry.get('id', '')}",
             "duration": entry.get("duration"),
             "query": query,
@@ -239,10 +284,15 @@ def _ytdlp_channel_recent(channel_url: str, max_videos: int = 15) -> list[dict[s
         if views is None:
             continue
         vid_id = entry.get("id", "")
+        ts = entry.get("timestamp")
+        up_date = str(entry.get("upload_date") or "")
+        if not up_date and isinstance(ts, (int, float)) and ts > 0:
+            up_date = datetime.fromtimestamp(float(ts), tz=timezone.utc).strftime("%Y%m%d")
         rows.append({
             "channel": ch_name,
             "title": entry.get("title", ""),
             "views": int(views),
+            "upload_date": up_date,
             "url": entry.get("url") or f"https://www.youtube.com/watch?v={vid_id}",
             "duration": entry.get("duration"),
         })
@@ -282,9 +332,23 @@ def scan_viral_niches(
     for q in queries:
         collected.extend(_ytdlp_search(q, max_results=12))
 
-    # For channels found in search that have < 4 videos, optionally enrich if channel_urls provided
-    for cu in (channel_urls or []):
-        collected.extend(_ytdlp_channel_recent(cu, max_videos=15))
+    # Auto-enrich top discovered channels with < 4 search hits so swipe.py can compute real median outliers
+    by_ch: dict[str, list[dict[str, Any]]] = {}
+    for r in collected:
+        by_ch.setdefault(str(r.get("channel") or ""), []).append(r)
+    extra_urls = list(channel_urls or [])
+    seen_ch_urls = set(extra_urls)
+    for _ch, vids in sorted(by_ch.items(), key=lambda kv: -max(int(v.get("views", 0) or 0) for v in kv[1])):
+        if len(vids) >= 4:
+            continue
+        cu = next((str(v.get("channel_url") or "") for v in vids if v.get("channel_url")), "")
+        if cu and cu not in seen_ch_urls:
+            seen_ch_urls.add(cu)
+            extra_urls.append(cu)
+        if len(extra_urls) >= 4 + len(channel_urls or []):
+            break
+    for cu in extra_urls:
+        collected.extend(_ytdlp_channel_recent(cu, max_videos=12))
 
     # Deduplicate by URL
     seen_urls: set[str] = set()

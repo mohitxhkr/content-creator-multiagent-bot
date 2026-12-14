@@ -137,9 +137,29 @@ def choose_brief(day, intel):
                 return state["arc"], part
             return None
     recent = (intel["insights"].get("recent_uploads") or [])[:12]
-    hot = (intel["playbook"].get("hot_subgenres") or [])[:5]
+    playbook = intel.get("playbook") or {}
+    hot = (playbook.get("hot_subgenres") or [])[:5]
+    trending_refs = [
+        {
+            "title": ex.get("title"),
+            "views": ex.get("views"),
+            "subgenre": ex.get("subgenre"),
+            "hook_formula": ex.get("inferred_hook_formula") or ex.get("hook_formula"),
+        }
+        for ex in (playbook.get("recent_trending_topics") or playbook.get("viral_examples_analyzed") or [])[:5]
+        if ex.get("title")
+    ]
     prompt = f"""Develop three distinct original Hindi animated horror proposals.
 {"Offer two three-chapter stories and one standalone." if series else "Offer three standalones."}
+TOPIC SCOUTING RULE (CRITICAL):
+- Look at these recently trending YouTube horror videos getting strong views: {json.dumps(trending_refs, ensure_ascii=False)}
+- For at least two proposals, pick the SAME core topic/theme or a closely SIMILAR horror premise as one of these viral videos,
+  but NEVER copy its exact plot, character names, title, or scenes!
+- Rebuild each proposal from scratch using the 3-part formula:
+  1) Pre-Existing Belief (common Indian superstition/night rule audiences already believe)
+  2) Domestic Reference (everyday Indian family/home/commute detail)
+  3) Prohibition (1 crisp rule broken under pressure with escalating evidence and a fair twist).
+- Maximize audience retention with rapid cause-and-effect beats and an unforgettable 0-3s Roman Hinglish shock hook.
 Return JSON with key candidates, a list of objects with these string fields:
 id (unique lowercase hyphen slug), name (crisp Roman Hinglish title under 30 chars, ZERO pure-English titles like 'Haunted Lab' - example: '1:18 AM Chakwa Bypass' or 'Raat Ka Peepal'), genre (snake_case),
 hook (specific spoken Roman Hinglish opening starting in the first 5 words with time/consequence/question, at least 3 Hindi words, NEVER English 'You are locked in...'), cover (1 to 3 ALL-CAPS Roman Hinglish words like 'MAT MUDNA', no overlap with title),
