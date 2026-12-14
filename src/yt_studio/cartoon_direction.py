@@ -33,7 +33,10 @@ def portrait_path(series: str, person: str) -> Path:
 
 _ANATOMY_RE = re.compile(
     r"\b(anatomy error|three hands?|3 hands?|third hand|extra hands?|extra arms?|extra limbs?|"
-    r"three arms?|3 arms?|broken anatomy|impossible pose|detached hand|mutated)\b",
+    r"three arms?|3 arms?|broken anatomy|impossible pose|detached hand|mutated|"
+    r"overlap(?:ping)?\s+(?:people|person|bod(?:y|ies)|figures?|heads?|silhouettes?)|"
+    r"merged\s+(?:bod(?:y|ies)|figures?|silhouettes?)|fused\s+(?:heads?|faces?|bod(?:y|ies))|"
+    r"double\s+head|conjoined)\b",
     re.I,
 )
 
@@ -217,7 +220,7 @@ def direct_frames(beats, frames_dir, width, height, hero, series):
         if fix:
             if _ANATOMY_RE.search(fix):
                 prompt = (
-                    f"Redraw with normal human anatomy — strictly two arms and two hands per person, natural pose. {fix} Scene: {prompt}"
+                    f"Redraw with normal human anatomy — strictly two arms and two hands per person, clearly separated bodies with space between characters, natural pose. {fix} Scene: {prompt}"
                 )
             else:
                 prompt = f"Redraw priority: {fix} Scene: {prompt}"

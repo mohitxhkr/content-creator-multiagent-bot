@@ -290,3 +290,14 @@ class CartoonShots(unittest.TestCase):
             ):
                 with self.assertRaisesRegex(RuntimeError, "Cartoon review failed for frames 1"):
                     cartoon_direction.direct_frames(beats, frames_dir, 90, 160, hero, "photo-dec26")
+
+            # Overlapping/merged body reports also trigger strict retry blocking and multi-cast prompts include separation
+            two_cast_prompt = shots.illustration_prompt(plan(14)[0])
+            self.assertIn("zero overlapping or merged bodies", two_cast_prompt)
+            with patch.object(cartoon_direction, "ROOT_DIR", root), patch.dict(
+                os.environ, {"GEMINI_API_KEY": "gk_test"}
+            ), patch.object(visuals, "_try_cloud_ai_frame", side_effect=draw_unique), patch.object(
+                cartoon_direction, "review_batch", return_value={0: "Two people overlapping with merged bodies; separate left and right."}
+            ):
+                with self.assertRaisesRegex(RuntimeError, "Cartoon review failed for frames 1"):
+                    cartoon_direction.direct_frames(beats, frames_dir, 90, 160, hero, "photo-dec26")

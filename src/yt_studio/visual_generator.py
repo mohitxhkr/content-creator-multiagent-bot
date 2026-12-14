@@ -40,7 +40,7 @@ _SD_HERO_ANCHOR = "2d thick-ink cartoon boy with round pale face, wide expressiv
 _SD_NEGATIVE_PROMPT = (
     "nsfw, nude, cleavage, lingerie, bikini, shirtless, suggestive, sexy, waifu, swimsuit, anime, bishonen, spiky hair, "
     "photorealistic, photo, 3d render, cgi, painterly, oil painting, smooth airbrush, glowing aura, cyberpunk, text, watermark, "
-    "signature, logo, speech bubble, blurry, extra limbs, extra hands, extra arms, three hands, third hand, deformed hands, fused fingers, impossible pose"
+    "signature, logo, speech bubble, blurry, extra limbs, extra hands, extra arms, three hands, third hand, deformed hands, fused fingers, impossible pose, overlapping people, merged bodies, fused faces, double head"
 )
 
 _SHOT_FRAMING_RULES: dict[str, str] = {
@@ -49,7 +49,7 @@ _SHOT_FRAMING_RULES: dict[str, str] = {
     "low_angle": "dramatic low-angle upward shot making doorway, trees, or looming figure feel towering and menacing",
     "extreme_closeup": "intense tight close-up focusing on wide eyes, trembling object, or eerie detail with shallow darkness",
     "top_down": "steep high-angle bird's-eye comic panel looking straight down at floor, stairs, or well opening",
-    "two_shot": "dramatic split/two-shot framing two characters facing opposite tensions in moody rim light",
+    "two_shot": "dramatic two-shot framing two clearly separated characters on left and right with open background gap between silhouettes in moody rim light",
 }
 
 _SCENE_PROMPTS: dict[str, str] = {
@@ -795,6 +795,8 @@ def _build_scene_prompt(beat: dict[str, Any], idx: int = 0) -> str:
             if "beanie" not in low:
                 parts.insert(1, _SD_HERO_ANCHOR)
             parts.append(f"ACTION POSE: {pose_dir}, EXPRESSION: {expr_dir}")
+            if cast_mode == "hero_and_other":
+                parts.append("keep both characters clearly separated left vs right with zero overlapping or merged bodies")
         elif cast_mode == "other_character":
             parts.append(f"EXPRESSION & ACTION: {expr_dir}, distinct story characters drawn in paper-white round cartoon head thick charcoal-ink comic style, NOT the orange-beanie boy")
         if cast_hints:

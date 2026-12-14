@@ -28,7 +28,7 @@ Zombies alone may have grey-green skin, vacant white circular eyes and stiff lim
 cast: correct identities, ages, visible clothes, no clone of the model boy, no unrequested people or early reveal.
 action: image actually shows the key pose, direction, interaction, emotion and clue from the shot.
 Use narration as context. Voices, offscreen events, past/future, and sounds need not appear.
-composition: clear mobile-readable staging, correct setting, no recycled staging, AND STRICT ANATOMY CHECK — count arms and hands on every visible person. Each person must have at most TWO arms, TWO hands, and physically possible limb angles (reject any 3rd hand, extra arm, detached hand, fused/mutated limb, or impossible pose). Mark composition false if any extra limb or impossible pose appears, starting repair with "ANATOMY ERROR:".
+composition: clear mobile-readable staging, correct setting, no recycled staging, AND STRICT ANATOMY & SEPARATION CHECK — count arms and hands on every visible person (at most TWO arms, TWO hands, physically possible limb angles; reject any 3rd hand, extra arm, detached hand, fused/mutated limb, or impossible pose) AND ensure multi-character figures do not unnaturally overlap, merge bodies, or fuse heads/faces. Mark composition false if any extra limb, impossible pose, or merged/overlapping bodies appear, starting repair with "ANATOMY ERROR:".
 Ignore small accessories, signage and fine background details. Subtitles and HUD are added later.
 Respect close-ups, silhouettes, reflections, photos, partially visible bodies and intentionally hidden details.
 For face studies only judge the specified face, hair, neckline and cartoon style. Ignore scene, pose and setting.
