@@ -32,7 +32,7 @@ def next_best_publish_at(
     elif plat in ("instagram", "facebook") and plat in social_cfg:
         slots = list(social_cfg[plat].get("best_publish_windows_ist") or ["19:30"])
     else:
-        slots = sched.get("shorts" if fmt == "short" else "long_form", ["20:00"])
+        slots = sched.get("shorts" if fmt == "short" else "long_form", ["20:30"])
 
     best_days = set(sched.get("best_days_long", [])) if plat == "youtube" else set()
     candidates: list[datetime] = []

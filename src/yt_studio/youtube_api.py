@@ -340,14 +340,14 @@ def optimize_channel_search_seo(cfg: dict[str, Any] | None = None) -> dict[str, 
     seo_footer = (
         f"\n\nSearch & Official Channel: {ch_name} ({handle}) — Original 2D Animated Hindi Horror, "
         "Village Folklore (Chudail, Rahasyami Kuan, Kala Jadu, Dadi-Nani Kahani), Night Shift Rules & Zombie Survival Series.\n"
-        "Daily new Shorts & Episodes at 8:00 PM IST."
+        "Daily new Shorts & Episodes at 8:30 PM IST."
     ).strip()
-    if handle.lower() not in existing_desc.lower() or "8:00 pm ist" not in existing_desc.lower():
+    if handle.lower() not in existing_desc.lower() or "8:30 pm ist" not in existing_desc.lower():
         if existing_desc:
             new_desc = f"{existing_desc}\n\n{seo_footer}"[:1000]
         else:
             new_desc = (
-                f"Welcome to {ch_name} ({handle})! Har raat 8:00 PM IST asli Indian village folklore, "
+                f"Welcome to {ch_name} ({handle})! Har raat 8:30 PM IST asli Indian village folklore, "
                 "Dadi-Nani ki rahasyami kahaniyan, Haunted Night Job Rules aur Zombie Outbreak 2D animated horror stories.\n\n"
                 f"{seo_footer}"
             )[:1000]

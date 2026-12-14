@@ -71,8 +71,8 @@
       "daily_auto_short": true
     },
     "best_publish_windows_ist": {
-      "long_form": ["18:30", "20:00", "21:00"],
-      "shorts": ["12:30", "22:00"],
+      "long_form": ["20:30"],
+      "shorts": ["20:30"],
       "best_days_long": ["Friday", "Sunday", "Wednesday", "Saturday"]
     }
   },
