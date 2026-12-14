@@ -31,6 +31,13 @@ def portrait_path(series: str, person: str) -> Path:
     return ROOT_DIR / "output" / "series" / "portraits" / scope / f"{key}.png"
 
 
+_ANATOMY_RE = re.compile(
+    r"\b(anatomy error|three hands?|3 hands?|third hand|extra hands?|extra arms?|extra limbs?|"
+    r"three arms?|3 arms?|broken anatomy|impossible pose|detached hand|mutated)\b",
+    re.I,
+)
+
+
 def _render_checked(items, references, hero, draw, log, phase, allow_partial: bool = False):
     """Batch adjacent shots. Carry the previous image across batch boundaries."""
     seen = set()
@@ -40,23 +47,23 @@ def _render_checked(items, references, hero, draw, log, phase, allow_partial: bo
     for start in range(0, len(ids), 6):
         chunk = ids[start:start + 6]
         fixes = {i: "" for i in chunk}
-        missing_or_dup: set[int] = set()
+        critical_fail: set[int] = set()
         for attempt in range(4):
             targets = {}
             refs = {"channel cartoon style (mascot only where specified)": hero}
             retry = {}
-            missing_or_dup = set()
+            critical_fail = set()
             for i, instruction in fixes.items():
                 beat, path = items[i]
                 if not draw(i, beat, path, attempt, instruction) or not path.is_file():
                     retry[i] = "Generation failed. Redraw this exact moment."
-                    missing_or_dup.add(i)
+                    critical_fail.add(i)
                     continue
                 with Image.open(path) as art:
                     digest = sha256(art.convert("RGB").tobytes()).digest()
                 if digest in seen:
                     retry[i] = "Duplicate drawing. Change the staging to the requested action."
-                    missing_or_dup.add(i)
+                    critical_fail.add(i)
                     continue
                 seen.add(digest)
                 targets[i] = beat, path
@@ -66,7 +73,11 @@ def _render_checked(items, references, hero, draw, log, phase, allow_partial: bo
                 if phase == "frames" and min(targets) > chunk[0]:
                     context = items[chunk[chunk.index(min(targets)) - 1]][1]
                 verdicts = review_batch(targets, refs, context if context and context.exists() else None)
-                retry.update({i: fix for i, fix in verdicts.items() if fix})
+                for i, fix in verdicts.items():
+                    if fix:
+                        retry[i] = fix
+                        if _ANATOMY_RE.search(fix):
+                            critical_fail.add(i)
             with log.open("a", encoding="utf8") as out:
                 out.write(json.dumps(dict(phase=phase, attempt=attempt + 1, checked=list(fixes),
                                           retry=retry), ensure_ascii=False) + "\n")
@@ -78,7 +89,7 @@ def _render_checked(items, references, hero, draw, log, phase, allow_partial: bo
             if allow_partial:
                 print(f"[cartoon_direction] Skipping unapproved {phase} {failed} after retries; continuing.")
                 unapproved.update(fixes)
-            elif not missing_or_dup:
+            elif not critical_fail:
                 print(f"[cartoon_direction] Accepting unique rendered {phase} {failed} after 4 review attempts.")
             else:
                 raise RuntimeError(f"Cartoon review failed for {phase} {failed}. Upload stopped. See {log.name}.")
@@ -204,10 +215,16 @@ def direct_frames(beats, frames_dir, width, height, hero, series):
             labels = ", ".join(f"{n + 1} = {role}" for n, role in enumerate(list(refs)[:4]))
             prompt = f"Face models only ({labels}). {prompt}"
         if fix:
-            prompt = f"Redraw priority: {fix} Scene: {prompt}"
+            if _ANATOMY_RE.search(fix):
+                prompt = (
+                    f"Redraw with normal human anatomy — strictly two arms and two hands per person, natural pose. {fix} Scene: {prompt}"
+                )
+            else:
+                prompt = f"Redraw priority: {fix} Scene: {prompt}"
+        ref_list = list(refs.values())[:2] or [hero]
         return _try_cloud_ai_frame(
-            prompt, path, width, height, seed=shot_seed(beat, i) + attempt,
-            ref_images=list(refs.values())[:4] or [hero], cast_mode=mode, shot_type=shot,
+            prompt, path, width, height, seed=shot_seed(beat, i) + attempt * 101,
+            ref_images=ref_list, cast_mode=mode, shot_type=shot,
             retake=attempt,
         )
 

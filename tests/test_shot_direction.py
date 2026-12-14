@@ -277,3 +277,16 @@ class CartoonShots(unittest.TestCase):
             ), patch.object(visuals, "_try_cloud_ai_frame", return_value=False):
                 with self.assertRaisesRegex(RuntimeError, "Cartoon review failed for frames 1"):
                     cartoon_direction.direct_frames(beats, frames_dir, 90, 160, hero, "photo-dec26")
+
+            # Anatomy errors (e.g. 3 hands / extra arm) must also fail loudly rather than slipping through
+            def draw_unique(prompt, path, width, height, **kwargs):
+                Image.new("RGB", (width, height), (20 + kwargs.get("retake", 0) * 15, 40, 60)).save(path)
+                return True
+
+            with patch.object(cartoon_direction, "ROOT_DIR", root), patch.dict(
+                os.environ, {"GEMINI_API_KEY": "gk_test"}
+            ), patch.object(visuals, "_try_cloud_ai_frame", side_effect=draw_unique), patch.object(
+                cartoon_direction, "review_batch", return_value={0: "ANATOMY ERROR: lady has three hands; redraw with two arms."}
+            ):
+                with self.assertRaisesRegex(RuntimeError, "Cartoon review failed for frames 1"):
+                    cartoon_direction.direct_frames(beats, frames_dir, 90, 160, hero, "photo-dec26")

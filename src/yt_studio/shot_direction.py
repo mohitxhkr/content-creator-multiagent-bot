@@ -85,6 +85,7 @@ def illustration_prompt(beat: dict) -> str:
 CARTOON_STYLE = (
     "Same 2D cartoon proportions on EVERY character, including extras. Circular heads, two large "
     "black-outlined circle eyes, ink hatching below eyes, tiny ink mouth, no nose, slim limbs. "
+    "Every visible person has strictly two arms and two hands in physically possible natural poses, zero extra limbs. "
     "Living people have paper-white faces and hands, tiny dot pupils. Distinguish by hair and wardrobe. "
     "Full bleed, scratchy ink contours, muted cel shading, deep shadows. No realism, lettering or gore."
 )

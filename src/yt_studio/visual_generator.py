@@ -32,14 +32,15 @@ _SD_STYLE_PREFIX = (
 )
 _SD_QUALITY_DIRECTIVE = (
     "cinematic readable composition with one dominant story action, distinct foreground/midground/background, "
-    "clean silhouette separation, motivated cyan and restrained crimson practical lighting, expressive faces and hands, "
+    "clean silhouette separation, motivated cyan and restrained crimson practical lighting, "
+    "strictly two arms and two hands per person in physically possible natural poses, "
     "mobile-feed contrast, coherent perspective, no lettering or decorative clutter"
 )
 _SD_HERO_ANCHOR = "2d thick-ink cartoon boy with round pale face, wide expressive cartoon eyes, olive hoodie, orange knit beanie"
 _SD_NEGATIVE_PROMPT = (
     "nsfw, nude, cleavage, lingerie, bikini, shirtless, suggestive, sexy, waifu, swimsuit, anime, bishonen, spiky hair, "
     "photorealistic, photo, 3d render, cgi, painterly, oil painting, smooth airbrush, glowing aura, cyberpunk, text, watermark, "
-    "signature, logo, speech bubble, blurry, extra limbs"
+    "signature, logo, speech bubble, blurry, extra limbs, extra hands, extra arms, three hands, third hand, deformed hands, fused fingers, impossible pose"
 )
 
 _SHOT_FRAMING_RULES: dict[str, str] = {
@@ -302,7 +303,9 @@ def _try_cloudflare_flux_frame(
     disabled_accts: set[str] = getattr(_try_cloudflare_flux_frame, "_disabled_accts", set())
     _try_cloudflare_flux_frame._disabled_accts = disabled_accts
 
-    valid_refs = [Path(r) for r in (ref_images or []) if r and Path(r).exists()][:4]
+    # Cap at 2 references in art-directed FLUX.2 to prevent limb/hand duplication across portraits.
+    max_refs = 2 if cartoon_direction.enabled() else 4
+    valid_refs = [Path(r) for r in (ref_images or []) if r and Path(r).exists()][:max_refs]
     framing = (
         "vertical 9:16 portrait comic framing"
         if height > width
