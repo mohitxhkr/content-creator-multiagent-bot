@@ -91,6 +91,7 @@ def rank_briefs(rows, intel, series):
     playbook = intel.get("playbook") or {}
     winner = (insights.get("winning_pattern") or {}).get("winning_subgenre")
     hot = [v[0] for v in playbook.get("hot_subgenres", [])[:3] if v]
+    hot_series = [v[0] for v in playbook.get("hot_series_subgenres", [])[:3] if v] or hot
     recent = insights.get("recent_uploads") or insights.get("top_videos") or []
     previous = {v.get("title", "").casefold() for v in recent}
     ranked = []
@@ -118,6 +119,8 @@ def rank_briefs(rows, intel, series):
         hinglish_ok = count_hinglish_cues(row["name"]) >= 1 and count_hinglish_cues(row["hook"]) >= 2
         score += 18 if hinglish_ok else -30
         score += 10 * (row["genre"] == winner) + 6 * (row["genre"] in hot)
+        if series and len(outline) == 3 and row["genre"] in hot_series:
+            score += 12
         score -= 15 * any(v.get("genre") == row["genre"] for v in recent[:2])
         ranked.append({**row, "score": score})
     return sorted(ranked, key=lambda row: -row["score"])
@@ -149,17 +152,37 @@ def choose_brief(day, intel):
         for ex in (playbook.get("recent_trending_topics") or playbook.get("viral_examples_analyzed") or [])[:5]
         if ex.get("title")
     ]
+    series_refs = [
+        {
+            "title": ex.get("title"),
+            "views": ex.get("views"),
+            "subgenre": ex.get("subgenre"),
+            "hook_formula": ex.get("inferred_hook_formula") or ex.get("hook_formula"),
+        }
+        for ex in (playbook.get("recent_series_trends") or playbook.get("viral_series_analyzed") or [])[:5]
+        if ex.get("title")
+    ] or trending_refs
+    series_block = ""
+    if series:
+        series_block = (
+            f"\nSERIES BINGE-THRILLER RULE (REQUIRED FOR ALL 3-CHAPTER PROPOSALS):\n"
+            f"- Scouted high-view horror SERIES references (inspiration only, NEVER copy): {json.dumps(series_refs, ensure_ascii=False)}\n"
+            "- Design the 3-part storyline so watching Part 1 makes it IMPOSSIBLE not to watch Part 2 & Part 3:\n"
+            "  * outline[0] (Part 1): 0-3s shock hook + Belief + Domestic + Prohibition -> uncover first impossible clue -> END AT A BREATHLESS CLIFFHANGER / BETRAYAL / DOOR-OPENING REVEAL!\n"
+            "  * outline[1] (Part 2): Resume at the exact split-second of Part 1's cliffhanger -> reveal immediate truth while dropping a DARKER SECOND TWIST / hidden traitor -> end on a sharper cliffhanger forcing viewers into Part 3!\n"
+            "  * outline[2] (Part 3 Finale): Resume from Part 2's cliffhanger -> pay off every physical clue planted in Parts 1 & 2 with a shocking twist & survival resolution.\n"
+        )
     prompt = f"""Develop three distinct original Hindi animated horror proposals.
 {"Offer two three-chapter stories and one standalone." if series else "Offer three standalones."}
 TOPIC SCOUTING RULE (CRITICAL):
-- Look at these recently trending YouTube horror videos getting strong views: {json.dumps(trending_refs, ensure_ascii=False)}
+- Look at these recently trending YouTube horror videos getting strong views: {json.dumps(series_refs if series else trending_refs, ensure_ascii=False)}
 - For at least two proposals, pick the SAME core topic/theme or a closely SIMILAR horror premise as one of these viral videos,
   but NEVER copy its exact plot, character names, title, or scenes!
 - Rebuild each proposal from scratch using the 3-part formula:
   1) Pre-Existing Belief (common Indian superstition/night rule audiences already believe)
   2) Domestic Reference (everyday Indian family/home/commute detail)
   3) Prohibition (1 crisp rule broken under pressure with escalating evidence and a fair twist).
-- Maximize audience retention with rapid cause-and-effect beats and an unforgettable 0-3s Roman Hinglish shock hook.
+- Maximize audience retention with rapid cause-and-effect beats and an unforgettable 0-3s Roman Hinglish shock hook.{series_block}
 Return JSON with key candidates, a list of objects with these string fields:
 id (unique lowercase hyphen slug), name (crisp Roman Hinglish title under 30 chars, ZERO pure-English titles like 'Haunted Lab' - example: '1:18 AM Chakwa Bypass' or 'Raat Ka Peepal'), genre (snake_case),
 hook (specific spoken Roman Hinglish opening starting in the first 5 words with time/consequence/question, at least 3 Hindi words, NEVER English 'You are locked in...'), cover (1 to 3 ALL-CAPS Roman Hinglish words like 'MAT MUDNA', no overlap with title),

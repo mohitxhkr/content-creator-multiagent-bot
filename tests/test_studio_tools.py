@@ -1134,6 +1134,57 @@ class TestStudioTools(unittest.TestCase):
         self.assertIn("Prohibition", captured_prompt["text"])
         self.assertIn("NEVER copy", captured_prompt["text"])
 
+    def test_viral_series_scouting_and_binge_cliffhanger_rules(self):
+        from datetime import date, datetime, timezone
+        from unittest.mock import patch
+        from src.yt_studio import editorial, viral_scout
+
+        today_ymd = datetime.now(timezone.utc).strftime("%Y%m%d")
+        pb = viral_scout.analyze_viral_playbook(
+            rows=[
+                {"channel": "StandaloneCh", "title": "Raat Ka Akela Guard", "views": 950000, "upload_date": today_ymd, "url": "https://yt/s1"},
+                {"channel": "SeriesCh", "title": "Haunted Hostel Floor 4 Part 1 | Night Shift", "views": 1800000, "upload_date": today_ymd, "url": "https://yt/ser1"},
+            ],
+            ranked={"outliers": []},
+        )
+        self.assertTrue(pb.get("recent_series_trends"))
+        self.assertEqual(pb["recent_series_trends"][0]["title"], "Haunted Hostel Floor 4 Part 1 | Night Shift")
+        self.assertTrue(viral_scout.is_series_title("Zombie Mela Part 2"))
+        self.assertFalse(viral_scout.is_series_title("Raat Ka Akela Guard"))
+
+        captured = {}
+
+        def fake_series_pitch(prompt):
+            captured["prompt"] = prompt
+            return [
+                {
+                    "id": "hostel-ward-4",
+                    "name": "Hostel Ki 4th Manzil",
+                    "genre": "haunted_job_rules",
+                    "hook": "Raat 12 baje tumhare hostel corridor mein 40 second kyun ruke?",
+                    "cover": "MAT KHOLNA",
+                    "cast": "Kabir",
+                    "rule": "Never open Room 404 after midnight bell",
+                    "stakes": "brother inside",
+                    "outline": [
+                        "Kabir checks Room 404 for his brother and freezes as the peephole eye blinks back.",
+                        "Unlocking the corridor reveals the warden wearing his brother's ID badge under emergency strobe.",
+                        "Using the fire logbook clue from Part 1 exposes the real intruder and frees both brothers.",
+                    ],
+                }
+            ]
+
+        # 2026-12-22 is Tuesday -> SERIES_DAYS
+        with patch.object(editorial, "history", return_value=[]), patch.object(
+            editorial, "_pitch_candidates", side_effect=fake_series_pitch
+        ):
+            brief, part = editorial.choose_brief(date(2026, 12, 22), {"insights": {}, "playbook": pb})
+        self.assertEqual(brief["id"], "hostel-ward-4")
+        self.assertEqual(part, 1)
+        self.assertIn("SERIES BINGE-THRILLER RULE", captured["prompt"])
+        self.assertIn("Haunted Hostel Floor 4 Part 1 | Night Shift", captured["prompt"])
+        self.assertIn("IMPOSSIBLE not to watch Part 2 & Part 3", captured["prompt"])
+
 
 if __name__ == "__main__":
     unittest.main()

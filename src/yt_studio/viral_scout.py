@@ -1,5 +1,6 @@
 """Viral animated story niche scout using yt-dlp (public listings) + swipe.py outlier math."""
 import json
+import re
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -18,6 +19,18 @@ from title import check as lint_title  # noqa: E402
 
 with open(YT_TOOLS_DIR / "hooks.json", encoding="utf-8") as _hf:
     _HOOK_FORMULAS: list[dict[str, Any]] = json.load(_hf).get("hooks", [])
+
+
+_SERIES_TITLE_RE = re.compile(
+    r"\b(?:part|pt|ep|episode|chapter|season|series|s\d+e\d+|day\s*[1-9]\d*|night\s*[1-9]\d*|e\d{2,})\b"
+    r"|(?:पार्ट|भाग)\s*[१२३1-9]",
+    re.I,
+)
+
+
+def is_series_title(title: str) -> bool:
+    """Return True when a title uses serialized Part/Episode/Day/Series framing."""
+    return bool(_SERIES_TITLE_RE.search(str(title or "")))
 
 
 def _extract_viral_breakdown(row: dict[str, Any]) -> dict[str, Any]:
@@ -84,6 +97,7 @@ def _extract_viral_breakdown(row: dict[str, Any]) -> dict[str, Any]:
         "multiple": row.get("multiple"),
         "url": row.get("url", ""),
         "subgenre": subgenre,
+        "is_series": is_series_title(title),
         "title_score": title_eval.get("score", 0),
         "title_chars": title_eval.get("chars", len(title)),
         "inferred_hook_formula": hook_formula,
@@ -187,6 +201,30 @@ def analyze_viral_playbook(rows: list[dict[str, Any]], ranked: dict[str, Any]) -
         merged_top.append(candidate)
 
     dissections = [_extract_viral_breakdown(r) for r in merged_top[:10]]
+    series_recent = sorted(
+        [r for r in rows if is_series_title(r.get("title", "")) and _is_recent_upload(str(r.get("upload_date") or ""))],
+        key=lambda r: -int(r.get("views", 0) or 0),
+    )
+    series_outliers = [r for r in outliers if is_series_title(r.get("title", ""))]
+    series_views = sorted(
+        [r for r in rows if is_series_title(r.get("title", ""))],
+        key=lambda r: -int(r.get("views", 0) or 0),
+    )
+    merged_series: list[dict[str, Any]] = []
+    seen_series: set[str] = set()
+    for candidate in series_recent[:4] + series_outliers[:4] + series_views[:6]:
+        key = str(candidate.get("url") or candidate.get("title") or "").strip().lower()
+        if key and key in seen_series:
+            continue
+        if key:
+            seen_series.add(key)
+        merged_series.append(candidate)
+    series_dissections = [_extract_viral_breakdown(r) for r in merged_series[:6]]
+    series_subgenres: dict[str, int] = {}
+    for d in series_dissections:
+        sg = d["subgenre"]
+        series_subgenres[sg] = series_subgenres.get(sg, 0) + 1
+
     formula_counts: dict[str, int] = {}
     subgenre_counts: dict[str, int] = {}
     for d in dissections:
@@ -199,8 +237,10 @@ def analyze_viral_playbook(rows: list[dict[str, Any]], ranked: dict[str, Any]) -
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "top_hook_formulas": sorted(formula_counts.items(), key=lambda kv: -kv[1]),
         "hot_subgenres": sorted(subgenre_counts.items(), key=lambda kv: -kv[1]),
+        "hot_series_subgenres": sorted(series_subgenres.items(), key=lambda kv: -kv[1]),
         "available_21_formulas": [{"id": f["id"], "name": f["name"], "shape": f["shape"]} for f in _HOOK_FORMULAS],
         "viral_examples_analyzed": dissections,
+        "viral_series_analyzed": series_dissections,
         "recent_trending_topics": [
             {
                 "title": d["title"],
@@ -211,6 +251,17 @@ def analyze_viral_playbook(rows: list[dict[str, Any]], ranked: dict[str, Any]) -
                 "adaptation_angle": d["original_adaptation_angle"],
             }
             for d in dissections[:6]
+        ],
+        "recent_series_trends": [
+            {
+                "title": d["title"],
+                "subgenre": d["subgenre"],
+                "views": d["views"],
+                "upload_date": d.get("upload_date", ""),
+                "hook_formula": d["inferred_hook_formula"],
+                "adaptation_angle": d["original_adaptation_angle"],
+            }
+            for d in series_dissections[:5]
         ],
         "researched_topic_pool": _build_researched_topic_pool(dissections),
     }

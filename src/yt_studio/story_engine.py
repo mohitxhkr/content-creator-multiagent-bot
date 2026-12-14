@@ -2332,10 +2332,18 @@ def _gemini_story(
             )
         assignment = "standalone, no episode labels" if part == 1 else "viewer-requested Part 2 finale"
         if arc:
+            cliffhanger_rule = (
+                "CRITICAL THRILLER CLIFFHANGER: This is Part {0} of 3 — DO NOT resolve the main threat! "
+                "Plant subtle physical clues that pay off later, and make beats[-1] freeze mid-danger / mid-betrayal / mid-reveal "
+                "(e.g., wrong face behind the door, impossible phone evidence, countdown hitting zero) so anyone watching MUST watch the next part! "
+                "Put a crisp 3-4 word ALL-CAPS Hinglish teaser in beats[-1]['hud']['cliffhanger'] (NO 'Part 2'/'next part' meta words inside vo/subtitle!)."
+            ).format(part) if part < 3 else (
+                "SERIES FINALE (Part 3 of 3): Resolve the overarching mystery cleanly by paying off every clue planted in Parts 1 & 2."
+            )
             assignment = (f"planned chapter {part} of 3. Cover ONLY this chapter: {arc['outline'][part-1]}. "
                           "Keep the cast, rule and setting consistent. Pay off a clue now. "
-                          "Resolve the overall mystery only in the finale. End earlier chapters on the next "
-                          "concrete danger. Leave all numbering and series branding to the editor, "
+                          f"{cliffhanger_rule} "
+                          "Leave all numbering and series branding to the editor, "
                           f"including in titles. Keep chapter titles within {60 - len(arc['name']) - len(' |  Part 1')} characters.")
         prompt = f"""You are an Indian late-night 2D animated survival-horror showrunner writing high-retention, logical, 100% Advertiser-Friendly (Green $) stories.
 Follow this exact channel voice profile:
@@ -2374,7 +2382,7 @@ STRICT RETENTION, SCENE DIVERSITY, CAST VARIETY & LANGUAGE SPLIT RULES:
      from a deadline. Never invent a number or promise an answer the story does not give.
    - Give each beat a new piece of evidence, decision, cost, or reversal. Vary the timing and visual form of scares; do not force a jump scare into the same numbered beat every episode.
    - Build a fair twist from earlier physical clues. The viewer should be able to understand it on a rewatch.
-   - End cleanly with a twist payoff AND a sharp 2-4 word viewer debate question in beats[-1]["vo"] (e.g. "दरवाज़ा खोलोगे या नहीं?" / "कौन झूठ बोल रहा है?") that flows naturally back into beat 0 on auto-loop. No sequel promises, episode numbers or recap in standalone stories.
+   - {"End beats[-1]['vo'] right on a breathless mid-action thriller cliffhanger/betrayal reveal forcing viewers into the next part (zero resolution yet, NO 'Part 2'/'next episode' meta words)." if (arc and part < 3) else "End cleanly with a twist payoff AND a sharp 2-4 word viewer debate question in beats[-1]['vo'] (e.g. 'दरवाज़ा खोलोगे या नहीं?' / 'कौन झूठ बोल रहा है?') that flows naturally back into beat 0 on auto-loop. No sequel promises, episode numbers or recap in standalone stories."}
    - Avoid filler recaps except at the start of a genuine sequel, where the recap must be under 4 seconds and immediately resume the prior scene.
 3. LANGUAGE SPLIT RULE (CRITICAL!):
    - `"vo"` MUST be 100% pure Devanagari Hindi (देवनागरी लिपि ONLY) for fluent Hindi TTS pronunciation!
