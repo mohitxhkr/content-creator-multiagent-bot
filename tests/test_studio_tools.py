@@ -958,6 +958,16 @@ class TestStudioTools(unittest.TestCase):
             out_failover = Path(td) / "backup.png"
             self.assertTrue(_try_cloudflare_flux_frame("well scene", out_failover, 540, 960, ref_images=[ROOT_DIR / "config" / "hero_ref.png"]))
             self.assertIn("00000000000000000000000000000002", cf_post.call_args_list[1].args[0])
+        from src.yt_studio.visual_generator import _cloudflare_credential_pairs
+        with patch.dict(
+            "os.environ",
+            {
+                "CLOUDFLARE_ACCOUNT_ID_4": "00000000000000000000000000000004",
+                "CLOUDFLARE_API_TOKEN_4": "tok4_xyz",
+            },
+            clear=True,
+        ):
+            self.assertEqual(_cloudflare_credential_pairs(), [("00000000000000000000000000000004", "tok4_xyz")])
         p0 = _build_scene_prompt(b0, idx=0)
         p1 = _build_scene_prompt(b1, idx=1)
         self.assertIn("leaning", p0.lower())

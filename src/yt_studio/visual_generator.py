@@ -266,8 +266,7 @@ def _cloudflare_credential_pairs() -> list[tuple[str, str]]:
     candidates = [
         ("CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN"),
         ("CLOUDFLARE_BACKUP_ACCOUNT_ID", "CLOUDFLARE_BACKUP_API_TOKEN"),
-        ("CLOUDFLARE_ACCOUNT_ID_2", "CLOUDFLARE_API_TOKEN_2"),
-        ("CLOUDFLARE_ACCOUNT_ID_3", "CLOUDFLARE_API_TOKEN_3"),
+        *[(f"CLOUDFLARE_ACCOUNT_ID_{n}", f"CLOUDFLARE_API_TOKEN_{n}") for n in range(2, 10)],
     ]
     out: list[tuple[str, str]] = []
     seen: set[str] = set()
@@ -555,7 +554,7 @@ def _try_cloud_ai_frame(
         instruction = f"{prompt} {reference_direction(cast_mode)}"
         if _try_gemini_frame(instruction, out_path, width, height, ref_images=ref_images):
             return True
-    if os.getenv("CLOUDFLARE_ACCOUNT_ID", "").strip() and os.getenv("CLOUDFLARE_API_TOKEN", "").strip():
+    if _cloudflare_credential_pairs():
         if _try_cloudflare_flux_frame(
             prompt,
             out_path,
