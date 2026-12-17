@@ -1427,8 +1427,9 @@ def _draw_hud_and_caption(
         if cur:
             lines.append(cur)
         shock_words = {"bachao", "mat", "bhaago", "zombie", "zombies", "chudail", "bhoot", "part", "rule", "raaz", "kaun"}
-        line_h = 52 if is_short else 48
-        y_start = int(h * (0.88 if is_short else 0.90)) - len(lines) * line_h
+        line_h = 54 if is_short else 48
+        # Place Shorts captions at 0.77*h above YouTube/IG bottom title & button overlays
+        y_start = int(h * (0.77 if is_short else 0.90)) - len(lines) * line_h
 
         # Subtle dark backdrop behind the subtitle block for high contrast on bright flashes
         max_lw = 0
@@ -1516,7 +1517,7 @@ class SceneAnimationRenderer:
                 self._bg_cache[scene] = _build_corridor_bg(self.w, self.h, kind=scene)
         return self._bg_cache[scene]
 
-    def render_frame(self, beat: dict[str, Any], t_norm: float, subtitle: str | None, t_caption: float | None = None) -> np.ndarray:
+    def render_frame(self, beat: dict[str, Any], t_norm: float, subtitle: str | None, t_caption: float | None = None, beat_idx: int = -1) -> np.ndarray:
         w, h = self.w, self.h
         scene = beat.get("scene", "hospital_corridor")
         hud = beat.get("hud") or {}
@@ -1575,9 +1576,9 @@ class SceneAnimationRenderer:
                     draw.ellipse([mx - 2, my - 2, mx + 2, my + 2], fill=(255, 245, 200, 150))
 
         rgb_rgba = np.asarray(base, dtype=np.uint8)
-        return self._postprocess_motion_and_hud(rgb_rgba[:, :, :3], beat, t_norm, subtitle, t_caption=t_caption)
+        return self._postprocess_motion_and_hud(rgb_rgba[:, :, :3], beat, t_norm, subtitle, t_caption=t_caption, beat_idx=beat_idx)
 
-    def render_ai_frame(self, ai_rgb: np.ndarray, beat: dict[str, Any], t_norm: float, subtitle: str | None, t_caption: float | None = None) -> np.ndarray:
+    def render_ai_frame(self, ai_rgb: np.ndarray, beat: dict[str, Any], t_norm: float, subtitle: str | None, t_caption: float | None = None, beat_idx: int = -1) -> np.ndarray:
         """Animate an illustrated keyframe at 24fps with impact shakes, shiver/breath FX, flashlight & HUD."""
 
         rgb = ai_rgb
@@ -1609,7 +1610,7 @@ class SceneAnimationRenderer:
             grade[:, :, 1] = np.clip(grade[:, :, 1] * 0.97, 0, 255)
             grade[:, :, 2] = np.clip(grade[:, :, 2] * 1.04, 0, 255)
             rgb = grade.astype(np.uint8)
-        return self._postprocess_motion_and_hud(rgb, beat, t_norm, subtitle, t_caption=t_caption)
+        return self._postprocess_motion_and_hud(rgb, beat, t_norm, subtitle, t_caption=t_caption, beat_idx=beat_idx)
 
     def _postprocess_motion_and_hud(
         self,
@@ -1618,6 +1619,7 @@ class SceneAnimationRenderer:
         t_norm: float,
         subtitle: str | None,
         t_caption: float | None = None,
+        beat_idx: int = -1,
     ) -> np.ndarray:
         w, h = self.w, self.h
         hud = beat.get("hud") or {}
@@ -1634,7 +1636,9 @@ class SceneAnimationRenderer:
         smooth = t_norm * t_norm * (3.0 - 2.0 * t_norm)
         breath = 0.005 * math.sin(t_norm * 2.0 * math.pi)
         cam = beat.get("camera", "zoom_in")
-        zoom = 1.0 + 0.13 * eased + breath
+        if beat_idx == 0 and cam == "hold":
+            cam = "zoom_in"
+        zoom = 1.0 + (0.16 if beat_idx == 0 else 0.13) * eased + breath
         dx_pan, dy_pan = 0.0, 0.0
         if cam == "hold":
             zoom = 1.01 + 0.025 * smooth + breath

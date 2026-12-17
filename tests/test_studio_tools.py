@@ -1203,12 +1203,12 @@ class TestStudioTools(unittest.TestCase):
         base = np.full((640, 360, 3), 40, dtype=np.uint8)
         base[120:280, 90:270] = (90, 120, 160)
         beat = {"scene": "haunted_mall", "camera": "hold", "hud": {"clock": "02:14"}}
-        f_start = renderer.render_ai_frame(base, beat, t_norm=0.05, subtitle="Raat ko peeche mat mudna")
-        f_end = renderer.render_ai_frame(base, beat, t_norm=0.90, subtitle="Raat ko peeche mat mudna")
+        f_start = renderer.render_ai_frame(base, beat, t_norm=0.05, subtitle="Raat ko peeche mat mudna", beat_idx=0)
+        f_end = renderer.render_ai_frame(base, beat, t_norm=0.90, subtitle="Raat ko peeche mat mudna", beat_idx=0)
         self.assertEqual(f_start.shape, (640, 360, 3))
         self.assertEqual(f_end.shape, (640, 360, 3))
-        # Lower-third active word highlight shifts and eased hold breathing subtly moves center pixels
-        self.assertFalse(np.array_equal(f_start[460:, :], f_end[460:, :]))
+        # Safe-zone caption highlight shifts above bottom YouTube Shorts overlay & Beat 0 zooms dynamically
+        self.assertFalse(np.array_equal(f_start[380:520, :], f_end[380:520, :]))
         self.assertFalse(np.array_equal(f_start[100:300, :], f_end[100:300, :]))
 
 

@@ -610,10 +610,13 @@ def synthesize_beats_audio(
             pause_after = float(beat.get("pause_after", 0.08))
             if idx == len(beats) - 1:
                 pause_after = max(0.65, pause_after)
-            # Trim ONLY trailing dead air gently (preserve natural breaths & internal pauses)
-            af_parts = [
-                "areverse,silenceremove=start_periods=1:start_silence=0.10:start_threshold=-48dB,areverse",
-            ]
+            # Trim leading dead air on Beat 0 so voice hits at 0.0s, and trim trailing dead air gently
+            af_parts = []
+            if idx == 0:
+                af_parts.append("silenceremove=start_periods=1:start_silence=0.02:start_threshold=-42dB")
+            af_parts.append(
+                "areverse,silenceremove=start_periods=1:start_silence=0.10:start_threshold=-48dB,areverse"
+            )
             if prof["tone"] == "whisper":
                 af_parts.extend([
                     "equalizer=f=160:t=q:w=1.2:g=2.4",

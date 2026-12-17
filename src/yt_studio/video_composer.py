@@ -138,11 +138,11 @@ def compose_video(
                     t_norm = f_i / max(1, n_frames - 1)
                     t_caption = min(1.0, t_norm / max(0.05, speech_ratio))
                     if clip_seq:
-                        frame = renderer._postprocess_motion_and_hud(clip_seq[f_i], beat, t_norm=t_norm, subtitle=sub_text, t_caption=t_caption)
+                        frame = renderer._postprocess_motion_and_hud(clip_seq[f_i], beat, t_norm=t_norm, subtitle=sub_text, t_caption=t_caption, beat_idx=idx)
                     elif ai_img is not None:
-                        frame = renderer.render_ai_frame(ai_img, beat, t_norm=t_norm, subtitle=sub_text, t_caption=t_caption)
+                        frame = renderer.render_ai_frame(ai_img, beat, t_norm=t_norm, subtitle=sub_text, t_caption=t_caption, beat_idx=idx)
                     else:
-                        frame = renderer.render_frame(beat, t_norm=t_norm, subtitle=sub_text, t_caption=t_caption)
+                        frame = renderer.render_frame(beat, t_norm=t_norm, subtitle=sub_text, t_caption=t_caption, beat_idx=idx)
                     proc.stdin.write(frame.tobytes())
         finally:
             proc.stdin.close()
