@@ -2408,7 +2408,7 @@ Return ONLY valid JSON with keys:
 - "next_part_hook": ""
 - "comment_question": crisp <=160-char ROMAN HINGLISH binary/1-word debate question to pin in comments (e.g. "Tumhara faisla: 1 (Andar jaoge) ya 2 (Bhaag jaoge)? Vote in comments!")
 - "thumb_prompt": concise <=45-word rule-of-thirds horror comic prompt (the actual protagonist reacting on RIGHT, one unmistakable story-specific clue on LEFT, high contrast, dark lower-left space, bold ink outlines, zero text)
-- "cast_bible": object mapping stable character keys to the exact hair, clothing, age and prop colors of this story. Everyone including creatures uses the reference boy's paper-white circular cartoon head, huge outlined eyes and slim limbs. Only that boy wears his beanie and hoodie. Give this story its own cast and lighting.
+- "cast_bible": object mapping stable character keys to exact hair, clothing, age and prop colors. ALWAYS make the main protagonist (`hero`) the channel's signature boy (paper-white circular cartoon head, huge outlined circle eyes, zero nose, wispy white hair, orange knit beanie, olive hoodie). Every secondary character shares the exact same flat 2D thick-ink paper-white circular head and zero-nose cartoon style without wearing the orange beanie.
 - "hooks": array of 5 distinct ROMAN HINGLISH opening hook sentences (ZERO Devanagari, 9-24 words each, >=3 Hindi words, no English-only hooks)
 - "titles": array of 10 [title, thumb_text] pairs in ROMAN HINGLISH (headline <= 40 chars with unmistakable Hindi words, ZERO pure-English titles, thumb_text <= 3 ALL-CAPS Hinglish words with ZERO shared meaningful words from the title)
 - "chapters": array of {{"title": string, "beat_start": int}} (at least 3 if format=="long", starting at beat_start 0)

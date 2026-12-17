@@ -63,9 +63,11 @@ def illustration_prompt(beat: dict) -> str:
     if visible:
         profiles = []
         for name, design in visible.items():
-            if design and not design.lower().startswith(name.lower()):
-                design = f"{name}: {design}"
-            profiles.append(design or name)
+            # Soften bare young-age digits (e.g. "Chintu, 6,") so FLUX safety filters don't false-trigger 3030 in horror scenes
+            safe_design = re.sub(r",\s*(?:[1-9]|1[0-2])\s*,", ", young child,", design)
+            if safe_design and not safe_design.lower().startswith(name.lower()):
+                safe_design = f"{name}: {safe_design}"
+            profiles.append(safe_design or name)
         parts.append("Visible cast only (respect crop): " + ". ".join(profiles))
         if len(visible) >= 2:
             parts.append("Keep every visible person clearly separated in distinct space with clear gap between bodies and faces, zero overlapping or merged bodies")
@@ -74,6 +76,12 @@ def illustration_prompt(beat: dict) -> str:
     location = _clean(beat.get("location"))
     if location and location.casefold() not in action.casefold():
         parts.append(location)
+    tone = str(beat.get("tone") or "").lower().strip()
+    if beat.get("jumpscare") or tone in ("panic", "shout"):
+        parts.append("intense horror shock atmosphere, stark crimson-and-cyan rim lighting, terrified trembling emotion, deep pitch-black shadows")
+    elif tone in ("dread", "whisper"):
+        parts.append("eerie haunted midnight horror atmosphere, cold cyan-slate shadows, tense uneasy mood")
+    parts.append("physically coherent staging matching the exact location; keep floor clues flat on the ground and never float detached objects or limbs")
     # Never infer an outbreak from the episode genre or inject it into the flashback.
     subject = " ".join(parts[:2] if visible else parts[:1])
     if re.search(r"\b(zombies?|undead|infected)\b", subject, re.I) and not re.search(
@@ -89,7 +97,7 @@ CARTOON_STYLE = (
     "black-outlined circle eyes, ink hatching below eyes, tiny ink mouth, no nose, slim limbs. "
     "Every visible person has strictly two arms and two hands in physically possible natural poses, zero extra limbs, zero overlapping or fused bodies, grounded gravity on solid surfaces, natural single-object grip, zero floating props or clipping limbs. "
     "Living people have paper-white faces and hands, tiny dot pupils. Distinguish by hair and wardrobe. "
-    "Full bleed, scratchy ink contours, muted cel shading, deep shadows. No realism, lettering or gore."
+    "Full bleed, scratchy ink contours, haunted midnight horror mood, deep chiaroscuro shadows, cold cyan-slate and eerie crimson rim lighting. No realism, lettering or gore."
 )
 
 

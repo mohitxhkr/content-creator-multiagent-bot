@@ -203,6 +203,10 @@ def _pick_hero_and_climax_frames(
             scene_name = str(b.get("scene", ""))
             expr = str((b.get("protagonist") or {}).get("expr", ""))
             prompt_l = str(b.get("prompt", "")).lower()
+            if b.get("characters"):
+                react_score += 22.0
+            else:
+                react_score -= 40.0
             if scene_name in _REACTION_SCENES:
                 react_score += 18.0
             if expr in {"terrified", "shocked"}:
@@ -462,8 +466,8 @@ def generate_thumbnail(
         opening = (beats or [{}])[0]
         moment = thumb_prompt or opening.get("prompt") or topic or scene
         base_prompt = (
-            f"{moment}. {CARTOON_STYLE} Widescreen composition, clear story clue at left, "
-            "reaction on right, dark lower left for caption. Match this episode's wardrobe and props."
+            f"{moment}. {CARTOON_STYLE} Single continuous 16:9 widescreen comic illustration (no split screen or collage), "
+            "clear story clue at left, dramatic character reaction on right, dark lower left for caption. Match this episode's wardrobe and props."
         )
         hero_rel = load_config().get("production", {}).get("hero_ref_image") or "config/hero_ref.png"
         hero_ref = ROOT_DIR / hero_rel

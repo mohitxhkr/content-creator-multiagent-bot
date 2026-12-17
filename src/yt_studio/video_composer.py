@@ -125,18 +125,24 @@ def compose_video(
                 n_frames = max(1, math.ceil(target_end * anim_fps) - written_frames)
                 written_frames += n_frames
                 sub_text = (beat.get("subtitle") or beat["vo"]) if captions_enabled else None
+                beat_start = float(timing.get("start", 0.0))
+                speech_end = float(timing.get("speech_end", target_end))
+                total_dur = max(0.05, target_end - beat_start)
+                speech_dur = max(0.05, speech_end - beat_start)
+                speech_ratio = min(1.0, speech_dur / total_dur)
 
                 ai_img = ai_imgs[idx] if idx < len(ai_imgs) else None
                 clip_src = _resolve_custom_clip(custom_clips_dir, idx)
                 clip_seq = _load_clip_frames(clip_src, width, height, n_frames) if clip_src else []
                 for f_i in range(n_frames):
                     t_norm = f_i / max(1, n_frames - 1)
+                    t_caption = min(1.0, t_norm / max(0.05, speech_ratio))
                     if clip_seq:
-                        frame = renderer._postprocess_motion_and_hud(clip_seq[f_i], beat, t_norm=t_norm, subtitle=sub_text)
+                        frame = renderer._postprocess_motion_and_hud(clip_seq[f_i], beat, t_norm=t_norm, subtitle=sub_text, t_caption=t_caption)
                     elif ai_img is not None:
-                        frame = renderer.render_ai_frame(ai_img, beat, t_norm=t_norm, subtitle=sub_text)
+                        frame = renderer.render_ai_frame(ai_img, beat, t_norm=t_norm, subtitle=sub_text, t_caption=t_caption)
                     else:
-                        frame = renderer.render_frame(beat, t_norm=t_norm, subtitle=sub_text)
+                        frame = renderer.render_frame(beat, t_norm=t_norm, subtitle=sub_text, t_caption=t_caption)
                     proc.stdin.write(frame.tobytes())
         finally:
             proc.stdin.close()

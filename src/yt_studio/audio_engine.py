@@ -616,8 +616,9 @@ def synthesize_beats_audio(
             ]
             if prof["tone"] == "whisper":
                 af_parts.extend([
-                    "equalizer=f=160:t=q:w=1.2:g=2.0",
-                    "equalizer=f=4500:t=q:w=1.3:g=1.4",
+                    "equalizer=f=160:t=q:w=1.2:g=2.4",
+                    "equalizer=f=4500:t=q:w=1.3:g=1.6",
+                    "aecho=0.85:0.88:42|86:0.22|0.10",
                 ])
             af_parts.extend([
                 f"volume={float(prof['vol']):.2f}",
@@ -666,15 +667,16 @@ def synthesize_beats_audio(
     # Mix ReferenceReels-matched warm baritone voice + wide stereo horror pad + foley SFX -> -14.2 LUFS
     sfx_pack = ensure_sfx_pack(work_dir.parent.parent / "_sfx_cache", drone_duration=max(120.0, cur_t + 10.0))
     master_wav = work_dir / "master_audio.wav"
-    amb_vol = prod.get("ambient_volume_db", -12)
+    amb_vol = float(prod.get("ambient_volume_db", -12)) + 2.5
     sfx_vol = prod.get("sfx_volume_db", -6)
 
     cmd = [ffmpeg, "-y", "-i", str(vo_master), "-stream_loop", "-1", "-i", str(sfx_pack["drone"])]
     horror_master = bool(prod.get("horror_voice_mastering", True))
-    # Match ReferenceReels warm chest baritone (80-200Hz peak, silky rolled highs, tight studio control)
+    # Match ReferenceReels warm chest baritone + subtle dark room reverb -> haunted thriller atmosphere
     vo_chain = (
-        "[0:a]highpass=f=65,equalizer=f=135:t=q:w=1.0:g=3.2,equalizer=f=360:t=q:w=1.2:g=-1.6,"
-        "equalizer=f=3200:t=q:w=1.3:g=-0.8,lowpass=f=11000,"
+        "[0:a]highpass=f=65,equalizer=f=135:t=q:w=1.0:g=3.4,equalizer=f=360:t=q:w=1.2:g=-1.6,"
+        "equalizer=f=3200:t=q:w=1.3:g=-0.6,lowpass=f=11000,"
+        "aecho=0.90:0.84:32:0.13,"
         "acompressor=threshold=-18dB:ratio=3.0:attack=8:release=110:makeup=2.2,"
         "aformat=channel_layouts=stereo,asplit=2[vo_main][vo_sc]"
         if horror_master
@@ -682,18 +684,27 @@ def synthesize_beats_audio(
     )
     filter_parts = [
         vo_chain,
-        f"[1:a]atrim=0:{cur_t:.3f},aformat=channel_layouts=stereo,adelay=0|14,volume={amb_vol}dB[amb_raw]",
-        "[amb_raw][vo_sc]sidechaincompress=threshold=0.05:ratio=3.5:attack=25:release=400[amb_ducked]",
+        f"[1:a]atrim=0:{cur_t:.3f},aformat=channel_layouts=stereo,adelay=0|18,volume={amb_vol:.1f}dB[amb_raw]",
+        "[amb_raw][vo_sc]sidechaincompress=threshold=0.06:ratio=2.4:attack=25:release=320[amb_ducked]",
     ]
     mix_labels = ["[vo_main]", "[amb_ducked]"]
     input_idx = 2
-    for b in beat_timings:
+    for b_idx, b in enumerate(beat_timings):
         sk = b.get("sfx")
         tone_b = (b.get("tone") or "").lower().strip()
         is_jump = bool(b.get("jumpscare")) or ((sk in ("slam", "sting", "shriek")) and (tone_b in ("panic", "shout")))
         if bool(b.get("jumpscare")) and sk in (None, "sting"):
             sk = "shriek"
-        eff_sfx_vol = float(sfx_vol) + (5.0 if is_jump else (1.5 if sk in ("riser", "creak", "sting") else 0.0))
+        elif not sk:
+            if tone_b in ("panic", "shout"):
+                sk = "slam"
+            elif tone_b == "whisper":
+                sk = "breath"
+            elif b_idx == 0:
+                sk = "sting"
+            elif b_idx % 3 == 2:
+                sk = "creak" if b_idx % 2 == 0 else "heartbeat"
+        eff_sfx_vol = float(sfx_vol) + (6.0 if is_jump else (2.5 if sk in ("riser", "creak", "sting") else -2.0))
         if sk and sk in sfx_pack:
             cmd.extend(["-i", str(sfx_pack[sk])])
             delay_ms = int(b["start"] * 1000)

@@ -326,7 +326,7 @@ def _try_cloudflare_flux_frame(
     pref = os.getenv("CLOUDFLARE_FLUX_MODEL", "").strip()
     flux2_models = [pref] if pref else []
     if cartoon_direction.enabled():
-        variants = ("klein-9b", "dev", "klein-4b")
+        variants = ("dev", "klein-9b", "klein-4b")
         choice = "@cf/black-forest-labs/flux-2-" + variants[retake % len(variants)]
         if choice not in flux2_models:
             flux2_models.insert(0, choice)
@@ -1345,6 +1345,7 @@ def _draw_hud_and_caption(
     subtitle: str | None,
     t_norm: float,
     is_short: bool,
+    t_caption: float | None = None,
 ) -> None:
     if hud:
         f_clk = _load_font(38 if is_short else 42, bold=True)
@@ -1388,29 +1389,88 @@ def _draw_hud_and_caption(
             draw.text((xb + 22, y0 + 48), opt_b[:22], fill=(255, 255, 255, 255), font=_load_font(20, bold=True))
 
     if subtitle:
-        font = _load_font(38 if is_short else 38, bold=True)
-        max_chars = 30 if is_short else 48
+        font = _load_font(40 if is_short else 38, bold=True)
+        font_pop = _load_font(44 if is_short else 42, bold=True)
+        max_chars = 26 if is_short else 46
         words = subtitle.strip().split()
-        lines, cur = [], ""
-        for wd in words:
-            test = (cur + " " + wd).strip()
-            if len(test) > max_chars and cur:
-                lines.append(cur); cur = wd
+        t_cap = max(0.0, min(0.999, t_norm if t_caption is None else t_caption))
+        if words:
+            weights = [max(2, len("".join(c for c in wd if c.isalnum())) or len(wd)) for wd in words]
+            total_wt = sum(weights)
+            target_wt = t_cap * total_wt
+            acc_wt = 0
+            active_idx = len(words) - 1
+            for wi, wt in enumerate(weights):
+                acc_wt += wt
+                if target_wt <= acc_wt:
+                    active_idx = wi
+                    break
+            # Display crisp 4-word Shorts chunks so long sentences stay punchy & synced to speech
+            chunk_size = 4 if is_short else 7
+            chunk_start = (active_idx // chunk_size) * chunk_size
+            chunk_words = list(enumerate(words[chunk_start:chunk_start + chunk_size], start=chunk_start))
+        else:
+            active_idx = 0
+            chunk_words = []
+        lines: list[list[tuple[int, str]]] = []
+        cur: list[tuple[int, str]] = []
+        cur_len = 0
+        for w_idx, wd in chunk_words:
+            add_len = len(wd) + (1 if cur else 0)
+            if cur_len + add_len > max_chars and cur:
+                lines.append(cur)
+                cur = [(w_idx, wd)]
+                cur_len = len(wd)
             else:
-                cur = test
+                cur.append((w_idx, wd))
+                cur_len += add_len
         if cur:
             lines.append(cur)
-        line_h = 46 if is_short else 44
-        y_start = int(h * (0.89 if is_short else 0.91)) - len(lines) * line_h
-        for idx, ln in enumerate(lines):
-            bb = draw.textbbox((0, 0), ln, font=font)
-            lw = bb[2] - bb[0]
-            tx, ty = (w - lw) // 2, y_start + idx * line_h
-            for ox in (-3, 0, 3):
-                for oy in (-3, 0, 3):
-                    if ox or oy:
-                        draw.text((tx + ox, ty + oy), ln, fill=(0, 0, 0, 235), font=font)
-            draw.text((tx, ty), ln, fill=(252, 248, 236, 255), font=font)
+        shock_words = {"bachao", "mat", "bhaago", "zombie", "zombies", "chudail", "bhoot", "part", "rule", "raaz", "kaun"}
+        line_h = 52 if is_short else 48
+        y_start = int(h * (0.88 if is_short else 0.90)) - len(lines) * line_h
+
+        # Subtle dark backdrop behind the subtitle block for high contrast on bright flashes
+        max_lw = 0
+        for ln in lines:
+            txt_ln = " ".join(wd for _, wd in ln)
+            bb = draw.textbbox((0, 0), txt_ln, font=font)
+            max_lw = max(max_lw, bb[2] - bb[0])
+        if max_lw > 0 and lines:
+            pad_x, pad_y = 22, 10
+            bx0 = max(12, (w - max_lw) // 2 - pad_x)
+            bx1 = min(w - 12, (w + max_lw) // 2 + pad_x)
+            by0 = max(12, y_start - pad_y)
+            by1 = min(h - 12, y_start + len(lines) * line_h + pad_y - 6)
+            draw.rounded_rectangle([bx0, by0, bx1, by1], radius=16, fill=(8, 10, 14, 150))
+
+        for l_idx, ln in enumerate(lines):
+            # Measure total width using each word's font so active word stays centered cleanly
+            widths: list[tuple[int, str, ImageFont.FreeTypeFont | ImageFont.ImageFont, int]] = []
+            space_w = draw.textbbox((0, 0), " ", font=font)[2]
+            total_w = 0
+            for j, (w_idx, wd) in enumerate(ln):
+                wf = font_pop if w_idx == active_idx else font
+                ww = draw.textbbox((0, 0), wd, font=wf)[2] - draw.textbbox((0, 0), wd, font=wf)[0]
+                widths.append((w_idx, wd, wf, ww))
+                total_w += ww + (space_w if j > 0 else 0)
+            cx = (w - total_w) // 2
+            ty = y_start + l_idx * line_h
+            for w_idx, wd, wf, ww in widths:
+                wy = ty - (3 if w_idx == active_idx else 0)
+                clean_key = "".join(c for c in wd.lower() if c.isalnum())
+                if w_idx == active_idx:
+                    fill_col = (255, 110, 75, 255) if clean_key in shock_words else (255, 214, 64, 255)
+                elif w_idx < active_idx:
+                    fill_col = (248, 244, 232, 255)
+                else:
+                    fill_col = (210, 212, 218, 225)
+                for ox in (-3, 0, 3):
+                    for oy in (-3, 0, 3):
+                        if ox or oy:
+                            draw.text((cx + ox, wy + oy), wd, fill=(0, 0, 0, 240), font=wf)
+                draw.text((cx, wy), wd, fill=fill_col, font=wf)
+                cx += ww + space_w
 
 
 class SceneAnimationRenderer:
@@ -1456,7 +1516,7 @@ class SceneAnimationRenderer:
                 self._bg_cache[scene] = _build_corridor_bg(self.w, self.h, kind=scene)
         return self._bg_cache[scene]
 
-    def render_frame(self, beat: dict[str, Any], t_norm: float, subtitle: str | None) -> np.ndarray:
+    def render_frame(self, beat: dict[str, Any], t_norm: float, subtitle: str | None, t_caption: float | None = None) -> np.ndarray:
         w, h = self.w, self.h
         scene = beat.get("scene", "hospital_corridor")
         hud = beat.get("hud") or {}
@@ -1515,9 +1575,9 @@ class SceneAnimationRenderer:
                     draw.ellipse([mx - 2, my - 2, mx + 2, my + 2], fill=(255, 245, 200, 150))
 
         rgb_rgba = np.asarray(base, dtype=np.uint8)
-        return self._postprocess_motion_and_hud(rgb_rgba[:, :, :3], beat, t_norm, subtitle)
+        return self._postprocess_motion_and_hud(rgb_rgba[:, :, :3], beat, t_norm, subtitle, t_caption=t_caption)
 
-    def render_ai_frame(self, ai_rgb: np.ndarray, beat: dict[str, Any], t_norm: float, subtitle: str | None) -> np.ndarray:
+    def render_ai_frame(self, ai_rgb: np.ndarray, beat: dict[str, Any], t_norm: float, subtitle: str | None, t_caption: float | None = None) -> np.ndarray:
         """Animate an illustrated keyframe at 24fps with impact shakes, shiver/breath FX, flashlight & HUD."""
 
         rgb = ai_rgb
@@ -1542,7 +1602,14 @@ class SceneAnimationRenderer:
             tint[:, :, 1] = tint[:, :, 1] * (1.0 - pulse * 0.45)
             tint[:, :, 2] = tint[:, :, 2] * (1.0 - pulse * 0.45)
             rgb = tint.astype(np.uint8)
-        return self._postprocess_motion_and_hud(rgb, beat, t_norm, subtitle)
+        else:
+            # Subtle cold midnight horror grade so every AI panel feels moody & cohesive
+            grade = rgb.astype(np.float32)
+            grade[:, :, 0] = np.clip(grade[:, :, 0] * 0.93, 0, 255)
+            grade[:, :, 1] = np.clip(grade[:, :, 1] * 0.97, 0, 255)
+            grade[:, :, 2] = np.clip(grade[:, :, 2] * 1.04, 0, 255)
+            rgb = grade.astype(np.uint8)
+        return self._postprocess_motion_and_hud(rgb, beat, t_norm, subtitle, t_caption=t_caption)
 
     def _postprocess_motion_and_hud(
         self,
@@ -1550,6 +1617,7 @@ class SceneAnimationRenderer:
         beat: dict[str, Any],
         t_norm: float,
         subtitle: str | None,
+        t_caption: float | None = None,
     ) -> np.ndarray:
         w, h = self.w, self.h
         hud = beat.get("hud") or {}
@@ -1561,25 +1629,27 @@ class SceneAnimationRenderer:
             fog_inv = np.roll(self._fog_inv, shift_x, axis=1)
             rgb = np.clip(base_rgb.astype(np.float32) * fog_inv + fog_rgb, 0, 255).astype(np.uint8)
 
-        # Smooth eased camera push/pan/shake so 2.5s storyboard cuts feel kinetic
-        eased = 1.0 - (1.0 - t_norm) ** 2
+        # Smooth cubic-out + handheld breathing camera motion so every beat feels alive
+        eased = 1.0 - (1.0 - t_norm) ** 3
+        smooth = t_norm * t_norm * (3.0 - 2.0 * t_norm)
+        breath = 0.005 * math.sin(t_norm * 2.0 * math.pi)
         cam = beat.get("camera", "zoom_in")
-        zoom = 1.0 + 0.12 * eased
+        zoom = 1.0 + 0.13 * eased + breath
         dx_pan, dy_pan = 0.0, 0.0
         if cam == "hold":
-            zoom = 1.0
+            zoom = 1.01 + 0.025 * smooth + breath
         elif cam == "zoom_out":
-            zoom = 1.15 - 0.12 * eased
+            zoom = 1.16 - 0.13 * eased + breath
         elif cam == "pan_left":
-            zoom = 1.13; dx_pan = (0.5 - eased) * w * 0.10
-        elif cam == "pan_right":
-            zoom = 1.13; dx_pan = (eased - 0.5) * w * 0.10
+            zoom = 1.14; dx_pan = (0.5 - smooth) * w * 0.11
+        elif cam in ("pan_right", "tracking"):
+            zoom = 1.14; dx_pan = (smooth - 0.5) * w * 0.11
         if cam == "shake" or beat.get("jumpscare"):
             zoom = 1.28 if beat.get("jumpscare") and t_norm < 0.30 else 1.14
             amp = 22.0 if beat.get("jumpscare") else 14.0
             dx_pan = amp * math.sin(t_norm * 48.0); dy_pan = (amp * 0.65) * math.cos(t_norm * 54.0)
         elif cam == "pulse":
-            zoom = 1.05 + 0.05 * abs(math.sin(t_norm * 4.5 * math.pi))
+            zoom = 1.06 + 0.055 * abs(math.sin(t_norm * 4.5 * math.pi))
         if t_norm >= 0.52 and cam in ("zoom_in", "pulse") and beat.get("threat"):
             zoom = 1.24 + 0.06 * (t_norm - 0.52)
             dx_pan = w * 0.04
@@ -1611,7 +1681,7 @@ class SceneAnimationRenderer:
                 draw.line([(28, yy_s + off), (72, yy_s - off)], fill=(255, 255, 255, 120), width=3)
                 draw.line([(w - 28, yy_s - off), (w - 72, yy_s + off)], fill=(255, 255, 255, 120), width=3)
 
-        _draw_hud_and_caption(draw, w, h, hud, subtitle, t_norm, self.is_short)
+        _draw_hud_and_caption(draw, w, h, hud, subtitle, t_norm, self.is_short, t_caption=t_caption)
         return np.asarray(final_im.convert("RGB"), dtype=np.uint8)
 
 

@@ -217,8 +217,8 @@ def direct_frames(beats, frames_dir, width, height, hero, series):
         if refs:
             if mode == "other_character":
                 mode = "cast_portrait"
-            labels = ", ".join(f"{n + 1} = {role}" for n, role in enumerate(list(refs)[:4]))
-            prompt = f"Face models only ({labels}). {prompt}"
+            labels = ", ".join(f"{n + 1} = {role}" for n, role in enumerate(list(refs)[:2]))
+            prompt = f"{prompt}. Character appearance reference ({labels}) for face, hair and clothes only; stage the exact action and camera angle above, never copy portrait pose."
         if fix:
             if _ANATOMY_RE.search(fix):
                 prompt = (
@@ -226,7 +226,10 @@ def direct_frames(beats, frames_dir, width, height, hero, series):
                 )
             else:
                 prompt = f"Redraw priority: {fix} Scene: {prompt}"
-        ref_list = list(refs.values())[:2] or [hero]
+        ref_list = list(refs.values())[:2]
+        if ref_list and hero not in ref_list and len(ref_list) == 1:
+            ref_list = [ref_list[0], hero]
+        ref_list = ref_list or [hero]
         return _try_cloud_ai_frame(
             prompt, path, width, height, seed=shot_seed(beat, i) + attempt * 101,
             ref_images=ref_list, cast_mode=mode, shot_type=shot,

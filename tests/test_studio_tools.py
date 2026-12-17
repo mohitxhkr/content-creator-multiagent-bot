@@ -1195,6 +1195,22 @@ class TestStudioTools(unittest.TestCase):
         self.assertIn("Haunted Hostel Floor 4 Part 1 | Night Shift", captured["prompt"])
         self.assertIn("IMPOSSIBLE not to watch Part 2 & Part 3", captured["prompt"])
 
+    def test_kinetic_word_captions_and_eased_motion(self):
+        import numpy as np
+        from src.yt_studio.visual_generator import SceneAnimationRenderer
+
+        renderer = SceneAnimationRenderer(360, 640)
+        base = np.full((640, 360, 3), 40, dtype=np.uint8)
+        base[120:280, 90:270] = (90, 120, 160)
+        beat = {"scene": "haunted_mall", "camera": "hold", "hud": {"clock": "02:14"}}
+        f_start = renderer.render_ai_frame(base, beat, t_norm=0.05, subtitle="Raat ko peeche mat mudna")
+        f_end = renderer.render_ai_frame(base, beat, t_norm=0.90, subtitle="Raat ko peeche mat mudna")
+        self.assertEqual(f_start.shape, (640, 360, 3))
+        self.assertEqual(f_end.shape, (640, 360, 3))
+        # Lower-third active word highlight shifts and eased hold breathing subtly moves center pixels
+        self.assertFalse(np.array_equal(f_start[460:, :], f_end[460:, :]))
+        self.assertFalse(np.array_equal(f_start[100:300, :], f_end[100:300, :]))
+
 
 if __name__ == "__main__":
     unittest.main()

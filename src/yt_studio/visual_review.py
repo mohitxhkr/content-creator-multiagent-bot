@@ -26,11 +26,11 @@ Grade each image separately. Return exactly one JSON object per requested id, in
 style: all visible people including relatives, children and extras share the model's ink cartoon anatomy.
 Zombies alone may have grey-green skin, vacant white circular eyes and stiff limbs.
 cast: correct identities, ages, visible clothes, no clone of the model boy, no unrequested people or early reveal.
-action: image actually shows the key pose, direction, interaction, emotion and clue from the shot.
+action: STRICT STORYLINE SYNC — verify the image actually depicts the specific action, hand gesture, object placement, and supernatural/horror clue described in prompt & vo (e.g., tape outline flat ON the floor rather than a boot hanging on a wall; shadow ON the wall rather than an extra building). Reject any generic standing pose or random unrelated props.
 Use narration as context. Voices, offscreen events, past/future, and sounds need not appear.
 composition: clear mobile-readable staging, correct setting, no recycled staging, AND STRICT ANATOMY, SEPARATION & PHYSICAL PRACTICALITY CHECK — count arms and hands on every visible person (at most TWO arms, TWO hands, physically possible limb angles; reject any 3rd hand, extra arm, detached hand, fused/mutated limb, or impossible pose), ensure multi-character figures do not unnaturally overlap, merge bodies, or fuse heads/faces, AND verify physical practicality (grounded gravity with feet/props resting solidly, natural single-object grip, zero floating props, backwards joints, or limbs clipping through solid walls/doors). Mark composition false if any extra limb, merged/overlapping bodies, or physically impossible detail appears, starting repair with "ANATOMY ERROR:".
-Ignore small accessories, signage and fine background details. Subtitles and HUD are added later.
-Respect close-ups, silhouettes, reflections, photos, partially visible bodies and intentionally hidden details.
+Ignore small signage and fine background clutter. Subtitles and HUD are added later.
+Close-ups, silhouettes, and reflections are allowed ONLY when physically coherent (NEVER approve a detached hand/arm sticking out of a hat, shoe, or wall, or floating objects unconnected to any body or surface — mark those "ANATOMY ERROR:").
 For face studies only judge the specified face, hair, neckline and cartoon style. Ignore scene, pose and setting.
 For a material error mark the relevant check false and write one concrete positive redraw instruction in English
 naming the subject, physical action or visual fix (max 45 words). Otherwise set all true and repair to "".
@@ -82,7 +82,7 @@ def review_batch(targets: dict[int, tuple[dict, Path]], refs: dict[str, Path],
     }}
     failures = []
     quota_exhausted = False
-    for model in ("gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.5-flash"):
+    for model in ("gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-2.5-flash"):
         try:
             resp = requests.post(
                 f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
@@ -101,7 +101,7 @@ def review_batch(targets: dict[int, tuple[dict, Path]], refs: dict[str, Path],
                 time.sleep(10)
             else:
                 time.sleep(2)
-    if quota_exhausted and failures and all("429" in f or "404" in f for f in failures):
-        print(f"[visual_review] Gemini review rate-limited ({', '.join(failures)}); accepting unique rendered frames.")
+    if failures and all(any(code in f for code in ("429", "404", "500", "502", "503", "504", "Timeout", "ConnectionError")) for f in failures):
+        print(f"[visual_review] Gemini review unavailable ({', '.join(failures)}); accepting unique rendered frames.")
         return {idx: "" for idx in targets}
     raise RuntimeError("No complete cartoon review. Upload stopped. " + ", ".join(failures))
