@@ -15,6 +15,7 @@ from .youtube_api import (
     fetch_recent_channel_videos,
     has_oauth_credentials,
     optimize_channel_search_seo,
+    post_first_comment,
     reply_to_comment,
     triage_comments,
 )
@@ -243,6 +244,39 @@ def run_channel_monitor(
             drafted_actions.append(item)
 
     replied_log_path.write_text(json.dumps(sorted(replied_ids), indent=2), encoding="utf-8")
+
+    # Seed a 1-word debate starter comment on recent public YouTube Shorts that still have 0 comments
+    seeded_path = analytics_dir / "seeded_comment_videos.json"
+    seeded_ids: set[str] = set()
+    if seeded_path.exists():
+        try:
+            seeded_ids = set(json.loads(seeded_path.read_text(encoding="utf-8")))
+        except Exception:
+            seeded_ids = set()
+    seeded_now: list[str] = []
+    if auto_reply and ok_creds and videos:
+        for v in videos[:8]:
+            vid_id = str(v.get("id") or "")
+            if not vid_id or vid_id in seeded_ids or int(v.get("comments", 0)) > 0:
+                continue
+            v_title = str(v.get("title") or "")
+            if "zombie" in v_title.lower():
+                starter = "Tumhare paas 40 second hain: 1 (Chhupke raho) ya 2 (Bhaago)? Comment karo!"
+            elif any(k in v_title.lower() for k in ("kuan", "chudail", "peepal", "chhat", "kapde", "chakwa")):
+                starter = "Sach batana: 1 (Awaaz pe mudte) ya 2 (Seedha ghar bhaagte)? Vote karo!"
+            else:
+                starter = "Aisi raat mein tum kya karte: 1 (Check karte) ya 2 (Wapas mudte)? Comment karo!"
+            try:
+                res = post_first_comment(vid_id, starter)
+                if res.get("posted"):
+                    seeded_ids.add(vid_id)
+                    seeded_now.append(vid_id)
+            except Exception:
+                pass
+            if len(seeded_now) >= 3:
+                break
+        if seeded_now:
+            seeded_path.write_text(json.dumps(sorted(seeded_ids), indent=2), encoding="utf-8")
 
     meta_summary = None
     try:

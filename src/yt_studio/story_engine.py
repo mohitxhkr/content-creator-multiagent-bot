@@ -2559,7 +2559,7 @@ def generate_story_package(
     series_state = load_series_state(series_id)
     intel = _load_studio_intelligence() if use_llm else {}
     wp = (intel.get("insights") or {}).get("winning_pattern") or {}
-    eff_genre = genre or wp.get("winning_subgenre") or "wilderness_survival"
+    eff_genre = genre or wp.get("winning_subgenre") or "village_folklore_prohibition"
     eff_topic = topic
     if not planned and use_llm and not eff_topic and not series_id:
         examples = (intel.get("playbook") or {}).get("viral_examples_analyzed") or []
@@ -2694,6 +2694,8 @@ def generate_story_package(
     scored_titles.sort(
         key=lambda r: -(
             r["score"]
+            + (8 if (not planned and "?" in r["title"]) else 0)
+            + (8 if (not planned and re.search(r"\d", r["title"].split(" | ")[0])) else 0)
             - (60 if count_hinglish_cues(r["title"].split(" | ")[0]) == 0 else 0)
             - (20 if count_hinglish_cues(r.get("thumb") or "") == 0 else 0)
         )

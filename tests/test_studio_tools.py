@@ -1211,6 +1211,45 @@ class TestStudioTools(unittest.TestCase):
         self.assertFalse(np.array_equal(f_start[380:520, :], f_end[380:520, :]))
         self.assertFalse(np.array_equal(f_start[100:300, :], f_end[100:300, :]))
 
+    def test_winner_trait_ranking_and_zero_comment_seeder(self):
+        from unittest.mock import patch
+        from src.yt_studio import channel_monitor, editorial
+
+        plain_row = dict(
+            id="raat-ka-rasta",
+            name="Raat Ka Sannata",
+            genre="village_folklore_prohibition",
+            hook="Raat 2 baje tumhare ghar ke bahar dastak kisne di?",
+            cover="MAT KHOLNA",
+            cast="Ravi",
+            rule="Never open after 2 AM",
+            stakes="family",
+            outline=["Ravi hears a knock at the courtyard door after midnight."],
+        )
+        winner_row = dict(plain_row, id="bypass-118", name="1:18 AM Kuan Kyun Mila?")
+        ranked = editorial.rank_briefs([plain_row, winner_row], {"insights": {}, "playbook": {}}, False)
+        self.assertEqual(ranked[0]["id"], "bypass-118")
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "output" / "analytics").mkdir(parents=True)
+            fake_vids = [
+                {"id": "v_zero", "title": "1:18 AM Chakwa Bypass: Ek Hi Tapri 3 Baar Kyun Aayi?", "views": 1264, "likes": 43, "comments": 0, "duration_sec": 107, "format": "short"},
+                {"id": "v_has", "title": "Gate 1984 Ke Peeche Do Bike Aur Do Chai Kyun Thi?", "views": 156, "likes": 10, "comments": 2, "duration_sec": 84, "format": "short"},
+            ]
+            with patch("src.yt_studio.channel_monitor.load_config", return_value={"channel": {"name": "LateNight Scares"}, "paths": {"analytics_dir": str(root / "output" / "analytics")}}), patch(
+                "src.yt_studio.channel_monitor.has_oauth_credentials", return_value=(True, None, None)
+            ), patch("src.yt_studio.channel_monitor.fetch_recent_channel_videos", return_value=fake_vids), patch(
+                "src.yt_studio.channel_monitor.fetch_channel_comment_threads", return_value=[]
+            ), patch("src.yt_studio.channel_monitor.optimize_channel_search_seo", return_value={"updated": True}), patch(
+                "src.yt_studio.meta_api.monitor_meta_social", return_value={"status": "ok"}
+            ), patch(
+                "src.yt_studio.channel_monitor.post_first_comment", return_value={"posted": True, "comment_id": "c1"}
+            ) as seed_mock:
+                channel_monitor.run_channel_monitor(auto_reply=True, refresh_calendar=False)
+            self.assertEqual(seed_mock.call_count, 1)
+            self.assertEqual(seed_mock.call_args.args[0], "v_zero")
+
 
 if __name__ == "__main__":
     unittest.main()

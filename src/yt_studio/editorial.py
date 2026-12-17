@@ -118,6 +118,10 @@ def rank_briefs(rows, intel, series):
         score = score_hooks_list([row["hook"]])[0]["verdict"] + package["score"] / 4
         hinglish_ok = count_hinglish_cues(row["name"]) >= 1 and count_hinglish_cues(row["hook"]) >= 2
         score += 18 if hinglish_ok else -30
+        if "?" in row["name"]:
+            score += 8
+        if re.search(r"\d", row["name"]):
+            score += 8
         score += 10 * (row["genre"] == winner) + 6 * (row["genre"] in hot)
         if series and len(outline) == 3 and row["genre"] in hot_series:
             score += 12
