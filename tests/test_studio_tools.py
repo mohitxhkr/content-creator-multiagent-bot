@@ -1184,10 +1184,10 @@ class TestStudioTools(unittest.TestCase):
                 }
             ]
 
-        # 2026-12-22 is Tuesday -> SERIES_DAYS
-        with patch.object(editorial, "history", return_value=[]), patch.object(
-            editorial, "_pitch_candidates", side_effect=fake_series_pitch
-        ):
+        # Postponed series test: verify series scouting when SERIES_DAYS includes Tuesday
+        with patch.object(editorial, "SERIES_DAYS", {1}), patch.object(
+            editorial, "history", return_value=[]
+        ), patch.object(editorial, "_pitch_candidates", side_effect=fake_series_pitch):
             brief, part = editorial.choose_brief(date(2026, 12, 22), {"insights": {}, "playbook": pb})
         self.assertEqual(brief["id"], "hostel-ward-4")
         self.assertEqual(part, 1)
@@ -1273,6 +1273,39 @@ class TestStudioTools(unittest.TestCase):
         ranked = editorial.rank_briefs([zombie_row, indian_mystery_row], {"insights": {}, "playbook": {}}, False)
         self.assertEqual(ranked[0]["id"], "gaon-chhat-9")
         self.assertGreater(ranked[0]["score"], ranked[1]["score"])
+
+    def test_standalone_indian_haunted_places_and_postponed_series(self):
+        from datetime import date
+        from unittest.mock import patch
+        from src.yt_studio import editorial
+
+        self.assertEqual(editorial.SERIES_DAYS, set())
+        captured = {}
+
+        def fake_standalone_pitch(prompt):
+            captured["prompt"] = prompt
+            return [
+                {
+                    "id": "bhangarh-6pm-incident",
+                    "name": "Bhangarh 6:15 PM Kyun Band?",
+                    "genre": "true_incident_horror",
+                    "hook": "Suraj dhalne ke baad Bhangarh Fort mein 100 saal purana shraap aaj bhi kyun kaam karta hai?",
+                    "cover": "SURYA AST",
+                    "cast": "Aarav",
+                    "rule": "Never stay inside Bhangarh Fort after sunset",
+                    "stakes": "stuck behind locked gate",
+                    "outline": [
+                        "Backstory of Bhangarh's 17th-century curse transitions into Aarav getting trapped after 6:15 PM and hearing his mother's voice from an empty stone balcony.",
+                    ],
+                }
+            ]
+
+        with patch.object(editorial, "_pitch_candidates", side_effect=fake_standalone_pitch):
+            brief, part = editorial.choose_brief(date(2026, 12, 22), {"insights": {}, "playbook": {}})
+        self.assertEqual(brief["id"], "bhangarh-6pm-incident")
+        self.assertEqual(part, 1)
+        self.assertIn("Offer three standalones.", captured["prompt"])
+        self.assertIn("BACKSTORY", captured["prompt"])
 
 
 if __name__ == "__main__":

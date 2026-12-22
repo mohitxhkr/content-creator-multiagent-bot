@@ -1996,19 +1996,18 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
 ]
 
 _REALISTIC_SURVIVAL_TOPICS: list[dict[str, str]] = [
-    {"genre": "village_folklore_prohibition", "topic": "Pahaadon Ka Bhoot & Naam Pukarne Wali Awaaz — Nani Ki Kashmere Shawl Aur Raat 12 Baje Peeche Mudne Ki Manaahi (Belief + Domestic + Prohibition)"},
-    {"genre": "locked_building_entity", "topic": "Purani Haveli Ki Chhat Par 3 Baje Sookhte Kapde — Daadi Ki Choodi Aur Terrace Door Kholne Ki Manaahi (Belief + Domestic + Prohibition)"},
-    {"genre": "true_incident_horror", "topic": "Fictional mystery inspired by Begunkodor railway station folklore — a night worker finds a platform log with tomorrow's arrival time (fiction, not a witnessed incident)"},
-    {"genre": "night_commute_horror", "topic": "Fictional night-drive mystery on a rural highway — a dashcam records a second set of headlights that never appears in the side mirror (fiction, no true-story claim)"},
-    {"genre": "village_folklore_prohibition", "topic": "Gaon Ki Chudail Aur Kala Jadu Chauraha — Dada Ji Ki Torch Aur Midnight Crossroads Circle Par Paon Rakhne Ka Niyam (Belief + Domestic + Prohibition)"},
-    {"genre": "locked_building_entity", "topic": "Shaadi Ki Raat Purane Kamre Ka Taala — Bua Ji Ki Warning Aur 2 Baje Ghungroo Ki Awaaz Pe Bahar Jhaankne Ki Manaahi (Belief + Domestic + Prohibition)"},
-    {"genre": "true_incident_horror", "topic": "Fictional night-walk mystery inspired by Dow Hill folklore — fresh footprints cross a closed school corridor, while a caretaker's family call gives a practical warning (fiction)"},
-    {"genre": "true_incident_horror", "topic": "Fictional coastal mystery inspired by Dumas Beach folklore — a late tea vendor hears a voice from a windless stretch of shore (fiction, no real witness claim)"},
-    {"genre": "true_incident_horror", "topic": "Fictional desert-village mystery inspired by Kuldhara folklore — a stalled family car, a stuck gate, and a grounded explanation for a warning after sunset (fiction)"},
-    {"genre": "true_incident_horror", "topic": "Fictional trek mystery inspired by Lambi Dehar folklore — a family torch signal appears from a fenced trail after the group has turned back (fiction)"},
-    {"genre": "haunted_job_rules", "topic": "Fictional Pine Forest night-ranger job — a cabin wall lists three rules, and one warning connects to the ranger's mother's nightly call (original fiction)"},
-    {"genre": "haunted_job_rules", "topic": "Haunted Coastal Lighthouse Caretaker Shift — Cyclone Mein Upper Lamp Band Hone Par Canteen Staircase Par Mat Utarna (Belief + Domestic + Prohibition)"},
-    {"genre": "haunted_job_rules", "topic": "Haunted Hospital Basement Pharmacy Night Duty — Patient Bell Bajne Par Curtain Hataane Se Pehle Chappal Dekhna (Belief + Domestic + Prohibition)"},
+    {"genre": "true_incident_horror", "topic": "Bhangarh Fort (Alwar, Rajasthan) — Backstory: 17th-century tantrik curse & ASI sunset ban; Incident: a solo traveler stays past 6:15 PM near Someshwar Temple and hears his mother's voice from an empty stone balcony"},
+    {"genre": "true_incident_horror", "topic": "Kuldhara Village (Jaisalmer, Rajasthan) — Backstory: 84 Paliwal villages vanished overnight leaving a curse; Incident: a road-trip driver's car stalls at dusk and fresh footprints circle the sand around his tyres"},
+    {"genre": "true_incident_horror", "topic": "Dow Hill (Kurseong, West Bengal) — Backstory: Victoria Boys School & Death Road forest whispers; Incident: a late trekker follows a red lantern through the pine mist only to find his own phone recording a second breath"},
+    {"genre": "true_incident_horror", "topic": "Begunkodor Railway Station (Purulia, West Bengal) — Backstory: closed for 42 years after the stationmaster's sighting on the tracks; Incident: a night traveler checks the dark platform log and sees tomorrow's train time already signed"},
+    {"genre": "true_incident_horror", "topic": "Dumas Beach (Surat, Gujarat) — Backstory: black-sand Arabian Sea shore once used as a cremation ground; Incident: a late tea-stall worker hears footsteps beside him in the wet sand with no second shadow"},
+    {"genre": "true_incident_horror", "topic": "Shaniwarwada Fort (Pune, Maharashtra) — Backstory: full-moon Peshwa palace legend of a young prince's final cry; Incident: a heritage guard doing his 1:00 AM round hears footsteps racing up the closed courtyard stairs"},
+    {"genre": "true_incident_horror", "topic": "Agrasen ki Baoli (New Delhi) — Backstory: 108 stone steps & dark water pull at dusk; Incident: a student descending for photos hears his name echoed from the bottom step where nobody is standing"},
+    {"genre": "true_incident_horror", "topic": "Barog Tunnel No. 33 (Shimla, Himachal Pradesh) — Backstory: Colonel Barog's unfinished Kalka-Shimla tunnel legend; Incident: a rail maintenance worker hears a friendly whistle inside the damp 1-km bore when the line is closed"},
+    {"genre": "true_incident_horror", "topic": "Lambi Dehar Mines (Mussoorie, Uttarakhand) — Backstory: abandoned limestone quarry & silent fog valley; Incident: a biker shelters near the fenced mine mouth and sees a torch signal from a sealed shaft"},
+    {"genre": "true_incident_horror", "topic": "D'Souza Chawl (Mahim, Mumbai) — Backstory: old chawl well where residents warn never to look down after midnight; Incident: a night-shift worker hears a bucket rope creak at 2:10 AM when the courtyard is bolted"},
+    {"genre": "true_incident_horror", "topic": "GP Block (Meerut, Uttar Pradesh) — Backstory: abandoned double-storey bungalow famous for candlelight sightings; Incident: a delivery rider stops outside the rusted gate and sees four shadows seated around an unlit table"},
+    {"genre": "true_incident_horror", "topic": "Jatinga Valley (Dima Hasao, Assam) — Backstory: misty monsoon ridge known for strange midnight lights; Incident: a forest watcher's lantern flickers out while unseen wings brush past the watchtower window"},
 ]
 
 
@@ -2307,6 +2306,7 @@ def _gemini_story(
                 f"\nYOUR CHANNEL PROVEN WINNER PATTERN (Replicate structure with an original plot):\n"
                 f"- Top Format/Subgenre: {wp.get('winning_format')} / {wp.get('winning_subgenre')}\n"
                 "- Audience data shows Indian Horror Mystery (familiar Indian home/village/highway/hostel/wedding setting + folklore/prohibition + concrete numbers/time) wins 3x-24x more views than generic tropes.\n"
+                "- HAUNTED-PLACE STORY STRUCTURE (for standalone Indian horror place stories): Beats 0-3 MUST give the place's haunting backstory (why it is haunted / famous curse or rule); Beats 4-11 MUST follow a specific person's chilling night incident at that exact place with escalating physical clues and a twist + 1-question debate.\n"
                 "- Engagement rule: open with an impossible contradiction in 0-3s, drop a new physical clue every 2 beats, and end on a chilling twist + 1-question debate.\n"
                 "- Use the genre as inspiration. Follow only the episode instructions in this brief.\n"
             )

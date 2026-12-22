@@ -9,7 +9,7 @@ from . import config
 from .monetization_guard import audit_monetization_compliance
 
 START = date(2026, 12, 14)
-SERIES_DAYS = {1, 3, 5}  # Tuesday, Thursday and Saturday
+SERIES_DAYS: set[int] = set()  # Series postponed; standalone Indian haunted-place mysteries only
 SLATE = config.CONFIG_PATH.with_name("survival_week.json")
 REJECTED = re.compile(r"(?:flat|apartment)[ _-]*(?:lockdown|quarantine)|फ्लैट लॉकडाउन", re.I)
 INDIAN_MYSTERY_GENRES = {
@@ -186,16 +186,12 @@ def choose_brief(day, intel):
     prompt = f"""Develop three distinct original Hindi animated horror proposals.
 {"Offer two three-chapter stories and one standalone." if series else "Offer three standalones."}
 TOPIC SCOUTING RULE (CRITICAL):
-- Channel data proves INDIAN HORROR MYSTERY (Indian village/highway folklore, haunted domestic/family/hostel/wedding mysteries, grounded prohibitions with '?' and a concrete number/time like '1:18 AM Chakwa Bypass: Ek Hi Tapri 3 Baar Kyun Aayi?') dramatically outperforms zombie/generic sci-fi tropes on YouTube Shorts.
-- Make at least TWO proposals grounded Indian Horror Mystery ('village_folklore_prohibition', 'locked_building_entity', 'true_incident_horror', or 'night_commute_horror') and AVOID 'zombie_survival'.
-- Look at these recently trending YouTube horror videos getting strong views: {json.dumps(series_refs if series else trending_refs, ensure_ascii=False)}
-- For at least two proposals, pick the SAME core topic/theme or a closely SIMILAR horror premise as one of these viral videos,
-  but NEVER copy its exact plot, character names, title, or scenes!
-- Rebuild each proposal from scratch using the 3-part formula:
-  1) Pre-Existing Belief (common Indian superstition/night rule audiences already believe)
-  2) Domestic Reference (everyday Indian family/home/commute detail)
-  3) Prohibition (1 crisp rule broken under pressure with escalating evidence and a fair twist).
-- ENGAGEMENT & RETENTION RULE: Open with a 0-3s impossible contradiction hook, escalate every 5-8s with a concrete Indian sensory clue (cold chai, missing chappal, stopped clock, CCTV timestamp, voice note), and end on a chilling twist + 1-question viewer debate.{series_block}
+- Channel data proves STANDALONE INDIAN HAUNTED-PLACE HORROR MYSTERY dramatically outperforms zombie/series videos on YouTube Shorts.
+- Every proposal MUST be a standalone story set at a famous real Indian haunted place (e.g., Bhangarh Fort, Kuldhara, Dow Hill, Begunkodor Station, Dumas Beach, Shaniwarwada Fort, Agrasen ki Baoli, Lambi Dehar Mines, Barog Tunnel No. 33, D'Souza Chawl, GP Block Meerut, Jatinga) — NEVER zombie_survival and NEVER multi-part series.
+- MANDATORY 2-PART STORYTELLING ARC IN EVERY STANDALONE OUTLINE:
+  1) BACKSTORY (first 25%): Open with a 0-3s shock hook naming the haunted Indian place + concrete number/time, then explain WHY that place is haunted (folklore/curse/historical mystery).
+  2) PERSONAL INCIDENT (remaining 75%): Transition into a specific person's chilling night incident at that exact place using Pre-Existing Belief + Domestic Reference + Prohibition, escalating sensory clues every 5-8s, and ending on a fair twist + 1-question viewer debate.
+- Look at these recently trending YouTube horror videos getting strong views (inspiration only, NEVER copy): {json.dumps(series_refs if series else trending_refs, ensure_ascii=False)}{series_block}
 Return JSON with key candidates, a list of objects with these string fields:
 id (unique lowercase hyphen slug), name (crisp Roman Hinglish title under 30 chars, ZERO pure-English titles like 'Haunted Lab' - example: '1:18 AM Chakwa Bypass' or 'Raat Ka Peepal'), genre (snake_case),
 hook (specific spoken Roman Hinglish opening starting in the first 5 words with time/consequence/question, at least 3 Hindi words, NEVER English 'You are locked in...'), cover (1 to 3 ALL-CAPS Roman Hinglish words like 'MAT MUDNA', no overlap with title),

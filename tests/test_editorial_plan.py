@@ -84,29 +84,30 @@ class EditorialTests(unittest.TestCase):
         self.assertFalse(editorial.history())
 
     def test_failed_chapter_retry_recovery_and_carryover(self):
-        read = weekly_planner.scheduled_story
-        def due(n):
-            day = date(2026, 12, n)
-            return editorial.approved_chapter(day, read(day.isoformat()), read)
-        with self.assertRaises(ValueError):
-            story_engine.generate_story_package(planned=read("2026-12-17"))
-        story_engine.generate_story_package(planned=due(15))
-        self.assertIsNone(story_engine.load_series_state("zombie-mela"))
-        self.assertEqual(due(17)["part"], 1)
-        info = {"recent_uploads": [{"id": "a", "title": due(15)["title"]}],
-                "run_id": "old", "run_attempt": "1"}
-        editorial.recover_approved_history(info, read)
-        self.assertEqual(due(17)["part"], 1)
-        info["run_id"] = "test"
-        editorial.recover_approved_history(info, read)
-        self.assertEqual(due(19)["part"], 2)
-        self.assertEqual(due(20)["id"], "tape-dec26")
-        pkg = story_engine.generate_story_package(planned=due(19))
-        pkg["youtube_video_id"] = "b"
-        story_engine.save_series_state(pkg["series_id"], pkg, pkg)
-        self.assertEqual(due(22)["part"], 3)
-        with self.assertRaises(ValueError):
-            story_engine.generate_story_package(planned=read("2026-12-17"))
+        with patch.object(editorial, "SERIES_DAYS", {1, 3, 5}):
+            read = weekly_planner.scheduled_story
+            def due(n):
+                day = date(2026, 12, n)
+                return editorial.approved_chapter(day, read(day.isoformat()), read)
+            with self.assertRaises(ValueError):
+                story_engine.generate_story_package(planned=read("2026-12-17"))
+            story_engine.generate_story_package(planned=due(15))
+            self.assertIsNone(story_engine.load_series_state("zombie-mela"))
+            self.assertEqual(due(17)["part"], 1)
+            info = {"recent_uploads": [{"id": "a", "title": due(15)["title"]}],
+                    "run_id": "old", "run_attempt": "1"}
+            editorial.recover_approved_history(info, read)
+            self.assertEqual(due(17)["part"], 1)
+            info["run_id"] = "test"
+            editorial.recover_approved_history(info, read)
+            self.assertEqual(due(19)["part"], 2)
+            self.assertEqual(due(20)["id"], "tape-dec26")
+            pkg = story_engine.generate_story_package(planned=due(19))
+            pkg["youtube_video_id"] = "b"
+            story_engine.save_series_state(pkg["series_id"], pkg, pkg)
+            self.assertEqual(due(22)["part"], 3)
+            with self.assertRaises(ValueError):
+                story_engine.generate_story_package(planned=read("2026-12-17"))
 
     def test_spoken_openings_include_both_halves_of_the_hook(self):
         from src.yt_studio.audio_engine import _normalize_vo_for_hindi_tts
@@ -140,28 +141,29 @@ class EditorialTests(unittest.TestCase):
         self.assertEqual(editorial.rank_briefs([row], recent, True), [])
         self.assertEqual([b["id"] for b in editorial.rank_briefs(rows, intel, False)], ["tunnel"])
         arc = ranked[0]
-        with patch.object(editorial, "_pitch_candidates", return_value=rows):
-            self.assertEqual(editorial.choose_brief(date(2026, 12, 22), intel), (arc, 1))
-            self.assertEqual(editorial.choose_brief(date(2026, 12, 23), intel)[0]["id"], "tunnel")
-        with patch.object(story_engine, "_gemini_story", return_value=None):
-            with self.assertRaises(story_engine.SequelUnavailable):
-                story_engine.generate_story_package(brief=arc)
-        self.assertFalse(editorial.history())
-        for part in range(1, 4):
-            if part > 1:
-                self.assertEqual(editorial.choose_brief(date(2026, 12, 24), intel), (arc, part))
-            story = dict(row, topic="Ravi", part=part, titles=[["Signal", "KAHAN"]],
-                         hooks=[row["hook"], "Tumhare paas sirf 40 second hain. Ab tum kya karoge?"],
-                         beats=[{"vo": "शब्द " * 11} for _ in range(12)])
-            story["beats"][0]["subtitle"] = "Aaj tum station par"
-            story["beats"][1]["subtitle"] = "akele kyun khade ho?"
-            with patch.object(story_engine, "_gemini_story", return_value=story):
-                pkg = story_engine.generate_story_package(brief=arc, part=part)
-            self.assertEqual(pkg["winning_package"]["title"], f"Signal | Aakhri Train Part {part}")
-            self.assertEqual(pkg["winning_hook"]["hook"], row["hook"])
-            pkg["youtube_video_id"] = str(part)
-            story_engine.save_series_state("train", pkg, pkg)
-        self.assertFalse(editorial.history())
+        with patch.object(editorial, "SERIES_DAYS", {1, 3, 5}):
+            with patch.object(editorial, "_pitch_candidates", return_value=rows):
+                self.assertEqual(editorial.choose_brief(date(2026, 12, 22), intel), (arc, 1))
+                self.assertEqual(editorial.choose_brief(date(2026, 12, 23), intel)[0]["id"], "tunnel")
+            with patch.object(story_engine, "_gemini_story", return_value=None):
+                with self.assertRaises(story_engine.SequelUnavailable):
+                    story_engine.generate_story_package(brief=arc)
+            self.assertFalse(editorial.history())
+            for part in range(1, 4):
+                if part > 1:
+                    self.assertEqual(editorial.choose_brief(date(2026, 12, 24), intel), (arc, part))
+                story = dict(row, topic="Ravi", part=part, titles=[["Signal", "KAHAN"]],
+                             hooks=[row["hook"], "Tumhare paas sirf 40 second hain. Ab tum kya karoge?"],
+                             beats=[{"vo": "शब्द " * 11} for _ in range(12)])
+                story["beats"][0]["subtitle"] = "Aaj tum station par"
+                story["beats"][1]["subtitle"] = "akele kyun khade ho?"
+                with patch.object(story_engine, "_gemini_story", return_value=story):
+                    pkg = story_engine.generate_story_package(brief=arc, part=part)
+                self.assertEqual(pkg["winning_package"]["title"], f"Signal | Aakhri Train Part {part}")
+                self.assertEqual(pkg["winning_hook"]["hook"], row["hook"])
+                pkg["youtube_video_id"] = str(part)
+                story_engine.save_series_state("train", pkg, pkg)
+            self.assertFalse(editorial.history())
 
     def test_retired_story_excluded_from_automatic_fallback_and_scout(self):
         playbook = {"researched_topic_pool": [{"genre": "zombie_survival", "topic": "Flat Lockdown"}]}
