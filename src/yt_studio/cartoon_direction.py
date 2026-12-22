@@ -53,7 +53,7 @@ def _render_checked(items, references, hero, draw, log, phase, allow_partial: bo
         chunk = ids[start:start + 6]
         fixes = {i: "" for i in chunk}
         critical_fail: set[int] = set()
-        for attempt in range(4):
+        for attempt in range(5):
             targets = {}
             refs = {"channel cartoon style (mascot only where specified)": hero}
             retry = {}
@@ -220,10 +220,19 @@ def direct_frames(beats, frames_dir, width, height, hero, series):
             labels = ", ".join(f"{n + 1} = {role}" for n, role in enumerate(list(refs)[:2]))
             prompt = f"{prompt}. Character appearance reference ({labels}) for face, hair and clothes only; stage the exact action and camera angle above, never copy portrait pose."
         if fix:
-            if _ANATOMY_RE.search(fix):
-                prompt = (
-                    f"Redraw with normal human anatomy — strictly two arms and two hands per person, clearly separated bodies with space between characters, natural pose. {fix} Scene: {prompt}"
-                )
+            if _ANATOMY_RE.search(fix) or any(w in fix.lower() for w in ("finger", "digit", "hand")):
+                if attempt >= 2:
+                    if shot in ("extreme_closeup", "closeup"):
+                        shot = "medium"
+                    prompt = (
+                        "SAFE FRAMING: pull back to medium atmospheric cartoon shot from behind or side, "
+                        "hands hidden in hoodie pockets or out of frame, zero close-up fingers or bare hands, "
+                        f"strictly two arms and clearly separated single silhouette. Scene: {prompt}"
+                    )
+                else:
+                    prompt = (
+                        f"Redraw with normal human anatomy — strictly two arms and two hands per person, five fingers per hand, clearly separated bodies with space between characters, natural pose. {fix} Scene: {prompt}"
+                    )
             else:
                 prompt = f"Redraw priority: {fix} Scene: {prompt}"
         ref_list = list(refs.values())[:2]

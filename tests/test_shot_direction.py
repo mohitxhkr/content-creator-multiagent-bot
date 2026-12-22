@@ -305,3 +305,25 @@ class CartoonShots(unittest.TestCase):
             self.assertTrue(cartoon_direction._ANATOMY_RE.search("Prop is floating in mid air without grip"))
             self.assertTrue(cartoon_direction._ANATOMY_RE.search("Arm clipping through solid door"))
             self.assertTrue(cartoon_direction._ANATOMY_RE.search("Physically impossible pose with backwards knee"))
+
+            # Hand/finger anatomy errors trigger safe pulled-back framing by attempt >= 2 and recover cleanly
+            seen_prompts = []
+            def draw_and_record(prompt, path, width, height, **kwargs):
+                seen_prompts.append(prompt)
+                return draw_unique(prompt, path, width, height, **kwargs)
+
+            call_count = {"n": 0}
+            def hand_then_safe(targets, refs, prev=None):
+                call_count["n"] += 1
+                if call_count["n"] <= 2:
+                    return {0: "ANATOMY ERROR: Redraw hand with five fingers instead of six digits."}
+                return {}
+
+            with patch.object(cartoon_direction, "ROOT_DIR", root), patch.dict(
+                os.environ, {"GEMINI_API_KEY": "gk_test"}
+            ), patch.object(visuals, "_try_cloud_ai_frame", side_effect=draw_and_record), patch.object(
+                cartoon_direction, "review_batch", side_effect=hand_then_safe
+            ):
+                out_frames = cartoon_direction.direct_frames(beats, frames_dir, 90, 160, hero, "photo-dec26")
+            self.assertIn(0, out_frames)
+            self.assertTrue(any("SAFE FRAMING" in p for p in seen_prompts))
