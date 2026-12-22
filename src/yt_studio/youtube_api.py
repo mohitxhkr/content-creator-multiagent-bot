@@ -138,6 +138,20 @@ def upload_video_package(
     manifest["youtube_video_id"] = vid_id
     manifest["youtube_url"] = f"https://www.youtube.com/watch?v={vid_id}"
     manifest["thumbnail_uploaded"] = thumb_uploaded
+    # Auto-add future non-zombie uploads to the Indian Horror Mystery binge playlist
+    if "zombie" not in str(manifest.get("snippet", {}).get("title") or "").lower():
+        try:
+            yt.playlistItems().insert(
+                part="snippet",
+                body={
+                    "snippet": {
+                        "playlistId": "PLEIir8vmMs8k",
+                        "resourceId": {"kind": "youtube#video", "videoId": vid_id},
+                    }
+                },
+            ).execute()
+        except Exception:
+            pass
     if thumb_note:
         manifest["thumbnail_note"] = thumb_note
     if manifest_out:

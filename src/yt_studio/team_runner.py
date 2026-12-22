@@ -128,11 +128,12 @@ def _build_seo_package(pkg: dict[str, Any], chapters_data: dict[str, Any] | None
 
     fmt_hash = "#shorts " if fmt == "short" else ""
     if genre_key == "true_incident_horror" or any(k in story_slug for k in ("real", "true", "begunkodor", "kuldhara", "dumas", "dow-hill", "nh-33", "lambi", "sacchi")):
-        niche_hashes = "#folkloremystery #fictionalhorror #indianfolklore"
+        niche_hashes = "#indianhorrormystery #folkloremystery #bhootiyakahani"
         niche_tags = [
+            "indian horror mystery",
             "indian folklore mystery hindi",
-            "fictional horror story animated",
-            "haunted place folklore story hindi",
+            "haunted place story hindi",
+            "hindi suspense thriller shorts",
         ]
         niche_query = "indian folklore mystery hindi 2d animation"
     elif any(k in story_slug for k in ("kuan", "chudail", "dadi", "nani", "peepal", "kala", "pahaad")):
@@ -184,9 +185,10 @@ def _build_seo_package(pkg: dict[str, Any], chapters_data: dict[str, Any] | None
         f"{comment_q}\n\n"
         f"Aisi original animated mysteries ke liye {ch_name} / Late Night Scares ({ch_handle}) ko follow karo.\n"
         + f"{chap_lines}\n\n"
-        f"More on {ch_name} ({ch_handle}): Village Folklore, Dadi-Nani Chudail Stories, Haunted Night Job Rules & Zombie Outbreak Series (Daily 8:30 PM IST).\n"
+        f"More on {ch_name} ({ch_handle}): Indian Horror Mystery, Haunted Places, Village Folklore & Midnight Thrillers (Daily 8:30 PM IST).\n"
+        f"Binge Playlist: https://www.youtube.com/playlist?list=PLEIir8vmMs8k\n"
         f"[Original 2D Animated Mystery & Horror Fiction — Made for Entertainment Only]\n"
-        f"{fmt_hash}#hindihorrorstory #2danimation #animatedhorror #hindimystery #scarystories {niche_hashes} {ch_hash}"
+        f"{fmt_hash}#hindihorrorstory #indianhorrormystery #2danimation #animatedhorror #hindimystery #scarystories #bhootiyakahani {niche_hashes} {ch_hash}"
         + (f" #part{part_num}" if part_num > 1 else "")
     )
     if pkg.get("description"):
