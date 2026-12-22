@@ -141,19 +141,19 @@ def build_hyperframes_project(
             f'      </div>'
         )
         if idx == 0:
-            beat_js.append(f'      tl.fromTo("#beat-img-{idx}", {{ scale: 1.24, y: 20 }}, {{ scale: 1.06, y: -15, duration: {dur}, ease: "power2.out" }}, {t0});')
+            beat_js.append(f'      tl.fromTo("#beat-img-{idx}", {{ scale: 1.14, y: 10, rotationY: -1.0 }}, {{ scale: 1.05, y: -10, rotationY: 0.8, duration: {dur}, ease: "power1.out" }}, {t0});')
         elif cam == "pan_left":
-            beat_js.append(f'      tl.fromTo("#beat-img-{idx}", {{ scale: 1.15, x: 45 }}, {{ scale: 1.15, x: -45, duration: {dur}, ease: "none" }}, {t0});')
+            beat_js.append(f'      tl.fromTo("#beat-img-{idx}", {{ scale: 1.10, x: 24, rotationY: 0.9 }}, {{ scale: 1.10, x: -24, rotationY: -0.9, duration: {dur}, ease: "sine.inOut" }}, {t0});')
         elif cam == "pan_right":
-            beat_js.append(f'      tl.fromTo("#beat-img-{idx}", {{ scale: 1.15, x: -45 }}, {{ scale: 1.15, x: 45, duration: {dur}, ease: "none" }}, {t0});')
+            beat_js.append(f'      tl.fromTo("#beat-img-{idx}", {{ scale: 1.10, x: -24, rotationY: -0.9 }}, {{ scale: 1.10, x: 24, rotationY: 0.9, duration: {dur}, ease: "sine.inOut" }}, {t0});')
         elif idx % 2 == 1:
-            beat_js.append(f'      tl.fromTo("#beat-img-{idx}", {{ scale: 1.06, y: 18 }}, {{ scale: 1.18, y: -20, duration: {dur}, ease: "power1.inOut" }}, {t0});')
+            beat_js.append(f'      tl.fromTo("#beat-img-{idx}", {{ scale: 1.05, y: 10, rotationX: 0.7 }}, {{ scale: 1.13, y: -14, rotationX: -0.7, duration: {dur}, ease: "sine.inOut" }}, {t0});')
         else:
-            beat_js.append(f'      tl.fromTo("#beat-img-{idx}", {{ scale: 1.16 }}, {{ scale: 1.05, duration: {dur}, ease: "power2.out" }}, {t0});')
+            beat_js.append(f'      tl.fromTo("#beat-img-{idx}", {{ scale: 1.12, rotationY: -0.7 }}, {{ scale: 1.04, rotationY: 0.7, duration: {dur}, ease: "power1.out" }}, {t0});')
         if is_shock:
             flash_id = "#red-flash" if bt.get("jumpscare") else "#lightning"
-            beat_js.append(f'      tl.fromTo("{flash_id}", {{ opacity: 0.55 }}, {{ opacity: 0, duration: 0.28, immediateRender: false }}, {t0});')
-            beat_js.append(f'      tl.to("#beat-{idx}", {{ x: -14, rotation: 1.2, duration: 0.05, repeat: 6, yoyo: true }}, {t0});')
+            beat_js.append(f'      tl.fromTo("{flash_id}", {{ opacity: 0.50 }}, {{ opacity: 0, duration: 0.28, immediateRender: false }}, {t0});')
+            beat_js.append(f'      tl.to("#beat-{idx}", {{ x: -9, rotation: 0.7, duration: 0.06, repeat: 5, yoyo: true }}, {t0});')
 
     cap_divs: list[str] = []
     cap_js: list[str] = []
@@ -197,7 +197,7 @@ def build_hyperframes_project(
         background: #040507; font-family: Arial, Helvetica, sans-serif;
       }}
       #root {{ position: relative; width: {width}px; height: {height}px; overflow: hidden; background: #040507; }}
-      .beat-clip {{ position: absolute; inset: 0; overflow: hidden; }}
+      .beat-clip {{ position: absolute; inset: 0; overflow: hidden; perspective: 1200px; }}
       .beat-img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
       .fx-layer {{ position: absolute; inset: 0; pointer-events: none; z-index: 15; }}
       .fog-band {{
@@ -219,8 +219,12 @@ def build_hyperframes_project(
       }}
       .rec-wrap {{ display: flex; align-items: center; gap: 12px; }}
       .rec-dot {{ width: 16px; height: 16px; border-radius: 50%; background: #ff2e2e; box-shadow: 0 0 14px #ff2e2e; }}
-      .cap-page {{ position: absolute; left: 54px; right: 54px; bottom: {cap_bottom}px; z-index: 40; pointer-events: none; }}
-      .cap-inner {{ display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 16px; text-align: center; }}
+      .cap-page {{ position: absolute; left: 54px; right: 54px; bottom: {cap_bottom}px; z-index: 40; pointer-events: none; display: flex; justify-content: center; }}
+      .cap-inner {{
+        display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 15px; text-align: center;
+        background: rgba(6, 8, 14, 0.58); border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 18px; padding: 12px 24px; box-shadow: 0 10px 28px rgba(0,0,0,0.65);
+      }}
       .cap-word {{
         display: inline-block; font-size: 56px; font-weight: 900; line-height: 1.15;
         text-transform: uppercase; color: #ffffff;
