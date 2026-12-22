@@ -186,11 +186,15 @@ def choose_brief(day, intel):
     prompt = f"""Develop three distinct original Hindi animated horror proposals.
 {"Offer two three-chapter stories and one standalone." if series else "Offer three standalones."}
 TOPIC SCOUTING RULE (CRITICAL):
-- Channel data proves STANDALONE INDIAN HAUNTED-PLACE HORROR MYSTERY dramatically outperforms zombie/series videos on YouTube Shorts.
-- Every proposal MUST be a standalone story set at a famous real Indian haunted place (e.g., Bhangarh Fort, Kuldhara, Dow Hill, Begunkodor Station, Dumas Beach, Shaniwarwada Fort, Agrasen ki Baoli, Lambi Dehar Mines, Barog Tunnel No. 33, D'Souza Chawl, GP Block Meerut, Jatinga) — NEVER zombie_survival and NEVER multi-part series.
-- MANDATORY 2-PART STORYTELLING ARC IN EVERY STANDALONE OUTLINE:
-  1) BACKSTORY (first 25%): Open with a 0-3s shock hook naming the haunted Indian place + concrete number/time, then explain WHY that place is haunted (folklore/curse/historical mystery).
-  2) PERSONAL INCIDENT (remaining 75%): Transition into a specific person's chilling night incident at that exact place using Pre-Existing Belief + Domestic Reference + Prohibition, escalating sensory clues every 5-8s, and ending on a fair twist + 1-question viewer debate.
+- Channel data proves STANDALONE INDIAN HORROR MYSTERY THRILLERS dramatically outperform zombie/generic tropes on YouTube Shorts.
+- Offer 3 distinct high-suspense standalone Indian Horror Mystery proposals across the proven audience-winning angles (NEVER zombie_survival, NEVER multi-part series):
+  1) Indian Highway / Village Folklore & Prohibition (e.g. midnight bypass loop, village well/peepal/chauraha, Naale Baa-style rule)
+  2) Everyday Indian Home / Hostel / Family / Wedding Mystery (e.g. chhat par sookhe kapde, missing relative's voice note, locked hostel room, lift/gate log)
+  3) Famous Indian Haunted Place (Backstory + Personal Incident — e.g. Bhangarh, Kuldhara, Dow Hill, Begunkodor, Dumas Beach, Shaniwarwada).
+- MANDATORY HIGH-RETENTION THRILLER ARC (TO MAKE VIEWERS WATCH COMPLETELY):
+  * 0-3s IMPOSSIBLE CONTRADICTION HOOK in Roman Hinglish + '?' and concrete number/time in title.
+  * Every 5-8s drop a new physical clue, false safety, or rising threat using Pre-Existing Belief + Domestic Reference + Prohibition.
+  * End with a shocking fair twist + 1-question viewer debate so viewers watch until the final second and rewatch.
 - Look at these recently trending YouTube horror videos getting strong views (inspiration only, NEVER copy): {json.dumps(series_refs if series else trending_refs, ensure_ascii=False)}{series_block}
 Return JSON with key candidates, a list of objects with these string fields:
 id (unique lowercase hyphen slug), name (crisp Roman Hinglish title under 30 chars, ZERO pure-English titles like 'Haunted Lab' - example: '1:18 AM Chakwa Bypass' or 'Raat Ka Peepal'), genre (snake_case),

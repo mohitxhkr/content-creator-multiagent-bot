@@ -1305,7 +1305,7 @@ class TestStudioTools(unittest.TestCase):
         self.assertEqual(brief["id"], "bhangarh-6pm-incident")
         self.assertEqual(part, 1)
         self.assertIn("Offer three standalones.", captured["prompt"])
-        self.assertIn("BACKSTORY", captured["prompt"])
+        self.assertIn("MANDATORY HIGH-RETENTION THRILLER ARC", captured["prompt"])
 
     def test_hyperframes_project_builder_and_safe_flash(self):
         from PIL import Image

@@ -1996,18 +1996,20 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
 ]
 
 _REALISTIC_SURVIVAL_TOPICS: list[dict[str, str]] = [
+    {"genre": "village_folklore_prohibition", "topic": "Midnight Highway Tapri Loop — 1:18 AM Par Ek Hi Chai Ki Dukaan 3 Baar Kyun Aayi Jabki GPS Seedha Dikha Raha Tha? (Belief + Domestic + Prohibition)"},
+    {"genre": "locked_building_entity", "topic": "Shaadi Ki Raat 6 Saal Se Laapata Rishtedaar Ka Voice Note — 'Main Gate Pe Hoon, Akeli Aana' Par Ghar Ke Bahar Koi Nahi Tha (Belief + Domestic + Prohibition)"},
     {"genre": "true_incident_horror", "topic": "Bhangarh Fort (Alwar, Rajasthan) — Backstory: 17th-century tantrik curse & ASI sunset ban; Incident: a solo traveler stays past 6:15 PM near Someshwar Temple and hears his mother's voice from an empty stone balcony"},
+    {"genre": "locked_building_entity", "topic": "Purani Chhat Par 3 Baje Sookhte Kapde — Daadi Ne Raat Ko Chhat Pe Jaane Se Kyun Roka Jabki Upar Koi Nahi Rehta? (Belief + Domestic + Prohibition)"},
+    {"genre": "night_commute_horror", "topic": "Aakhri Night Bus Seat No. 13 — Conductor Ne Ticket Kisi Aur Ke Naam Pe Kyun Kaata Jabki Bus Poori Khaali Thi? (Belief + Domestic + Prohibition)"},
     {"genre": "true_incident_horror", "topic": "Kuldhara Village (Jaisalmer, Rajasthan) — Backstory: 84 Paliwal villages vanished overnight leaving a curse; Incident: a road-trip driver's car stalls at dusk and fresh footprints circle the sand around his tyres"},
+    {"genre": "village_folklore_prohibition", "topic": "Pahaadon Ka Bhoot & Naam Pukarne Wali Awaaz — Nani Ki Kashmere Shawl Aur Raat 12 Baje Peeche Mudne Ki Manaahi (Belief + Domestic + Prohibition)"},
     {"genre": "true_incident_horror", "topic": "Dow Hill (Kurseong, West Bengal) — Backstory: Victoria Boys School & Death Road forest whispers; Incident: a late trekker follows a red lantern through the pine mist only to find his own phone recording a second breath"},
+    {"genre": "locked_building_entity", "topic": "Hostel Wing B Room 204 — Warden Ne Raat 2 Baje Kundi Kholne Se Mana Kiya Jabki Bahar Tumhare Dost Ki Awaaz Thi (Belief + Domestic + Prohibition)"},
     {"genre": "true_incident_horror", "topic": "Begunkodor Railway Station (Purulia, West Bengal) — Backstory: closed for 42 years after the stationmaster's sighting on the tracks; Incident: a night traveler checks the dark platform log and sees tomorrow's train time already signed"},
     {"genre": "true_incident_horror", "topic": "Dumas Beach (Surat, Gujarat) — Backstory: black-sand Arabian Sea shore once used as a cremation ground; Incident: a late tea-stall worker hears footsteps beside him in the wet sand with no second shadow"},
     {"genre": "true_incident_horror", "topic": "Shaniwarwada Fort (Pune, Maharashtra) — Backstory: full-moon Peshwa palace legend of a young prince's final cry; Incident: a heritage guard doing his 1:00 AM round hears footsteps racing up the closed courtyard stairs"},
     {"genre": "true_incident_horror", "topic": "Agrasen ki Baoli (New Delhi) — Backstory: 108 stone steps & dark water pull at dusk; Incident: a student descending for photos hears his name echoed from the bottom step where nobody is standing"},
     {"genre": "true_incident_horror", "topic": "Barog Tunnel No. 33 (Shimla, Himachal Pradesh) — Backstory: Colonel Barog's unfinished Kalka-Shimla tunnel legend; Incident: a rail maintenance worker hears a friendly whistle inside the damp 1-km bore when the line is closed"},
-    {"genre": "true_incident_horror", "topic": "Lambi Dehar Mines (Mussoorie, Uttarakhand) — Backstory: abandoned limestone quarry & silent fog valley; Incident: a biker shelters near the fenced mine mouth and sees a torch signal from a sealed shaft"},
-    {"genre": "true_incident_horror", "topic": "D'Souza Chawl (Mahim, Mumbai) — Backstory: old chawl well where residents warn never to look down after midnight; Incident: a night-shift worker hears a bucket rope creak at 2:10 AM when the courtyard is bolted"},
-    {"genre": "true_incident_horror", "topic": "GP Block (Meerut, Uttar Pradesh) — Backstory: abandoned double-storey bungalow famous for candlelight sightings; Incident: a delivery rider stops outside the rusted gate and sees four shadows seated around an unlit table"},
-    {"genre": "true_incident_horror", "topic": "Jatinga Valley (Dima Hasao, Assam) — Backstory: misty monsoon ridge known for strange midnight lights; Incident: a forest watcher's lantern flickers out while unseen wings brush past the watchtower window"},
 ]
 
 
