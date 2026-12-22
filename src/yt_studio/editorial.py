@@ -222,7 +222,8 @@ def _pitch_candidates(prompt):
         response = client.models.generate_content(
             model="gemini-2.5-flash", contents=prompt,
             config=types.GenerateContentConfig(response_mime_type="application/json"))
-        return json.loads(response.text)["candidates"]
+        parsed = json.loads(response.text)
+        return parsed if isinstance(parsed, list) else parsed["candidates"]
     except Exception as exc:
         print(f"[editorial] Primary shortlist unavailable ({type(exc).__name__}). Trying the backup.")
         return (_cloudflare_llama_story(prompt, field="candidates") or {}).get("candidates", [])

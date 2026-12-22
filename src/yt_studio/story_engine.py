@@ -2358,6 +2358,10 @@ CORE 3-PART HORROR FORMULA (REQUIRED IN EVERY STORY):
 1. PRE-EXISTING BELIEF — Start from a superstition, elder warning, or common night rule Indian audiences already believe (e.g., raat 1 baje peeche se naam pukaarne par mudna mat, amavas ki chaukhat, chhat par sookhe kapde/jooton ki manaahi, bypass par garm chai).
 2. DOMESTIC REFERENCE — Root the hero in everyday Indian home/family life (maa ka call/voice note, kitchen ki chai, papa ki bike, society guard kaka, chhat ki tanki, nani ke ghar ka kamra) so viewers immediately think "yeh mere ghar/raaste par bhi ho sakta hai!".
 3. PROHIBITION — State 1 crisp rule early and make its danger follow from evidence. Escalate with varied suspense and at least one memorable scare, then pay off the setup with a fair twist. Resolve this chapter's central question. Avoid release promises.
+4. INDIAN HAUNTED-PLACE BACKSTORY -> PERSONAL INCIDENT (MANDATORY WHEN TOPIC NAMES A HAUNTED PLACE):
+   - NEVER replace the named Indian place from `topic` with a generic word like "लोकल स्टेशन" or "पुरानी जगह" — explicitly name the real Indian place (e.g. बेगुनकोदोर / Begunkodor, भानगढ़ / Bhangarh, कुलधरा / Kuldhara, डाउ हिल / Dow Hill, डुमस बीच / Dumas Beach) in Beat 0-2 AND in `titles`/`hooks`!
+   - BEATS 0-3 (BACKSTORY): Open by telling WHY that place is haunted (its famous folklore, curse, or shutdown history) in crisp, gripping lines.
+   - BEATS 4-{beat_count - 1} (PERSONAL INCIDENT): Transition directly into one person's night incident at that exact place, escalating physical clues and ending on a fair twist + 1-question debate.
 
 TREND SIGNALS (public listing observations; not evidence that a video went viral or why):
 {chr(10).join(viral_notes) if viral_notes else '- No current public trend observations available. Write a strong original premise without claiming it is trending.'}
