@@ -1,5 +1,6 @@
 """24fps ffmpeg composer with narration-timed cuts, camera motion and Shorts extraction."""
 import math
+import os
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -82,6 +83,26 @@ def compose_video(
         if abs(float(timing.get("start", previous_end)) - previous_end) > 0.002 or float(timing["end"]) <= previous_end:
             raise ValueError(f"Invalid audio timeline at visual beat {idx + 1}.")
         previous_end = float(timing["end"])
+    if (
+        captions_enabled
+        and os.getenv("YT_HYPERFRAMES_RENDER", "0") == "1"
+        and beat_frames
+        and all(frames and frames[0].exists() for frames in beat_frames)
+    ):
+        from .hyperframes_renderer import render_hyperframes_horror_video
+
+        if render_hyperframes_horror_video(
+            beats=beats,
+            beat_timings=timings,
+            master_audio=Path(audio_info["master_audio"]),
+            frame_paths=[frames[0] for frames in beat_frames],
+            work_dir=work_dir,
+            out_mp4=out_mp4,
+            width=width,
+            height=height,
+            fps=max(24, int(fps)),
+        ):
+            return out_mp4
     renderer = SceneAnimationRenderer(width, height)
 
     # Load AI-illustrated beat images when generated (beat_XX_ai.png), else use procedural 2D animation

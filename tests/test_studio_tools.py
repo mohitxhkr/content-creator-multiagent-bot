@@ -1307,6 +1307,34 @@ class TestStudioTools(unittest.TestCase):
         self.assertIn("Offer three standalones.", captured["prompt"])
         self.assertIn("BACKSTORY", captured["prompt"])
 
+    def test_hyperframes_project_builder_and_safe_flash(self):
+        from PIL import Image
+        from src.yt_studio.hyperframes_renderer import build_hyperframes_project, extract_whisper_word_timestamps
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            audio = root / "master.wav"
+            audio.write_bytes(b"RIFF" + b"\x00" * 40)
+            frame = root / "beat_00_ai.png"
+            Image.new("RGB", (108, 192), (10, 15, 25)).save(frame)
+            beats = [{"vo": "भानगढ़ किले में रात को मत जाना।", "subtitle": "Bhangarh mein raat ko mat jaana.", "camera": "shake"}]
+            timings = [{"index": 0, "start": 0.0, "speech_end": 2.4, "end": 2.6, "vo": beats[0]["vo"], "jumpscare": True}]
+            with patch.dict(os.environ, {}, clear=True):
+                caps = extract_whisper_word_timestamps(audio, beats, timings)
+            self.assertEqual(len(caps), 6)
+            index_html = build_hyperframes_project(
+                project_dir=root / "hf",
+                beats=beats,
+                beat_timings=timings,
+                master_audio=audio,
+                frame_paths=[frame],
+                captions=caps,
+            )
+            html_text = index_html.read_text(encoding="utf-8")
+            self.assertIn('window.__timelines["main"] = tl;', html_text)
+            self.assertIn("immediateRender: false", html_text)
+            self.assertIn("Bhangarh", html_text)
+
 
 if __name__ == "__main__":
     unittest.main()

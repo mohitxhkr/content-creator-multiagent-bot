@@ -31,8 +31,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Linux TrueType fonts for sharp captions & thumbnails
-        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends fonts-dejavu-core
+      - name: Install Linux TrueType fonts & FFmpeg for HyperFrames + captions
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends fonts-dejavu-core ffmpeg
+
+      - name: Set up Node.js 22 & HyperFrames renderer
+        if: steps.daily_guard.outputs.skip == 'false'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install HyperFrames CLI
+        if: steps.daily_guard.outputs.skip == 'false'
+        run: npm install -g hyperframes@0.10.62
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -123,6 +133,7 @@ jobs:
           MODE: ${{ inputs.publish_mode }}
           REQUIRE_AI_VISUALS: "1"
           YT_AUTO_ART_DIRECTION: "1"
+          YT_HYPERFRAMES_RENDER: "1"
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
