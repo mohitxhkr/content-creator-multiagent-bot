@@ -1250,6 +1250,30 @@ class TestStudioTools(unittest.TestCase):
             self.assertEqual(seed_mock.call_count, 1)
             self.assertEqual(seed_mock.call_args.args[0], "v_zero")
 
+    def test_indian_horror_mystery_genre_priority(self):
+        from src.yt_studio import editorial
+
+        zombie_row = dict(
+            id="zombie-station-9",
+            name="Raat 2 Baje Station Kyun Ruka?",
+            genre="zombie_survival",
+            hook="Raat 2 baje tumhare station par sab log pathar jaise kyun khade the?",
+            cover="BHAAG JAO",
+            cast="Ravi",
+            rule="Never step onto platform 2 after 2 AM",
+            stakes="survival",
+            outline=["Ravi sees commuters freeze on platform 2 after 2 AM."],
+        )
+        indian_mystery_row = dict(
+            zombie_row,
+            id="gaon-chhat-9",
+            genre="village_folklore_prohibition",
+            name="Raat 2 Baje Chhat Pe Kaun?",
+        )
+        ranked = editorial.rank_briefs([zombie_row, indian_mystery_row], {"insights": {}, "playbook": {}}, False)
+        self.assertEqual(ranked[0]["id"], "gaon-chhat-9")
+        self.assertGreater(ranked[0]["score"], ranked[1]["score"])
+
 
 if __name__ == "__main__":
     unittest.main()

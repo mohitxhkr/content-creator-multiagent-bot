@@ -1996,19 +1996,19 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
 ]
 
 _REALISTIC_SURVIVAL_TOPICS: list[dict[str, str]] = [
-    {"genre": "true_incident_horror", "topic": "Fictional mystery inspired by Begunkodor railway station folklore — a night worker finds a platform log with tomorrow's arrival time (fiction, not a witnessed incident)"},
-    {"genre": "haunted_job_rules", "topic": "Fictional Pine Forest night-ranger job — a cabin wall lists three rules, and one warning connects to the ranger's mother's nightly call (original fiction)"},
-    {"genre": "true_incident_horror", "topic": "Fictional night-walk mystery inspired by Dow Hill folklore — fresh footprints cross a closed school corridor, while a caretaker's family call gives a practical warning (fiction)"},
-    {"genre": "zombie_survival", "topic": "Zombie Outbreak Day 1: Midnight Mall Lockdown — Glass Gate Ke Bahar Apno Ki Awaaz Sunkar Bhi Latch Mat Kholna (Belief + Domestic + Prohibition)"},
-    {"genre": "true_incident_horror", "topic": "Fictional coastal mystery inspired by Dumas Beach folklore — a late tea vendor hears a voice from a windless stretch of shore (fiction, no real witness claim)"},
     {"genre": "village_folklore_prohibition", "topic": "Pahaadon Ka Bhoot & Naam Pukarne Wali Awaaz — Nani Ki Kashmere Shawl Aur Raat 12 Baje Peeche Mudne Ki Manaahi (Belief + Domestic + Prohibition)"},
-    {"genre": "true_incident_horror", "topic": "Fictional desert-village mystery inspired by Kuldhara folklore — a stalled family car, a stuck gate, and a grounded explanation for a warning after sunset (fiction)"},
-    {"genre": "haunted_job_rules", "topic": "Haunted Coastal Lighthouse Caretaker Shift — Cyclone Mein Upper Lamp Band Hone Par Canteen Staircase Par Mat Utarna (Belief + Domestic + Prohibition)"},
+    {"genre": "locked_building_entity", "topic": "Purani Haveli Ki Chhat Par 3 Baje Sookhte Kapde — Daadi Ki Choodi Aur Terrace Door Kholne Ki Manaahi (Belief + Domestic + Prohibition)"},
+    {"genre": "true_incident_horror", "topic": "Fictional mystery inspired by Begunkodor railway station folklore — a night worker finds a platform log with tomorrow's arrival time (fiction, not a witnessed incident)"},
     {"genre": "night_commute_horror", "topic": "Fictional night-drive mystery on a rural highway — a dashcam records a second set of headlights that never appears in the side mirror (fiction, no true-story claim)"},
     {"genre": "village_folklore_prohibition", "topic": "Gaon Ki Chudail Aur Kala Jadu Chauraha — Dada Ji Ki Torch Aur Midnight Crossroads Circle Par Paon Rakhne Ka Niyam (Belief + Domestic + Prohibition)"},
+    {"genre": "locked_building_entity", "topic": "Shaadi Ki Raat Purane Kamre Ka Taala — Bua Ji Ki Warning Aur 2 Baje Ghungroo Ki Awaaz Pe Bahar Jhaankne Ki Manaahi (Belief + Domestic + Prohibition)"},
+    {"genre": "true_incident_horror", "topic": "Fictional night-walk mystery inspired by Dow Hill folklore — fresh footprints cross a closed school corridor, while a caretaker's family call gives a practical warning (fiction)"},
+    {"genre": "true_incident_horror", "topic": "Fictional coastal mystery inspired by Dumas Beach folklore — a late tea vendor hears a voice from a windless stretch of shore (fiction, no real witness claim)"},
+    {"genre": "true_incident_horror", "topic": "Fictional desert-village mystery inspired by Kuldhara folklore — a stalled family car, a stuck gate, and a grounded explanation for a warning after sunset (fiction)"},
     {"genre": "true_incident_horror", "topic": "Fictional trek mystery inspired by Lambi Dehar folklore — a family torch signal appears from a fenced trail after the group has turned back (fiction)"},
+    {"genre": "haunted_job_rules", "topic": "Fictional Pine Forest night-ranger job — a cabin wall lists three rules, and one warning connects to the ranger's mother's nightly call (original fiction)"},
+    {"genre": "haunted_job_rules", "topic": "Haunted Coastal Lighthouse Caretaker Shift — Cyclone Mein Upper Lamp Band Hone Par Canteen Staircase Par Mat Utarna (Belief + Domestic + Prohibition)"},
     {"genre": "haunted_job_rules", "topic": "Haunted Hospital Basement Pharmacy Night Duty — Patient Bell Bajne Par Curtain Hataane Se Pehle Chappal Dekhna (Belief + Domestic + Prohibition)"},
-    {"genre": "zombie_survival", "topic": "24-Hour Metro Tunnel Quarantine — Maa Ka Voice Note Sunkar Bhi Dark Platform B2 Ka Gate Mat Kholna (Belief + Domestic + Prohibition)"},
 ]
 
 
@@ -2306,6 +2306,8 @@ def _gemini_story(
             channel_notes = (
                 f"\nYOUR CHANNEL PROVEN WINNER PATTERN (Replicate structure with an original plot):\n"
                 f"- Top Format/Subgenre: {wp.get('winning_format')} / {wp.get('winning_subgenre')}\n"
+                "- Audience data shows Indian Horror Mystery (familiar Indian home/village/highway/hostel/wedding setting + folklore/prohibition + concrete numbers/time) wins 3x-24x more views than generic tropes.\n"
+                "- Engagement rule: open with an impossible contradiction in 0-3s, drop a new physical clue every 2 beats, and end on a chilling twist + 1-question debate.\n"
                 "- Use the genre as inspiration. Follow only the episode instructions in this brief.\n"
             )
         formulas_block = "\n".join(f"- {hf['name']}: {hf['shape']}" for hf in hook_formulas[:21])
