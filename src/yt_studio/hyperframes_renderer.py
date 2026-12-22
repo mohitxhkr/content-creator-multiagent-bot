@@ -198,16 +198,20 @@ def build_hyperframes_project(
       }}
       #root {{ position: relative; width: {width}px; height: {height}px; overflow: hidden; background: #040507; }}
       .beat-clip {{ position: absolute; inset: 0; overflow: hidden; perspective: 1200px; }}
-      .beat-img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
+      .beat-img {{ width: 100%; height: 100%; object-fit: cover; display: block; filter: contrast(1.07) saturate(0.88) brightness(0.94); }}
       .fx-layer {{ position: absolute; inset: 0; pointer-events: none; z-index: 15; }}
+      .scanlines {{
+        position: absolute; inset: 0; pointer-events: none; z-index: 18; opacity: 0.28;
+        background: repeating-linear-gradient(0deg, rgba(0,0,0,0.12) 0px, rgba(0,0,0,0.12) 2px, transparent 2px, transparent 6px);
+      }}
       .fog-band {{
         position: absolute; left: -200px; right: -200px; bottom: 0; height: 600px;
-        background: radial-gradient(ellipse at 50% 85%, rgba(15, 23, 42, 0.72) 0%, rgba(4, 5, 7, 0) 75%);
+        background: radial-gradient(ellipse at 50% 85%, rgba(15, 23, 42, 0.78) 0%, rgba(4, 5, 7, 0) 75%);
         z-index: 16; pointer-events: none;
       }}
       .vignette {{
         position: absolute; inset: 0; pointer-events: none; z-index: 20;
-        background: radial-gradient(circle at 50% 45%, rgba(0,0,0,0.02) 32%, rgba(0,0,0,0.78) 100%);
+        background: radial-gradient(circle at 50% 45%, rgba(0,0,0,0.02) 28%, rgba(0,0,0,0.84) 100%);
       }}
       #lightning {{ position: absolute; inset: 0; background: #e0f2fe; opacity: 0; pointer-events: none; z-index: 26; }}
       #red-flash {{ position: absolute; inset: 0; background: #dc2626; opacity: 0; mix-blend-mode: screen; pointer-events: none; z-index: 27; }}
@@ -255,7 +259,8 @@ def build_hyperframes_project(
       </svg>
 
       <div id="fog-band" class="fog-band clip" data-start="0" data-duration="{total_dur}" data-track-index="2"></div>
-      <div class="vignette clip" data-start="0" data-duration="{total_dur}" data-track-index="3"></div>
+      <div class="scanlines clip" data-start="0" data-duration="{total_dur}" data-track-index="3"></div>
+      <div id="vignette" class="vignette clip" data-start="0" data-duration="{total_dur}" data-track-index="3"></div>
       <div id="lightning" class="clip" data-start="0" data-duration="{total_dur}" data-track-index="4"></div>
       <div id="red-flash" class="clip" data-start="0" data-duration="{total_dur}" data-track-index="4"></div>
 
@@ -274,6 +279,7 @@ def build_hyperframes_project(
       tl.set("#lightning", {{ opacity: 0 }}, 0);
       tl.set("#red-flash", {{ opacity: 0 }}, 0);
       tl.to("#rec-dot", {{ opacity: 0.2, duration: 0.5, repeat: {int(total_dur * 2)}, yoyo: true, ease: "steps(1)" }}, 0);
+      tl.fromTo("#vignette", {{ opacity: 0.85 }}, {{ opacity: 1, duration: 1.6, repeat: {max(1, int(total_dur / 1.6))}, yoyo: true, ease: "sine.inOut" }}, 0);
       tl.fromTo("#fog-band", {{ x: -90 }}, {{ x: 90, duration: {total_dur}, ease: "sine.inOut" }}, 0);
       for (let i = 0; i < 28; i++) {{
         tl.to(`#dust-${{i}}`, {{
