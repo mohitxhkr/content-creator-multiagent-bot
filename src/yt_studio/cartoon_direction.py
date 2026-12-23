@@ -220,7 +220,15 @@ def direct_frames(beats, frames_dir, width, height, hero, series):
             labels = ", ".join(f"{n + 1} = {role}" for n, role in enumerate(list(refs)[:2]))
             prompt = f"{prompt}. Character appearance reference ({labels}) for face, hair and clothes only; stage the exact action and camera angle above, never copy portrait pose."
         if fix:
-            if _ANATOMY_RE.search(fix) or any(w in fix.lower() for w in ("finger", "digit", "hand")):
+            if fix.startswith("Generation failed") and attempt >= 1:
+                loc = str(beat.get("location") or beat.get("scene") or "quiet dark corridor").replace("_", " ")
+                shot = "wide_establishing" if attempt >= 2 else "medium"
+                mode = "scene_only" if attempt >= 2 else "hero"
+                prompt = (
+                    f"clean 2D thick-ink cartoon mystery illustration of {loc} at night with soft lantern glow, "
+                    "calm atmospheric framing, simple safe composition, zero violence or distorted figures"
+                )
+            elif _ANATOMY_RE.search(fix) or any(w in fix.lower() for w in ("finger", "digit", "hand")):
                 if attempt >= 2:
                     if shot in ("extreme_closeup", "closeup"):
                         shot = "medium"

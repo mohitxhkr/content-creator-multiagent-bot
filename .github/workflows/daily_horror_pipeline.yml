@@ -34,16 +34,6 @@ jobs:
       - name: Install Linux TrueType fonts & FFmpeg for HyperFrames + captions
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends fonts-dejavu-core ffmpeg
 
-      - name: Set up Node.js 22 & HyperFrames renderer
-        if: steps.daily_guard.outputs.skip == 'false'
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-
-      - name: Install HyperFrames CLI
-        if: steps.daily_guard.outputs.skip == 'false'
-        run: npm install -g hyperframes@0.10.62
-
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
@@ -91,6 +81,16 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
               fh.write(f"skip={'true' if skip else 'false'}\n")
           PY
+
+      - name: Set up Node.js 22 & HyperFrames renderer
+        if: steps.daily_guard.outputs.skip == 'false'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install HyperFrames CLI
+        if: steps.daily_guard.outputs.skip == 'false'
+        run: npm install -g hyperframes@0.10.62
 
       - name: Run unit tests and offline render
         if: steps.daily_guard.outputs.skip == 'false'
