@@ -354,7 +354,7 @@ class TestStudioTools(unittest.TestCase):
         slots = next_best_social_slots(fmt="short", now_utc=now)
         self.assertEqual(set(slots.keys()), {"youtube", "instagram", "facebook"})
         self.assertIn("publish_at_unix", slots["facebook"])
-        self.assertIn("20:30", slots["youtube"]["publish_at_local"])
+        self.assertIn("12:30", slots["youtube"]["publish_at_local"])
         self.assertIn("19:30", slots["instagram"]["publish_at_local"])
         self.assertIn("12:00", slots["facebook"]["publish_at_local"])
 

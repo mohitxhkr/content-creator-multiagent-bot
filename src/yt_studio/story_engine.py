@@ -1996,9 +1996,9 @@ ORIGINAL_STORIES: list[dict[str, Any]] = [
 ]
 
 _REALISTIC_SURVIVAL_TOPICS: list[dict[str, str]] = [
+    {"genre": "true_incident_horror", "topic": "Bhangarh Fort (Alwar, Rajasthan) — Backstory: 17th-century tantrik curse & ASI sunset ban; Incident: a solo traveler stays past 6:15 PM near Someshwar Temple and hears his mother's voice from an empty stone balcony"},
     {"genre": "village_folklore_prohibition", "topic": "Midnight Highway Tapri Loop — 1:18 AM Par Ek Hi Chai Ki Dukaan 3 Baar Kyun Aayi Jabki GPS Seedha Dikha Raha Tha? (Belief + Domestic + Prohibition)"},
     {"genre": "locked_building_entity", "topic": "Shaadi Ki Raat 6 Saal Se Laapata Rishtedaar Ka Voice Note — 'Main Gate Pe Hoon, Akeli Aana' Par Ghar Ke Bahar Koi Nahi Tha (Belief + Domestic + Prohibition)"},
-    {"genre": "true_incident_horror", "topic": "Bhangarh Fort (Alwar, Rajasthan) — Backstory: 17th-century tantrik curse & ASI sunset ban; Incident: a solo traveler stays past 6:15 PM near Someshwar Temple and hears his mother's voice from an empty stone balcony"},
     {"genre": "locked_building_entity", "topic": "Purani Chhat Par 3 Baje Sookhte Kapde — Daadi Ne Raat Ko Chhat Pe Jaane Se Kyun Roka Jabki Upar Koi Nahi Rehta? (Belief + Domestic + Prohibition)"},
     {"genre": "night_commute_horror", "topic": "Aakhri Night Bus Seat No. 13 — Conductor Ne Ticket Kisi Aur Ke Naam Pe Kyun Kaata Jabki Bus Poori Khaali Thi? (Belief + Domestic + Prohibition)"},
     {"genre": "true_incident_horror", "topic": "Kuldhara Village (Jaisalmer, Rajasthan) — Backstory: 84 Paliwal villages vanished overnight leaving a curse; Incident: a road-trip driver's car stalls at dusk and fresh footprints circle the sand around his tyres"},
