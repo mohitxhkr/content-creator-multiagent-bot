@@ -441,6 +441,7 @@ def _sarvam_beat(
                     _sarvam_beat._resolved_combo = (m_id, spk)
                     return True
             if resp.status_code in (401, 402, 403, 429):
+                print(f"[audio_engine] Sarvam AI unavailable (HTTP {resp.status_code}): {resp.text[:160]}")
                 _sarvam_beat._disabled = True
                 return False
         except Exception:

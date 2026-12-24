@@ -480,7 +480,7 @@ def run_production_pipeline(
         else:
             plan = select_next_story_plan(
                 fmt=fmt,
-                genre=genre or (viral_report.get("recommended_subgenre") if viral_report else None),
+                genre=genre or "true_incident_horror",
             )
         genre = plan.get("genre") or genre
         topic = plan.get("topic") or topic
