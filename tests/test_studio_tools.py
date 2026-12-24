@@ -1366,6 +1366,28 @@ class TestStudioTools(unittest.TestCase):
             self.assertEqual(calls, ["el_key_1", "el_key_2"])
             self.assertEqual(out_mp3.read_bytes(), b"ID3-audio-bytes")
 
+            # Free-tier library voice restriction falls back to premade deep voice on same key
+            audio_engine._elevenlabs_beat._disabled_keys = set()
+            vids_called = []
+
+            def fake_lib_post(url, headers=None, json=None, timeout=60):
+                vids_called.append(url.rsplit("/", 1)[-1])
+                resp = MagicMock()
+                if "Aano0MRpH01ekWzUtv60" in url:
+                    resp.status_code = 402
+                    resp.text = '{"detail":"Free users cannot use library voices via the API. Please upgrade"}'
+                else:
+                    resp.status_code = 200
+                    resp.content = b"ID3-premade"
+                return resp
+
+            with patch.dict(os.environ, {"ELEVENLABS_API_KEY": "el_key_1"}, clear=False), patch(
+                "requests.post", side_effect=fake_lib_post
+            ):
+                ok2 = audio_engine._elevenlabs_beat("नमस्ते", out_mp3, "el_key_1", "Aano0MRpH01ekWzUtv60")
+            self.assertTrue(ok2)
+            self.assertEqual(vids_called, ["Aano0MRpH01ekWzUtv60", "N2lVS1w4EtoT3dr4eOWO"])
+
 
 if __name__ == "__main__":
     unittest.main()

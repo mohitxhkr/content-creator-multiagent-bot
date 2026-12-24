@@ -472,35 +472,43 @@ def _elevenlabs_beat(
     if not keys_to_try:
         return False
     import requests
-    url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}"
+    url_tpl = "https://api.elevenlabs.io/v1/text-to-speech/{vid}"
+    voices_to_try = [voice_id] + [
+        v for v in ("N2lVS1w4EtoT3dr4eOWO", "pNInz6obpgDQGcFmaJgB") if v != voice_id
+    ]
     for key in list(dict.fromkeys(keys_to_try)):
-        try:
-            resp = requests.post(
-                url,
-                headers={"xi-api-key": key, "Content-Type": "application/json"},
-                json={
-                    "text": text,
-                    "model_id": "eleven_multilingual_v2",
-                    "voice_settings": {
-                        "stability": stability,
-                        "similarity_boost": 0.78,
-                        "style": style,
-                        "use_speaker_boost": True,
+        for vid in voices_to_try:
+            try:
+                resp = requests.post(
+                    url_tpl.format(vid=vid),
+                    headers={"xi-api-key": key, "Content-Type": "application/json"},
+                    json={
+                        "text": text,
+                        "model_id": "eleven_multilingual_v2",
+                        "voice_settings": {
+                            "stability": stability,
+                            "similarity_boost": 0.78,
+                            "style": style,
+                            "use_speaker_boost": True,
+                        },
                     },
-                },
-                timeout=60,
-            )
-            if resp.status_code == 200:
-                out_mp3.write_bytes(resp.content)
-                return True
-            if resp.status_code in (401, 402, 429):
-                print(f"[audio_engine] ElevenLabs key ({key[:6]}...) unavailable (HTTP {resp.status_code}): {resp.text[:140]}")
-                disabled_keys.add(key)
-                _elevenlabs_beat._disabled_keys = disabled_keys
-                continue
-            print(f"[audio_engine] ElevenLabs HTTP {resp.status_code}: {resp.text[:140]}")
-        except Exception:
-            continue
+                    timeout=60,
+                )
+                if resp.status_code == 200:
+                    out_mp3.write_bytes(resp.content)
+                    return True
+                low_txt = resp.text.lower()
+                if "library voice" in low_txt or "please upgrade" in low_txt:
+                    print(f"[audio_engine] ElevenLabs voice {vid} requires paid tier; falling back to premade deep voice.")
+                    continue
+                if resp.status_code in (401, 402, 429):
+                    print(f"[audio_engine] ElevenLabs key ({key[:6]}...) unavailable (HTTP {resp.status_code}): {resp.text[:140]}")
+                    disabled_keys.add(key)
+                    _elevenlabs_beat._disabled_keys = disabled_keys
+                    break
+                print(f"[audio_engine] ElevenLabs HTTP {resp.status_code}: {resp.text[:140]}")
+            except Exception:
+                break
     return False
 
 
