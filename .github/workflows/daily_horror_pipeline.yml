@@ -13,6 +13,16 @@ on:
         options:
           - scheduled
           - dry-run
+      force_run:
+        description: "Bypass once-per-day lock for manual re-runs"
+        required: false
+        default: false
+        type: boolean
+      topic:
+        description: "Optional specific story topic override"
+        required: false
+        default: ""
+        type: string
 
 concurrency:
   group: daily-horror-reel
@@ -62,6 +72,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           EVENT_NAME: ${{ github.event_name }}
           PUBLISH_MODE: ${{ inputs.publish_mode }}
+          FORCE_RUN: ${{ inputs.force_run }}
           GH_REPO: ${{ github.repository }}
           GH_RUN_ID: ${{ github.run_id }}
         run: |
@@ -69,14 +80,17 @@ jobs:
           import os
           from pathlib import Path
           from src.yt_studio.best_time import should_skip_daily_schedule
-          skip, reason = should_skip_daily_schedule(
-              event_name=os.environ.get("EVENT_NAME", ""),
-              publish_mode=os.environ["PUBLISH_MODE"],
-              analytics_dir=Path("output/analytics"),
-              repo=os.environ.get("GH_REPO", ""),
-              current_run_id=os.environ.get("GH_RUN_ID", ""),
-              gh_token=os.environ.get("GH_TOKEN", ""),
-          )
+          if os.environ.get("FORCE_RUN", "").lower() == "true":
+              skip, reason = False, "force_run=true override"
+          else:
+              skip, reason = should_skip_daily_schedule(
+                  event_name=os.environ.get("EVENT_NAME", ""),
+                  publish_mode=os.environ["PUBLISH_MODE"],
+                  analytics_dir=Path("output/analytics"),
+                  repo=os.environ.get("GH_REPO", ""),
+                  current_run_id=os.environ.get("GH_RUN_ID", ""),
+                  gh_token=os.environ.get("GH_TOKEN", ""),
+              )
           print(f"[daily_guard] skip={skip}: {reason}")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
               fh.write(f"skip={'true' if skip else 'false'}\n")
@@ -136,6 +150,7 @@ jobs:
         if: steps.daily_guard.outputs.skip == 'false'
         env:
           MODE: ${{ inputs.publish_mode }}
+          TOPIC_OVERRIDE: ${{ inputs.topic }}
           REQUIRE_AI_VISUALS: "1"
           YT_AUTO_ART_DIRECTION: "1"
           YT_HYPERFRAMES_RENDER: "1"
@@ -167,7 +182,11 @@ jobs:
           YOUTUBE_TOKEN_FILE: credentials/youtube_token.json
         run: |
           python -m src.yt_studio.weekly_planner > /dev/null
-          python -u -m src.yt_studio.team_runner --format short --scout --publish "$MODE" --platforms all
+          if [ -n "$TOPIC_OVERRIDE" ]; then
+            python -u -m src.yt_studio.team_runner --format short --genre true_incident_horror --topic "$TOPIC_OVERRIDE" --publish "$MODE" --platforms all
+          else
+            python -u -m src.yt_studio.team_runner --format short --scout --publish "$MODE" --platforms all
+          fi
 
       # Persist a partial success too, so retrying a failed platform cannot duplicate another upload.
       - name: Record daily publish
