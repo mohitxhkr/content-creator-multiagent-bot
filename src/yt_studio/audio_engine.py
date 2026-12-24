@@ -375,6 +375,16 @@ def _windows_sapi_fallback(text: str, out_wav: Path) -> bool:
     return proc.returncode == 0 and out_wav.exists() and out_wav.stat().st_size > 1000
 
 
+def _sarvam_keys() -> list[str]:
+    """Return ordered unique Sarvam AI API keys (primary + backups)."""
+    keys: list[str] = []
+    for var in ("SARVAM_API_KEY", "SARVAM_API_KEY_2", "SARVAM_API_KEY_3", "SARVAM_BACKUP_API_KEY"):
+        val = os.getenv(var, "").strip()
+        if val and val not in keys:
+            keys.append(val)
+    return keys
+
+
 def _sarvam_beat(
     text: str,
     out_mp3: Path,
@@ -388,7 +398,9 @@ def _sarvam_beat(
     temperature: float = 0.90,
 ) -> bool:
     """Synthesize expressive Hindi horror storytelling audio via Sarvam AI Bulbul v4 Flash."""
-    if getattr(_sarvam_beat, "_disabled", False):
+    disabled_keys: set[str] = getattr(_sarvam_beat, "_disabled_keys", set())
+    keys_to_try = [k for k in ([api_key] + _sarvam_keys()) if k and k not in disabled_keys]
+    if not keys_to_try:
         return False
     # pyrefly: ignore[missing-import]
     import requests
@@ -415,37 +427,42 @@ def _sarvam_beat(
         candidates = deduped
 
     url = "https://api.sarvam.ai/text-to-speech"
-    headers = {"api-subscription-key": api_key, "Content-Type": "application/json"}
-
-    for m_id, spk in candidates:
-        payload: dict[str, Any] = {
-            "text": text,
-            "language_code": language_code,
-            "model": m_id,
-            "speaker": spk,
-            "pace": round(max(0.5, min(2.0, pace)), 2),
-            "temperature": round(max(0.01, min(1.0, temperature)), 2),
-            "speech_sample_rate": 24000,
-            "output_audio_codec": "mp3",
-        }
-        if m_id.startswith("bulbul:v4"):
-            payload["pitch"] = round(max(-0.5, min(0.5, pitch)), 2)
-            payload["loudness"] = round(max(0.1, min(2.5, loudness)), 2)
-        try:
-            resp = requests.post(url, headers=headers, json=payload, timeout=60)
-            if resp.status_code == 200:
-                data = resp.json()
-                audios = data.get("audios") or []
-                if audios:
-                    out_mp3.write_bytes(base64.b64decode(audios[0]))
-                    _sarvam_beat._resolved_combo = (m_id, spk)
-                    return True
-            if resp.status_code in (401, 402, 403, 429):
-                print(f"[audio_engine] Sarvam AI unavailable (HTTP {resp.status_code}): {resp.text[:160]}")
-                _sarvam_beat._disabled = True
-                return False
-        except Exception:
-            return False
+    for key in list(dict.fromkeys(keys_to_try)):
+        headers = {"api-subscription-key": key, "Content-Type": "application/json"}
+        key_exhausted = False
+        for m_id, spk in candidates:
+            payload: dict[str, Any] = {
+                "text": text,
+                "language_code": language_code,
+                "model": m_id,
+                "speaker": spk,
+                "pace": round(max(0.5, min(2.0, pace)), 2),
+                "temperature": round(max(0.01, min(1.0, temperature)), 2),
+                "speech_sample_rate": 24000,
+                "output_audio_codec": "mp3",
+            }
+            if m_id.startswith("bulbul:v4"):
+                payload["pitch"] = round(max(-0.5, min(0.5, pitch)), 2)
+                payload["loudness"] = round(max(0.1, min(2.5, loudness)), 2)
+            try:
+                resp = requests.post(url, headers=headers, json=payload, timeout=60)
+                if resp.status_code == 200:
+                    data = resp.json()
+                    audios = data.get("audios") or []
+                    if audios:
+                        out_mp3.write_bytes(base64.b64decode(audios[0]))
+                        _sarvam_beat._resolved_combo = (m_id, spk)
+                        return True
+                if resp.status_code in (401, 402, 403, 429):
+                    print(f"[audio_engine] Sarvam AI key ({key[:6]}...) unavailable (HTTP {resp.status_code}): {resp.text[:140]}")
+                    disabled_keys.add(key)
+                    _sarvam_beat._disabled_keys = disabled_keys
+                    key_exhausted = True
+                    break
+            except Exception:
+                break
+        if key_exhausted:
+            continue
     return False
 
 
@@ -543,7 +560,8 @@ def synthesize_beats_audio(
         or env_voice
         or "Aano0MRpH01ekWzUtv60"
     )
-    sarvam_key = os.getenv("SARVAM_API_KEY", "").strip()
+    sarvam_keys = _sarvam_keys()
+    sarvam_key = sarvam_keys[0] if sarvam_keys else ""
     sarvam_model = os.getenv("SARVAM_MODEL", "").strip() or str(prod.get("sarvam_model", "bulbul:v4-flash"))
     sarvam_speaker = os.getenv("SARVAM_SPEAKER", "").strip() or str(prod.get("sarvam_speaker", "shubh_hi_stories_dramatic"))
     sarvam_lang = str(prod.get("sarvam_language_code", "hi-IN"))

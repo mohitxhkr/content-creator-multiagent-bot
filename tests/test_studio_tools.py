@@ -1388,6 +1388,39 @@ class TestStudioTools(unittest.TestCase):
             self.assertTrue(ok2)
             self.assertEqual(vids_called, ["Aano0MRpH01ekWzUtv60", "N2lVS1w4EtoT3dr4eOWO"])
 
+    def test_sarvam_backup_key_failover(self):
+        import base64
+        from unittest.mock import MagicMock, patch
+        from src.yt_studio import audio_engine
+
+        audio_engine._sarvam_beat._disabled_keys = set()
+        audio_engine._sarvam_beat._resolved_combo = None
+        calls = []
+
+        def fake_sarvam_post(url, headers=None, json=None, timeout=60):
+            key = headers["api-subscription-key"]
+            calls.append(key)
+            resp = MagicMock()
+            if key == "sarvam_1":
+                resp.status_code = 402
+                resp.text = '{"error":{"message":"No credits available."}}'
+            else:
+                resp.status_code = 200
+                resp.json.return_value = {"audios": [base64.b64encode(b"ID3-sarvam-ok").decode("ascii")]}
+            return resp
+
+        with tempfile.TemporaryDirectory() as td:
+            out_mp3 = Path(td) / "beat.mp3"
+            with patch.dict(
+                os.environ,
+                {"SARVAM_API_KEY": "sarvam_1", "SARVAM_API_KEY_2": "sarvam_2"},
+                clear=False,
+            ), patch("requests.post", side_effect=fake_sarvam_post):
+                ok = audio_engine._sarvam_beat("नमस्ते", out_mp3, "sarvam_1")
+            self.assertTrue(ok)
+            self.assertEqual(calls, ["sarvam_1", "sarvam_2"])
+            self.assertEqual(out_mp3.read_bytes(), b"ID3-sarvam-ok")
+
 
 if __name__ == "__main__":
     unittest.main()
