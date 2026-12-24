@@ -529,6 +529,59 @@ def _elevenlabs_beat(
     return False
 
 
+def _gemini_tts_beat(
+    text: str,
+    out_wav: Path,
+    api_key: str,
+    voice_name: str = "Orus",
+    style: str = "natural native Indian Hindi horror storyteller, deep warm chest voice, calm conversational pacing with eerie suspense",
+) -> bool:
+    """Synthesize a Hindi horror beat via Gemini 3.8 Flash TTS (v1beta) as Sarvam AI backup."""
+    disabled_keys: set[str] = getattr(_gemini_tts_beat, "_disabled_keys", set())
+    if not api_key or api_key in disabled_keys:
+        return False
+    import base64
+    import requests
+    url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent"
+    payload = {
+        "contents": [{
+            "parts": [{
+                "text": text,
+                "speechMetadata": {"speaker": "Narrator", "style": style},
+            }]
+        }],
+        "generationConfig": {
+            "responseModalities": ["AUDIO"],
+            "speechConfig": {
+                "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice_name}}
+            },
+        },
+    }
+    try:
+        resp = requests.post(
+            url,
+            headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+            json=payload,
+            timeout=60,
+        )
+        if resp.status_code == 200:
+            data = resp.json()
+            parts = data["candidates"][0]["content"]["parts"]
+            b64 = next((p["inlineData"]["data"] for p in parts if p.get("inlineData")), None)
+            if b64:
+                out_wav.write_bytes(base64.b64decode(b64))
+                return True
+        if resp.status_code in (401, 402, 403, 429):
+            print(f"[audio_engine] Gemini TTS unavailable (HTTP {resp.status_code}): {resp.text[:140]}")
+            disabled_keys.add(api_key)
+            _gemini_tts_beat._disabled_keys = disabled_keys
+        else:
+            print(f"[audio_engine] Gemini TTS HTTP {resp.status_code}: {resp.text[:140]}")
+    except Exception as exc:
+        print(f"[audio_engine] Gemini TTS request error: {exc}")
+    return False
+
+
 def _fmt_srt_ts(sec: float) -> str:
     ms = int(round(sec * 1000))
     h, ms = divmod(ms, 3600_000)
@@ -565,6 +618,8 @@ def synthesize_beats_audio(
     sarvam_model = os.getenv("SARVAM_MODEL", "").strip() or str(prod.get("sarvam_model", "bulbul:v4-flash"))
     sarvam_speaker = os.getenv("SARVAM_SPEAKER", "").strip() or str(prod.get("sarvam_speaker", "shubh_hi_stories_dramatic"))
     sarvam_lang = str(prod.get("sarvam_language_code", "hi-IN"))
+    gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+    gemini_tts_voice = os.getenv("GEMINI_TTS_VOICE", "").strip() or str(prod.get("gemini_tts_voice", "Orus"))
 
     audio_dir = work_dir / "audio"
     audio_dir.mkdir(parents=True, exist_ok=True)
@@ -655,6 +710,16 @@ def synthesize_beats_audio(
                         loudness=float(prof["sarvam_loudness"]),
                         temperature=float(prof.get("sarvam_temp", 0.75)),
                     )
+                if not used_cloud and tts_backend in ("sarvam", "hybrid", "gemini_tts") and gemini_key:
+                    gemini_wav = audio_dir / f"beat_{idx:02d}_gemini.wav"
+                    if _gemini_tts_beat(
+                        vo_text,
+                        gemini_wav,
+                        gemini_key,
+                        voice_name=gemini_tts_voice,
+                    ):
+                        used_cloud = True
+                        src_audio = gemini_wav
                 if not used_cloud:
                     try:
                         asyncio.run(

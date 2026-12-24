@@ -1421,6 +1421,37 @@ class TestStudioTools(unittest.TestCase):
             self.assertEqual(calls, ["sarvam_1", "sarvam_2"])
             self.assertEqual(out_mp3.read_bytes(), b"ID3-sarvam-ok")
 
+    def test_sarvam_fails_over_to_gemini_tts(self):
+        import base64
+        from unittest.mock import MagicMock, patch
+        from src.yt_studio import audio_engine
+
+        audio_engine._gemini_tts_beat._disabled_keys = set()
+        seen_urls = []
+        seen_payloads = []
+
+        def fake_gemini_post(url, headers=None, json=None, timeout=60):
+            seen_urls.append(url)
+            seen_payloads.append(json)
+            resp = MagicMock()
+            resp.status_code = 200
+            resp.json.return_value = {
+                "candidates": [{"content": {"parts": [{"inlineData": {"data": base64.b64encode(b"RIFF-gemini-wav").decode("ascii")}}]}}]
+            }
+            return resp
+
+        with tempfile.TemporaryDirectory() as td:
+            out_wav = Path(td) / "beat_gemini.wav"
+            with patch("requests.post", side_effect=fake_gemini_post):
+                ok = audio_engine._gemini_tts_beat("नमस्ते", out_wav, "gem_key_1", voice_name="Orus")
+            self.assertTrue(ok)
+            self.assertEqual(out_wav.read_bytes(), b"RIFF-gemini-wav")
+            self.assertIn("v1beta/models/gemini-3.8-flash-tts:generateContent", seen_urls[0])
+            self.assertEqual(
+                seen_payloads[0]["contents"][0]["parts"][0]["speechMetadata"]["speaker"],
+                "Narrator",
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
