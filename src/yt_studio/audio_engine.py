@@ -481,6 +481,7 @@ def _elevenlabs_beat(
             out_mp3.write_bytes(resp.content)
             return True
         if resp.status_code in (401, 402, 429):
+            print(f"[audio_engine] ElevenLabs unavailable (HTTP {resp.status_code}): {resp.text[:160]}")
             _elevenlabs_beat._disabled = True
     except Exception:
         return False
@@ -509,7 +510,11 @@ def synthesize_beats_audio(
     rate = prod.get("edge_tts_rate", "+8%")
     pitch = prod.get("edge_tts_pitch", "+0Hz")
     el_key = os.getenv("ELEVENLABS_API_KEY", "").strip()
-    el_voice = os.getenv("ELEVENLABS_VOICE_ID", "").strip() or "pNInz6obpgDQGcFmaJgB"
+    el_voice = (
+        os.getenv("ELEVENLABS_VOICE_ID", "").strip()
+        or str(prod.get("elevenlabs_voice_id", "")).strip()
+        or "Aano0MRpH01ekWzUtv60"
+    )
     sarvam_key = os.getenv("SARVAM_API_KEY", "").strip()
     sarvam_model = os.getenv("SARVAM_MODEL", "").strip() or str(prod.get("sarvam_model", "bulbul:v4-flash"))
     sarvam_speaker = os.getenv("SARVAM_SPEAKER", "").strip() or str(prod.get("sarvam_speaker", "shubh_hi_stories_dramatic"))
@@ -590,6 +595,19 @@ def synthesize_beats_audio(
                         el_voice,
                         stability=float(prof["el_stability"]),
                         style=float(prof["el_style"]),
+                    )
+                if not used_cloud and tts_backend == "elevenlabs" and sarvam_key:
+                    used_cloud = _sarvam_beat(
+                        vo_text,
+                        raw_mp3,
+                        sarvam_key,
+                        model=sarvam_model,
+                        speaker=sarvam_speaker,
+                        language_code=sarvam_lang,
+                        pace=float(prof["sarvam_pace"]),
+                        pitch=float(prof["sarvam_pitch"]),
+                        loudness=float(prof["sarvam_loudness"]),
+                        temperature=float(prof.get("sarvam_temp", 0.75)),
                     )
                 if not used_cloud:
                     try:
