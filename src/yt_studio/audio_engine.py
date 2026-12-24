@@ -527,9 +527,12 @@ def synthesize_beats_audio(
     pitch = prod.get("edge_tts_pitch", "+0Hz")
     el_keys = _elevenlabs_keys()
     el_key = el_keys[0] if el_keys else ""
+    env_voice = os.getenv("ELEVENLABS_VOICE_ID", "").strip()
+    if env_voice == "pNInz6obpgDQGcFmaJgB":
+        env_voice = ""
     el_voice = (
-        os.getenv("ELEVENLABS_VOICE_ID", "").strip()
-        or str(prod.get("elevenlabs_voice_id", "")).strip()
+        str(prod.get("elevenlabs_voice_id", "")).strip()
+        or env_voice
         or "Aano0MRpH01ekWzUtv60"
     )
     sarvam_key = os.getenv("SARVAM_API_KEY", "").strip()
