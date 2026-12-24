@@ -130,9 +130,12 @@ def rank_briefs(rows, intel, series):
             score += 8
         score += 10 * (row["genre"] == winner) + 6 * (row["genre"] in hot)
         score += 14 * (row["genre"] in INDIAN_MYSTERY_GENRES) - 18 * (row["genre"] == "zombie_survival")
+        if row["genre"] == "true_incident_horror":
+            score += 20
         if series and len(outline) == 3 and row["genre"] in hot_series:
             score += 12
-        score -= 15 * any(v.get("genre") == row["genre"] for v in recent[:2])
+        if row["genre"] != "true_incident_horror":
+            score -= 15 * any(v.get("genre") == row["genre"] for v in recent[:2])
         ranked.append({**row, "score": score})
     return sorted(ranked, key=lambda row: -row["score"])
 
@@ -187,10 +190,9 @@ def choose_brief(day, intel):
 {"Offer two three-chapter stories and one standalone." if series else "Offer three standalones."}
 TOPIC SCOUTING RULE (CRITICAL):
 - Channel data proves STANDALONE INDIAN HORROR MYSTERY THRILLERS dramatically outperform zombie/generic tropes on YouTube Shorts.
-- Offer 3 distinct high-suspense standalone Indian Horror Mystery proposals across the proven audience-winning angles (NEVER zombie_survival, NEVER multi-part series):
-  1) Indian Highway / Village Folklore & Prohibition (e.g. midnight bypass loop, village well/peepal/chauraha, Naale Baa-style rule)
-  2) Everyday Indian Home / Hostel / Family / Wedding Mystery (e.g. chhat par sookhe kapde, missing relative's voice note, locked hostel room, lift/gate log)
-  3) Famous Indian Haunted Place (Backstory + Personal Incident — e.g. Bhangarh, Kuldhara, Dow Hill, Begunkodor, Dumas Beach, Shaniwarwada).
+- Offer 3 distinct high-suspense standalone FAMOUS INDIAN HAUNTED PLACE stories (`genre`: `"true_incident_horror"`, NEVER zombie_survival, NEVER multi-part series, NEVER generic house/chhat/hostel):
+  * Always prioritize **Bhangarh Fort (Alwar, Rajasthan)** first if not already in the recent titles below, followed by other iconic Indian haunted places such as **Kuldhara Village (Jaisalmer)**, **Dow Hill (Kurseong)**, **Dumas Beach (Surat)**, **Shaniwarwada Fort (Pune)**, **Agrasen ki Baoli (Delhi)**, **Barog Tunnel No. 33 (Shimla)**, **Savoy Hotel (Mussoorie)**, **GP Block (Meerut)**, and **Lambi Dehar Mines (Mussoorie)**.
+  * Each story MUST start with the real historical/folklore **Backstory** of why that exact Indian place is haunted (Beats 0-3), then transition into a chilling **Personal Incident** at that exact location (Beats 4-11).
 - MANDATORY HIGH-RETENTION THRILLER ARC (TO MAKE VIEWERS WATCH COMPLETELY):
   * 0-3s IMPOSSIBLE CONTRADICTION HOOK in Roman Hinglish + '?' and concrete number/time in title.
   * Every 5-8s drop a new physical clue, false safety, or rising threat using Pre-Existing Belief + Domestic Reference + Prohibition.
