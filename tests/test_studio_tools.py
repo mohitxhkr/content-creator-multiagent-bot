@@ -1335,6 +1335,37 @@ class TestStudioTools(unittest.TestCase):
             self.assertIn("immediateRender: false", html_text)
             self.assertIn("Bhangarh", html_text)
 
+    def test_elevenlabs_backup_key_failover(self):
+        from unittest.mock import MagicMock, patch
+        from src.yt_studio import audio_engine
+
+        audio_engine._elevenlabs_beat._disabled_keys = set()
+        calls = []
+
+        def fake_post(url, headers=None, json=None, timeout=60):
+            key = headers["xi-api-key"]
+            calls.append(key)
+            resp = MagicMock()
+            if key == "el_key_1":
+                resp.status_code = 402
+                resp.text = '{"detail":"quota_exceeded"}'
+            else:
+                resp.status_code = 200
+                resp.content = b"ID3-audio-bytes"
+            return resp
+
+        with tempfile.TemporaryDirectory() as td:
+            out_mp3 = Path(td) / "beat.mp3"
+            with patch.dict(
+                os.environ,
+                {"ELEVENLABS_API_KEY": "el_key_1", "ELEVENLABS_API_KEY_2": "el_key_2"},
+                clear=False,
+            ), patch("requests.post", side_effect=fake_post):
+                ok = audio_engine._elevenlabs_beat("नमस्ते", out_mp3, "el_key_1", "Aano0MRpH01ekWzUtv60")
+            self.assertTrue(ok)
+            self.assertEqual(calls, ["el_key_1", "el_key_2"])
+            self.assertEqual(out_mp3.read_bytes(), b"ID3-audio-bytes")
+
 
 if __name__ == "__main__":
     unittest.main()

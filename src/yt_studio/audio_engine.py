@@ -449,6 +449,16 @@ def _sarvam_beat(
     return False
 
 
+def _elevenlabs_keys() -> list[str]:
+    """Return ordered unique ElevenLabs API keys (primary + backups)."""
+    keys: list[str] = []
+    for var in ("ELEVENLABS_API_KEY", "ELEVENLABS_API_KEY_2", "ELEVENLABS_API_KEY_3", "ELEVENLABS_BACKUP_API_KEY"):
+        val = os.getenv(var, "").strip()
+        if val and val not in keys:
+            keys.append(val)
+    return keys
+
+
 def _elevenlabs_beat(
     text: str,
     out_mp3: Path,
@@ -457,34 +467,40 @@ def _elevenlabs_beat(
     stability: float = 0.34,
     style: float = 0.50,
 ) -> bool:
-    if getattr(_elevenlabs_beat, "_disabled", False):
+    disabled_keys: set[str] = getattr(_elevenlabs_beat, "_disabled_keys", set())
+    keys_to_try = [k for k in ([api_key] + _elevenlabs_keys()) if k and k not in disabled_keys]
+    if not keys_to_try:
         return False
     import requests
     url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}"
-    try:
-        resp = requests.post(
-            url,
-            headers={"xi-api-key": api_key, "Content-Type": "application/json"},
-            json={
-                "text": text,
-                "model_id": "eleven_multilingual_v2",
-                "voice_settings": {
-                    "stability": stability,
-                    "similarity_boost": 0.78,
-                    "style": style,
-                    "use_speaker_boost": True,
+    for key in list(dict.fromkeys(keys_to_try)):
+        try:
+            resp = requests.post(
+                url,
+                headers={"xi-api-key": key, "Content-Type": "application/json"},
+                json={
+                    "text": text,
+                    "model_id": "eleven_multilingual_v2",
+                    "voice_settings": {
+                        "stability": stability,
+                        "similarity_boost": 0.78,
+                        "style": style,
+                        "use_speaker_boost": True,
+                    },
                 },
-            },
-            timeout=60,
-        )
-        if resp.status_code == 200:
-            out_mp3.write_bytes(resp.content)
-            return True
-        if resp.status_code in (401, 402, 429):
-            print(f"[audio_engine] ElevenLabs unavailable (HTTP {resp.status_code}): {resp.text[:160]}")
-            _elevenlabs_beat._disabled = True
-    except Exception:
-        return False
+                timeout=60,
+            )
+            if resp.status_code == 200:
+                out_mp3.write_bytes(resp.content)
+                return True
+            if resp.status_code in (401, 402, 429):
+                print(f"[audio_engine] ElevenLabs key ({key[:6]}...) unavailable (HTTP {resp.status_code}): {resp.text[:140]}")
+                disabled_keys.add(key)
+                _elevenlabs_beat._disabled_keys = disabled_keys
+                continue
+            print(f"[audio_engine] ElevenLabs HTTP {resp.status_code}: {resp.text[:140]}")
+        except Exception:
+            continue
     return False
 
 
@@ -509,7 +525,8 @@ def synthesize_beats_audio(
     voice = prod.get("edge_tts_voice", "hi-IN-MadhurNeural")
     rate = prod.get("edge_tts_rate", "+8%")
     pitch = prod.get("edge_tts_pitch", "+0Hz")
-    el_key = os.getenv("ELEVENLABS_API_KEY", "").strip()
+    el_keys = _elevenlabs_keys()
+    el_key = el_keys[0] if el_keys else ""
     el_voice = (
         os.getenv("ELEVENLABS_VOICE_ID", "").strip()
         or str(prod.get("elevenlabs_voice_id", "")).strip()
