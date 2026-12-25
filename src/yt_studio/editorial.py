@@ -225,11 +225,16 @@ def _pitch_candidates(prompt):
         from google import genai
         from google.genai import types
         client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-        response = client.models.generate_content(
-            model="gemini-2.5-flash", contents=prompt,
-            config=types.GenerateContentConfig(response_mime_type="application/json"))
-        parsed = json.loads(response.text)
-        return parsed if isinstance(parsed, list) else parsed["candidates"]
+        for model_name in ("gemini-3.8-flash", "gemini-2.5-flash"):
+            try:
+                response = client.models.generate_content(
+                    model=model_name, contents=prompt,
+                    config=types.GenerateContentConfig(response_mime_type="application/json"))
+                parsed = json.loads(response.text)
+                return parsed if isinstance(parsed, list) else parsed["candidates"]
+            except Exception as inner_exc:
+                last_exc = inner_exc
+        raise last_exc
     except Exception as exc:
         print(f"[editorial] Primary shortlist unavailable ({type(exc).__name__}). Trying the backup.")
         return (_cloudflare_llama_story(prompt, field="candidates") or {}).get("candidates", [])
