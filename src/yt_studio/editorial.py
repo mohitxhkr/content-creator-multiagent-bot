@@ -190,9 +190,9 @@ def choose_brief(day, intel):
 {"Offer two three-chapter stories and one standalone." if series else "Offer three standalones."}
 TOPIC SCOUTING RULE (CRITICAL):
 - Channel data proves STANDALONE INDIAN HORROR MYSTERY THRILLERS dramatically outperform zombie/generic tropes on YouTube Shorts.
-- Offer 3 distinct high-suspense standalone FAMOUS INDIAN HAUNTED PLACE stories (`genre`: `"true_incident_horror"`, NEVER zombie_survival, NEVER multi-part series, NEVER generic house/chhat/hostel):
-  * Always prioritize **Bhangarh Fort (Alwar, Rajasthan)** first if not already in the recent titles below, followed by other iconic Indian haunted places such as **Kuldhara Village (Jaisalmer)**, **Dow Hill (Kurseong)**, **Dumas Beach (Surat)**, **Shaniwarwada Fort (Pune)**, **Agrasen ki Baoli (Delhi)**, **Barog Tunnel No. 33 (Shimla)**, **Savoy Hotel (Mussoorie)**, **GP Block (Meerut)**, and **Lambi Dehar Mines (Mussoorie)**.
-  * Each story MUST start with the real historical/folklore **Backstory** of why that exact Indian place is haunted (Beats 0-3), then transition into a chilling **Personal Incident** at that exact location (Beats 4-11).
+- Offer 3 distinct high-suspense standalone FAMOUS INDIAN HAUNTED PLACE or HAUNTED HIGHWAY stories (`genre`: `"true_incident_horror"`, NEVER zombie_survival, NEVER multi-part series, NEVER generic house/chhat/hostel):
+  * Always prioritize **Bhangarh Fort (Alwar, Rajasthan)** first if not already in the recent titles below, followed by iconic Indian haunted places and haunted highways such as **Kuldhara Village (Jaisalmer)**, **Dow Hill (Kurseong)**, **Dumas Beach (Surat)**, **Shaniwarwada Fort (Pune)**, **Agrasen ki Baoli (Delhi)**, **Barog Tunnel No. 33 (Shimla)**, **Ranchi-Jamshedpur Highway (NH-33)**, **Delhi-Jaipur Highway (NH-48)**, **Satyamangalam Forest Highway (NH-948)**, **Kasara Ghat (NH-3)**, **Marve-Madh Island Road**, and **East Coast Road (ECR)**.
+  * Each story MUST start with the real folklore **Backstory** of why that exact Indian place or highway is haunted (Beats 0-3), then transition into a chilling **solo or group night-travel / visit incident** at that exact location (Beats 4-11).
 - MANDATORY HIGH-RETENTION THRILLER ARC (TO MAKE VIEWERS WATCH COMPLETELY):
   * 0-3s IMPOSSIBLE CONTRADICTION HOOK in Roman Hinglish + '?' and concrete number/time in title.
   * Every 5-8s drop a new physical clue, false safety, or rising threat using Pre-Existing Belief + Domestic Reference + Prohibition.

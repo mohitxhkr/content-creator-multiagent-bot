@@ -114,11 +114,30 @@ def _build_pinned_comment_question(pkg: dict[str, Any]) -> str:
     return "Tumhara faisla kya hota: 1 (Wapas mudte) ya 2 (Aage badhte)? Comment mein likho!"
 
 
+_HAUNTED_PLACE_TOKENS = (
+    "bhangarh", "kuldhara", "dow-hill", "dow hill", "begunkodor", "dumas", "shaniwarwada",
+    "agrasen", "baoli", "barog", "savoy", "lambi", "gp block", "highway", "nh-33", "nh-48",
+    "nh-948", "nh-3", "expressway", "kasara", "ghat", "satyamangalam", "marve", "madh", "ecr",
+    "east coast road", "haunted",
+)
+
+
+def _extract_haunted_place_name(pkg: dict[str, Any], title: str) -> str:
+    topic = str(pkg.get("topic") or "").strip()
+    if "—" in topic or "-" in topic:
+        head = re.split(r"\s+[—–-]\s+", topic, maxsplit=1)[0].strip()
+        clean = re.sub(r"\s*\([^)]*\)", "", head).strip()
+        if 3 <= len(clean) <= 45:
+            return clean
+    return re.sub(r"[:?].*$", "", title).strip()[:40] or "Haunted Place India"
+
+
 def _build_seo_package(pkg: dict[str, Any], chapters_data: dict[str, Any] | None) -> dict[str, Any]:
     title = _ensure_hinglish_text(pkg["winning_package"]["title"])
     genre_key = str(pkg.get("genre", "horror"))
     genre_tag = genre_key.replace("_", " ")
     story_slug = str(pkg.get("id", "")).replace("-", " ")
+    topic_low = str(pkg.get("topic", "")).lower()
     fmt = str(pkg.get("format", "short"))
     raw_hook = _ensure_hinglish_text(str(pkg["winning_hook"]["hook"]))
     part_num = int(pkg.get("part", 1))
@@ -127,15 +146,28 @@ def _build_seo_package(pkg: dict[str, Any], chapters_data: dict[str, Any] | None
         chap_lines = "\n\nChapters:\n" + "\n".join(f"{c['label']} {c['draft_title']}" for c in chapters_data["chapters"])
 
     fmt_hash = "#shorts " if fmt == "short" else ""
-    if genre_key == "true_incident_horror" or any(k in story_slug for k in ("real", "true", "begunkodor", "kuldhara", "dumas", "dow-hill", "nh-33", "lambi", "sacchi")):
-        niche_hashes = "#indianhorrormystery #folkloremystery #bhootiyakahani"
+    is_haunted_place = (
+        genre_key == "true_incident_horror"
+        or any(k in story_slug or k in topic_low for k in _HAUNTED_PLACE_TOKENS)
+    )
+    is_highway = any(k in story_slug or k in topic_low for k in ("highway", "nh-33", "nh-48", "nh-948", "nh-3", "expressway", "ghat", "ecr", "marve", "madh"))
+    place_name = _extract_haunted_place_name(pkg, title) if is_haunted_place else ""
+    place_low = place_name.lower()
+    if is_haunted_place:
+        niche_hashes = (
+            "#hauntedplacesinindia #hauntedhighway #indianhorrormystery #hauntedplaces #bhootiyakahani"
+            if is_highway
+            else "#hauntedplacesinindia #hauntedplaces #indianhorrormystery #folkloremystery #bhootiyakahani"
+        )
         niche_tags = [
-            "indian horror mystery",
-            "indian folklore mystery hindi",
-            "haunted place story hindi",
-            "hindi suspense thriller shorts",
+            f"{place_low} horror story",
+            f"{place_low} haunted story hindi",
+            "haunted places in india",
+            "indian haunted highway horror" if is_highway else "real haunted places in india",
+            "haunted places horror story hindi",
+            "indian horror mystery hindi",
         ]
-        niche_query = "indian folklore mystery hindi 2d animation"
+        niche_query = f"{place_low} haunted story hindi" if place_low else "haunted places in india horror story"
     elif any(k in story_slug for k in ("kuan", "chudail", "dadi", "nani", "peepal", "kala", "pahaad")):
         niche_hashes = "#gaonkichudail #kalajadu #indianfolklore"
         niche_tags = [
@@ -180,8 +212,14 @@ def _build_seo_package(pkg: dict[str, Any], chapters_data: dict[str, Any] | None
     ch_handle = ch_cfg.get("handle", "@latenight_scares")
     ch_hash = "#" + "".join(c for c in ch_name.lower() if c.isalnum())
     comment_q = _build_pinned_comment_question(pkg)
+    place_search_line = (
+        f"Haunted Places in India Mystery — {place_name} ki kahani, backstory aur raat ka khaufnak incident.\n"
+        if is_haunted_place and place_name
+        else ""
+    )
     description = (
         f"{raw_hook}\n\n"
+        f"{place_search_line}"
         f"{comment_q}\n\n"
         f"Aisi original animated mysteries ke liye {ch_name} / Late Night Scares ({ch_handle}) ko follow karo.\n"
         + f"{chap_lines}\n\n"
@@ -196,22 +234,22 @@ def _build_seo_package(pkg: dict[str, Any], chapters_data: dict[str, Any] | None
         if "@latenight_scares" not in base_d.lower():
             base_d = f"{base_d}\n\nSubscribe {ch_name} / Late Night Scares ({ch_handle}) — Daily 8:30 PM IST"
         description = base_d + (" #shorts" if fmt == "short" else "")
-    tags = [
+    base_tags = [
         ch_name,
         "Late Night Scares",
-        "LateNightScares",
         ch_handle,
-        f"{ch_name.lower()} animated horror",
         "hindi horror story animated",
         "2d horror story hindi",
-        "animated horror story",
         "scary animated story hindi",
-        "2d horror cartoon hindi",
         genre_tag,
         story_slug,
-        *niche_tags,
-    ][:15]
+    ]
+    tags = list(dict.fromkeys([*niche_tags, *base_tags]))[:15]
     target_queries = [
+        niche_query,
+        "haunted places in india horror story",
+        "hindi horror story animated",
+    ] if is_haunted_place else [
         "hindi horror story animated",
         "2d horror story animation hindi",
         niche_query,
@@ -235,8 +273,8 @@ def _build_social_packages(pkg: dict[str, Any], seo: dict[str, Any], cfg: dict[s
 
     if genre_tag := str(pkg.get("genre", "")):
         pass
-    if genre_tag == "true_incident_horror" or any(k in story_slug for k in ("real", "true", "begunkodor", "kuldhara", "dumas", "dow-hill", "nh-33", "lambi")):
-        niche_tag = "#FolkloreMystery"
+    if genre_tag == "true_incident_horror" or any(k in story_slug for k in _HAUNTED_PLACE_TOKENS):
+        niche_tag = "#HauntedHighway" if any(k in story_slug for k in ("highway", "nh-", "ghat", "ecr", "marve", "madh", "expressway")) else "#HauntedPlacesIndia"
     elif "chakwa" in story_slug:
         niche_tag = "#ChakwaMystery"
     elif "lift" in story_slug or "floor" in story_slug:
