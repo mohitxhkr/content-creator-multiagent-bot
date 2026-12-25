@@ -85,13 +85,13 @@ def compose_video(
         previous_end = float(timing["end"])
     if (
         captions_enabled
-        and os.getenv("YT_REMOTION_RENDER", "0") == "1"
+        and os.getenv("YT_HYPERFRAMES_RENDER", "0") == "1"
         and beat_frames
         and all(frames and frames[0].exists() for frames in beat_frames)
     ):
-        from .remotion_renderer import render_remotion_horror_video
+        from .hyperframes_renderer import render_hyperframes_horror_video
 
-        if render_remotion_horror_video(
+        if render_hyperframes_horror_video(
             beats=beats,
             beat_timings=timings,
             master_audio=Path(audio_info["master_audio"]),
@@ -105,13 +105,13 @@ def compose_video(
             return out_mp4
     if (
         captions_enabled
-        and os.getenv("YT_HYPERFRAMES_RENDER", "0") == "1"
+        and os.getenv("YT_REMOTION_RENDER", "0") == "1"
         and beat_frames
         and all(frames and frames[0].exists() for frames in beat_frames)
     ):
-        from .hyperframes_renderer import render_hyperframes_horror_video
+        from .remotion_renderer import render_remotion_horror_video
 
-        if render_hyperframes_horror_video(
+        if render_remotion_horror_video(
             beats=beats,
             beat_timings=timings,
             master_audio=Path(audio_info["master_audio"]),
