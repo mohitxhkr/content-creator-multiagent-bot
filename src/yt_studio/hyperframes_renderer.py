@@ -100,12 +100,18 @@ def build_hyperframes_project(
     width: int = 1080,
     height: int = 1920,
     fps: int = 30,
+    base_video: Path | None = None,
 ) -> Path:
     """Write a self-contained HyperFrames HTML+GSAP composition project."""
     assets = project_dir / "assets"
     frames_out = assets / "frames"
     frames_out.mkdir(parents=True, exist_ok=True)
     shutil.copy2(master_audio, assets / master_audio.name)
+    copied_base_video = ""
+    if base_video and Path(base_video).exists():
+        dst_vid = assets / "remotion_base.mp4"
+        shutil.copy2(base_video, dst_vid)
+        copied_base_video = "assets/remotion_base.mp4"
     copied_frames: list[str] = []
     for idx, fp in enumerate(frame_paths):
         dst_name = f"beat_{idx:02d}{fp.suffix}"
@@ -130,30 +136,38 @@ def build_hyperframes_project(
 
     beat_divs: list[str] = []
     beat_js: list[str] = []
+    if copied_base_video:
+        beat_divs.append(
+            f'      <div id="remotion-base" class="clip beat-clip" data-start="0" data-duration="{total_dur}" data-track-index="0">\n'
+            f'        <video class="beat-img" src="{copied_base_video}" muted playsinline preload="auto"></video>\n'
+            f'      </div>'
+        )
     for idx, (bt, meta) in enumerate(zip(beat_timings, beats)):
         t0 = round(float(bt["start"]), 3)
         dur = round(max(0.1, float(bt["end"]) - t0), 3)
         cam = str(meta.get("camera") or ("shake" if bt.get("jumpscare") else "push_in"))
         is_shock = bool(bt.get("jumpscare") or bt.get("sfx") in ("sting", "shriek", "clang") or cam == "shake")
-        beat_divs.append(
-            f'      <div id="beat-{idx}" class="clip beat-clip" data-start="{t0}" data-duration="{dur}" data-track-index="0">\n'
-            f'        <img id="beat-img-{idx}" class="beat-img" src="{copied_frames[idx]}" alt="" />\n'
-            f'      </div>'
-        )
-        if idx == 0:
-            beat_js.append(f'      tl.fromTo("#beat-img-{idx}", {{ scale: 1.14, y: 10, rotationY: -1.0 }}, {{ scale: 1.05, y: -10, rotationY: 0.8, duration: {dur}, ease: "power1.out" }}, {t0});')
-        elif cam == "pan_left":
-            beat_js.append(f'      tl.fromTo("#beat-img-{idx}", {{ scale: 1.10, x: 24, rotationY: 0.9 }}, {{ scale: 1.10, x: -24, rotationY: -0.9, duration: {dur}, ease: "sine.inOut" }}, {t0});')
-        elif cam == "pan_right":
-            beat_js.append(f'      tl.fromTo("#beat-img-{idx}", {{ scale: 1.10, x: -24, rotationY: -0.9 }}, {{ scale: 1.10, x: 24, rotationY: 0.9, duration: {dur}, ease: "sine.inOut" }}, {t0});')
-        elif idx % 2 == 1:
-            beat_js.append(f'      tl.fromTo("#beat-img-{idx}", {{ scale: 1.05, y: 10, rotationX: 0.7 }}, {{ scale: 1.13, y: -14, rotationX: -0.7, duration: {dur}, ease: "sine.inOut" }}, {t0});')
-        else:
-            beat_js.append(f'      tl.fromTo("#beat-img-{idx}", {{ scale: 1.12, rotationY: -0.7 }}, {{ scale: 1.04, rotationY: 0.7, duration: {dur}, ease: "power1.out" }}, {t0});')
+        if not copied_base_video:
+            beat_divs.append(
+                f'      <div id="beat-{idx}" class="clip beat-clip" data-start="{t0}" data-duration="{dur}" data-track-index="0">\n'
+                f'        <img id="beat-img-{idx}" class="beat-img" src="{copied_frames[idx]}" alt="" />\n'
+                f'      </div>'
+            )
+            if idx == 0:
+                beat_js.append(f'      tl.fromTo("#beat-img-{idx}", {{ scale: 1.14, y: 10, rotationY: -1.0 }}, {{ scale: 1.05, y: -10, rotationY: 0.8, duration: {dur}, ease: "power1.out" }}, {t0});')
+            elif cam == "pan_left":
+                beat_js.append(f'      tl.fromTo("#beat-img-{idx}", {{ scale: 1.10, x: 24, rotationY: 0.9 }}, {{ scale: 1.10, x: -24, rotationY: -0.9, duration: {dur}, ease: "sine.inOut" }}, {t0});')
+            elif cam == "pan_right":
+                beat_js.append(f'      tl.fromTo("#beat-img-{idx}", {{ scale: 1.10, x: -24, rotationY: -0.9 }}, {{ scale: 1.10, x: 24, rotationY: 0.9, duration: {dur}, ease: "sine.inOut" }}, {t0});')
+            elif idx % 2 == 1:
+                beat_js.append(f'      tl.fromTo("#beat-img-{idx}", {{ scale: 1.05, y: 10, rotationX: 0.7 }}, {{ scale: 1.13, y: -14, rotationX: -0.7, duration: {dur}, ease: "sine.inOut" }}, {t0});')
+            else:
+                beat_js.append(f'      tl.fromTo("#beat-img-{idx}", {{ scale: 1.12, rotationY: -0.7 }}, {{ scale: 1.04, rotationY: 0.7, duration: {dur}, ease: "power1.out" }}, {t0});')
         if is_shock:
             flash_id = "#red-flash" if bt.get("jumpscare") else "#lightning"
             beat_js.append(f'      tl.fromTo("{flash_id}", {{ opacity: 0.50 }}, {{ opacity: 0, duration: 0.28, immediateRender: false }}, {t0});')
-            beat_js.append(f'      tl.to("#beat-{idx}", {{ x: -9, rotation: 0.7, duration: 0.06, repeat: 5, yoyo: true }}, {t0});')
+            if not copied_base_video:
+                beat_js.append(f'      tl.to("#beat-{idx}", {{ x: -9, rotation: 0.7, duration: 0.06, repeat: 5, yoyo: true }}, {t0});')
 
     cap_divs: list[str] = []
     cap_js: list[str] = []
@@ -317,6 +331,7 @@ def render_hyperframes_horror_video(
     width: int = 1080,
     height: int = 1920,
     fps: int = 30,
+    base_video: Path | None = None,
 ) -> bool:
     """Render a layered HyperFrames+GSAP+Whisper MP4; return False to allow FFmpeg fallback."""
     hf_bin = shutil.which("hyperframes")
@@ -336,6 +351,7 @@ def render_hyperframes_horror_video(
         width=width,
         height=height,
         fps=fps,
+        base_video=base_video,
     )
 
     out_mp4.parent.mkdir(parents=True, exist_ok=True)

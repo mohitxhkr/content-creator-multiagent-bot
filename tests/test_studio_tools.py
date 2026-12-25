@@ -1480,6 +1480,22 @@ class TestStudioTools(unittest.TestCase):
             self.assertEqual(data["durationInFrames"], 60)
             self.assertEqual(len(data["beats"]), 1)
             self.assertTrue(len(data["words"]) >= 3)
+            self.assertTrue(data["includeCaptions"])
+
+            from src.yt_studio.hyperframes_renderer import build_hyperframes_project
+            fake_base = root / "remotion_base.mp4"
+            fake_base.write_bytes(b"mp4-bytes")
+            hf_proj = build_hyperframes_project(
+                project_dir=root / "_hyperframes_combined",
+                beats=beats,
+                beat_timings=timings,
+                master_audio=audio,
+                frame_paths=[frame],
+                captions=[{"text": "Raat", "startMs": 0, "endMs": 500}],
+                base_video=fake_base,
+            )
+            self.assertTrue((hf_proj.parent / "assets" / "remotion_base.mp4").exists())
+            self.assertIn("remotion_base.mp4", hf_proj.read_text(encoding="utf-8"))
             # Without remotion CLI installed in test env, returns False cleanly for HyperFrames/FFmpeg fallback
             with patch("src.yt_studio.remotion_renderer._remotion_cli_bin", return_value=None):
                 ok = render_remotion_horror_video(

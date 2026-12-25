@@ -83,46 +83,50 @@ def compose_video(
         if abs(float(timing.get("start", previous_end)) - previous_end) > 0.002 or float(timing["end"]) <= previous_end:
             raise ValueError(f"Invalid audio timeline at visual beat {idx + 1}.")
         previous_end = float(timing["end"])
+    use_hf = captions_enabled and os.getenv("YT_HYPERFRAMES_RENDER", "0") == "1"
+    use_remotion = captions_enabled and os.getenv("YT_REMOTION_RENDER", "0") == "1"
     if (
-        captions_enabled
-        and os.getenv("YT_HYPERFRAMES_RENDER", "0") == "1"
+        (use_hf or use_remotion)
         and beat_frames
         and all(frames and frames[0].exists() for frames in beat_frames)
     ):
-        from .hyperframes_renderer import render_hyperframes_horror_video
+        flat_frames = [frames[0] for frames in beat_frames]
+        remotion_base_mp4: Path | None = None
+        if use_remotion:
+            from .remotion_renderer import render_remotion_horror_video
 
-        if render_hyperframes_horror_video(
-            beats=beats,
-            beat_timings=timings,
-            master_audio=Path(audio_info["master_audio"]),
-            frame_paths=[frames[0] for frames in beat_frames],
-            work_dir=work_dir,
-            out_mp4=out_mp4,
-            width=width,
-            height=height,
-            fps=max(24, int(fps)),
-        ):
-            return out_mp4
-    if (
-        captions_enabled
-        and os.getenv("YT_REMOTION_RENDER", "0") == "1"
-        and beat_frames
-        and all(frames and frames[0].exists() for frames in beat_frames)
-    ):
-        from .remotion_renderer import render_remotion_horror_video
+            remotion_target = work_dir / "_remotion_base.mp4" if use_hf else out_mp4
+            if render_remotion_horror_video(
+                beats=beats,
+                beat_timings=timings,
+                master_audio=Path(audio_info["master_audio"]),
+                frame_paths=flat_frames,
+                work_dir=work_dir,
+                out_mp4=remotion_target,
+                width=width,
+                height=height,
+                fps=max(24, int(fps)),
+                include_captions=not use_hf,
+            ):
+                if not use_hf:
+                    return out_mp4
+                remotion_base_mp4 = remotion_target
+        if use_hf:
+            from .hyperframes_renderer import render_hyperframes_horror_video
 
-        if render_remotion_horror_video(
-            beats=beats,
-            beat_timings=timings,
-            master_audio=Path(audio_info["master_audio"]),
-            frame_paths=[frames[0] for frames in beat_frames],
-            work_dir=work_dir,
-            out_mp4=out_mp4,
-            width=width,
-            height=height,
-            fps=max(24, int(fps)),
-        ):
-            return out_mp4
+            if render_hyperframes_horror_video(
+                beats=beats,
+                beat_timings=timings,
+                master_audio=Path(audio_info["master_audio"]),
+                frame_paths=flat_frames,
+                work_dir=work_dir,
+                out_mp4=out_mp4,
+                width=width,
+                height=height,
+                fps=max(24, int(fps)),
+                base_video=remotion_base_mp4,
+            ):
+                return out_mp4
     renderer = SceneAnimationRenderer(width, height)
 
     # Load AI-illustrated beat images when generated (beat_XX_ai.png), else use procedural 2D animation

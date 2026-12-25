@@ -161,7 +161,7 @@ export const HorrorShort: React.FC = () => {
       />
 
       {/* Whisper-aligned kinetic Hinglish captions */}
-      {chunk.length > 0 ? (
+      {data.includeCaptions && chunk.length > 0 ? (
         <AbsoluteFill
           style={{
             justifyContent: "flex-end",
@@ -224,6 +224,7 @@ def build_remotion_project(
     width: int,
     height: int,
     fps: int = 30,
+    include_captions: bool = True,
 ) -> Path:
     """Write a self-contained Remotion composition project into `project_dir`."""
     project_dir = Path(project_dir)
@@ -270,8 +271,9 @@ def build_remotion_project(
         "fps": int(fps),
         "durationInFrames": max(1, int(math.ceil(total_frames))),
         "audioSrc": "audio/master_audio.wav",
+        "includeCaptions": bool(include_captions),
         "beats": beat_items,
-        "words": words,
+        "words": words if include_captions else [],
     }
     (src_dir / "data.json").write_text(
         json.dumps(data_payload, indent=2, ensure_ascii=False), encoding="utf-8"
@@ -303,6 +305,7 @@ def render_remotion_horror_video(
     width: int,
     height: int,
     fps: int = 30,
+    include_captions: bool = True,
 ) -> bool:
     """Render a Remotion React + Whisper MP4; return False to allow HyperFrames/FFmpeg fallback."""
     cli_bin = _remotion_cli_bin()
@@ -319,6 +322,7 @@ def render_remotion_horror_video(
             width=width,
             height=height,
             fps=fps,
+            include_captions=include_captions,
         )
         entry_file = (project_dir / "src" / "index.ts").resolve()
         out_abs = Path(out_mp4).resolve()
