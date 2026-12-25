@@ -160,20 +160,43 @@ def _try_gemini_frame(
                     parts_payload.append(copy_im)
             if opened_refs:
                 contents = parts_payload
-        resp = client.models.generate_content(
-            model="gemini-2.5-flash-image",
-            contents=contents,
-            config=types.GenerateContentConfig(
-                response_modalities=["IMAGE"],
-                image_config=types.ImageConfig(aspect_ratio=aspect),
-            ),
-        )
-        parts = [p for p in resp.candidates[0].content.parts if getattr(p, "inline_data", None)]
-        if parts:
-            out_path.write_bytes(parts[0].inline_data.data)
-            with Image.open(out_path) as im:
-                im.convert("RGB").resize((width, height), Image.Resampling.LANCZOS).save(out_path)
-            return True
+        disabled_models: set[str] = getattr(_try_gemini_frame, "_disabled_models", set())
+        models_to_try = [
+            m for m in ("gemini-3.1-flash-lite-image", "gemini-2.5-flash-image", "gemini-3.1-flash-image")
+            if m not in disabled_models
+        ]
+        if not models_to_try:
+            _try_gemini_frame._disabled = True
+            return False
+        last_exc: Exception | None = None
+        for model_name in models_to_try:
+            try:
+                resp = client.models.generate_content(
+                    model=model_name,
+                    contents=contents,
+                    config=types.GenerateContentConfig(
+                        response_modalities=["IMAGE"],
+                        image_config=types.ImageConfig(aspect_ratio=aspect),
+                    ),
+                )
+                parts = [p for p in resp.candidates[0].content.parts if getattr(p, "inline_data", None)]
+                if parts:
+                    out_path.write_bytes(parts[0].inline_data.data)
+                    with Image.open(out_path) as im:
+                        im.convert("RGB").resize((width, height), Image.Resampling.LANCZOS).save(out_path)
+                    return True
+            except Exception as model_exc:
+                last_exc = model_exc
+                if any(code in str(model_exc) for code in ("429", "RESOURCE_EXHAUSTED", "NOT_FOUND")):
+                    disabled_models.add(model_name)
+                    _try_gemini_frame._disabled_models = disabled_models
+                    print(f"[visual_generator] Gemini image {model_name} unavailable: {str(model_exc)[:140]}")
+                    continue
+                raise
+        if last_exc is not None and len(disabled_models) >= 3:
+            _try_gemini_frame._disabled = True
+            print(f"[visual_generator] Gemini image disabled for run: {str(last_exc)[:180]}")
+        return False
     except Exception as exc:
         if any(code in str(exc) for code in ("429", "RESOURCE_EXHAUSTED", "NOT_FOUND")):
             _try_gemini_frame._disabled = True
