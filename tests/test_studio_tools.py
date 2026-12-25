@@ -1452,6 +1452,49 @@ class TestStudioTools(unittest.TestCase):
                 "Narrator",
             )
 
+    def test_remotion_project_builder_and_fallback(self):
+        import json
+        from unittest.mock import patch
+        from src.yt_studio.remotion_renderer import build_remotion_project, render_remotion_horror_video
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            audio = root / "master.wav"
+            audio.write_bytes(b"RIFF" + b"\x00" * 40)
+            frame = root / "beat_00_ai.png"
+            frame.write_bytes(b"\x89PNG\r\n\x1a\n")
+            beats = [{"vo": "रात के तीन बजे।", "subtitle": "Raat 3 baje", "camera": "zoom_in", "tone": "dread"}]
+            timings = [{"index": 0, "start": 0.0, "end": 2.0, "speech_end": 1.8, "vo": "रात के तीन बजे।"}]
+            proj = build_remotion_project(
+                project_dir=root / "_remotion",
+                beats=beats,
+                beat_timings=timings,
+                master_audio=audio,
+                frame_paths=[frame],
+                width=1080,
+                height=1920,
+                fps=30,
+            )
+            self.assertTrue((proj / "src" / "HorrorShort.tsx").exists())
+            data = json.loads((proj / "src" / "data.json").read_text(encoding="utf-8"))
+            self.assertEqual(data["durationInFrames"], 60)
+            self.assertEqual(len(data["beats"]), 1)
+            self.assertTrue(len(data["words"]) >= 3)
+            # Without remotion CLI installed in test env, returns False cleanly for HyperFrames/FFmpeg fallback
+            with patch("src.yt_studio.remotion_renderer._remotion_cli_bin", return_value=None):
+                ok = render_remotion_horror_video(
+                    beats=beats,
+                    beat_timings=timings,
+                    master_audio=audio,
+                    frame_paths=[frame],
+                    work_dir=root,
+                    out_mp4=root / "out.mp4",
+                    width=1080,
+                    height=1920,
+                    fps=30,
+                )
+            self.assertFalse(ok)
+
 
 if __name__ == "__main__":
     unittest.main()

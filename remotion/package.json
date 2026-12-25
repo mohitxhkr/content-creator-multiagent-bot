@@ -1,0 +1,12 @@
+{
+  "name": "latenight-scares-remotion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Remotion 2D horror Short compositor for LateNight Scares",
+  "dependencies": {
+    "@remotion/cli": "4.0.242",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.242"
+  }
+}
