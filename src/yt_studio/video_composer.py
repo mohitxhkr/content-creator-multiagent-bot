@@ -91,27 +91,47 @@ def compose_video(
         and all(frames and frames[0].exists() for frames in beat_frames)
     ):
         flat_frames = [frames[0] for frames in beat_frames]
-        remotion_base_mp4: Path | None = None
+        hf_scenes_mp4: Path | None = None
+        # 1) HyperFrames generates standalone visual scenes & GSAP motion graphics
+        if use_hf:
+            from .hyperframes_renderer import render_hyperframes_horror_video
+
+            hf_target = work_dir / "_hyperframes_scenes.mp4" if use_remotion else out_mp4
+            if render_hyperframes_horror_video(
+                beats=beats,
+                beat_timings=timings,
+                master_audio=Path(audio_info["master_audio"]),
+                frame_paths=flat_frames,
+                work_dir=work_dir,
+                out_mp4=hf_target,
+                width=width,
+                height=height,
+                fps=max(24, int(fps)),
+                include_captions=not use_remotion,
+            ):
+                if not use_remotion:
+                    return out_mp4
+                hf_scenes_mp4 = hf_target
+        # 2) Remotion assembles master timeline, syncs Whisper word-level dynamic captions, and renders final MP4
         if use_remotion:
             from .remotion_renderer import render_remotion_horror_video
 
-            remotion_target = work_dir / "_remotion_base.mp4" if use_hf else out_mp4
             if render_remotion_horror_video(
                 beats=beats,
                 beat_timings=timings,
                 master_audio=Path(audio_info["master_audio"]),
                 frame_paths=flat_frames,
                 work_dir=work_dir,
-                out_mp4=remotion_target,
+                out_mp4=out_mp4,
                 width=width,
                 height=height,
                 fps=max(24, int(fps)),
-                include_captions=not use_hf,
+                include_captions=True,
+                base_video=hf_scenes_mp4,
             ):
-                if not use_hf:
-                    return out_mp4
-                remotion_base_mp4 = remotion_target
-        if use_hf:
+                return out_mp4
+        # 3) If Remotion was unavailable after HyperFrames rendered scenes, re-render HyperFrames with captions
+        if use_hf and hf_scenes_mp4 is not None:
             from .hyperframes_renderer import render_hyperframes_horror_video
 
             if render_hyperframes_horror_video(
@@ -124,7 +144,7 @@ def compose_video(
                 width=width,
                 height=height,
                 fps=max(24, int(fps)),
-                base_video=remotion_base_mp4,
+                include_captions=True,
             ):
                 return out_mp4
     renderer = SceneAnimationRenderer(width, height)

@@ -44,6 +44,7 @@ import {
   Audio,
   Img,
   Sequence,
+  Video,
   interpolate,
   staticFile,
   useCurrentFrame,
@@ -141,15 +142,23 @@ export const HorrorShort: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#040507" }}>
-      {(data.beats as BeatItem[]).map((beat) => (
-        <Sequence
-          key={beat.index}
-          from={beat.startFrame}
-          durationInFrames={beat.durationFrames}
-        >
-          <BeatLayer beat={beat} />
-        </Sequence>
-      ))}
+      {data.baseVideoSrc ? (
+        <Video
+          src={staticFile(data.baseVideoSrc)}
+          muted
+          style={{ width: "100%", height: "100%", objectFit: "cover" }}
+        />
+      ) : (
+        (data.beats as BeatItem[]).map((beat) => (
+          <Sequence
+            key={beat.index}
+            from={beat.startFrame}
+            durationInFrames={beat.durationFrames}
+          >
+            <BeatLayer beat={beat} />
+          </Sequence>
+        ))
+      )}
 
       {/* Atmospheric horror vignette */}
       <AbsoluteFill
@@ -225,18 +234,26 @@ def build_remotion_project(
     height: int,
     fps: int = 30,
     include_captions: bool = True,
+    base_video: Path | None = None,
 ) -> Path:
     """Write a self-contained Remotion composition project into `project_dir`."""
     project_dir = Path(project_dir)
     src_dir = project_dir / "src"
     public_frames = project_dir / "public" / "frames"
     public_audio = project_dir / "public" / "audio"
+    public_video = project_dir / "public" / "video"
     src_dir.mkdir(parents=True, exist_ok=True)
     public_frames.mkdir(parents=True, exist_ok=True)
     public_audio.mkdir(parents=True, exist_ok=True)
 
     audio_dest = public_audio / "master_audio.wav"
     shutil.copy2(master_audio, audio_dest)
+    base_video_src = ""
+    if base_video and Path(base_video).exists():
+        public_video.mkdir(parents=True, exist_ok=True)
+        vid_dest = public_video / "hyperframes_scenes.mp4"
+        shutil.copy2(base_video, vid_dest)
+        base_video_src = "video/hyperframes_scenes.mp4"
 
     words = extract_whisper_word_timestamps(master_audio, beats, beat_timings)
     beat_items: list[dict[str, Any]] = []
@@ -271,6 +288,7 @@ def build_remotion_project(
         "fps": int(fps),
         "durationInFrames": max(1, int(math.ceil(total_frames))),
         "audioSrc": "audio/master_audio.wav",
+        "baseVideoSrc": base_video_src,
         "includeCaptions": bool(include_captions),
         "beats": beat_items,
         "words": words if include_captions else [],
@@ -306,6 +324,7 @@ def render_remotion_horror_video(
     height: int,
     fps: int = 30,
     include_captions: bool = True,
+    base_video: Path | None = None,
 ) -> bool:
     """Render a Remotion React + Whisper MP4; return False to allow HyperFrames/FFmpeg fallback."""
     cli_bin = _remotion_cli_bin()
@@ -323,6 +342,7 @@ def render_remotion_horror_video(
             height=height,
             fps=fps,
             include_captions=include_captions,
+            base_video=base_video,
         )
         entry_file = (project_dir / "src" / "index.ts").resolve()
         out_abs = Path(out_mp4).resolve()

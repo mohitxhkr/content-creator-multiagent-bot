@@ -101,6 +101,7 @@ def build_hyperframes_project(
     height: int = 1920,
     fps: int = 30,
     base_video: Path | None = None,
+    include_captions: bool = True,
 ) -> Path:
     """Write a self-contained HyperFrames HTML+GSAP composition project."""
     assets = project_dir / "assets"
@@ -172,7 +173,7 @@ def build_hyperframes_project(
     cap_divs: list[str] = []
     cap_js: list[str] = []
     cap_bottom = int(round(height * 0.224))
-    for pi, page in enumerate(pages):
+    for pi, page in enumerate(pages if include_captions else []):
         p0 = round(page[0]["startMs"] / 1000.0, 3)
         p1 = round(page[-1]["endMs"] / 1000.0 + 0.12, 3)
         pdur = round(max(0.2, p1 - p0), 3)
@@ -332,6 +333,7 @@ def render_hyperframes_horror_video(
     height: int = 1920,
     fps: int = 30,
     base_video: Path | None = None,
+    include_captions: bool = True,
 ) -> bool:
     """Render a layered HyperFrames+GSAP+Whisper MP4; return False to allow FFmpeg fallback."""
     hf_bin = shutil.which("hyperframes")
@@ -340,7 +342,7 @@ def render_hyperframes_horror_video(
         return False
 
     project_dir = work_dir / "_hyperframes"
-    captions = extract_whisper_word_timestamps(master_audio, beats, beat_timings)
+    captions = extract_whisper_word_timestamps(master_audio, beats, beat_timings) if include_captions else []
     build_hyperframes_project(
         project_dir=project_dir,
         beats=beats,
@@ -352,6 +354,7 @@ def render_hyperframes_horror_video(
         height=height,
         fps=fps,
         base_video=base_video,
+        include_captions=include_captions,
     )
 
     out_mp4.parent.mkdir(parents=True, exist_ok=True)

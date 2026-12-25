@@ -1483,19 +1483,32 @@ class TestStudioTools(unittest.TestCase):
             self.assertTrue(data["includeCaptions"])
 
             from src.yt_studio.hyperframes_renderer import build_hyperframes_project
-            fake_base = root / "remotion_base.mp4"
-            fake_base.write_bytes(b"mp4-bytes")
+            fake_hf = root / "_hyperframes_scenes.mp4"
+            fake_hf.write_bytes(b"mp4-bytes")
             hf_proj = build_hyperframes_project(
-                project_dir=root / "_hyperframes_combined",
+                project_dir=root / "_hyperframes_scenes",
                 beats=beats,
                 beat_timings=timings,
                 master_audio=audio,
                 frame_paths=[frame],
-                captions=[{"text": "Raat", "startMs": 0, "endMs": 500}],
-                base_video=fake_base,
+                captions=[],
+                include_captions=False,
             )
-            self.assertTrue((hf_proj.parent / "assets" / "remotion_base.mp4").exists())
-            self.assertIn("remotion_base.mp4", hf_proj.read_text(encoding="utf-8"))
+            self.assertNotIn("cap-page-", hf_proj.read_text(encoding="utf-8"))
+            rem_combined = build_remotion_project(
+                project_dir=root / "_remotion_combined",
+                beats=beats,
+                beat_timings=timings,
+                master_audio=audio,
+                frame_paths=[frame],
+                width=1080,
+                height=1920,
+                fps=30,
+                base_video=fake_hf,
+            )
+            comb_data = json.loads((rem_combined / "src" / "data.json").read_text(encoding="utf-8"))
+            self.assertEqual(comb_data["baseVideoSrc"], "video/hyperframes_scenes.mp4")
+            self.assertTrue((rem_combined / "public" / "video" / "hyperframes_scenes.mp4").exists())
             # Without remotion CLI installed in test env, returns False cleanly for HyperFrames/FFmpeg fallback
             with patch("src.yt_studio.remotion_renderer._remotion_cli_bin", return_value=None):
                 ok = render_remotion_horror_video(
