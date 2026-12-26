@@ -46,6 +46,10 @@ def next_best_publish_at(
         day_slots = list(slots)
         if recovery and fmt != "long" and plat in ("youtube", "facebook") and analytics_best_hour_local is None:
             day_slots.append(recovery)
+        # Rotate the preferred slot by day so uploads don't stick to one identical clock time every day
+        if analytics_best_hour_local is None and len(day_slots) > 1 and not recovery:
+            rot = day_dt.toordinal() % len(day_slots)
+            day_slots = [day_slots[rot]]
         for hhmm in day_slots:
             hh, mm = map(int, hhmm.split(":"))
             cand_local = day_dt.replace(hour=hh, minute=mm, second=0, microsecond=0)

@@ -39,8 +39,8 @@ class EditorialTests(unittest.TestCase):
         self.assertEqual(entries[1]["story_id"], "zombie-platform")
         self.assertEqual(entries[0]["publish_at_local"][11:16], "23:59")
         self.assertEqual(entries[0]["facebook_slot_ist"], "23:59")
-        self.assertEqual(entries[1]["publish_at_local"][11:16], "12:30")
-        self.assertEqual(entries[1]["facebook_slot_ist"], "21:00")
+        self.assertIn(entries[1]["publish_at_local"][11:16], ("18:30", "19:30", "20:30", "21:15"))
+        self.assertIn(entries[1]["facebook_slot_ist"], ("19:30", "20:15", "21:00", "21:45"))
         self.assertIsNone(weekly_planner.scheduled_story("2026-12-21"))
         now = datetime(2026, 12, 14, 10, 0, tzinfo=timezone.utc)
         calendar = weekly_planner.build_weekly_calendar(start_utc=now)["calendar"]

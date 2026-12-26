@@ -302,14 +302,18 @@ def _build_social_packages(pkg: dict[str, Any], seo: dict[str, Any], cfg: dict[s
 
     anim_hash = "#3DAnimation" if is_3d else "#2DAnimation"
     anim_footer = "[Original 3D Animated Mystery Fiction]" if is_3d else "[Original 2D Animated Mystery Fiction]"
-    ig_tags = ["#HorrorReels", "#HindiHorrorStory", anim_hash, niche_tag, brand_hash][: int(cfg.get("social", {}).get("instagram", {}).get("max_hashtags", 5))]
-    fb_tags = ["#HindiHorror", "#AnimatedStories", "#ScaryReels", niche_tag, brand_hash][: int(cfg.get("social", {}).get("facebook", {}).get("max_hashtags", 5))]
+    ig_max = int(cfg.get("social", {}).get("instagram", {}).get("max_hashtags", 8))
+    fb_max = int(cfg.get("social", {}).get("facebook", {}).get("max_hashtags", 8))
+    ig_tags = list(dict.fromkeys(["#HorrorReels", "#HindiHorrorStory", anim_hash, niche_tag, "#BhootiyaKahani", "#IndianHorror", "#ScaryStories", brand_hash]))[:ig_max]
+    fb_tags = list(dict.fromkeys(["#HindiHorror", "#AnimatedStories", "#ScaryReels", niche_tag, anim_hash, "#BhootiyaKahani", "#HorrorReels", brand_hash]))[:fb_max]
 
     ch_handle = cfg.get("channel", {}).get("handle", "@latenight_scares")
     comment_q = seo.get("pinned_comment_question") or _build_pinned_comment_question(pkg)
+    share_cta = "Us dost ko tag karo jo raat ko akele horror reel nahi dekh sakta!"
     base_story_body = (
         f"{hook}\n\n"
-        + f"{comment_q} ({ch_name} {ch_handle} ko Follow karo!)\n\n"
+        f"{comment_q}\n"
+        f"{share_cta} ({ch_name} {ch_handle} ko Follow karo!)\n\n"
         + anim_footer
     )
     fb_title = _ensure_hinglish_text(str(seo["title"]))

@@ -76,8 +76,8 @@
       "daily_auto_short": true
     },
     "best_publish_windows_ist": {
-      "long_form": ["12:30", "17:00"],
-      "shorts": ["12:30", "16:30", "18:00"],
+      "long_form": ["18:30", "20:00"],
+      "shorts": ["18:30", "19:30", "20:30", "21:15"],
       "best_days_long": ["Friday", "Sunday", "Wednesday", "Saturday"]
     }
   },
@@ -94,14 +94,14 @@
   "social": {
     "instagram": {
       "enabled": true,
-      "best_publish_windows_ist": ["19:30", "20:00", "21:30"],
+      "best_publish_windows_ist": ["20:00", "20:45", "21:30", "22:00"],
       "max_duration_sec": 89,
       "max_hashtags": 5,
       "share_to_feed": true
     },
     "facebook": {
       "enabled": true,
-      "best_publish_windows_ist": ["12:00", "19:30", "20:00", "21:00"],
+      "best_publish_windows_ist": ["19:30", "20:15", "21:00", "21:45"],
       "max_duration_sec": 89,
       "max_hashtags": 5,
       "native_schedule": true

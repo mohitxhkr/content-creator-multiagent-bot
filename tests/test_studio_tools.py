@@ -354,9 +354,9 @@ class TestStudioTools(unittest.TestCase):
         slots = next_best_social_slots(fmt="short", now_utc=now)
         self.assertEqual(set(slots.keys()), {"youtube", "instagram", "facebook"})
         self.assertIn("publish_at_unix", slots["facebook"])
-        self.assertIn("12:30", slots["youtube"]["publish_at_local"])
-        self.assertIn("19:30", slots["instagram"]["publish_at_local"])
-        self.assertIn("12:00", slots["facebook"]["publish_at_local"])
+        self.assertTrue(any(t in slots["youtube"]["publish_at_local"] for t in ("18:30", "19:30", "20:30", "21:15")))
+        self.assertTrue(any(t in slots["instagram"]["publish_at_local"] for t in ("20:00", "20:45", "21:30", "22:00")))
+        self.assertTrue(any(t in slots["facebook"]["publish_at_local"] for t in ("19:30", "20:15", "21:00", "21:45")))
 
         pkg = generate_story_package(fmt="short", series_id="midnight-chakwa-bypass", use_llm=False)
         seo = {
