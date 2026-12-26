@@ -146,6 +146,7 @@ def _build_seo_package(pkg: dict[str, Any], chapters_data: dict[str, Any] | None
         chap_lines = "\n\nChapters:\n" + "\n".join(f"{c['label']} {c['draft_title']}" for c in chapters_data["chapters"])
 
     fmt_hash = "#shorts " if fmt == "short" else ""
+    is_3d = os.getenv("YT_3D_RENDER", "0") == "1" or "3d" in story_slug or "3d" in str(pkg.get("topic", "")).lower()
     is_haunted_place = (
         genre_key == "true_incident_horror"
         or any(k in story_slug or k in topic_low for k in _HAUNTED_PLACE_TOKENS)
@@ -153,7 +154,19 @@ def _build_seo_package(pkg: dict[str, Any], chapters_data: dict[str, Any] | None
     is_highway = any(k in story_slug or k in topic_low for k in ("highway", "nh-33", "nh-48", "nh-948", "nh-3", "expressway", "ghat", "ecr", "marve", "madh"))
     place_name = _extract_haunted_place_name(pkg, title) if is_haunted_place else ""
     place_low = place_name.lower()
-    if is_haunted_place:
+    if is_3d:
+        niche_hashes = "#3dhorror #3danimation #3dhindihorror #horrorshorts #viralhorror #bhootiyakahani"
+        niche_tags = [
+            f"{place_low} horror story" if place_low else "3d horror story hindi",
+            "3d animated horror story hindi",
+            "3d horror story hindi",
+            "hindi horror story 3d animation",
+            "bhootiya kahani 3d",
+            "3d horror shorts india",
+            "hindi suspense thriller shorts",
+        ]
+        niche_query = f"{place_low} 3d horror story hindi" if place_low else "3d animated horror story hindi"
+    elif is_haunted_place:
         niche_hashes = (
             "#hauntedplacesinindia #hauntedhighway #indianhorrormystery #hauntedplaces #bhootiyakahani"
             if is_highway
@@ -212,21 +225,23 @@ def _build_seo_package(pkg: dict[str, Any], chapters_data: dict[str, Any] | None
     ch_handle = ch_cfg.get("handle", "@latenight_scares")
     ch_hash = "#" + "".join(c for c in ch_name.lower() if c.isalnum())
     comment_q = _build_pinned_comment_question(pkg)
+    anim_label = "3D Animated" if is_3d else "2D Animated"
+    anim_hash = "#3danimation" if is_3d else "#2danimation"
     place_search_line = (
         f"Haunted Places in India Mystery — {place_name} ki kahani, backstory aur raat ka khaufnak incident.\n"
-        if is_haunted_place and place_name
+        if is_haunted_place and place_name and not is_3d
         else ""
     )
     description = (
         f"{raw_hook}\n\n"
         f"{place_search_line}"
         f"{comment_q}\n\n"
-        f"Aisi original animated mysteries ke liye {ch_name} / Late Night Scares ({ch_handle}) ko follow karo.\n"
+        f"Aisi original {anim_label} mysteries ke liye {ch_name} / Late Night Scares ({ch_handle}) ko follow karo.\n"
         + f"{chap_lines}\n\n"
-        f"More on {ch_name} ({ch_handle}): Indian Horror Mystery, Haunted Places, Village Folklore & Midnight Thrillers (Daily 8:30 PM IST).\n"
+        f"More on {ch_name} ({ch_handle}): {anim_label} Indian Horror Mystery, Haunted Places, Village Folklore & Midnight Thrillers (Daily 8:30 PM IST).\n"
         f"Binge Playlist: https://www.youtube.com/playlist?list=PLEIir8vmMs8k\n"
-        f"[Original 2D Animated Mystery & Horror Fiction — Made for Entertainment Only]\n"
-        f"{fmt_hash}#hindihorrorstory #indianhorrormystery #2danimation #animatedhorror #hindimystery #scarystories #bhootiyakahani {niche_hashes} {ch_hash}"
+        f"[Original {anim_label} Mystery & Horror Fiction — Made for Entertainment Only]\n"
+        f"{fmt_hash}#hindihorrorstory #indianhorrormystery {anim_hash} #animatedhorror #hindimystery #scarystories #bhootiyakahani {niche_hashes} {ch_hash}"
         + (f" #part{part_num}" if part_num > 1 else "")
     )
     if pkg.get("description"):
@@ -239,7 +254,7 @@ def _build_seo_package(pkg: dict[str, Any], chapters_data: dict[str, Any] | None
         "Late Night Scares",
         ch_handle,
         "hindi horror story animated",
-        "2d horror story hindi",
+        "3d horror story hindi" if is_3d else "2d horror story hindi",
         "scary animated story hindi",
         genre_tag,
         story_slug,
