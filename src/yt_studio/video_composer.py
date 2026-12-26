@@ -1,6 +1,7 @@
 """24fps ffmpeg composer with narration-timed cuts, camera motion and Shorts extraction."""
 import math
 import os
+import shutil
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -83,16 +84,34 @@ def compose_video(
         if abs(float(timing.get("start", previous_end)) - previous_end) > 0.002 or float(timing["end"]) <= previous_end:
             raise ValueError(f"Invalid audio timeline at visual beat {idx + 1}.")
         previous_end = float(timing["end"])
+    use_3d = captions_enabled and os.getenv("YT_3D_RENDER", "0") == "1"
     use_hf = captions_enabled and os.getenv("YT_HYPERFRAMES_RENDER", "0") == "1"
     use_remotion = captions_enabled and os.getenv("YT_REMOTION_RENDER", "0") == "1"
     if (
-        (use_hf or use_remotion)
+        (use_3d or use_hf or use_remotion)
         and beat_frames
         and all(frames and frames[0].exists() for frames in beat_frames)
     ):
         flat_frames = [frames[0] for frames in beat_frames]
         hf_scenes_mp4: Path | None = None
-        # 1) HyperFrames generates standalone visual scenes & GSAP motion graphics
+        if use_3d:
+            from .three_d_director import render_3d_horror_video
+
+            raw_3d = work_dir / "_3d_raw.mp4"
+            if render_3d_horror_video(
+                beats=beats,
+                beat_timings=timings,
+                master_audio=Path(audio_info["master_audio"]),
+                work_dir=work_dir,
+                out_mp4=raw_3d,
+                width=width,
+                height=height,
+            ):
+                hf_scenes_mp4 = raw_3d
+                if not use_hf and not use_remotion:
+                    shutil.copy2(raw_3d, out_mp4)
+                    return out_mp4
+        # 1) HyperFrames generates standalone visual scenes & GSAP motion graphics (or layers over 3D)
         if use_hf:
             from .hyperframes_renderer import render_hyperframes_horror_video
 
@@ -107,6 +126,7 @@ def compose_video(
                 width=width,
                 height=height,
                 fps=max(24, int(fps)),
+                base_video=hf_scenes_mp4,
                 include_captions=not use_remotion,
             ):
                 if not use_remotion:

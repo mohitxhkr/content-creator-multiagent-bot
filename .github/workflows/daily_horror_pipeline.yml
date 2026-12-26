@@ -57,6 +57,17 @@ jobs:
       - name: Install lightweight cloud pipeline dependencies
         run: pip install -r requirements-cloud.txt
 
+      - name: Cache Playwright Chromium for 3D renderer
+        if: steps.daily_guard.outputs.skip == 'false'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-3d-v1-${{ hashFiles('requirements-cloud.txt') }}
+
+      - name: Install Playwright Chromium for 3D renderer
+        if: steps.daily_guard.outputs.skip == 'false'
+        run: python -m playwright install chromium || echo "[warn] Playwright chromium install skipped"
+
       - name: Restore persistent topic rotation, series state & analytics
         uses: actions/cache/restore@v4
         with:
@@ -171,6 +182,8 @@ jobs:
           TOPIC_OVERRIDE: ${{ inputs.topic }}
           REQUIRE_AI_VISUALS: "1"
           YT_AUTO_ART_DIRECTION: "1"
+          YT_3D_RENDER: "1"
+          YT_3D_WIDTH: "720"
           YT_REMOTION_RENDER: "1"
           YT_HYPERFRAMES_RENDER: "1"
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}

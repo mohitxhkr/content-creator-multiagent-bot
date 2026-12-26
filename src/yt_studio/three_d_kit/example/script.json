@@ -1,0 +1,246 @@
+{
+ "_credit": "TECH UNLOCKED  |  Telegram @techunlockedai (not shown in the video)",
+ "title": "Chhathi Chappal",
+ "ratio": "9:16",
+ "lead": 0.1,
+ "voices": {
+  "narr": {
+   "voice": "hf_alpha",
+   "speed": 1.12,
+   "pitch": 1.1
+  },
+  "pihu": {
+   "voice": "hf_alpha",
+   "speed": 1.08,
+   "pitch": 1.16
+  },
+  "dadi": {
+   "voice": "hf_beta",
+   "speed": 0.92,
+   "pitch": 0.88
+  }
+ },
+ "lines": [
+  {
+   "id": "L1",
+   "char": "narr",
+   "hi": "हमारे घर में पाँच लोग रहते हैं,",
+   "text": "Hamare ghar mein paanch log rehte hain,",
+   "gap": 0.1
+  },
+  {
+   "id": "L2",
+   "char": "narr",
+   "hi": "मगर हर रात, दरवाज़े के बाहर छह जोड़ी चप्पलें होती हैं।",
+   "text": "magar har raat, darwaze ke bahar chhe jodi chappalein hoti hain.",
+   "gap": 0.3
+  },
+  {
+   "id": "L3",
+   "char": "pihu",
+   "hi": "दादी, ये छठी जोड़ी किसकी है?",
+   "text": "Dadi, ye chhathi jodi kiski hai?",
+   "gap": 0.25
+  },
+  {
+   "id": "L4",
+   "char": "dadi",
+   "hi": "जब तक वो बाहर है बेटा, डरना मत।",
+   "text": "Jab tak wo bahar hai beta, darna mat.",
+   "gap": 0.2
+  },
+  {
+   "id": "L5",
+   "char": "pihu",
+   "hi": "और जिस रात वो बाहर ना हो?",
+   "text": "Aur jis raat wo bahar na ho?",
+   "gap": 0.3
+  },
+  {
+   "id": "L6",
+   "char": "dadi",
+   "hi": "तो समझना, वो अंदर आ चुका है।",
+   "text": "Toh samajhna, wo andar aa chuka hai.",
+   "gap": 0.5
+  },
+  {
+   "id": "L7",
+   "char": "narr",
+   "hi": "आज रात मैंने फिर गिनती की।",
+   "text": "Aaj raat maine phir ginti ki.",
+   "gap": 0.2
+  },
+  {
+   "id": "L8a",
+   "char": "pihu",
+   "hi": "एक।",
+   "text": "Ek...",
+   "gap": 0.22
+  },
+  {
+   "id": "L8b",
+   "char": "pihu",
+   "hi": "दो।",
+   "text": "do...",
+   "gap": 0.22
+  },
+  {
+   "id": "L8c",
+   "char": "pihu",
+   "hi": "तीन।",
+   "text": "teen...",
+   "gap": 0.22
+  },
+  {
+   "id": "L8d",
+   "char": "pihu",
+   "hi": "चार।",
+   "text": "chaar...",
+   "gap": 0.3
+  },
+  {
+   "id": "L8e",
+   "char": "pihu",
+   "hi": "पाँच।",
+   "text": "paanch.",
+   "gap": 1.0
+  },
+  {
+   "id": "L9",
+   "char": "pihu",
+   "hi": "दादी! छठी जोड़ी गायब है!",
+   "text": "Dadi! Chhathi jodi gayab hai!",
+   "gap": 0.35
+  },
+  {
+   "id": "L10",
+   "char": "dadi",
+   "hi": "गायब नहीं हुई बेटा।",
+   "text": "Gayab nahi hui beta.",
+   "gap": 0.3
+  },
+  {
+   "id": "L11",
+   "char": "dadi",
+   "hi": "वो तो मैंने पहन रखी है।",
+   "text": "Wo toh maine pehen rakhi hai.",
+   "gap": 0.9
+  },
+  {
+   "id": "L12",
+   "char": "dadi",
+   "off": true,
+   "hi": "पीहू? बाहर किससे बात कर रही है?",
+   "text": "Pihu? Bahar kisse baat kar rahi hai?",
+   "fx": "lowpass=f=1500,aecho=0.8:0.5:60:0.35",
+   "gain": 0.75,
+   "gap": 2.3
+  }
+ ],
+ "music": {
+  "mood": "khauf",
+  "db": -15,
+  "mute": [
+   [
+    "L8e+0.35",
+    "L9"
+   ],
+   [
+    "L11-0.25",
+    "L11.5+.62"
+   ],
+   [
+    "L12-0.3",
+    "L12.6+.32"
+   ]
+  ],
+  "end": "L12.6+2.4"
+ },
+ "sfx": [
+  {
+   "at": "L1",
+   "type": "wind",
+   "db": -16
+  },
+  {
+   "at": "L2",
+   "type": "whoosh",
+   "db": -14
+  },
+  {
+   "at": "L2.3",
+   "type": "drip",
+   "db": -14
+  },
+  {
+   "at": "L6-0.12",
+   "type": "boom",
+   "db": -9
+  },
+  {
+   "at": "L7-0.3",
+   "type": "steps",
+   "db": -13
+  },
+  {
+   "at": "L8a+.15",
+   "type": "drip",
+   "db": -17
+  },
+  {
+   "at": "L8c+.15",
+   "type": "drip",
+   "db": -17
+  },
+  {
+   "at": "L8e+.55",
+   "type": "hit",
+   "db": -7
+  },
+  {
+   "at": "L8e+.75",
+   "type": "heartbeat",
+   "db": -7
+  },
+  {
+   "at": "L10-0.45",
+   "type": "creak",
+   "db": -10
+  },
+  {
+   "at": "L11-.1",
+   "type": "payal",
+   "db": -15
+  },
+  {
+   "at": "L11.5+.62",
+   "type": "riser",
+   "db": -12
+  },
+  {
+   "at": "L11.5+.62",
+   "type": "sting",
+   "db": -4
+  },
+  {
+   "at": "L12+.9",
+   "type": "heartbeat",
+   "db": -8
+  },
+  {
+   "at": "L12.6+.3",
+   "type": "sting",
+   "db": -4
+  },
+  {
+   "at": "L12.6+.45",
+   "type": "whisper",
+   "db": -9
+  },
+  {
+   "at": "L12.6+1.87",
+   "type": "boom",
+   "db": -5
+  }
+ ]
+}

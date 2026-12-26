@@ -1524,6 +1524,41 @@ class TestStudioTools(unittest.TestCase):
                 )
             self.assertFalse(ok)
 
+    def test_three_d_director_builds_valid_project(self):
+        import json
+        import wave
+        from src.yt_studio.three_d_director import build_3d_project
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            audio = root / "master.wav"
+            with wave.open(str(audio), "wb") as wf:
+                wf.setnchannels(1)
+                wf.setsampwidth(2)
+                wf.setframerate(16000)
+                wf.writeframes(b"\x00\x00" * 16000)
+            beats = [
+                {"vo": "रात तीन बजे भानगढ़ किले का दरवाज़ा खुला।", "subtitle": "Raat 3 baje Bhangarh gate khula.", "scene": "forest_trail", "tone": "dread"},
+                {"vo": "अंदर से कोई आवाज़ आई।", "subtitle": "Andar se aawaz aayi.", "scene": "cliffhanger_end", "tone": "shout", "threat": {"kind": "entity_close"}},
+            ]
+            timings = [
+                {"index": 0, "start": 0.0, "end": 0.5, "vo": beats[0]["vo"]},
+                {"index": 1, "start": 0.5, "end": 1.0, "vo": beats[1]["vo"]},
+            ]
+            proj = build_3d_project(
+                beats=beats,
+                beat_timings=timings,
+                master_audio=audio,
+                project_dir=root / "_3d_proj",
+                ratio="9:16",
+                title="Bhangarh Test",
+            )
+            self.assertTrue((proj / "story.js").exists())
+            self.assertTrue((proj / "script.json").exists())
+            tl = json.loads((proj / "work" / "timeline.json").read_text(encoding="utf-8"))
+            self.assertEqual(tl["caps"], [])
+            self.assertEqual(len(tl["lines"]), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

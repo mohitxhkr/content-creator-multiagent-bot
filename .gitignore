@@ -32,6 +32,8 @@ output/*
 !output/.gitkeep
 !output/episodes/.gitkeep
 !output/shorts/.gitkeep
+test_3d_horror_lab/
+remotion/node_modules/
 RefrenceReels/*
 !RefrenceReels/.gitkeep
 *.mp4

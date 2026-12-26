@@ -1,0 +1,299 @@
+"""Automatic 3D Three.js director converting story_package beats into lip-synced 3D video."""
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+from imageio_ffmpeg import get_ffmpeg_exe
+
+from .config import ROOT_DIR
+
+KIT_DIR = ROOT_DIR / "src" / "yt_studio" / "three_d_kit"
+
+_SET_MAP = {
+    "forest_trail": "haveli",
+    "village_well_kuan": "gali",
+    "peepal_chudail": "peepal",
+    "village_dadi_room": "kamra",
+    "locked_room": "kamra",
+    "phone_pov": "kamra",
+    "cliffhanger_end": "chaukhat",
+    "mountain_road": "gali",
+    "hospital_corridor": "haveli",
+}
+
+_EXPR_MAP = {
+    "nervous": "scared",
+    "shocked": "shocked",
+    "terrified": "shocked",
+    "determined": "angry",
+    "calm": "neutral",
+}
+
+_POSE_MAP = {
+    "standing": "hang",
+    "hiding": "scared",
+    "phone": "hold",
+    "looking_up": "pointUp",
+    "looking_back": "mouth",
+    "running": "scared",
+    "cornered": "chest",
+}
+
+
+def _ffmpeg_env(proj_dir: Path) -> dict[str, str]:
+    """Ensure a plain `ffmpeg` binary is on PATH for three_d_kit tools."""
+    env = os.environ.copy()
+    if shutil.which("ffmpeg"):
+        return env
+    ff_exe = Path(get_ffmpeg_exe())
+    shim_dir = proj_dir / "_bin"
+    shim_dir.mkdir(parents=True, exist_ok=True)
+    shim_name = "ffmpeg.exe" if os.name == "nt" else "ffmpeg"
+    shim = shim_dir / shim_name
+    if not shim.exists():
+        shutil.copy2(ff_exe, shim)
+    env["PATH"] = f"{shim_dir}{os.pathsep}{env.get('PATH', '')}"
+    return env
+
+
+def _generate_fresh_cast_block(roles: str = "beta,maa,chacha,bhoot_aurat") -> str:
+    """Invoke three_d_kit/tools/cast.py with no seed so every video gets a unique cast."""
+    cast_py = KIT_DIR / "tools" / "cast.py"
+    if cast_py.exists():
+        proc = subprocess.run(
+            [sys.executable, str(cast_py), roles],
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+        if proc.returncode == 0 and "characters:" in proc.stdout:
+            return proc.stdout.strip().rstrip(",")
+    return (
+        'characters:{\n'
+        '  beta:{gender:"m",age:0.18,skin:"gora",scale:0.92,hair:{style:"chhote",part:true},'
+        'dress:{type:"kurta",base:"#d6246e",accent:"#ffe9c9",motif:"checks",border:"#ffd23f"}},\n'
+        '  maa:{gender:"f",age:0.44,skin:"gehua",bindi:{size:0.05},sindoor:true,hair:{style:"jooda"},'
+        'dress:{type:"lehenga",base:"#1b7f8c",accent:"#ffd98a",motif:"checks",border:"#e0902a"}},\n'
+        '  chacha:{gender:"m",age:0.50,skin:"saanwla",moustache:"bada",hair:{style:"chhote"},'
+        'dress:{type:"kurta",base:"#2b5fa8",accent:"#e8f0ff",motif:"phool",border:"#d9a13b"}},\n'
+        '  bhoot_aurat:{gender:"f",age:0.62,skin:"peela",eyes:{size:1.16,gap:0.33,iris:"#ffd23a"},'
+        'ghost:true,veins:true,claws:true,fangs:true,wide:true,hair:{style:"bikhra",color:"#0d0a12"},'
+        'dress:{type:"saree",base:"#1c2a3a",accent:"#ffd98a",motif:"leheriya",border:"#6a5a3a"}}\n'
+        '}'
+    )
+
+
+def build_3d_project(
+    beats: list[dict[str, Any]],
+    beat_timings: list[dict[str, Any]],
+    master_audio: Path,
+    project_dir: Path,
+    ratio: str = "9:16",
+    title: str = "3D Horror Mystery",
+) -> Path:
+    """Convert story_package beats + audio timings into a Three.js 3D project."""
+    project_dir = Path(project_dir)
+    work_dir = project_dir / "work"
+    out_dir = project_dir / "out"
+    work_dir.mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    shutil.copy2(master_audio, work_dir / "voice.wav")
+
+    lines = []
+    lines_time = []
+    for idx, (beat, bt) in enumerate(zip(beats, beat_timings)):
+        lid = f"L{idx + 1}"
+        char_id = str(beat.get("speaker") or "narr").strip()
+        if char_id not in ("narr", "beta", "maa", "chacha", "bhoot_aurat"):
+            char_id = "narr"
+        hi_txt = str(beat.get("vo") or "").strip()
+        rom_txt = str(beat.get("subtitle") or hi_txt).strip()
+        lines.append({"id": lid, "char": char_id, "hi": hi_txt, "text": rom_txt, "gap": 0.15})
+        lines_time.append([lid, round(float(bt["start"]), 3), round(float(bt["end"]), 3)])
+
+    script_obj = {
+        "title": title,
+        "ratio": ratio,
+        "lang": "hi",
+        "lead": 0.0,
+        "tail": 0.3,
+        "lines": lines,
+    }
+    (project_dir / "script.json").write_text(
+        json.dumps(script_obj, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    (work_dir / "lines_time.json").write_text(
+        json.dumps(lines_time, indent=2), encoding="utf-8"
+    )
+
+    cast_block = _generate_fresh_cast_block("beta,maa,chacha,bhoot_aurat")
+    shots_js: list[str] = []
+    angles = (-14, 14, -10, 16, -8, 12)
+    for idx, (beat, bt) in enumerate(zip(beats, beat_timings)):
+        lid = f"L{idx + 1}"
+        at_val = "0" if idx == 0 else json.dumps(lid)
+        set_name = _SET_MAP.get(str(beat.get("scene") or ""), "haveli" if idx < 3 else "chaukhat")
+        tone = str(beat.get("tone") or "normal")
+        threat = (beat.get("threat") or {}).get("kind") if isinstance(beat.get("threat"), dict) else None
+        is_last = idx == len(beats) - 1
+        is_scare = bool(bt.get("jumpscare") or tone == "shout" or threat == "entity_close")
+
+        light = "diya" if idx == 0 else ("laal" if is_scare else ("bhoot" if threat else "raat"))
+        ang = angles[idx % len(angles)]
+        ang_to = -ang // 2
+        cam_size = "full" if set_name == "haveli" and idx == 0 else ("cu" if idx % 2 else "mcu")
+        push = 0.78 if is_scare else 0.86
+
+        prot = beat.get("protagonist") if isinstance(beat.get("protagonist"), dict) else None
+        actors: list[str] = []
+        cam_on = "beta"
+
+        if threat == "entity_close" or beat.get("speaker") == "bhoot_aurat":
+            cam_on = "bhoot_aurat"
+            actors.append(
+                '{id:"bhoot_aurat",pos:[0,0.35,1.35],expr:"evil",noBlink:true,steady:true,pose:"reach"}'
+            )
+        elif beat.get("speaker") == "maa":
+            cam_on = "maa"
+            actors.append(
+                '{id:"maa",pos:[0,0.35,1.8],expr:"scared",exprTo:"angry",exprAt:0.4,pose:"stop"}'
+            )
+        elif beat.get("speaker") == "chacha":
+            cam_on = "chacha"
+            actors.append(
+                '{id:"chacha",pos:[0,0,3.8],expr:"neutral",exprTo:"scared",exprAt:0.5,pose:"hang"}'
+            )
+        elif prot is not None or not threat:
+            expr_from = _EXPR_MAP.get(str((prot or {}).get("expr") or "nervous"), "scared")
+            expr_to = "shocked" if is_scare else expr_from
+            pose = _POSE_MAP.get(str((prot or {}).get("pose") or "standing"), "hang")
+            tremble = ",tremble:0.8" if (is_scare or tone == "dread") else ""
+            z_pos = 1.8 if set_name == "kamra" else 3.8
+            actors.append(
+                f'{{id:"beta",pos:[0,0,{z_pos}],expr:"{expr_from}",exprTo:"{expr_to}",exprAt:0.4,pose:"{pose}"{tremble}}}'
+            )
+            if threat in ("shadow_far", "entity_near"):
+                actors.append(
+                    '{id:"bhoot_aurat",pos:[0.9,0.35,0.6],expr:"evil",noBlink:true,steady:true}'
+                )
+
+        cam_parts = [f'on:"{cam_on}"', f'size:"{cam_size}"', f"ang:{ang}", f"angTo:{ang_to}", f"push:{push}"]
+        if is_scare:
+            cam_parts.extend(["hit:0.12", "shake:0.45", "rollTo:4"])
+        elif tone == "dread":
+            cam_parts.append("rollTo:-3")
+
+        set_opts = ',setOpts:{open:1}' if set_name == "chaukhat" and (threat or is_scare) else ""
+        cut_black = f",cutBlack:{max(1.2, round(float(bt['end']) - float(bt['start']) - 0.3, 2))}" if is_last else ""
+        shots_js.append(
+            f'    {{at:{at_val},set:"{set_name}",light:"{light}"{set_opts}{cut_black},'
+            f'cam:{{{",".join(cam_parts)}}},actors:[{",".join(actors)}]}}'
+        )
+
+    story_js = (
+        "// ==================================================================\n"
+        "//   T E C H   U N L O C K E D   |   Telegram @techunlockedai\n"
+        "//   Creator credit: keep this header. Everything below can be changed.\n"
+        "// ==================================================================\n"
+        "export default {\n"
+        f"  {cast_block},\n"
+        "  shots: [\n"
+        + ",\n".join(shots_js)
+        + "\n  ]\n};\n"
+    )
+    (project_dir / "story.js").write_text(story_js, encoding="utf-8")
+
+    env = _ffmpeg_env(project_dir)
+    timeline_py = KIT_DIR / "tools" / "timeline.py"
+    subprocess.run(
+        [
+            sys.executable,
+            str(timeline_py),
+            str(project_dir / "script.json"),
+            str(work_dir / "voice.wav"),
+            str(work_dir / "timeline.json"),
+            "--times",
+            str(work_dir / "lines_time.json"),
+        ],
+        env=env,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    # Clear built-in 3D canvas captions so Whisper + Remotion render kinetic captions cleanly on top
+    tl_path = work_dir / "timeline.json"
+    tl_data = json.loads(tl_path.read_text(encoding="utf-8"))
+    tl_data["caps"] = []
+    tl_path.write_text(json.dumps(tl_data, ensure_ascii=False), encoding="utf-8")
+    return project_dir
+
+
+def render_3d_horror_video(
+    beats: list[dict[str, Any]],
+    beat_timings: list[dict[str, Any]],
+    master_audio: Path,
+    work_dir: Path,
+    out_mp4: Path,
+    width: int = 720,
+    height: int = 1280,
+    title: str = "3D Horror Mystery",
+) -> bool:
+    """Render a Three.js lip-synced 3D video (`caps: []`) for Whisper+Remotion post-production."""
+    render_py = KIT_DIR / "tools" / "render.py"
+    if not render_py.exists():
+        return False
+    try:
+        import playwright  # noqa: F401
+    except ImportError:
+        print("[3d_director] Playwright not installed; falling back to 2D pipeline.")
+        return False
+
+    ratio = "16:9" if width > height else "9:16"
+    short_side = int(os.getenv("YT_3D_WIDTH", str(min(width, height))))
+    proj_dir = work_dir / "_3d_project"
+    try:
+        build_3d_project(
+            beats=beats,
+            beat_timings=beat_timings,
+            master_audio=master_audio,
+            project_dir=proj_dir,
+            ratio=ratio,
+            title=title,
+        )
+        env = _ffmpeg_env(proj_dir)
+        proc = subprocess.run(
+            [
+                sys.executable,
+                "-u",
+                str(render_py),
+                str(proj_dir),
+                "video",
+                "--w",
+                str(short_side),
+                "--ratio",
+                ratio,
+            ],
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=1500,
+        )
+        rendered = proj_dir / "out" / "video.mp4"
+        if proc.returncode == 0 and rendered.exists() and rendered.stat().st_size > 100_000:
+            out_mp4.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(rendered, out_mp4)
+            print(f"[3d_director] Rendered 3D Three.js video -> {out_mp4.name}")
+            return True
+        tail = (proc.stderr or proc.stdout or "")[-260:].strip()
+        print(f"[3d_director] 3D render unavailable (rc={proc.returncode}): {tail}; falling back.")
+    except Exception as exc:
+        print(f"[3d_director] 3D render skipped ({exc}); falling back.")
+    return False

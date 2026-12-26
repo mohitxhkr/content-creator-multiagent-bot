@@ -1,0 +1,14 @@
+<!doctype html>
+<!-- ==================================================================
+  T E C H   U N L O C K E D   |   Telegram @techunlockedai
+  Creator credit: keep this header. Everything below can be changed.
+================================================================== -->
+<meta charset=utf-8><body style="margin:0;background:#000"><canvas id=c></canvas><script type=module>
+import {THREE} from './util.js';import {makeChar} from './char.js';
+const r=new THREE.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.toneMapping=THREE.ACESFilmicToneMapping;
+window.sheet=async(o)=>{const ch=(await import(o.story+'?'+Date.now())).default.characters;const ids=Object.keys(ch);const ex=o.expr;const cells=ex?ex.map(e=>({id:o.only||ids[0],a:{expr:e,tear:e==='cry'}})):[...ids.map(id=>({id,a:{expr:'neutral'}})),...ids.map(id=>({id,full:1,a:{}}))];
+ const cl=ex?Math.min(5,cells.length):ids.length,rows=Math.ceil(cells.length/cl),W=360,H=480;r.setSize(W*cl,H*rows);r.setScissorTest(true);
+ cells.forEach((q,i)=>{const s=new THREE.Scene();s.background=new THREE.Color('#26304a');const C=makeChar(q.id,ch[q.id]);s.add(C.root);C.apply({t:1,st:9,noBlink:true,...q.a});const y=C.headY*C.spec.scale;
+ s.add(new THREE.HemisphereLight('#9fb0ff','#8a5a3a',1.5));const k=new THREE.DirectionalLight('#ffd2a4',2.9);k.position.set(4,y+4,6);k.target.position.set(0,y-1,0);k.castShadow=true;k.shadow.mapSize.set(1024,1024);Object.assign(k.shadow.camera,{left:-4,right:4,top:4,bottom:-6,far:30});k.shadow.bias=-.0006;k.shadow.normalBias=.02;s.add(k,k.target);const b=new THREE.DirectionalLight('#5a7cff',2.2);b.position.set(-5,6,-4);s.add(b);
+ const m=new THREE.PerspectiveCamera(30,W/H,.1,100);if(q.full){m.position.set(1.5,y*.62,14.5);m.lookAt(0,y*.54,0);}else{m.position.set(.8,y,6.8);m.lookAt(0,y-.2,0);}
+ const x=(i%cl)*W,yy=(rows-1-(i/cl|0))*H;r.setViewport(x,yy,W,H);r.setScissor(x,yy,W,H);r.render(s,m);});return c.toDataURL('image/jpeg',.92);};window.ready=1;</script>

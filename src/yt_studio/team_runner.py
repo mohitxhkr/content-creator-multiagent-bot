@@ -568,19 +568,32 @@ def run_production_pipeline(
         if preflight["ad_suitability"] == "YELLOW_RISK":
             raise ValueError(f"Script blocked before rendering: {preflight['early_30s_ad_flags']}")
 
-    # 5. Generate 2D animated frames conditioned on config/hero_ref.png
+    # 5. Generate 3D scene placeholders (when YT_3D_RENDER=1) or 2D AI frames
     w, h = prod["short_resolution"] if fmt == "short" else prod["long_resolution"]
     eff_visual_backend = os.getenv("YT_VISUAL_BACKEND", "").strip() or prod.get("visual_backend", "hybrid")
-    beat_frames = generate_story_frames(
-        pkg["beats"],
-        frames_dir=work_dir / "frames",
-        width=w,
-        height=h,
-        visual_backend="procedural" if custom_clips_dir else eff_visual_backend,
-        frames_per_beat=2,
-        custom_frames_dir=custom_frames_dir,
-        series_id=pkg.get("series_id"),
-    )
+    use_3d = os.getenv("YT_3D_RENDER", "0") == "1" and custom_frames_dir is None and not custom_clips_dir
+    if use_3d:
+        from PIL import Image
+
+        frames_dir = work_dir / "frames"
+        frames_dir.mkdir(parents=True, exist_ok=True)
+        beat_frames = []
+        for idx in range(len(pkg["beats"])):
+            fp = frames_dir / f"beat_{idx:02d}_3d.png"
+            if not fp.exists():
+                Image.new("RGB", (w, h), (8, 10, 16)).save(fp)
+            beat_frames.append([fp])
+    else:
+        beat_frames = generate_story_frames(
+            pkg["beats"],
+            frames_dir=work_dir / "frames",
+            width=w,
+            height=h,
+            visual_backend="procedural" if custom_clips_dir else eff_visual_backend,
+            frames_per_beat=2,
+            custom_frames_dir=custom_frames_dir,
+            series_id=pkg.get("series_id"),
+        )
 
     # 6. Compose final 2D animated MP4
     final_mp4 = work_dir / f"{pkg['id']}_{fmt}.mp4"
@@ -604,7 +617,7 @@ def run_production_pipeline(
         scene=pkg["beats"][0].get("scene", "hospital_corridor"),
         out_path=thumb_path,
         # Use reviewed story frames for the cover, too.
-        use_ai=not cartoon_direction.enabled() and eff_visual_backend in (
+        use_ai=not use_3d and not cartoon_direction.enabled() and eff_visual_backend in (
             "twin_only", "hybrid", "gemini", "local_sd", "cloudflare",
         ),
         episode_badge=pkg.get("episode_badge"),
