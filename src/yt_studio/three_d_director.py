@@ -180,26 +180,30 @@ def build_3d_project(
             expr_from = _EXPR_MAP.get(str((prot or {}).get("expr") or "nervous"), "scared")
             expr_to = "shocked" if is_scare else expr_from
             pose = _POSE_MAP.get(str((prot or {}).get("pose") or "standing"), "hang")
-            tremble = ",tremble:0.8" if (is_scare or tone == "dread") else ""
-            z_pos = 1.8 if set_name == "kamra" else 3.8
+            z_pos = 0.0 if set_name == "kamra" else 3.8
             actors.append(
-                f'{{id:"beta",pos:[0,0,{z_pos}],expr:"{expr_from}",exprTo:"{expr_to}",exprAt:0.4,pose:"{pose}"{tremble}}}'
+                f'{{id:"beta",pos:[0,0,{z_pos}],expr:"{expr_from}",exprTo:"{expr_to}",exprAt:0.45,exprDur:0.55,pose:"{pose}"}}'
             )
             if threat in ("shadow_far", "entity_near"):
                 actors.append(
-                    '{id:"bhoot_aurat",pos:[0.9,0.35,0.6],expr:"evil",noBlink:true,steady:true}'
+                    '{id:"bhoot_aurat",pos:[1.1,0.35,0.4],expr:"evil",noBlink:true,steady:true}'
                 )
 
         cam_parts = [f'on:"{cam_on}"', f'size:"{cam_size}"', f"ang:{ang}", f"angTo:{ang_to}", f"push:{push}"]
         if is_scare:
-            cam_parts.extend(["hit:0.12", "shake:0.45", "rollTo:4"])
+            cam_parts.append("rollTo:3")
         elif tone == "dread":
-            cam_parts.append("rollTo:-3")
+            cam_parts.append("rollTo:-2")
 
+        vo_low = str(beat.get("vo") or "").lower()
+        sub_low = str(beat.get("subtitle") or "").lower()
+        props_js = ""
+        if any(k in vo_low or k in sub_low for k in ("aain", "sheesh", "mirror", "आईने", "शीशे", "प्रतिबिंब")):
+            props_js = ',props:[{type:"aaina",pos:[0,0,-2.6],scale:1.05}]'
         set_opts = ',setOpts:{open:1}' if set_name == "chaukhat" and (threat or is_scare) else ""
         cut_black = f",cutBlack:{max(1.2, round(float(bt['end']) - float(bt['start']) - 0.3, 2))}" if is_last else ""
         shots_js.append(
-            f'    {{at:{at_val},set:"{set_name}",light:"{light}"{set_opts}{cut_black},'
+            f'    {{at:{at_val},set:"{set_name}",light:"{light}"{set_opts}{cut_black}{props_js},'
             f'cam:{{{",".join(cam_parts)}}},actors:[{",".join(actors)}]}}'
         )
 

@@ -538,11 +538,11 @@ def _gemini_tts_beat(
 ) -> bool:
     """Synthesize a Hindi horror beat via Gemini 3.8 Flash TTS (v1beta) as Sarvam AI backup."""
     disabled_keys: set[str] = getattr(_gemini_tts_beat, "_disabled_keys", set())
+    disabled_combos: set[tuple[str, str]] = getattr(_gemini_tts_beat, "_disabled_combos", set())
     if not api_key or api_key in disabled_keys:
         return False
     import base64
     import requests
-    url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent"
     payload = {
         "contents": [{
             "parts": [{
@@ -557,28 +557,36 @@ def _gemini_tts_beat(
             },
         },
     }
-    try:
-        resp = requests.post(
-            url,
-            headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
-            json=payload,
-            timeout=60,
-        )
-        if resp.status_code == 200:
-            data = resp.json()
-            parts = data["candidates"][0]["content"]["parts"]
-            b64 = next((p["inlineData"]["data"] for p in parts if p.get("inlineData")), None)
-            if b64:
-                out_wav.write_bytes(base64.b64decode(b64))
-                return True
-        if resp.status_code in (401, 402, 403, 429):
-            print(f"[audio_engine] Gemini TTS unavailable (HTTP {resp.status_code}): {resp.text[:140]}")
-            disabled_keys.add(api_key)
-            _gemini_tts_beat._disabled_keys = disabled_keys
-        else:
-            print(f"[audio_engine] Gemini TTS HTTP {resp.status_code}: {resp.text[:140]}")
-    except Exception as exc:
-        print(f"[audio_engine] Gemini TTS request error: {exc}")
+    models = ("gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts")
+    for model_name in models:
+        if (api_key, model_name) in disabled_combos:
+            continue
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
+        try:
+            resp = requests.post(
+                url,
+                headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+                json=payload,
+                timeout=60,
+            )
+            if resp.status_code == 200:
+                data = resp.json()
+                parts = data["candidates"][0]["content"]["parts"]
+                b64 = next((p["inlineData"]["data"] for p in parts if p.get("inlineData")), None)
+                if b64:
+                    out_wav.write_bytes(base64.b64decode(b64))
+                    return True
+            if resp.status_code in (401, 402, 403, 429):
+                print(f"[audio_engine] Gemini TTS ({model_name}) unavailable (HTTP {resp.status_code}): {resp.text[:120]}")
+                disabled_combos.add((api_key, model_name))
+                _gemini_tts_beat._disabled_combos = disabled_combos
+                continue
+            print(f"[audio_engine] Gemini TTS ({model_name}) HTTP {resp.status_code}: {resp.text[:120]}")
+        except Exception as exc:
+            print(f"[audio_engine] Gemini TTS ({model_name}) request error: {exc}")
+    if all((api_key, m) in disabled_combos for m in models):
+        disabled_keys.add(api_key)
+        _gemini_tts_beat._disabled_keys = disabled_keys
     return False
 
 

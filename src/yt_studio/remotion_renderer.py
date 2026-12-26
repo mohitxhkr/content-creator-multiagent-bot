@@ -124,11 +124,40 @@ const BeatLayer: React.FC<{ beat: BeatItem }> = ({ beat }) => {
   );
 };
 
+const PARTICLES = Array.from({ length: 18 }, (_, i) => ({
+  x: (i * 53 + 17) % 100,
+  speed: 0.35 + (i % 5) * 0.14,
+  size: 2.5 + (i % 4) * 1.6,
+  phase: i * 1.7,
+}));
+
 export const HorrorShort: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const currentMs = (frame / fps) * 1000;
+  const t = frame / fps;
+  const currentMs = t * 1000;
   const words = data.words as WordItem[];
+  const beats = data.beats as BeatItem[];
+
+  let inScare = false;
+  let shock = 0;
+  for (const b of beats) {
+    const isScareBeat = b.tone === "shout" || b.sfx === "shriek" || b.sfx === "sting" || b.sfx === "slam";
+    if (isScareBeat && frame >= b.startFrame && frame <= b.startFrame + b.durationFrames) {
+      inScare = true;
+      const dt = (frame - b.startFrame) / fps;
+      if (dt >= 0 && dt < 0.38) {
+        shock = Math.max(shock, interpolate(dt, [0, 0.05, 0.38], [1, 0.65, 0]));
+      }
+    }
+  }
+  const shakeX = shock > 0 ? Math.sin(frame * 2.8) * 10 * shock : 0;
+  const shakeY = shock > 0 ? Math.cos(frame * 2.3) * 6 * shock : 0;
+  const zoom = 1 + shock * 0.04;
+  const flicker = 0.94 + 0.06 * Math.sin(t * 17.3) * Math.sin(t * 6.7) - (shock > 0.3 ? 0.1 : 0);
+  const vigAlpha = 0.70 + 0.12 * Math.sin(t * 1.8) + (inScare ? 0.10 : 0);
+  const mistX = Math.sin(t * 0.25) * 60;
+  const recBlink = Math.floor(t * 2) % 2 === 0;
 
   let activeIdx = -1;
   for (let i = 0; i < words.length; i++) {
@@ -141,33 +170,99 @@ export const HorrorShort: React.FC = () => {
   const chunk = chunkStart >= 0 ? words.slice(chunkStart, chunkStart + 3) : [];
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#040507" }}>
-      {data.baseVideoSrc ? (
-        <Video
-          src={staticFile(data.baseVideoSrc)}
-          muted
-          style={{ width: "100%", height: "100%", objectFit: "cover" }}
-        />
-      ) : (
-        (data.beats as BeatItem[]).map((beat) => (
-          <Sequence
-            key={beat.index}
-            from={beat.startFrame}
-            durationInFrames={beat.durationFrames}
-          >
-            <BeatLayer beat={beat} />
-          </Sequence>
-        ))
-      )}
+    <AbsoluteFill style={{ backgroundColor: "#020306", overflow: "hidden" }}>
+      <AbsoluteFill style={{ transform: `translate(${shakeX}px, ${shakeY}px) scale(${zoom})`, opacity: flicker }}>
+        {data.baseVideoSrc ? (
+          <Video
+            src={staticFile(data.baseVideoSrc)}
+            muted
+            style={{ width: "100%", height: "100%", objectFit: "cover", filter: "contrast(1.16) brightness(0.95) saturate(0.78)" }}
+          />
+        ) : (
+          beats.map((beat) => (
+            <Sequence
+              key={beat.index}
+              from={beat.startFrame}
+              durationInFrames={beat.durationFrames}
+            >
+              <BeatLayer beat={beat} />
+            </Sequence>
+          ))
+        )}
+      </AbsoluteFill>
 
-      {/* Atmospheric horror vignette */}
+      {/* Crimson shock ghosting on scare beats */}
+      {shock > 0.15 ? (
+        <AbsoluteFill
+          style={{
+            background: "radial-gradient(circle at 50% 45%, rgba(220,20,20,0.08), rgba(180,0,0,0.42))",
+            mixBlendMode: "screen",
+            opacity: shock * 0.85,
+            pointerEvents: "none",
+          }}
+        />
+      ) : null}
+
+      {/* Drifting bottom mist / fog */}
+      <AbsoluteFill style={{ pointerEvents: "none", justifyContent: "flex-end" }}>
+        <div
+          style={{
+            width: "140%",
+            height: "36%",
+            marginLeft: "-20%",
+            transform: `translateX(${mistX}px)`,
+            background:
+              "radial-gradient(ellipse at 35% 80%, rgba(130,155,195,0.22) 0%, rgba(20,28,45,0) 65%), radial-gradient(ellipse at 70% 85%, rgba(120,140,180,0.18) 0%, rgba(10,14,26,0) 62%)",
+          }}
+        />
+      </AbsoluteFill>
+
+      {/* Floating dust / ember particles */}
+      <AbsoluteFill style={{ pointerEvents: "none" }}>
+        {PARTICLES.map((p, idx) => {
+          const py = 100 - ((t * p.speed * 14 + p.phase * 12) % 115);
+          const px = p.x + Math.sin(t * 0.9 + p.phase) * 2.5;
+          const op = 0.25 + 0.25 * Math.sin(t * 2.1 + p.phase);
+          return (
+            <div
+              key={idx}
+              style={{
+                position: "absolute",
+                left: `${px}%`,
+                top: `${py}%`,
+                width: p.size,
+                height: p.size,
+                borderRadius: "50%",
+                backgroundColor: inScare ? "#ff6b4a" : "#d8e6ff",
+                opacity: op,
+                boxShadow: inScare ? "0 0 8px rgba(255,60,30,0.8)" : "0 0 6px rgba(200,220,255,0.6)",
+              }}
+            />
+          );
+        })}
+      </AbsoluteFill>
+
+      {/* Deep breathing horror vignette */}
       <AbsoluteFill
         style={{
-          background:
-            "radial-gradient(circle at 50% 42%, rgba(0,0,0,0) 42%, rgba(2,4,8,0.72) 100%)",
+          background: `radial-gradient(circle at 50% 42%, rgba(0,0,0,0) 34%, rgba(2,3,8,${vigAlpha}) 100%)`,
           pointerEvents: "none",
         }}
       />
+
+      {/* Subtle VHS scanlines & minimal horror REC HUD */}
+      <AbsoluteFill
+        style={{
+          backgroundImage: "repeating-linear-gradient(to bottom, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 4px)",
+          pointerEvents: "none",
+        }}
+      />
+      <AbsoluteFill style={{ pointerEvents: "none", padding: "36px 32px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, fontFamily: "monospace", fontSize: 18, color: "rgba(235,240,255,0.70)", textShadow: "0 2px 8px rgba(0,0,0,0.9)" }}>
+          <span style={{ width: 10, height: 10, borderRadius: "50%", backgroundColor: recBlink ? "#ff2a2a" : "rgba(255,42,42,0.25)", boxShadow: recBlink ? "0 0 10px #ff2a2a" : "none" }} />
+          <span>REC</span>
+        </div>
+      </AbsoluteFill>
 
       {/* Whisper-aligned kinetic Hinglish captions */}
       {data.includeCaptions && chunk.length > 0 ? (
@@ -175,7 +270,7 @@ export const HorrorShort: React.FC = () => {
           style={{
             justifyContent: "flex-end",
             alignItems: "center",
-            paddingBottom: "19%",
+            paddingBottom: "18%",
             pointerEvents: "none",
           }}
         >
@@ -184,11 +279,12 @@ export const HorrorShort: React.FC = () => {
               display: "flex",
               flexWrap: "wrap",
               justifyContent: "center",
-              gap: "12px",
-              padding: "12px 26px",
-              borderRadius: "14px",
-              backgroundColor: "rgba(5, 7, 11, 0.72)",
-              boxShadow: "0 10px 28px rgba(0, 0, 0, 0.55)",
+              gap: "10px",
+              padding: "10px 22px",
+              borderRadius: "12px",
+              backgroundColor: "rgba(3, 5, 10, 0.78)",
+              boxShadow: inScare ? "0 0 26px rgba(220,25,25,0.45)" : "0 10px 26px rgba(0, 0, 0, 0.7)",
+              border: inScare ? "1px solid rgba(255,60,60,0.35)" : "1px solid rgba(255,255,255,0.08)",
               maxWidth: "88%",
             }}
           >
@@ -201,12 +297,12 @@ export const HorrorShort: React.FC = () => {
                   style={{
                     fontFamily: "DejaVu Sans, Arial Black, sans-serif",
                     fontWeight: 900,
-                    fontSize: isActive ? 54 : 48,
-                    letterSpacing: "0.5px",
+                    fontSize: isActive ? 38 : 33,
+                    letterSpacing: "0.4px",
                     textTransform: "uppercase",
-                    color: isActive ? "#FFE066" : "#F8FAFC",
-                    textShadow: "0 4px 14px rgba(0,0,0,0.95)",
-                    transform: isActive ? "scale(1.06)" : "scale(1)",
+                    color: isActive ? (inScare ? "#FF4B4B" : "#FFE066") : "#F5F7FF",
+                    textShadow: isActive && inScare ? "0 0 18px rgba(255,40,40,0.9)" : "0 4px 12px rgba(0,0,0,0.95)",
+                    transform: isActive ? "scale(1.07)" : "scale(1)",
                   }}
                 >
                   {w.text}
