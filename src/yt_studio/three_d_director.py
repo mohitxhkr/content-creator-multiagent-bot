@@ -171,7 +171,12 @@ def build_3d_project(
             actors.append(
                 '{id:"chacha",pos:[0,0,3.8],expr:"neutral",exprTo:"scared",exprAt:0.5,pose:"hang"}'
             )
-        elif prot is not None or not threat:
+        elif prot is None and threat:
+            cam_on = "bhoot_aurat"
+            actors.append(
+                '{id:"bhoot_aurat",pos:[0,0.35,1.1],expr:"evil",noBlink:true,steady:true}'
+            )
+        else:
             expr_from = _EXPR_MAP.get(str((prot or {}).get("expr") or "nervous"), "scared")
             expr_to = "shocked" if is_scare else expr_from
             pose = _POSE_MAP.get(str((prot or {}).get("pose") or "standing"), "hang")
