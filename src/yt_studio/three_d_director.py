@@ -146,7 +146,31 @@ def build_3d_project(
     for idx, (beat, bt) in enumerate(zip(beats, beat_timings)):
         lid = f"L{idx + 1}"
         at_val = "0" if idx == 0 else json.dumps(lid)
+        vo_low = str(beat.get("vo") or "").lower()
+        sub_low = str(beat.get("subtitle") or "").lower()
+        txt_all = f"{vo_low} {sub_low}"
+        char_id = str(beat.get("speaker") or "narr").strip().lower()
+        if char_id == "beti":
+            char_id = "beta"
+        elif char_id == "dadi":
+            char_id = "maa"
+        elif char_id == "bhoot":
+            char_id = "bhoot_aurat"
+        if char_id not in ("narr", "beta", "maa", "chacha", "bhoot_aurat"):
+            char_id = "narr"
+
         set_name = _SET_MAP.get(str(beat.get("scene") or ""), "haveli" if idx < 3 else "chaukhat")
+        if any(k in txt_all for k in ("rasoi", "रसोई", "kitchen", "chulha", "चूल्हा", "roti", "रोटी")):
+            set_name = "rasoi"
+        elif any(k in txt_all for k in ("peepal", "पीपल", "ped", "पेड़", "jungle", "जंगल")):
+            set_name = "peepal"
+        elif any(k in txt_all for k in ("gali", "गली", "highway", "sadak", "सड़क", "raasta", "रास्ता", "road")):
+            set_name = "gali"
+        elif any(k in txt_all for k in ("chaukhat", "चौखट", "darwaz", "दरवाज़", "gate", "गेट", "door")):
+            set_name = "chaukhat"
+        elif any(k in txt_all for k in ("aain", "sheesh", "mirror", "आईने", "शीशे", "charpai", "चारपाई", "kamr", "कमरे")):
+            set_name = "kamra"
+
         tone = str(beat.get("tone") or "normal")
         threat = (beat.get("threat") or {}).get("kind") if isinstance(beat.get("threat"), dict) else None
         is_last = idx == len(beats) - 1
@@ -162,17 +186,17 @@ def build_3d_project(
         actors: list[str] = []
         cam_on = "beta"
 
-        if threat == "entity_close" or beat.get("speaker") == "bhoot_aurat":
+        if threat == "entity_close" or char_id == "bhoot_aurat":
             cam_on = "bhoot_aurat"
             actors.append(
                 '{id:"bhoot_aurat",pos:[0,0.35,1.35],expr:"evil",noBlink:true,steady:true,pose:"reach"}'
             )
-        elif beat.get("speaker") == "maa":
+        elif char_id == "maa":
             cam_on = "maa"
             actors.append(
                 '{id:"maa",pos:[0,0.35,1.8],expr:"scared",exprTo:"angry",exprAt:0.4,pose:"stop"}'
             )
-        elif beat.get("speaker") == "chacha":
+        elif char_id == "chacha":
             cam_on = "chacha"
             actors.append(
                 '{id:"chacha",pos:[0,0,3.8],expr:"neutral",exprTo:"scared",exprAt:0.5,pose:"hang"}'
@@ -201,11 +225,20 @@ def build_3d_project(
         elif tone == "dread":
             cam_parts.append("rollTo:-2")
 
-        vo_low = str(beat.get("vo") or "").lower()
-        sub_low = str(beat.get("subtitle") or "").lower()
-        props_js = ""
-        if any(k in vo_low or k in sub_low for k in ("aain", "sheesh", "mirror", "आईने", "शीशे", "प्रतिबिंब")):
-            props_js = ',props:[{type:"aaina",pos:[0,0,-2.6],scale:1.05}]'
+        prop_items: list[str] = []
+        if any(k in txt_all for k in ("aain", "sheesh", "mirror", "आईने", "शीशे", "प्रतिबिंब")):
+            prop_items.append('{type:"aaina",pos:[0,0,-2.6],scale:1.05}')
+        if any(k in txt_all for k in ("diya", "दीया", "diye", "दीये")):
+            prop_items.append('{type:"diya",pos:[0.7,0.0,1.2],scale:1.15}')
+        if any(k in txt_all for k in ("sandook", "संदूक", "box")):
+            prop_items.append('{type:"sandook",pos:[1.2,0.0,-2.2],scale:0.9}')
+        if any(k in txt_all for k in ("matka", "मटका", "pot")):
+            prop_items.append('{type:"matka",pos:[1.1,0.0,-1.8],scale:1.1}')
+        if any(k in txt_all for k in ("chappal", "चप्पल", "joot", "जूते")):
+            prop_items.append('{type:"chappal",pos:[0.0,0.0,1.8],scale:1.2}')
+        if any(k in txt_all for k in ("lantern", "लालटेन", "lalten")):
+            prop_items.append('{type:"lantern",pos:[-0.9,0.0,1.5],scale:1.1}')
+        props_js = f',props:[{",".join(prop_items)}]' if prop_items else ""
         set_opts = ',setOpts:{open:1}' if set_name == "chaukhat" and (threat or is_scare) else ""
         cut_black = f",cutBlack:{max(1.2, round(float(bt['end']) - float(bt['start']) - 0.3, 2))}" if is_last else ""
         shots_js.append(
