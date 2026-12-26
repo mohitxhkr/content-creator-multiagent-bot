@@ -111,7 +111,13 @@ def build_3d_project(
     lines_time = []
     for idx, (beat, bt) in enumerate(zip(beats, beat_timings)):
         lid = f"L{idx + 1}"
-        char_id = str(beat.get("speaker") or "narr").strip()
+        char_id = str(beat.get("speaker") or "narr").strip().lower()
+        if char_id == "beti":
+            char_id = "beta"
+        elif char_id == "dadi":
+            char_id = "maa"
+        elif char_id == "bhoot":
+            char_id = "bhoot_aurat"
         if char_id not in ("narr", "beta", "maa", "chacha", "bhoot_aurat"):
             char_id = "narr"
         hi_txt = str(beat.get("vo") or "").strip()

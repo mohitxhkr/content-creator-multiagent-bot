@@ -529,12 +529,27 @@ def _elevenlabs_beat(
     return False
 
 
+_SPEAKER_GEMINI_VOICES: dict[str, tuple[str, str]] = {
+    "narr": ("Orus", "deep warm Indian Hindi horror storyteller, calm suspenseful pacing"),
+    "beti": ("Kore", "young Indian woman speaking Hindi nervously with growing fear"),
+    "beta": ("Puck", "young frightened Indian boy speaking Hindi urgently"),
+    "maa": ("Kore", "worried urgent Indian mother speaking Hindi in a hushed warning tone"),
+    "dadi": ("Leda", "elderly Indian grandmother speaking Hindi in a hushed eerie warning tone"),
+    "chacha": ("Fenrir", "calm middle-aged Indian uncle speaking Hindi"),
+    "bhoot": ("Aoede", "chilling eerie ghostly Indian woman whispering menacingly in Hindi"),
+    "bhoot_aurat": ("Aoede", "chilling eerie ghostly Indian woman whispering menacingly in Hindi"),
+}
+
+_FEMALE_SPEAKERS = {"beti", "maa", "dadi", "bhoot", "bhoot_aurat"}
+
+
 def _gemini_tts_beat(
     text: str,
     out_wav: Path,
     api_key: str,
     voice_name: str = "Orus",
     style: str = "natural native Indian Hindi horror storyteller, deep warm chest voice, calm conversational pacing with eerie suspense",
+    speaker: str = "narr",
 ) -> bool:
     """Synthesize a Hindi horror beat via Gemini 3.8 Flash TTS (v1beta) as Sarvam AI backup."""
     disabled_keys: set[str] = getattr(_gemini_tts_beat, "_disabled_keys", set())
@@ -547,7 +562,7 @@ def _gemini_tts_beat(
         "contents": [{
             "parts": [{
                 "text": text,
-                "speechMetadata": {"speaker": "Narrator", "style": style},
+                "speechMetadata": {"speaker": speaker or "narr", "style": style},
             }]
         }],
         "generationConfig": {
@@ -683,7 +698,24 @@ def synthesize_beats_audio(
             used_cloud = False
             src_audio = custom_beat_audio or raw_mp3
             if custom_beat_audio is None:
-                if tts_backend in ("sarvam", "hybrid") and sarvam_key:
+                beat_speaker = str(beat.get("speaker") or "narr").strip().lower()
+                sp_voice, sp_style = _SPEAKER_GEMINI_VOICES.get(
+                    beat_speaker, (gemini_tts_voice, "natural native Indian Hindi horror storyteller, deep warm chest voice, calm conversational pacing with eerie suspense")
+                )
+                prefer_multi_gemini = os.getenv("YT_3D_RENDER", "0") == "1" and bool(gemini_key)
+                if prefer_multi_gemini:
+                    gemini_wav = audio_dir / f"beat_{idx:02d}_gemini.wav"
+                    if _gemini_tts_beat(
+                        vo_text,
+                        gemini_wav,
+                        gemini_key,
+                        voice_name=sp_voice,
+                        style=sp_style,
+                        speaker=beat_speaker,
+                    ):
+                        used_cloud = True
+                        src_audio = gemini_wav
+                if not used_cloud and tts_backend in ("sarvam", "hybrid") and sarvam_key:
                     used_cloud = _sarvam_beat(
                         vo_text,
                         raw_mp3,
@@ -718,23 +750,26 @@ def synthesize_beats_audio(
                         loudness=float(prof["sarvam_loudness"]),
                         temperature=float(prof.get("sarvam_temp", 0.75)),
                     )
-                if not used_cloud and tts_backend in ("sarvam", "hybrid", "gemini_tts") and gemini_key:
+                if not used_cloud and not prefer_multi_gemini and tts_backend in ("sarvam", "hybrid", "gemini_tts") and gemini_key:
                     gemini_wav = audio_dir / f"beat_{idx:02d}_gemini.wav"
                     if _gemini_tts_beat(
                         vo_text,
                         gemini_wav,
                         gemini_key,
-                        voice_name=gemini_tts_voice,
+                        voice_name=sp_voice,
+                        style=sp_style,
+                        speaker=beat_speaker,
                     ):
                         used_cloud = True
                         src_audio = gemini_wav
                 if not used_cloud:
+                    eff_edge_voice = "hi-IN-SwaraNeural" if beat_speaker in _FEMALE_SPEAKERS else voice
                     try:
                         asyncio.run(
                             _edge_tts_beat(
                                 vo_text,
                                 raw_mp3,
-                                voice=voice,
+                                voice=eff_edge_voice,
                                 rate=str(prof["edge_rate"]),
                                 pitch=str(prof["edge_pitch"]),
                             )

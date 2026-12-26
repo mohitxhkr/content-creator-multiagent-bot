@@ -1449,7 +1449,7 @@ class TestStudioTools(unittest.TestCase):
             self.assertIn("v1beta/models/gemini-3.8-flash-tts:generateContent", seen_urls[0])
             self.assertEqual(
                 seen_payloads[0]["contents"][0]["parts"][0]["speechMetadata"]["speaker"],
-                "Narrator",
+                "narr",
             )
 
     def test_remotion_project_builder_and_fallback(self):

@@ -2620,6 +2620,7 @@ Return ONLY valid JSON with keys:
   - "jumpscare": optional boolean; use at most one sudden scare at the beat that best serves this story
   - "camera": one of ["zoom_in","zoom_out","pan_left","pan_right","shake","pulse"]
   - "sfx": one of ["tick","slam","buzz","heartbeat","riser","sting","breath","creak","shriek", null]
+  - "speaker": ALWAYS assign the speaking character for multi-character voiceover! One of ["narr", "beta", "beti", "maa", "dadi", "chacha", "bhoot_aurat"] (include at least 2-3 speaking characters + narrator across the story)
   - "hud": dict (only add "clock", "rule", "cliffhanger", "phone_from", "phone_msgs", "note_title", "note_lines" when strictly needed on that beat)
   - "protagonist": null unless visible, otherwise {{"pose": "action just described", "expr": "emotion just described", "flashlight": bool}}
   - "threat": null or {{"kind": "shadow_far|entity_near|entity_close|horde_door|torch_far"}}
