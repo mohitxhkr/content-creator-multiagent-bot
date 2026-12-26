@@ -1,4 +1,4 @@
-# LateNight Scares — Autonomous Multi-Agent 2D Social Video Studio
+# Horror Studio AI — Autonomous Multi-Agent 3D & 2D Social Video Studio
 
 An end-to-end creator studio that samples public YouTube topic signals, scripts original Hindi/Hinglish 2D suspense stories, synthesizes narration and horror audio, renders 24fps comic videos, creates video-referenced thumbnails, checks configured policy risks, publishes across YouTube and Meta, and monitors channel analytics and comments. Trend and packaging scores are heuristics; they cannot predict or guarantee views.
 

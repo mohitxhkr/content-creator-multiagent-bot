@@ -1,4 +1,4 @@
-name: LateNight Scares 24/7 Cloud Pipeline
+name: Autonomous 3D Horror 24/7 Cloud Pipeline
 run-name: ${{ inputs.publish_mode == 'scheduled' && 'Daily publish' || 'Preview only' }}
 
 on:
