@@ -129,8 +129,8 @@ jobs:
         if: steps.daily_guard.outputs.skip == 'false'
         run: |
           npm install -g hyperframes@0.10.62 || echo "[warn] HyperFrames install failed; fallback enabled"
-          npm --prefix remotion install --no-audit --no-fund || echo "[warn] Remotion npm install failed; fallback enabled"
-          npx --prefix remotion remotion browser ensure || echo "[warn] Remotion browser ensure failed; fallback enabled"
+          (cd remotion && npm install --no-audit --no-fund) || echo "[warn] Remotion npm install failed; fallback enabled"
+          (cd remotion && npx remotion browser ensure) || echo "[warn] Remotion browser ensure failed; fallback enabled"
 
       - name: Run unit tests and offline render
         if: steps.daily_guard.outputs.skip == 'false'

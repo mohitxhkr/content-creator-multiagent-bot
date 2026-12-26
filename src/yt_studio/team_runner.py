@@ -288,7 +288,10 @@ def _build_social_packages(pkg: dict[str, Any], seo: dict[str, Any], cfg: dict[s
 
     if genre_tag := str(pkg.get("genre", "")):
         pass
-    if genre_tag == "true_incident_horror" or any(k in story_slug for k in _HAUNTED_PLACE_TOKENS):
+    is_3d = os.getenv("YT_3D_RENDER", "0") == "1" or "3d" in story_slug or "3d" in str(pkg.get("topic", "")).lower()
+    if is_3d:
+        niche_tag = "#3DHorror"
+    elif genre_tag == "true_incident_horror" or any(k in story_slug for k in _HAUNTED_PLACE_TOKENS):
         niche_tag = "#HauntedHighway" if any(k in story_slug for k in ("highway", "nh-", "ghat", "ecr", "marve", "madh", "expressway")) else "#HauntedPlacesIndia"
     elif "chakwa" in story_slug:
         niche_tag = "#ChakwaMystery"
@@ -297,7 +300,9 @@ def _build_social_packages(pkg: dict[str, Any], seo: dict[str, Any], cfg: dict[s
     else:
         niche_tag = "#HorrorAnimation"
 
-    ig_tags = ["#HorrorReels", "#HindiHorrorStory", "#2DAnimation", niche_tag, brand_hash][: int(cfg.get("social", {}).get("instagram", {}).get("max_hashtags", 5))]
+    anim_hash = "#3DAnimation" if is_3d else "#2DAnimation"
+    anim_footer = "[Original 3D Animated Mystery Fiction]" if is_3d else "[Original 2D Animated Mystery Fiction]"
+    ig_tags = ["#HorrorReels", "#HindiHorrorStory", anim_hash, niche_tag, brand_hash][: int(cfg.get("social", {}).get("instagram", {}).get("max_hashtags", 5))]
     fb_tags = ["#HindiHorror", "#AnimatedStories", "#ScaryReels", niche_tag, brand_hash][: int(cfg.get("social", {}).get("facebook", {}).get("max_hashtags", 5))]
 
     ch_handle = cfg.get("channel", {}).get("handle", "@latenight_scares")
@@ -305,7 +310,7 @@ def _build_social_packages(pkg: dict[str, Any], seo: dict[str, Any], cfg: dict[s
     base_story_body = (
         f"{hook}\n\n"
         + f"{comment_q} ({ch_name} {ch_handle} ko Follow karo!)\n\n"
-        "[Original 2D Animated Mystery Fiction]"
+        + anim_footer
     )
     fb_title = _ensure_hinglish_text(str(seo["title"]))
     ig_title = fb_title + "\n\n" if pkg.get("arc") else ""
