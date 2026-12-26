@@ -57,17 +57,6 @@ jobs:
       - name: Install lightweight cloud pipeline dependencies
         run: pip install -r requirements-cloud.txt
 
-      - name: Cache Playwright Chromium for 3D renderer
-        if: steps.daily_guard.outputs.skip == 'false'
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-3d-v1-${{ hashFiles('requirements-cloud.txt') }}
-
-      - name: Install Playwright Chromium for 3D renderer
-        if: steps.daily_guard.outputs.skip == 'false'
-        run: python -m playwright install chromium || echo "[warn] Playwright chromium install skipped"
-
       - name: Restore persistent topic rotation, series state & analytics
         uses: actions/cache/restore@v4
         with:
@@ -115,6 +104,17 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+
+      - name: Cache Playwright Chromium for 3D renderer
+        if: steps.daily_guard.outputs.skip == 'false'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-3d-v1-${{ hashFiles('requirements-cloud.txt') }}
+
+      - name: Install Playwright Chromium for 3D renderer
+        if: steps.daily_guard.outputs.skip == 'false'
+        run: python -m playwright install chromium || echo "[warn] Playwright chromium install skipped"
 
       - name: Cache Remotion dependencies & headless browser
         if: steps.daily_guard.outputs.skip == 'false'
