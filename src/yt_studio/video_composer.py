@@ -173,8 +173,26 @@ def compose_video(
                 return out_mp4
         # 4) Hard guard: never fall through to 2D FFmpeg compositor if 3D was already rendered.
         if raw_3d_mp4 is not None and raw_3d_mp4.exists():
+            src_3d = hf_scenes_mp4 or raw_3d_mp4
             print("[video_composer] Keeping rendered 3D video instead of falling back to 2D frames.")
-            shutil.copy2(hf_scenes_mp4 or raw_3d_mp4, out_mp4)
+            # Guarantee final MP4 matches target resolution (e.g. 1080x1920 Full HD) using Lanczos scale
+            cap = cv2.VideoCapture(str(src_3d))
+            sw = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH) or 0)
+            sh = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT) or 0)
+            cap.release()
+            if (sw, sh) != (width, height):
+                subprocess.run(
+                    [
+                        ffmpeg, "-y", "-i", str(src_3d),
+                        "-vf", f"scale={width}:{height}:flags=lanczos",
+                        "-c:v", "libx264", "-preset", "medium", "-crf", "18",
+                        "-pix_fmt", "yuv420p", "-c:a", "copy",
+                        str(out_mp4),
+                    ],
+                    capture_output=True, check=True,
+                )
+            else:
+                shutil.copy2(src_3d, out_mp4)
             return out_mp4
     if require_3d:
         raise RuntimeError("REQUIRE_3D=1: 2D FFmpeg compositor is disabled.")
