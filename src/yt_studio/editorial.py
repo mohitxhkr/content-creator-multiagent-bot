@@ -186,7 +186,7 @@ def choose_brief(day, intel):
             "  * outline[1] (Part 2): Resume at the exact split-second of Part 1's cliffhanger -> reveal immediate truth while dropping a DARKER SECOND TWIST / hidden traitor -> end on a sharper cliffhanger forcing viewers into Part 3!\n"
             "  * outline[2] (Part 3 Finale): Resume from Part 2's cliffhanger -> pay off every physical clue planted in Parts 1 & 2 with a shocking twist & survival resolution.\n"
         )
-    prompt = f"""Develop three distinct original Hindi animated horror proposals.
+    prompt = f"""Develop three distinct original Hindi 3D animated horror proposals (always inspired by viral 3D horror stories/Shorts).
 {"Offer two three-chapter stories and one standalone." if series else "Offer three standalones."}
 TOPIC SCOUTING RULE (CRITICAL):
 - Channel data proves STANDALONE INDIAN HORROR MYSTERY THRILLERS dramatically outperform zombie/generic tropes on YouTube Shorts.
