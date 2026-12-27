@@ -356,9 +356,12 @@ def build_remotion_project(
     total_frames = 0
     for idx, bt in enumerate(beat_timings):
         meta = beats[idx] if idx < len(beats) else {}
-        frame_src = frame_paths[min(idx, len(frame_paths) - 1)]
-        frame_dest = public_frames / f"beat_{idx:02d}{frame_src.suffix or '.png'}"
-        shutil.copy2(frame_src, frame_dest)
+        frame_src_rel = ""
+        if frame_paths and not base_video_src:
+            frame_src = frame_paths[min(idx, len(frame_paths) - 1)]
+            frame_dest = public_frames / f"beat_{idx:02d}{frame_src.suffix or '.png'}"
+            shutil.copy2(frame_src, frame_dest)
+            frame_src_rel = f"frames/{frame_dest.name}"
 
         start_s = float(bt["start"])
         end_s = float(bt["end"])
@@ -369,7 +372,7 @@ def build_remotion_project(
         beat_items.append(
             {
                 "index": idx,
-                "src": f"frames/{frame_dest.name}",
+                "src": frame_src_rel,
                 "startFrame": start_frame,
                 "durationFrames": dur_frames,
                 "camera": str(meta.get("camera") or "zoom_in"),

@@ -592,24 +592,15 @@ def run_production_pipeline(
         if preflight["ad_suitability"] == "YELLOW_RISK":
             raise ValueError(f"Script blocked before rendering: {preflight['early_30s_ad_flags']}")
 
-    # 5. Generate 3D scene placeholders (when YT_3D_RENDER=1) or 2D AI frames
+    # 5. Strictly 3D Three.js pipeline (no 2D SceneAnimationRenderer or 2D AI frames generated when 3D is active)
     w, h = prod["short_resolution"] if fmt == "short" else prod["long_resolution"]
     eff_visual_backend = os.getenv("YT_VISUAL_BACKEND", "").strip() or prod.get("visual_backend", "hybrid")
-    use_3d = os.getenv("YT_3D_RENDER", "0") == "1" and custom_frames_dir is None and not custom_clips_dir
+    require_3d = os.getenv("REQUIRE_3D", "0") == "1"
+    use_3d = (require_3d or os.getenv("YT_3D_RENDER", "0") == "1") and custom_frames_dir is None and not custom_clips_dir
+    if require_3d and not use_3d:
+        raise RuntimeError("REQUIRE_3D=1: 2D animation/frame overrides are disabled in this pipeline.")
     if use_3d:
-        from PIL import Image
-        from .visual_generator import SceneAnimationRenderer
-
-        frames_dir = work_dir / "frames"
-        frames_dir.mkdir(parents=True, exist_ok=True)
-        fallback_renderer = SceneAnimationRenderer(w, h)
         beat_frames = []
-        for idx, beat in enumerate(pkg["beats"]):
-            fp = frames_dir / f"beat_{idx:02d}_3d.png"
-            if not fp.exists():
-                arr = fallback_renderer.render_frame(beat, 0.45, None, beat_idx=idx)
-                Image.fromarray(arr).save(fp)
-            beat_frames.append([fp])
     else:
         beat_frames = generate_story_frames(
             pkg["beats"],
@@ -622,7 +613,7 @@ def run_production_pipeline(
             series_id=pkg.get("series_id"),
         )
 
-    # 6. Compose final 2D animated MP4
+    # 6. Compose final MP4 (3D Three.js + HyperFrames/Remotion layers when use_3d=True)
     final_mp4 = work_dir / f"{pkg['id']}_{fmt}.mp4"
     compose_video(
         beats=pkg["beats"],

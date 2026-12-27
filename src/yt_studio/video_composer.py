@@ -84,15 +84,13 @@ def compose_video(
         if abs(float(timing.get("start", previous_end)) - previous_end) > 0.002 or float(timing["end"]) <= previous_end:
             raise ValueError(f"Invalid audio timeline at visual beat {idx + 1}.")
         previous_end = float(timing["end"])
-    use_3d = captions_enabled and os.getenv("YT_3D_RENDER", "0") == "1"
+    require_3d = os.getenv("REQUIRE_3D", "0") == "1"
+    use_3d = require_3d or (captions_enabled and os.getenv("YT_3D_RENDER", "0") == "1")
     use_hf = captions_enabled and os.getenv("YT_HYPERFRAMES_RENDER", "0") == "1"
     use_remotion = captions_enabled and os.getenv("YT_REMOTION_RENDER", "0") == "1"
-    if (
-        (use_3d or use_hf or use_remotion)
-        and beat_frames
-        and all(frames and frames[0].exists() for frames in beat_frames)
-    ):
-        flat_frames = [frames[0] for frames in beat_frames]
+    has_flat_frames = bool(beat_frames and all(frames and frames[0].exists() for frames in beat_frames))
+    if use_3d or ((use_hf or use_remotion) and has_flat_frames):
+        flat_frames = [frames[0] for frames in beat_frames] if has_flat_frames else []
         raw_3d_mp4: Path | None = None
         hf_scenes_mp4: Path | None = None
         if use_3d:
@@ -113,10 +111,10 @@ def compose_video(
                 if not use_hf and not use_remotion:
                     shutil.copy2(raw_3d, out_mp4)
                     return out_mp4
-            elif os.getenv("REQUIRE_3D", "0") == "1":
-                raise RuntimeError("REQUIRE_3D=1 but 3D video was not rendered.")
+            elif require_3d:
+                raise RuntimeError("REQUIRE_3D=1: 3D rendering failed; 2D fallback is disabled.")
         # 1) HyperFrames generates standalone visual scenes & GSAP motion graphics (or layers over 3D)
-        if use_hf:
+        if use_hf and (hf_scenes_mp4 is not None or flat_frames):
             from .hyperframes_renderer import render_hyperframes_horror_video
 
             hf_target = work_dir / "_hyperframes_scenes.mp4" if use_remotion else out_mp4
@@ -137,7 +135,7 @@ def compose_video(
                     return out_mp4
                 hf_scenes_mp4 = hf_target
         # 2) Remotion assembles master timeline, syncs Whisper word-level dynamic captions, and renders final MP4
-        if use_remotion:
+        if use_remotion and (hf_scenes_mp4 is not None or flat_frames):
             from .remotion_renderer import render_remotion_horror_video
 
             if render_remotion_horror_video(
@@ -178,6 +176,8 @@ def compose_video(
             print("[video_composer] Keeping rendered 3D video instead of falling back to 2D frames.")
             shutil.copy2(hf_scenes_mp4 or raw_3d_mp4, out_mp4)
             return out_mp4
+    if require_3d:
+        raise RuntimeError("REQUIRE_3D=1: 2D FFmpeg compositor is disabled.")
     renderer = SceneAnimationRenderer(width, height)
 
     # Load AI-illustrated beat images when generated (beat_XX_ai.png), else use procedural 2D animation
