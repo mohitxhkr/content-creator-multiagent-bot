@@ -2522,7 +2522,15 @@ def _gemini_story(
                 f"- Open Mysteries To Solve/Escalate Now: {series_state.get('open_mysteries')}\n"
                 "- Start at the previous final action. Recap through the immediate danger in the first three seconds, without a generic recap introduction."
             )
-        assignment = "standalone, no episode labels" if part == 1 else "viewer-requested Part 2 finale"
+        if part == 1 and not arc and (os.getenv("REQUIRE_3D", "0") == "1" or os.getenv("YT_3D_RENDER", "0") == "1"):
+            assignment = (
+                "new 3D horror story opener (no fake episode number in title yet) with a BREATHLESS CLIFFHANGER ending "
+                "designed so viewers demand Part 2 and Part 3 in the comments! Keep the core mystery unsolved at the "
+                "final second with a sharp reveal/betrayal, and end beats[-1] with a short comment-demand hook "
+                "(e.g. 'Part 2 chahiye toh comment karo!')."
+            )
+        else:
+            assignment = "standalone, no episode labels" if part == 1 else "viewer-requested Part 2 finale"
         if arc:
             cliffhanger_rule = (
                 "CRITICAL THRILLER CLIFFHANGER: This is Part {0} of 3 — DO NOT resolve the main threat! "
