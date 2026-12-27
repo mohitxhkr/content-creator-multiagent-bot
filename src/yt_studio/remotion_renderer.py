@@ -257,9 +257,9 @@ export const HorrorShort: React.FC = () => {
           pointerEvents: "none",
         }}
       />
-      <AbsoluteFill style={{ pointerEvents: "none", padding: "36px 32px" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, fontFamily: "monospace", fontSize: 18, color: "rgba(235,240,255,0.70)", textShadow: "0 2px 8px rgba(0,0,0,0.9)" }}>
-          <span style={{ width: 10, height: 10, borderRadius: "50%", backgroundColor: recBlink ? "#ff2a2a" : "rgba(255,42,42,0.25)", boxShadow: recBlink ? "0 0 10px #ff2a2a" : "none" }} />
+      <AbsoluteFill style={{ pointerEvents: "none", padding: `${Math.round(data.width * 0.05)}px ${Math.round(data.width * 0.044)}px` }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: "monospace", fontSize: Math.round(data.width * 0.025), color: "rgba(235,240,255,0.70)", textShadow: "0 2px 8px rgba(0,0,0,0.9)" }}>
+          <span style={{ width: Math.round(data.width * 0.014), height: Math.round(data.width * 0.014), borderRadius: "50%", backgroundColor: recBlink ? "#ff2a2a" : "rgba(255,42,42,0.25)", boxShadow: recBlink ? "0 0 10px #ff2a2a" : "none" }} />
           <span>REC</span>
         </div>
       </AbsoluteFill>
@@ -279,9 +279,9 @@ export const HorrorShort: React.FC = () => {
               display: "flex",
               flexWrap: "wrap",
               justifyContent: "center",
-              gap: "10px",
-              padding: "10px 22px",
-              borderRadius: "12px",
+              gap: `${Math.round(data.width * 0.014)}px`,
+              padding: `${Math.round(data.width * 0.014)}px ${Math.round(data.width * 0.03)}px`,
+              borderRadius: "14px",
               backgroundColor: "rgba(3, 5, 10, 0.78)",
               boxShadow: inScare ? "0 0 26px rgba(220,25,25,0.45)" : "0 10px 26px rgba(0, 0, 0, 0.7)",
               border: inScare ? "1px solid rgba(255,60,60,0.35)" : "1px solid rgba(255,255,255,0.08)",
@@ -297,7 +297,7 @@ export const HorrorShort: React.FC = () => {
                   style={{
                     fontFamily: "DejaVu Sans, Arial Black, sans-serif",
                     fontWeight: 900,
-                    fontSize: isActive ? 38 : 33,
+                    fontSize: isActive ? Math.round(data.width * 0.052) : Math.round(data.width * 0.045),
                     letterSpacing: "0.4px",
                     textTransform: "uppercase",
                     color: isActive ? (inScare ? "#FF4B4B" : "#FFE066") : "#F5F7FF",
