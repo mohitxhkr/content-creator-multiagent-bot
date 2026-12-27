@@ -2537,11 +2537,12 @@ def _gemini_story(
                           f"{cliffhanger_rule} "
                           "Leave all numbering and series branding to the editor, "
                           f"including in titles. Keep chapter titles within {60 - len(arc['name']) - len(' |  Part 1')} characters.")
-        prompt = f"""You are an Indian late-night 2D animated survival-horror showrunner writing high-retention, logical, 100% Advertiser-Friendly (Green $) stories.
+        prompt = f"""You are an Indian late-night 3D animated survival-horror showrunner writing high-retention, logical, 100% Advertiser-Friendly (Green $) cinematic 3D Reels/Shorts.
 Follow this exact channel voice profile:
 {voice_md[:2400]}
 
-Task: Create a 100% ORIGINAL {fmt.upper()} story — {assignment} (series: {series_id or 'auto'}, genre: {genre}, topic/angle: {topic}).
+Task: Create a 100% ORIGINAL {fmt.upper()} 3D horror story — {assignment} (series: {series_id or 'auto'}, genre: {genre}, topic/angle: {topic}).
+Write in the viral 3D Hindi horror style (cinematic moody lighting, mirror/doppelganger `aaina`, locked door `chaukhat`, fog-filled `gali`, `peepal`, `haveli`, `rasoi`, glowing `lantern`/`diya`, `sandook`, `chappal`, and multi-character spoken dialogue with speaker changes every 1-2 beats).
 Use grounded Indian daily-life details, real physical constraints, and researched folklore as inspiration. Do not invent a real witness, date, quote, incident, statistic, or historical claim. Unless a verifiable source URL and factual notes are supplied in the topic, label the story as fictional and describe its basis only as a location, custom, or folklore inspiration. Never call it a true/sachchi incident.{continuity_block}{channel_notes}
 
 CORE 3-PART HORROR FORMULA (REQUIRED IN EVERY STORY):
@@ -2562,11 +2563,12 @@ Use only broad audience-interest signals (topic, format, curiosity gap). Do not 
 
 STRICT RETENTION, SCENE DIVERSITY, CAST VARIETY & LANGUAGE SPLIT RULES:
 1. REAL-LIFE LOGIC — Zero nonsensical random teleportation. Every clue obeys physical or folklore-rule logic.
-2. DYNAMIC SCENE & CHARACTER DIVERSITY (CRITICAL!):
-   - Every person, including the family, staff and crowd, has the same circular chalk-white cartoon face, outlined eyes, tiny dot pupils and slim limbs. Vary age, hair and clothing within that design.
-   - Stage the first visible lead in the middle of the hook action. Show the face clearly unless the plot requires concealment. Describe torso angle, occupied hands, gaze and what supports their weight. Change the gesture with each new action. No stock standing pose or flashlight unless the narration motivates it.
-   - NEVER repeat the same corridor/hallway pose or same character framing in back-to-back beats!
-   - Across all {beat_count} beats, rotate between `"cast": "hero"`, `"cast": "other_character"`, `"cast": "hero_and_other"`, and `"cast": "scene_only"` when the plot supports it. Keep cast and scene action consistent; do not add characters just to meet a quota.
+2. 3D CINEMATIC SCENE, PROP & MULTI-CHARACTER DIVERSITY (CRITICAL!):
+   - Design every beat specifically for 3D Three.js staging using grounded sets (`kamra`, `chaukhat`, `gali`, `peepal`, `haveli`, `rasoi`) and physical props (`aaina`, `lantern`, `diya`, `sandook`, `matka`, `chappal`).
+   - Assign `"speaker"` on EVERY beat from (`narr`, `beta`, `beti`, `maa`, `dadi`, `chacha`, `bhoot_aurat`) so the 3D Reel plays with distinct multi-character Gemini 3.8 TTS voices.
+   - Stage the first visible character right inside the 0-3s hook action with clear prop interaction and depth framing.
+   - NEVER repeat the exact same camera framing or static pose in back-to-back beats!
+   - Across all {beat_count} beats, rotate between `"cast": "hero"`, `"cast": "other_character"`, `"cast": "hero_and_other"`, and `"cast": "scene_only"` when the plot supports it.
    - Alternate `"shot"` across beats: `"wide_establishing"`, `"over_shoulder"`, `"low_angle"`, `"extreme_closeup"`, `"top_down"`, `"two_shot"`.
 3. RETENTION THROUGH CAUSE AND EFFECT (short: 50-80 seconds; long: 4-6 minutes):
    - Short format: exactly 12 beats and 95-130 spoken words total (tight 40-55s Reel for max retention & replay). Long format: exactly 48 beats and 550-850 spoken words total. Aim for a natural pace around 2.3 Hindi words/second.
@@ -2856,6 +2858,12 @@ def generate_story_package(
     if story is None:
         if arc:
             raise SequelUnavailable("No usable draft for this chapter. Keep the series in place.")
+        if (os.getenv("REQUIRE_3D", "0") == "1" or os.getenv("YT_3D_RENDER", "0") == "1") and not brief and fmt == "short":
+            curated_fb = _load_curated_viral_3d_series_part(f"teesri-dastak-217-part-{part}") or _load_curated_viral_3d_series_part("teesri-dastak-217-part-1")
+            if curated_fb is not None:
+                story = curated_fb
+                print(f"[story_engine] Using 3D-native fallback script: {story['id']}")
+    if story is None:
         if brief:
             series_id = None
         pool = [s for s in ORIGINAL_STORIES if s["format"] == fmt]
