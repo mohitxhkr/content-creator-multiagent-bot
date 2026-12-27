@@ -2727,6 +2727,52 @@ def _unexpected_serialization(story: dict[str, Any], part: int) -> bool:
     return bool(re.search(marker + r"|\b(?:next part|next episode|to be continued|agla part|agle part)\b|अगले पार्ट|अगले भाग", text, re.I))
 
 
+def _load_curated_viral_3d_series_part(topic: str | None) -> dict[str, Any] | None:
+    """Load an exact scripted part from config/viral_3d_series.json when requested by topic ID."""
+    if not topic:
+        return None
+    slug = str(topic).strip().lower()
+    cfg_path = Path(__file__).resolve().parents[2] / "config" / "viral_3d_series.json"
+    if not cfg_path.exists():
+        return None
+    try:
+        data = json.loads(cfg_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    for part_row in data.get("parts") or []:
+        if str(part_row.get("id") or "").lower() == slug:
+            return {
+                "id": part_row["id"],
+                "series_id": data.get("series_id", "teesri-dastak-217"),
+                "part": int(part_row.get("part", 1)),
+                "genre": data.get("genre", "locked_building_entity"),
+                "topic": part_row["title"],
+                "title": part_row["title"],
+                "thumb": part_row["thumb"],
+                "hooks": [part_row["hook"]],
+                "titles": [[part_row["title"], part_row["thumb"]]],
+                "comment_question": part_row.get("next_part_hook", ""),
+                "beats": [
+                    {
+                        "vo": b["vo"],
+                        "subtitle": b["subtitle"],
+                        "speaker": b.get("speaker", "narr"),
+                        "scene": b.get("set", "kamra"),
+                        "prop": b.get("prop", ""),
+                        "camera": b.get("camera", "push_in"),
+                        "tone": b.get("tone", "dread"),
+                        "sfx": b.get("sfx"),
+                        "prompt": f"3D horror scene ({b.get('set', 'kamra')}, prop {b.get('prop', 'lantern')}): {b['subtitle']}",
+                    }
+                    for b in part_row.get("beats") or []
+                ],
+                "arc": {"id": data.get("series_id", "teesri-dastak-217"), "outline": [p["title"] for p in data.get("parts") or []]},
+                "episode_badge": part_row.get("episode_badge"),
+                "next_part_hook": part_row.get("next_part_hook", ""),
+            }
+    return None
+
+
 def generate_story_package(
     fmt: str = "short",
     genre: str | None = None,
@@ -2739,6 +2785,11 @@ def generate_story_package(
     brief: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Prepare a story without advancing publication history."""
+    curated_3d = None
+    if not planned and not brief:
+        curated_3d = _load_curated_viral_3d_series_part(topic)
+        if curated_3d is not None:
+            planned = curated_3d
     arc = (planned or {}).get("arc")
     if planned and arc:
         if (series_id and series_id != planned["series_id"]) or part not in (1, planned["part"]):
@@ -2749,7 +2800,8 @@ def generate_story_package(
         topic = json.dumps(brief, ensure_ascii=False)
         if len(brief["outline"]) == 3:
             arc = brief
-    require_sequel_request(fmt, series_id, part, arc)
+    if curated_3d is None:
+        require_sequel_request(fmt, series_id, part, arc)
     if part == 2 and not topic:
         topic = f"Resolve the original story for {series_id}"
     series_state = load_series_state(series_id)

@@ -1,0 +1,97 @@
+{
+  "series_id": "teesri-dastak-217",
+  "series_title": "Teesri Dastak 2:17 AM",
+  "genre": "locked_building_entity",
+  "format": "3d_three_part_cliffhanger_series",
+  "research_reference": {
+    "source_playbook": "output/viral_research/viral_playbook.json",
+    "playbook_generated_at": "2026-12-26T11:36:50.442244+00:00",
+    "hot_series_subgenres": ["locked_building_entity", "true_incident_horror"],
+    "archetype_notes": [
+      "3D horror multi-part Reels/Shorts (Part 1 -> Part 2 -> Final Part) drive high profile visits and binge loops via unresolved threshold/lantern/behind-you cliffhangers.",
+      "Pre-Existing Belief: Raat ko 3 dastak par kabhi ginti nahi karte aur bina bade ke haan kahe kundi nahi kholte.",
+      "Domestic Reference: Maa ki garam chai ka glass, peetal ki laaltain, dadi ki purani ghadi, sandook aur kamre ka aaina.",
+      "Prohibition: 2:17 AM ke baad teesri dastak par chaukhat ke bahar mat dekhna aur dusri laaltain kabhi mat jalana."
+    ],
+    "originality_note": "100% original characters, dialogue, clues, and twist endings. No plots, titles, or scenes copied from competitors or RefrenceReels."
+  },
+  "cast_3d_voices": {
+    "narr": "Orus",
+    "beta": "Puck",
+    "maa": "Kore",
+    "dadi": "Leda",
+    "chacha": "Fenrir",
+    "bhoot_aurat": "Aoede"
+  },
+  "parts": [
+    {
+      "part": 1,
+      "id": "teesri-dastak-217-part-1",
+      "episode_badge": "PART 1",
+      "title": "Teesri Dastak 2:17 AM | Part 1",
+      "thumb": "KUNDI MAT",
+      "title_lint_score": 100,
+      "hook": "2:17 AM tumhare darwaze par 3 dastak hui. Kundi kholna aakhri galti kyun hogi?",
+      "hook_score": 83,
+      "hook_verdict": "STRONG",
+      "next_part_hook": "Part 2 mein dekho: aaine mein maa ka chehra kyun nahi tha? Comment karo: KUNDI",
+      "beats": [
+        { "speaker": "narr", "set": "chaukhat", "prop": "lantern", "camera": "push_in", "tone": "whisper", "vo": "रात के दो बजकर सत्रह मिनट पर तुम्हारे दरवाज़े पर तीन दस्तक हुई।", "subtitle": "02:17 AM • 3 dastak hui" },
+        { "speaker": "dadi", "set": "kamra", "prop": "diya", "camera": "push_in", "tone": "dread", "vo": "दादी ने मरते वक्त कहा था, रात को तीन दस्तक गिनना मत, और बिना पूछे कुंडी मत खोलना।", "subtitle": "Dadi ka niyam: 3 dastak mat ginna" },
+        { "speaker": "beta", "set": "kamra", "prop": "lantern", "camera": "pan_left", "tone": "normal", "vo": "तुम्हारे हाथ में माँ की बनाई चाय का गिलास है। माँ अभी स्टेशन से लौटी नहीं।", "subtitle": "Chai ka glass • Maa station par" },
+        { "speaker": "narr", "set": "gali", "prop": "lantern", "camera": "push_in", "tone": "dread", "vo": "खिड़की के कोहरे में पीपल के नीचे एक नहीं, दो पीतल की लालटेन झूल रही हैं।", "subtitle": "Kohre mein 2 peetal ki laaltain" },
+        { "speaker": "bhoot_aurat", "set": "chaukhat", "prop": "lantern", "camera": "zoom_in", "tone": "whisper", "vo": "बेटा, मैं आ गई हूँ। ठंड बहुत है, बस कुंडी खोल दे।", "subtitle": "Maa ki awaaz: kundi khol de" },
+        { "speaker": "beta", "set": "chaukhat", "prop": "chappal", "camera": "push_in", "tone": "panic", "vo": "तुम ज़रा सा दरवाज़ा खोलकर नीचे देखते हो। चौखट पर दो गीले कदम अंदर की तरफ़ हैं।", "subtitle": "Geeli chaap andar ki taraf" },
+        { "speaker": "narr", "set": "chaukhat", "prop": "lantern", "camera": "shake", "tone": "dread", "sfx": "sting", "vo": "पर दरवाज़े के बाहर पूरा गली सन्नाटे में खाली है। कोई खड़ा नहीं है।", "subtitle": "Bahar gali bilkul khali hai" },
+        { "speaker": "maa", "set": "kamra", "prop": "aaina", "camera": "shake", "tone": "shout", "sfx": "shriek", "vo": "तभी ठीक तुम्हारे पीछे अँधेरे कमरे से माँ फुसफुसाई—अरे, कुंडी तूने खोली?", "subtitle": "Peeche se: Kundi tune kholi?" },
+        { "speaker": "narr", "set": "kamra", "prop": "aaina", "camera": "push_in", "tone": "whisper", "vo": "तो फिर बाहर कौन दस्तक दे रहा था? पार्ट टू के लिए कमेंट करो—कुंडी।", "subtitle": "Part 2? Comment karo: KUNDI" }
+      ]
+    },
+    {
+      "part": 2,
+      "id": "teesri-dastak-217-part-2",
+      "episode_badge": "PART 2",
+      "title": "Teesri Dastak Part 2: Aaina Ka Sach",
+      "thumb": "PEECHHE DEKHO",
+      "title_lint_score": 100,
+      "hook": "2:19 AM tumhari maa peeche hain. Par aaine mein unka chehra gayab kyun hai, khatra samjho?",
+      "hook_score": 75,
+      "hook_verdict": "STRONG",
+      "next_part_hook": "Part 3 Finale mein dekho: asli maa kahan thi? Comment karo: AAINA",
+      "beats": [
+        { "speaker": "narr", "set": "kamra", "prop": "aaina", "camera": "push_in", "tone": "dread", "vo": "रात के दो बजकर उन्नीस मिनट। तुम लालटेन घुमाते हो—पीछे माँ खड़ी हैं।", "subtitle": "02:19 AM • Peeche maa khadi hain" },
+        { "speaker": "beta", "set": "kamra", "prop": "lantern", "camera": "pan_right", "tone": "panic", "vo": "माँ? तुम अंदर कब आईं? बाहर तो अभी दस्तक हुई थी।", "subtitle": "Maa andar kab aayi?" },
+        { "speaker": "maa", "set": "kamra", "prop": "sandook", "camera": "push_in", "tone": "whisper", "vo": "चुप रह बेटा। किसी को पता न चले कि तूने दरवाज़ा खोला था।", "subtitle": "Chup reh, kisi ko mat bata" },
+        { "speaker": "narr", "set": "kamra", "prop": "aaina", "camera": "zoom_in", "tone": "dread", "sfx": "sting", "vo": "तभी तुम्हारी नज़र सामने के आईने पर पड़ती है। लालटेन दिख रही है। तुम दिख रहे हो।", "subtitle": "Aaine mein sirf tum dikhe" },
+        { "speaker": "beta", "set": "kamra", "prop": "aaina", "camera": "shake", "tone": "panic", "vo": "पर तुम्हारे ठीक पीछे खड़ी माँ का चेहरा आईने में बिल्कुल गायब है।", "subtitle": "Maa ka chehra gayab hai" },
+        { "speaker": "chacha", "set": "kamra", "prop": "lantern", "camera": "push_in", "tone": "shout", "sfx": "clang", "vo": "अचानक तुम्हारा फ़ोन बजता है। चाचा घबराए हैं—बेटा, तेरी माँ तो मेरे साथ स्टेशन पर है।", "subtitle": "Chacha ka call: Maa yahan hai!" },
+        { "speaker": "narr", "set": "kamra", "prop": "sandook", "camera": "pan_left", "tone": "dread", "vo": "संदूक के नीचे रखी गीली चप्पल अपने आप तुम्हारी तरफ़ घूम जाती है।", "subtitle": "Geeli chappal khud ghoom gayi" },
+        { "speaker": "bhoot_aurat", "set": "kamra", "prop": "aaina", "camera": "shake", "tone": "shout", "sfx": "shriek", "vo": "आईने के अंदर से आवाज़ आई—जो बाहर दस्तक दे रही थी, वो असली नहीं… वो तुम्हें बचा रही थी!", "subtitle": "Bahar wali tumhe bacha rahi thi!" },
+        { "speaker": "narr", "set": "chaukhat", "prop": "lantern", "camera": "push_in", "tone": "whisper", "vo": "अब कमरे में दो परछाइयाँ हैं और एक ही दरवाज़ा। पार्ट थ्री के लिए कमेंट करो—आईना।", "subtitle": "Final Part? Comment: AAINA" }
+      ]
+    },
+    {
+      "part": 3,
+      "id": "teesri-dastak-217-part-3",
+      "episode_badge": "FINAL PART",
+      "title": "Teesri Dastak Final: Kaun Asli Tha?",
+      "thumb": "DUSRI LAALTAIN",
+      "title_lint_score": 100,
+      "hook": "04:40 AM tumhare paas 2 laaltain hain. Galat wali bujhai toh kyun khatra hai?",
+      "hook_score": 74,
+      "hook_verdict": "STRONG",
+      "next_part_hook": "Agar tum hote toh kaunsi laaltain bujhate? Option A (Purani) ya Option B (Nayi)?",
+      "beats": [
+        { "speaker": "narr", "set": "kamra", "prop": "lantern", "camera": "push_in", "tone": "dread", "vo": "सुबह चार बजकर चालीस मिनट। अब तुम्हारे सामने दोनों लालटेन जल रही हैं।", "subtitle": "04:40 AM • 2 laaltain jal rahi" },
+        { "speaker": "dadi", "set": "kamra", "prop": "diya", "camera": "push_in", "tone": "whisper", "vo": "तुम्हें दादी की आखिरी बात याद आती है—गलत परछाई हमेशा दूसरी रोशनी से अंदर आती है।", "subtitle": "Galat parchaai dusri roshni se" },
+        { "speaker": "beta", "set": "kamra", "prop": "sandook", "camera": "pan_right", "tone": "normal", "vo": "संदूक पर रखी दो चप्पलें, गीले कदम अंदर की तरफ़, और तीन दस्तक—सब जुड़ रहा था।", "subtitle": "Sare clues jud rahe hain" },
+        { "speaker": "narr", "set": "kamra", "prop": "aaina", "camera": "zoom_in", "tone": "dread", "vo": "कमरे में खड़ी माँ की परछाई में आग की लौ का रंग नीला पड़ चुका था।", "subtitle": "Lao ka rang neela hua" },
+        { "speaker": "beta", "set": "chaukhat", "prop": "diya", "camera": "shake", "tone": "shout", "sfx": "clang", "vo": "तुम बिना पलक झपकाए, दूसरी नीली लौ वाली लालटेन पर फूँक मार देते हो।", "subtitle": "Dusri laaltain bujha di!" },
+        { "speaker": "narr", "set": "kamra", "prop": "aaina", "camera": "shake", "tone": "dread", "sfx": "shriek", "vo": "काँच चटकने की आवाज़ आती है। पीछे से वह नीली परछाई हवा की तरह गायब हो जाती है।", "subtitle": "Aaina chatka • Parchaai gayab" },
+        { "speaker": "narr", "set": "chaukhat", "prop": "lantern", "camera": "push_in", "tone": "whisper", "vo": "सुबह चार बजकर बयालीस मिनट। दरवाज़े पर सिर्फ़ एक दस्तक होती है।", "subtitle": "04:42 AM • Sirf EK dastak" },
+        { "speaker": "maa", "set": "chaukhat", "prop": "lantern", "camera": "push_in", "tone": "normal", "vo": "बेटा, मैं हूँ। चाय ठंडी हो गई होगी—और मेरी लालटेन पीली ही है।", "subtitle": "Maa: meri laaltain peeli hai" },
+        { "speaker": "narr", "set": "gali", "prop": "diya", "camera": "push_in", "tone": "whisper", "vo": "दरवाज़ा खोलने से पहले नीचे देखो—क्या तुम फिर भी कुंडी खोलोगे? कमेंट में बताओ: ए या बी।", "subtitle": "Kundi khologe? Comment A ya B" }
+      ]
+    }
+  ]
+}
