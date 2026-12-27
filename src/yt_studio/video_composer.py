@@ -93,6 +93,7 @@ def compose_video(
         and all(frames and frames[0].exists() for frames in beat_frames)
     ):
         flat_frames = [frames[0] for frames in beat_frames]
+        raw_3d_mp4: Path | None = None
         hf_scenes_mp4: Path | None = None
         if use_3d:
             from .three_d_director import render_3d_horror_video
@@ -106,11 +107,14 @@ def compose_video(
                 out_mp4=raw_3d,
                 width=width,
                 height=height,
-            ):
+            ) and raw_3d.exists():
+                raw_3d_mp4 = raw_3d
                 hf_scenes_mp4 = raw_3d
                 if not use_hf and not use_remotion:
                     shutil.copy2(raw_3d, out_mp4)
                     return out_mp4
+            elif os.getenv("REQUIRE_3D", "0") == "1":
+                raise RuntimeError("REQUIRE_3D=1 but 3D video was not rendered.")
         # 1) HyperFrames generates standalone visual scenes & GSAP motion graphics (or layers over 3D)
         if use_hf:
             from .hyperframes_renderer import render_hyperframes_horror_video
@@ -150,7 +154,8 @@ def compose_video(
                 base_video=hf_scenes_mp4,
             ):
                 return out_mp4
-        # 3) If Remotion was unavailable after HyperFrames rendered scenes, re-render HyperFrames with captions
+        # 3) If Remotion was unavailable after HyperFrames/3D rendered scenes, re-render HyperFrames with captions
+        #    while preserving base_video so the 3D render is NEVER discarded in favor of 2D flat_frames.
         if use_hf and hf_scenes_mp4 is not None:
             from .hyperframes_renderer import render_hyperframes_horror_video
 
@@ -164,9 +169,15 @@ def compose_video(
                 width=width,
                 height=height,
                 fps=max(24, int(fps)),
+                base_video=raw_3d_mp4 or hf_scenes_mp4,
                 include_captions=True,
             ):
                 return out_mp4
+        # 4) Hard guard: never fall through to 2D FFmpeg compositor if 3D was already rendered.
+        if raw_3d_mp4 is not None and raw_3d_mp4.exists():
+            print("[video_composer] Keeping rendered 3D video instead of falling back to 2D frames.")
+            shutil.copy2(hf_scenes_mp4 or raw_3d_mp4, out_mp4)
+            return out_mp4
     renderer = SceneAnimationRenderer(width, height)
 
     # Load AI-illustrated beat images when generated (beat_XX_ai.png), else use procedural 2D animation
