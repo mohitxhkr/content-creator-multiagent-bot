@@ -777,6 +777,11 @@ def synthesize_beats_audio(
                         used_cloud = True
                         src_audio = gemini_wav
                 if not used_cloud:
+                    if multi_only:
+                        raise RuntimeError(
+                            f"YT_MULTI_CHAR_VOICE=1: Gemini multi-character TTS failed for beat {idx + 1} "
+                            f"(speaker={beat_speaker}, voice={sp_voice}); edge-tts/single-voice fallbacks are disabled."
+                        )
                     ev, er, ep = _EDGE_CHARACTER_PROFILES.get(
                         beat_speaker,
                         ("hi-IN-SwaraNeural" if beat_speaker in _FEMALE_SPEAKERS else voice, str(prof["edge_rate"]), str(prof["edge_pitch"])),
