@@ -541,6 +541,16 @@ _SPEAKER_GEMINI_VOICES: dict[str, tuple[str, str]] = {
 }
 
 _FEMALE_SPEAKERS = {"beti", "maa", "dadi", "bhoot", "bhoot_aurat"}
+_EDGE_CHARACTER_PROFILES: dict[str, tuple[str, str, str]] = {
+    "narr": ("hi-IN-MadhurNeural", "+2%", "-8Hz"),
+    "beta": ("hi-IN-MadhurNeural", "+10%", "+18Hz"),
+    "chacha": ("hi-IN-MadhurNeural", "-4%", "-16Hz"),
+    "maa": ("hi-IN-SwaraNeural", "+4%", "-2Hz"),
+    "beti": ("hi-IN-SwaraNeural", "+8%", "+10Hz"),
+    "dadi": ("hi-IN-SwaraNeural", "-8%", "-14Hz"),
+    "bhoot": ("hi-IN-SwaraNeural", "-10%", "-18Hz"),
+    "bhoot_aurat": ("hi-IN-SwaraNeural", "-10%", "-18Hz"),
+}
 
 
 def _gemini_tts_beat(
@@ -702,7 +712,11 @@ def synthesize_beats_audio(
                 sp_voice, sp_style = _SPEAKER_GEMINI_VOICES.get(
                     beat_speaker, (gemini_tts_voice, "natural native Indian Hindi horror storyteller, deep warm chest voice, calm conversational pacing with eerie suspense")
                 )
-                prefer_multi_gemini = os.getenv("YT_3D_RENDER", "0") == "1" and bool(gemini_key)
+                prefer_multi_gemini = (
+                    os.getenv("YT_MULTI_CHAR_VOICE", "0") == "1"
+                    or os.getenv("YT_3D_RENDER", "0") == "1"
+                ) and bool(gemini_key)
+                multi_only = os.getenv("YT_MULTI_CHAR_VOICE", "0") == "1"
                 if prefer_multi_gemini:
                     gemini_wav = audio_dir / f"beat_{idx:02d}_gemini.wav"
                     if _gemini_tts_beat(
@@ -715,7 +729,7 @@ def synthesize_beats_audio(
                     ):
                         used_cloud = True
                         src_audio = gemini_wav
-                if not used_cloud and tts_backend in ("sarvam", "hybrid") and sarvam_key:
+                if not used_cloud and not multi_only and tts_backend in ("sarvam", "hybrid") and sarvam_key:
                     used_cloud = _sarvam_beat(
                         vo_text,
                         raw_mp3,
@@ -728,7 +742,7 @@ def synthesize_beats_audio(
                         loudness=float(prof["sarvam_loudness"]),
                         temperature=float(prof.get("sarvam_temp", 0.75)),
                     )
-                if not used_cloud and tts_backend in ("hybrid", "elevenlabs") and el_key:
+                if not used_cloud and not multi_only and tts_backend in ("hybrid", "elevenlabs") and el_key:
                     used_cloud = _elevenlabs_beat(
                         vo_text,
                         raw_mp3,
@@ -737,7 +751,7 @@ def synthesize_beats_audio(
                         stability=float(prof["el_stability"]),
                         style=float(prof["el_style"]),
                     )
-                if not used_cloud and tts_backend == "elevenlabs" and sarvam_key:
+                if not used_cloud and not multi_only and tts_backend == "elevenlabs" and sarvam_key:
                     used_cloud = _sarvam_beat(
                         vo_text,
                         raw_mp3,
@@ -763,15 +777,18 @@ def synthesize_beats_audio(
                         used_cloud = True
                         src_audio = gemini_wav
                 if not used_cloud:
-                    eff_edge_voice = "hi-IN-SwaraNeural" if beat_speaker in _FEMALE_SPEAKERS else voice
+                    ev, er, ep = _EDGE_CHARACTER_PROFILES.get(
+                        beat_speaker,
+                        ("hi-IN-SwaraNeural" if beat_speaker in _FEMALE_SPEAKERS else voice, str(prof["edge_rate"]), str(prof["edge_pitch"])),
+                    )
                     try:
                         asyncio.run(
                             _edge_tts_beat(
                                 vo_text,
                                 raw_mp3,
-                                voice=eff_edge_voice,
-                                rate=str(prof["edge_rate"]),
-                                pitch=str(prof["edge_pitch"]),
+                                voice=ev,
+                                rate=er,
+                                pitch=ep,
                             )
                         )
                     except Exception:

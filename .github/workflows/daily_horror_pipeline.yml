@@ -172,6 +172,7 @@ jobs:
           REQUIRE_3D: "1"
           YT_3D_RENDER: "1"
           YT_3D_WIDTH: "720"
+          YT_MULTI_CHAR_VOICE: "1"
           YT_REMOTION_RENDER: "0"
           YT_HYPERFRAMES_RENDER: "1"
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
