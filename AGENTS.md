@@ -27,3 +27,6 @@ This workspace implements an end-to-end automated multi-agent YouTube channel st
 9. **Strict Character Movement & Story-Visual Sync Rule (every 3D video & Short)**:
    - Every beat's 3D set (`kamra`, `chaukhat`, `gali`, `peepal`, `haveli`, `rasoi`), physical prop (`aaina`, `lantern`, `diya`, `sandook`, `matka`, `chappal`), speaking character (`speaker`), facial expression (`expr` -> `exprTo`), and body pose/movement (`reach`, `mouth`, `scared`, `hold`, `pointUp`, `chest`, `stop`) MUST sync directly to the exact Hindi/Hinglish narration of that beat.
    - Never leave characters in a static default pose when the narration describes an action (opening a door, turning back, holding a phone/lantern/chai, whispering, pointing up, or reacting in fear).
+10. **Strict Multi-Character Voice & Emotion Rule (every audio generation)**:
+    - Always use **multi-character Gemini 3.8 TTS** (`YT_MULTI_CHAR_VOICE=1`) with distinct voices per speaker (`narr`/`Orus`, `beta`/`Puck`, `maa` & `beti`/`Kore`, `dadi`/`Leda`, `chacha`/`Fenrir`, `bhoot_aurat`/`Aoede`), **zero** fallback to `edge-tts` or single-voice TTS.
+    - Always inject beat-level **emotion direction** (`tone`: `whisper`, `dread`, `panic`, `shout`, `normal`, plus `jumpscare` shock cue) into every speaker's Gemini TTS `style` metadata so every voice acts out the scene's fear, urgency, or whisper.

@@ -540,6 +540,13 @@ _SPEAKER_GEMINI_VOICES: dict[str, tuple[str, str]] = {
     "bhoot_aurat": ("Aoede", "chilling eerie ghostly Indian woman whispering menacingly in Hindi"),
 }
 
+_EMOTION_STYLE_MAP: dict[str, str] = {
+    "whisper": "hushed trembling whisper close to mic, breathless eerie silence",
+    "dread": "slow chilling dread, tense uneasy delivery, rising suspense",
+    "panic": "panicked trembling breath, hurried frightened urgency, shaking voice",
+    "shout": "terrified urgent shout, sudden raw shock and alarm",
+    "normal": "natural expressive Indian Hindi delivery with subtle underlying tension",
+}
 _FEMALE_SPEAKERS = {"beti", "maa", "dadi", "bhoot", "bhoot_aurat"}
 _EDGE_CHARACTER_PROFILES: dict[str, tuple[str, str, str]] = {
     "narr": ("hi-IN-MadhurNeural", "+2%", "-8Hz"),
@@ -718,9 +725,14 @@ def synthesize_beats_audio(
             src_audio = custom_beat_audio or raw_mp3
             if custom_beat_audio is None:
                 beat_speaker = str(beat.get("speaker") or "narr").strip().lower()
-                sp_voice, sp_style = _SPEAKER_GEMINI_VOICES.get(
+                sp_voice, base_style = _SPEAKER_GEMINI_VOICES.get(
                     beat_speaker, (gemini_tts_voice, "natural native Indian Hindi horror storyteller, deep warm chest voice, calm conversational pacing with eerie suspense")
                 )
+                beat_tone = str(beat.get("tone") or "normal").strip().lower()
+                emotion_cue = _EMOTION_STYLE_MAP.get(beat_tone, _EMOTION_STYLE_MAP["normal"])
+                if beat.get("jumpscare"):
+                    emotion_cue = f"{emotion_cue}, sudden startled gasp at climax"
+                sp_style = f"{base_style}; emotion: {emotion_cue}"
                 prefer_multi_gemini = (
                     os.getenv("YT_MULTI_CHAR_VOICE", "0") == "1"
                     or os.getenv("YT_3D_RENDER", "0") == "1"
