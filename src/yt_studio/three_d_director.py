@@ -332,7 +332,7 @@ def render_3d_horror_video(
             env=env,
             capture_output=True,
             text=True,
-            timeout=1500,
+            timeout=2400,
         )
         rendered = proj_dir / "out" / "video.mp4"
         if proc.returncode == 0 and rendered.exists() and rendered.stat().st_size > 100_000:
@@ -340,8 +340,15 @@ def render_3d_horror_video(
             shutil.copy2(rendered, out_mp4)
             print(f"[3d_director] Rendered 3D Three.js video -> {out_mp4.name}")
             return True
-        tail = (proc.stderr or proc.stdout or "")[-260:].strip()
-        print(f"[3d_director] 3D render unavailable (rc={proc.returncode}): {tail}; falling back.")
+        tail = (proc.stderr or proc.stdout or "")[-400:].strip()
+        msg = f"[3d_director] 3D render unavailable (rc={proc.returncode}): {tail}"
+        if os.getenv("REQUIRE_3D", "0") == "1":
+            raise RuntimeError(msg)
+        print(f"{msg}; falling back.")
+    except RuntimeError:
+        raise
     except Exception as exc:
+        if os.getenv("REQUIRE_3D", "0") == "1":
+            raise RuntimeError(f"[3d_director] 3D render failed ({exc})") from exc
         print(f"[3d_director] 3D render skipped ({exc}); falling back.")
     return False

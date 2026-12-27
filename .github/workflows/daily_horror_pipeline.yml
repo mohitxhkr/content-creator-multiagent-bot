@@ -35,7 +35,7 @@ permissions:
 jobs:
   daily-horror-reel:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
 
     steps:
       - name: Checkout repository
@@ -181,9 +181,10 @@ jobs:
           MODE: ${{ inputs.publish_mode }}
           TOPIC_OVERRIDE: ${{ inputs.topic }}
           REQUIRE_AI_VISUALS: "1"
+          REQUIRE_3D: "1"
           YT_AUTO_ART_DIRECTION: "1"
           YT_3D_RENDER: "1"
-          YT_3D_WIDTH: "720"
+          YT_3D_WIDTH: "540"
           YT_REMOTION_RENDER: "1"
           YT_HYPERFRAMES_RENDER: "1"
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
