@@ -33,6 +33,23 @@ def get_ffmpeg_exe() -> str:
     return imageio_ffmpeg.get_ffmpeg_exe()
 
 
+def get_gemini_api_keys(primary: str = "") -> list[str]:
+    """Return deduplicated Gemini API keys in failover order: primary -> _2 -> _3 -> _4 -> BACKUP."""
+    keys: list[str] = []
+    for raw in (
+        primary,
+        os.getenv("GEMINI_API_KEY", ""),
+        os.getenv("GEMINI_API_KEY_2", ""),
+        os.getenv("GEMINI_API_KEY_3", ""),
+        os.getenv("GEMINI_API_KEY_4", ""),
+        os.getenv("GEMINI_BACKUP_API_KEY", ""),
+    ):
+        k = (raw or "").strip()
+        if k and k not in keys:
+            keys.append(k)
+    return keys
+
+
 def ensure_dirs(cfg: dict | None = None) -> dict[str, Path]:
     cfg = cfg or load_config()
     paths = {}

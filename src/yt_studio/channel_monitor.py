@@ -128,24 +128,26 @@ def draft_comment_reply(
     ch_name = load_config().get("channel", {}).get("name", "LateNight Scares")
     if requests_part_two(comment_text):
         return "Tumhari request mil gayi! Is kahani ka kaunsa raaz tum aur samajhna chahoge?"
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    if api_key:
-        try:
-            # pyrefly: ignore[missing-import]
-            from google import genai
-            client = genai.Client(api_key=api_key)
-            prompt = (
-                f"You are {ch_name}, a mysterious Hindi/Hinglish 2D animated horror storyteller.\n"
-                f"Write a natural reply UNDER 24 WORDS to this viewer comment on video '{video_title}'.\n"
-                f"Category: {category}. Comment: \"{comment_text}\"\n"
-                "Rules: Warm Hinglish storyteller voice. Never promise or tease sequels or release dates. Answer corrections plainly, zero profanity. Return ONLY the reply text."
-            )
-            resp = client.models.generate_content(model="gemini-2.5-flash", contents=prompt)
-            cand = (resp.text or "").strip().strip('"')
-            if cand and "thanks!" not in cand.lower():
-                return _trim_under_30_words(cand)
-        except Exception:
-            pass
+    from .config import get_gemini_api_keys
+    gemini_keys = get_gemini_api_keys()
+    if gemini_keys:
+        # pyrefly: ignore[missing-import]
+        from google import genai
+        prompt = (
+            f"You are {ch_name}, a mysterious Hindi/Hinglish 3D animated horror storyteller.\n"
+            f"Write a natural reply UNDER 24 WORDS to this viewer comment on video '{video_title}'.\n"
+            f"Category: {category}. Comment: \"{comment_text}\"\n"
+            "Rules: Warm Hinglish storyteller voice. Never promise or tease sequels or release dates. Answer corrections plainly, zero profanity. Return ONLY the reply text."
+        )
+        for cur_key in gemini_keys:
+            try:
+                client = genai.Client(api_key=cur_key)
+                resp = client.models.generate_content(model="gemini-2.5-flash", contents=prompt)
+                cand = (resp.text or "").strip().strip('"')
+                if cand and "thanks!" not in cand.lower():
+                    return _trim_under_30_words(cand)
+            except Exception:
+                continue
 
     if category == "questions":
         return "Tumhe kis clue se sabse pehle shak hua?"

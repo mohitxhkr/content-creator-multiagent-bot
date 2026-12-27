@@ -61,8 +61,9 @@ def review_batch(targets: dict[int, tuple[dict, Path]], refs: dict[str, Path],
                  previous: Path | None = None) -> dict[int, str]:
     from .visual_generator import _prepare_ref_jpeg
 
-    key = os.getenv("GEMINI_API_KEY", "").strip()
-    if not key:
+    from .config import get_gemini_api_keys
+    keys = get_gemini_api_keys()
+    if not keys:
         raise RuntimeError("GEMINI_API_KEY is required for automatic cartoon review.")
     parts = [{"text": RULES + CARTOON_STYLE}]
 
@@ -82,24 +83,24 @@ def review_batch(targets: dict[int, tuple[dict, Path]], refs: dict[str, Path],
     }}
     failures = []
     quota_exhausted = False
-    for model in ("gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-2.5-flash"):
-        try:
-            resp = requests.post(
-                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                headers={"x-goog-api-key": key}, json=body, timeout=(8, 55),
-            )
-            resp.raise_for_status()
-            content = resp.json()["candidates"][0]["content"]["parts"]
-            return parse_review(content[-1]["text"], set(targets))
-        except (requests.RequestException, ValueError, KeyError, TypeError, IndexError) as exc:
-            status = getattr(getattr(exc, "response", None), "status_code", None)
-            failures.append(f"{model} {status or type(exc).__name__}")
-            if status in (401, 403):
-                break
-            if status == 429:
-                quota_exhausted = True
-                time.sleep(10)
-            else:
+    for key in keys:
+        for model in ("gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"):
+            try:
+                resp = requests.post(
+                    f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                    headers={"x-goog-api-key": key}, json=body, timeout=(8, 55),
+                )
+                resp.raise_for_status()
+                content = resp.json()["candidates"][0]["content"]["parts"]
+                return parse_review(content[-1]["text"], set(targets))
+            except (requests.RequestException, ValueError, KeyError, TypeError, IndexError) as exc:
+                status = getattr(getattr(exc, "response", None), "status_code", None)
+                failures.append(f"{model} {status or type(exc).__name__}")
+                if status in (401, 403):
+                    break
+                if status == 429:
+                    quota_exhausted = True
+                    break
                 time.sleep(2)
     if failures and all(any(code in f for code in ("429", "404", "500", "502", "503", "504", "Timeout", "ConnectionError")) for f in failures):
         print(f"[visual_review] Gemini review unavailable ({', '.join(failures)}); accepting unique rendered frames.")

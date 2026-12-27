@@ -2636,70 +2636,74 @@ Return ONLY valid JSON with keys:
   - "threat": null or {{"kind": "shadow_far|entity_near|entity_close|horde_door|torch_far"}}
   - "pause_after": float (0.04 on fast beats, 0.28 on whisper beat right before jumpscare, 0.14 after jumpscare)
 """
-        if not api_key:
+        from .config import get_gemini_api_keys
+        gemini_keys = get_gemini_api_keys(api_key)
+        if not gemini_keys:
             return _cloudflare_llama_story(prompt)
-        client = genai.Client(api_key=api_key)
         gemini_models = ("gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash")
-        for g_model in gemini_models:
-            try:
-                gen_cfg = types.GenerateContentConfig(response_mime_type="application/json") if "lite" not in g_model else None
-                resp = client.models.generate_content(
-                    model=g_model,
-                    contents=prompt,
-                    config=gen_cfg,
-                )
-                raw = (resp.text or "").strip()
-                if raw.startswith("```"):
-                    raw = raw.split("\n", 1)[1].rsplit("```", 1)[0].strip()
-                if not raw.startswith("{") and "{" in raw and "}" in raw:
-                    raw = raw[raw.find("{") : raw.rfind("}") + 1]
-                data = json.loads(raw)
-                beats_candidate = data.get("beats", []) if isinstance(data, dict) else []
-                candidate_words = sum(
-                    len(str(b.get("vo") or "").split())
-                    for b in beats_candidate
-                    if isinstance(b, dict)
-                )
-                minimum_words = 95 if fmt == "short" else 525
-                if (
-                    isinstance(data, dict)
-                    and len(beats_candidate) == beat_count
-                    and all(isinstance(b, dict) and str(b.get("vo") or "").strip() for b in beats_candidate)
-                    and candidate_words >= minimum_words
-                ):
-                    beats = beats_candidate
-                    has_roman = any(re.search(r"[A-Za-z]{2,}", str(b.get("vo") or "")) for b in beats)
-                    if has_roman:
-                        try:
-                            vo_list = [str(b.get("vo") or "") for b in beats]
-                            fix_prompt = (
-                                "Rewrite every Hindi narration line below into fluent, natural spoken Hindi written "
-                                "100% in pure Devanagari script (देवनागरी ONLY, ZERO Latin A-Z letters). "
-                                "Transliterate all English nouns cleanly (e.g. building->बिल्डिंग, latch->लैच, curfew->कर्फ़्यू, "
-                                "kitchen->किचन, coffee/chai->चाय), fix Roman spelling mistakes (meja->मेज़, kahti->कहती, "
-                                "poori->पूरी), convert any digits to Hindi words, and end sentences naturally with '।' or '?'. "
-                                f"Return ONLY a JSON array of exactly {len(vo_list)} strings matching this input list:\n"
-                                + json.dumps(vo_list, ensure_ascii=False)
-                            )
-                            polish_cfg = types.GenerateContentConfig(response_mime_type="application/json") if "lite" not in g_model else None
-                            fix_resp = client.models.generate_content(
-                                model=g_model,
-                                contents=fix_prompt,
-                                config=polish_cfg,
-                            )
-                            fix_raw = (fix_resp.text or "").strip()
-                            if fix_raw.startswith("```"):
-                                fix_raw = fix_raw.split("\n", 1)[1].rsplit("```", 1)[0].strip()
-                            fixed = json.loads(fix_raw)
-                            if isinstance(fixed, list) and len(fixed) == len(beats):
-                                for b_item, clean_vo in zip(beats, fixed):
-                                    if isinstance(clean_vo, str) and clean_vo.strip():
-                                        b_item["vo"] = clean_vo.strip()
-                        except Exception as fix_exc:
-                            print(f"[story_engine] Devanagari VO polish skipped: {fix_exc}")
-                    return data
-            except Exception as inner_exc:
-                print(f"[story_engine] Gemini ({g_model}) failed: {inner_exc}")
+        for cur_key in gemini_keys:
+            client = genai.Client(api_key=cur_key)
+            for g_model in gemini_models:
+                try:
+                    gen_cfg = types.GenerateContentConfig(response_mime_type="application/json") if "lite" not in g_model else None
+                    resp = client.models.generate_content(
+                        model=g_model,
+                        contents=prompt,
+                        config=gen_cfg,
+                    )
+                    raw = (resp.text or "").strip()
+                    if raw.startswith("```"):
+                        raw = raw.split("\n", 1)[1].rsplit("```", 1)[0].strip()
+                    if not raw.startswith("{") and "{" in raw and "}" in raw:
+                        raw = raw[raw.find("{") : raw.rfind("}") + 1]
+                    data = json.loads(raw)
+                    beats_candidate = data.get("beats", []) if isinstance(data, dict) else []
+                    candidate_words = sum(
+                        len(str(b.get("vo") or "").split())
+                        for b in beats_candidate
+                        if isinstance(b, dict)
+                    )
+                    minimum_words = 95 if fmt == "short" else 525
+                    if (
+                        isinstance(data, dict)
+                        and len(beats_candidate) == beat_count
+                        and all(isinstance(b, dict) and str(b.get("vo") or "").strip() for b in beats_candidate)
+                        and candidate_words >= minimum_words
+                    ):
+                        beats = beats_candidate
+                        has_roman = any(re.search(r"[A-Za-z]{2,}", str(b.get("vo") or "")) for b in beats)
+                        if has_roman:
+                            try:
+                                vo_list = [str(b.get("vo") or "") for b in beats]
+                                fix_prompt = (
+                                    "Rewrite every Hindi narration line below into fluent, natural spoken Hindi written "
+                                    "100% in pure Devanagari script (देवनागरी ONLY, ZERO Latin A-Z letters). "
+                                    "Transliterate all English nouns cleanly (e.g. building->बिल्डिंग, latch->लैच, curfew->कर्फ़्यू, "
+                                    "kitchen->किचन, coffee/chai->चाय), fix Roman spelling mistakes (meja->मेज़, kahti->कहती, "
+                                    "poori->पूरी), convert any digits to Hindi words, and end sentences naturally with '।' or '?'. "
+                                    f"Return ONLY a JSON array of exactly {len(vo_list)} strings matching this input list:\n"
+                                    + json.dumps(vo_list, ensure_ascii=False)
+                                )
+                                polish_cfg = types.GenerateContentConfig(response_mime_type="application/json") if "lite" not in g_model else None
+                                fix_resp = client.models.generate_content(
+                                    model=g_model,
+                                    contents=fix_prompt,
+                                    config=polish_cfg,
+                                )
+                                fix_raw = (fix_resp.text or "").strip()
+                                if fix_raw.startswith("```"):
+                                    fix_raw = fix_raw.split("\n", 1)[1].rsplit("```", 1)[0].strip()
+                                fixed = json.loads(fix_raw)
+                                if isinstance(fixed, list) and len(fixed) == len(beats):
+                                    for b_item, clean_vo in zip(beats, fixed):
+                                        if isinstance(clean_vo, str) and clean_vo.strip():
+                                            b_item["vo"] = clean_vo.strip()
+                            except Exception as fix_exc:
+                                print(f"[story_engine] Devanagari VO polish skipped: {fix_exc}")
+                        return data
+                except Exception as inner_exc:
+                    key_tag = f"{cur_key[:6]}..." if len(cur_key) >= 6 else "key"
+                    print(f"[story_engine] Gemini ({g_model}, {key_tag}) failed: {inner_exc}")
     except Exception as exc:
         print(f"[story_engine] Gemini story setup error: {exc}")
     return _cloudflare_llama_story(prompt) if prompt else None

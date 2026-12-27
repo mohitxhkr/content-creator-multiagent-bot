@@ -555,17 +555,8 @@ _EDGE_CHARACTER_PROFILES: dict[str, tuple[str, str, str]] = {
 
 def _gemini_tts_keys(primary_key: str) -> list[str]:
     """Collect primary + backup Gemini API keys for TTS quota failover."""
-    keys: list[str] = []
-    for raw in (
-        primary_key,
-        os.getenv("GEMINI_API_KEY_2", ""),
-        os.getenv("GEMINI_API_KEY_3", ""),
-        os.getenv("GEMINI_BACKUP_API_KEY", ""),
-    ):
-        k = raw.strip()
-        if k and k not in keys:
-            keys.append(k)
-    return keys
+    from .config import get_gemini_api_keys
+    return get_gemini_api_keys(primary_key)
 
 
 def _gemini_tts_beat(
