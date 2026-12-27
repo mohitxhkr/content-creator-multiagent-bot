@@ -2569,7 +2569,7 @@ STRICT RETENTION, SCENE DIVERSITY, CAST VARIETY & LANGUAGE SPLIT RULES:
    - Across all {beat_count} beats, rotate between `"cast": "hero"`, `"cast": "other_character"`, `"cast": "hero_and_other"`, and `"cast": "scene_only"` when the plot supports it. Keep cast and scene action consistent; do not add characters just to meet a quota.
    - Alternate `"shot"` across beats: `"wide_establishing"`, `"over_shoulder"`, `"low_angle"`, `"extreme_closeup"`, `"top_down"`, `"two_shot"`.
 3. RETENTION THROUGH CAUSE AND EFFECT (short: 50-80 seconds; long: 4-6 minutes):
-   - Short format: exactly 12 beats and 130-180 spoken words total. Long format: exactly 48 beats and 550-850 spoken words total. Aim for a natural pace around 2.3 Hindi words/second.
+   - Short format: exactly 12 beats and 95-130 spoken words total (tight 40-55s Reel for max retention & replay). Long format: exactly 48 beats and 550-850 spoken words total. Aim for a natural pace around 2.3 Hindi words/second.
    - Open with two short spoken lines. When `genre` is `true_incident_horror` (or a named Indian haunted place), open Beats 0-1 directly with the place's real name + sunset ban/curse hook and use Beats 0-3 for its famous folklore backstory before transitioning to the personal incident in Beats 4-11; otherwise start with a concrete personal event. Follow with the consequence, impossible detail or choice. Show each line in its own shot.
      Write hooks[0] as the exact Roman Hindi of these two spoken lines together. Split it across
      the first two subtitles, matching their Devanagari narration. Keep the narrator's POV consistent.
@@ -2650,7 +2650,7 @@ Return ONLY valid JSON with keys:
                     for b in beats_candidate
                     if isinstance(b, dict)
                 )
-                minimum_words = 120 if fmt == "short" else 525
+                minimum_words = 95 if fmt == "short" else 525
                 if (
                     isinstance(data, dict)
                     and len(beats_candidate) == beat_count
@@ -2787,7 +2787,7 @@ def generate_story_package(
         spoken_words = sum(
             len(str(b.get("vo") or "").split()) for b in story_beats if isinstance(b, dict)
         )
-        minimum_words = 120 if fmt == "short" else 525
+        minimum_words = 95 if fmt == "short" else 525
         if (not structurally_valid or len(story_beats) != expected_beats or spoken_words < minimum_words
                 or editorial.REJECTED.search(json.dumps(story, ensure_ascii=False))
                 or _unexpected_serialization(story, part)
