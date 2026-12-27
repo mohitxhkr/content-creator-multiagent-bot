@@ -597,6 +597,7 @@ def run_production_pipeline(
     eff_visual_backend = os.getenv("YT_VISUAL_BACKEND", "").strip() or prod.get("visual_backend", "hybrid")
     use_3d = os.getenv("YT_3D_RENDER", "0") == "1" and custom_frames_dir is None and not custom_clips_dir
     if use_3d:
+        from PIL import Image
         from .visual_generator import SceneAnimationRenderer
 
         frames_dir = work_dir / "frames"
@@ -606,7 +607,8 @@ def run_production_pipeline(
         for idx, beat in enumerate(pkg["beats"]):
             fp = frames_dir / f"beat_{idx:02d}_3d.png"
             if not fp.exists():
-                fallback_renderer.render_beat_frame(beat, fp, progress=0.45, frame_idx=idx)
+                arr = fallback_renderer.render_frame(beat, 0.45, None, beat_idx=idx)
+                Image.fromarray(arr).save(fp)
             beat_frames.append([fp])
     else:
         beat_frames = generate_story_frames(
