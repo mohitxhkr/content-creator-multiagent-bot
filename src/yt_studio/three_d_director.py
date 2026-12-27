@@ -186,37 +186,56 @@ def build_3d_project(
         actors: list[str] = []
         cam_on = "beta"
 
+        def _sync_pose(text: str, default_pose: str) -> str:
+            if any(k in text for k in ("खोल", "khol", "कुंडी", "kundi", "छू", "chhoo", "बंद", "band", "फूँक", "bujha")):
+                return "reach"
+            if any(k in text for k in ("पीछे", "peeche", "पलट", "palat", "मुड़", "mud", "घूम", "ghoom")):
+                return "mouth"
+            if any(k in text for k in ("भाग", "bhaag", "काँप", "kaamp", "डर", "घबरा", "चीख", "cheekh")):
+                return "scared"
+            if any(k in text for k in ("फ़ोन", "phone", "कॉल", "call", "चाय", "chai", "लालटेन", "lantern", "diya", "दीया")):
+                return "hold"
+            if any(k in text for k in ("ऊपर", "upar", "छत", "chhat", "पीपल", "peepal")):
+                return "pointUp"
+            if any(k in text for k in ("चुप", "chup", "फुसफुस", "whisper", "खामोश", "सन्नाट")):
+                return "chest"
+            return default_pose
+
         if threat == "entity_close" or char_id == "bhoot_aurat":
             cam_on = "bhoot_aurat"
+            b_pose = _sync_pose(txt_all, "reach")
             actors.append(
-                '{id:"bhoot_aurat",pos:[0,0.35,1.35],expr:"evil",noBlink:true,steady:true,pose:"reach"}'
+                f'{{id:"bhoot_aurat",pos:[0,0.35,1.35],expr:"evil",noBlink:true,steady:true,pose:"{b_pose}"}}'
             )
         elif char_id == "maa":
             cam_on = "maa"
+            m_pose = _sync_pose(txt_all, "stop")
             actors.append(
-                '{id:"maa",pos:[0,0.35,1.8],expr:"scared",exprTo:"angry",exprAt:0.4,pose:"stop"}'
+                f'{{id:"maa",pos:[0,0.35,1.8],expr:"scared",exprTo:"angry",exprAt:0.4,pose:"{m_pose}"}}'
             )
         elif char_id == "chacha":
             cam_on = "chacha"
+            c_pose = _sync_pose(txt_all, "hold" if "call" in txt_all or "कॉल" in txt_all or "फ़ोन" in txt_all else "hang")
             actors.append(
-                '{id:"chacha",pos:[0,0,3.8],expr:"neutral",exprTo:"scared",exprAt:0.5,pose:"hang"}'
+                f'{{id:"chacha",pos:[0,0,3.8],expr:"neutral",exprTo:"scared",exprAt:0.5,pose:"{c_pose}"}}'
             )
         elif prot is None and threat:
             cam_on = "bhoot_aurat"
             actors.append(
-                '{id:"bhoot_aurat",pos:[0,0.35,1.1],expr:"evil",noBlink:true,steady:true}'
+                '{id:"bhoot_aurat",pos:[0,0.35,1.1],expr:"evil",noBlink:true,steady:true,pose:"reach"}'
             )
         else:
             expr_from = _EXPR_MAP.get(str((prot or {}).get("expr") or "nervous"), "scared")
             expr_to = "shocked" if is_scare else expr_from
-            pose = _POSE_MAP.get(str((prot or {}).get("pose") or "standing"), "hang")
+            base_pose = _POSE_MAP.get(str((prot or {}).get("pose") or "standing"), "hang")
+            pose = _sync_pose(txt_all, base_pose)
             z_pos = 0.0 if set_name == "kamra" else 3.8
             actors.append(
                 f'{{id:"beta",pos:[0,0,{z_pos}],expr:"{expr_from}",exprTo:"{expr_to}",exprAt:0.45,exprDur:0.55,pose:"{pose}"}}'
             )
             if threat in ("shadow_far", "entity_near"):
                 actors.append(
-                    '{id:"bhoot_aurat",pos:[1.1,0.35,0.4],expr:"evil",noBlink:true,steady:true}'
+                    '{id:"bhoot_aurat",pos:[1.1,0.35,0.4],expr:"evil",noBlink:true,steady:true,pose:"reach"}'
                 )
 
         cam_parts = [f'on:"{cam_on}"', f'size:"{cam_size}"', f"ang:{ang}", f"angTo:{ang_to}", f"push:{push}"]
@@ -226,18 +245,36 @@ def build_3d_project(
             cam_parts.append("rollTo:-2")
 
         prop_items: list[str] = []
+        explicit_prop = str(beat.get("prop") or "").strip().lower()
+        seen_props: set[str] = set()
+
+        def _add_prop(ptype: str, spec: str) -> None:
+            if ptype not in seen_props:
+                seen_props.add(ptype)
+                prop_items.append(spec)
+
+        _prop_specs = {
+            "aaina": '{type:"aaina",pos:[0,0,-2.6],scale:1.05}',
+            "diya": '{type:"diya",pos:[0.7,0.0,1.2],scale:1.15}',
+            "sandook": '{type:"sandook",pos:[1.2,0.0,-2.2],scale:0.9}',
+            "matka": '{type:"matka",pos:[1.1,0.0,-1.8],scale:1.1}',
+            "chappal": '{type:"chappal",pos:[0.0,0.0,1.8],scale:1.2}',
+            "lantern": '{type:"lantern",pos:[-0.9,0.0,1.5],scale:1.1}',
+        }
+        if explicit_prop in _prop_specs:
+            _add_prop(explicit_prop, _prop_specs[explicit_prop])
         if any(k in txt_all for k in ("aain", "sheesh", "mirror", "आईने", "शीशे", "प्रतिबिंब")):
-            prop_items.append('{type:"aaina",pos:[0,0,-2.6],scale:1.05}')
+            _add_prop("aaina", _prop_specs["aaina"])
         if any(k in txt_all for k in ("diya", "दीया", "diye", "दीये")):
-            prop_items.append('{type:"diya",pos:[0.7,0.0,1.2],scale:1.15}')
+            _add_prop("diya", _prop_specs["diya"])
         if any(k in txt_all for k in ("sandook", "संदूक", "box")):
-            prop_items.append('{type:"sandook",pos:[1.2,0.0,-2.2],scale:0.9}')
+            _add_prop("sandook", _prop_specs["sandook"])
         if any(k in txt_all for k in ("matka", "मटका", "pot")):
-            prop_items.append('{type:"matka",pos:[1.1,0.0,-1.8],scale:1.1}')
+            _add_prop("matka", _prop_specs["matka"])
         if any(k in txt_all for k in ("chappal", "चप्पल", "joot", "जूते")):
-            prop_items.append('{type:"chappal",pos:[0.0,0.0,1.8],scale:1.2}')
+            _add_prop("chappal", _prop_specs["chappal"])
         if any(k in txt_all for k in ("lantern", "लालटेन", "lalten")):
-            prop_items.append('{type:"lantern",pos:[-0.9,0.0,1.5],scale:1.1}')
+            _add_prop("lantern", _prop_specs["lantern"])
         props_js = f',props:[{",".join(prop_items)}]' if prop_items else ""
         set_opts = ',setOpts:{open:1}' if set_name == "chaukhat" and (threat or is_scare) else ""
         cut_black = f",cutBlack:{max(1.2, round(float(bt['end']) - float(bt['start']) - 0.3, 2))}" if is_last else ""
