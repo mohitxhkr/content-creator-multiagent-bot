@@ -175,16 +175,19 @@ def compose_video(
         if raw_3d_mp4 is not None and raw_3d_mp4.exists():
             src_3d = hf_scenes_mp4 or raw_3d_mp4
             print("[video_composer] Keeping rendered 3D video instead of falling back to 2D frames.")
-            # Guarantee final MP4 matches target resolution (e.g. 1080x1920 Full HD) using Lanczos scale
+            # Guarantee final MP4 matches target resolution & fps (e.g. 1080x1920 Full HD @ 60fps)
             cap = cv2.VideoCapture(str(src_3d))
             sw = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH) or 0)
             sh = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT) or 0)
+            sfps = float(cap.get(cv2.CAP_PROP_FPS) or 0)
             cap.release()
-            if (sw, sh) != (width, height):
+            target_fps = max(24, int(fps))
+            if (sw, sh) != (width, height) or abs(sfps - target_fps) > 0.5:
                 subprocess.run(
                     [
                         ffmpeg, "-y", "-i", str(src_3d),
                         "-vf", f"scale={width}:{height}:flags=lanczos",
+                        "-r", str(target_fps),
                         "-c:v", "libx264", "-preset", "medium", "-crf", "18",
                         "-pix_fmt", "yuv420p", "-c:a", "copy",
                         str(out_mp4),

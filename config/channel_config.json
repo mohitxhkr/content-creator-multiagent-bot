@@ -63,7 +63,7 @@
     "horror_voice_mastering": true,
     "long_resolution": [1920, 1080],
     "short_resolution": [1080, 1920],
-    "fps": 24,
+    "fps": 60,
     "captions_enabled": true,
     "ambient_volume_db": -12,
     "sfx_volume_db": -6
