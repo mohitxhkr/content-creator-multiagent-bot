@@ -376,7 +376,7 @@ def render_hyperframes_horror_video(
             env=env,
             capture_output=True,
             text=True,
-            timeout=600,
+            timeout=900,
         )
         if proc.returncode == 0 and out_mp4.exists() and out_mp4.stat().st_size > 10_000:
             print(f"[hyperframes] Rendered layered animation -> {out_mp4.name}")

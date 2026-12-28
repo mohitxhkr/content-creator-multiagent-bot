@@ -466,7 +466,7 @@ def render_remotion_horror_video(
             env=env,
             capture_output=True,
             text=True,
-            timeout=420,
+            timeout=900,
         )
         if proc.returncode == 0 and out_abs.exists() and out_abs.stat().st_size > 100_000:
             print(f"[remotion] Rendered layered animation -> {out_abs.name}")

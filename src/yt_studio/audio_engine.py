@@ -736,7 +736,7 @@ def synthesize_beats_audio(
                 prefer_multi_gemini = (
                     os.getenv("YT_MULTI_CHAR_VOICE", "0") == "1"
                     or os.getenv("YT_3D_RENDER", "0") == "1"
-                ) and bool(gemini_key)
+                ) and bool(_gemini_tts_keys(gemini_key))
                 multi_only = os.getenv("YT_MULTI_CHAR_VOICE", "0") == "1"
                 if prefer_multi_gemini:
                     gemini_wav = audio_dir / f"beat_{idx:02d}_gemini.wav"
