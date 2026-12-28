@@ -337,8 +337,10 @@ def render_3d_horror_video(
         return False
     try:
         import playwright  # noqa: F401
-    except ImportError:
-        print("[3d_director] Playwright not installed; falling back to 2D pipeline.")
+    except ImportError as exc:
+        if os.getenv("REQUIRE_3D", "0") == "1":
+            raise RuntimeError("[3d_director] REQUIRE_3D=1 but Playwright is not installed.") from exc
+        print("[3d_director] Playwright not installed; skipping 3D render.")
         return False
 
     ratio = "16:9" if width > height else "9:16"
