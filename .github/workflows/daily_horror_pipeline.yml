@@ -116,10 +116,21 @@ jobs:
         if: steps.daily_guard.outputs.skip == 'false'
         run: python -m playwright install chromium || echo "[warn] Playwright chromium install skipped"
 
-      - name: Install HyperFrames CLI
+      - name: Cache Remotion dependencies & headless browser
+        if: steps.daily_guard.outputs.skip == 'false'
+        uses: actions/cache@v4
+        with:
+          path: |
+            remotion/node_modules
+            ~/.cache/remotion
+          key: remotion-v1-${{ hashFiles('remotion/package.json') }}
+
+      - name: Install HyperFrames CLI & Remotion renderer
         if: steps.daily_guard.outputs.skip == 'false'
         run: |
           npm install -g hyperframes@0.10.62 || echo "[warn] HyperFrames install failed; keeping raw 3D video"
+          (cd remotion && npm install --no-audit --no-fund) || echo "[warn] Remotion npm install failed; HyperFrames fallback enabled"
+          (cd remotion && npx remotion browser ensure) || echo "[warn] Remotion browser ensure failed; HyperFrames fallback enabled"
 
       - name: Run unit tests and offline render
         if: steps.daily_guard.outputs.skip == 'false'
@@ -177,7 +188,7 @@ jobs:
           YT_3D_RENDER: "1"
           YT_3D_WIDTH: "720"
           YT_MULTI_CHAR_VOICE: "1"
-          YT_REMOTION_RENDER: "0"
+          YT_REMOTION_RENDER: "1"
           YT_HYPERFRAMES_RENDER: "1"
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
           SARVAM_API_KEY_2: ${{ secrets.SARVAM_API_KEY_2 }}

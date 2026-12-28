@@ -154,8 +154,8 @@ export const HorrorShort: React.FC = () => {
   const shakeX = shock > 0 ? Math.sin(frame * 2.8) * 10 * shock : 0;
   const shakeY = shock > 0 ? Math.cos(frame * 2.3) * 6 * shock : 0;
   const zoom = 1 + shock * 0.04;
-  const flicker = 0.94 + 0.06 * Math.sin(t * 17.3) * Math.sin(t * 6.7) - (shock > 0.3 ? 0.1 : 0);
-  const vigAlpha = 0.70 + 0.12 * Math.sin(t * 1.8) + (inScare ? 0.10 : 0);
+  const flicker = 0.985 + 0.015 * Math.sin(t * 17.3) * Math.sin(t * 6.7) - (shock > 0.3 ? 0.05 : 0);
+  const vigAlpha = 0.28 + 0.08 * Math.sin(t * 1.8) + (inScare ? 0.08 : 0);
   const mistX = Math.sin(t * 0.25) * 60;
   const recBlink = Math.floor(t * 2) % 2 === 0;
 
@@ -176,7 +176,7 @@ export const HorrorShort: React.FC = () => {
           <Video
             src={staticFile(data.baseVideoSrc)}
             muted
-            style={{ width: "100%", height: "100%", objectFit: "cover", filter: "contrast(1.16) brightness(0.95) saturate(0.78)" }}
+            style={{ width: "100%", height: "100%", objectFit: "cover", filter: "contrast(1.05) brightness(1.08) saturate(1.0)" }}
           />
         ) : (
           beats.map((beat) => (
@@ -245,7 +245,7 @@ export const HorrorShort: React.FC = () => {
       {/* Deep breathing horror vignette */}
       <AbsoluteFill
         style={{
-          background: `radial-gradient(circle at 50% 42%, rgba(0,0,0,0) 34%, rgba(2,3,8,${vigAlpha}) 100%)`,
+          background: `radial-gradient(circle at 50% 42%, rgba(0,0,0,0) 56%, rgba(2,3,8,${vigAlpha}) 100%)`,
           pointerEvents: "none",
         }}
       />

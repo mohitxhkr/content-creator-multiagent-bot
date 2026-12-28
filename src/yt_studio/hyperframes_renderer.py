@@ -213,20 +213,20 @@ def build_hyperframes_project(
       }}
       #root {{ position: relative; width: {width}px; height: {height}px; overflow: hidden; background: #040507; }}
       .beat-clip {{ position: absolute; inset: 0; overflow: hidden; perspective: 1200px; }}
-      .beat-img {{ width: 100%; height: 100%; object-fit: cover; display: block; filter: contrast(1.07) saturate(0.88) brightness(0.94); }}
+      .beat-img {{ width: 100%; height: 100%; object-fit: cover; display: block; filter: contrast(1.04) saturate(1.02) brightness(1.12); }}
       .fx-layer {{ position: absolute; inset: 0; pointer-events: none; z-index: 15; }}
       .scanlines {{
-        position: absolute; inset: 0; pointer-events: none; z-index: 18; opacity: 0.28;
-        background: repeating-linear-gradient(0deg, rgba(0,0,0,0.12) 0px, rgba(0,0,0,0.12) 2px, transparent 2px, transparent 6px);
+        position: absolute; inset: 0; pointer-events: none; z-index: 18; opacity: 0.12;
+        background: repeating-linear-gradient(0deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 2px, transparent 2px, transparent 6px);
       }}
       .fog-band {{
-        position: absolute; left: -200px; right: -200px; bottom: 0; height: 600px;
-        background: radial-gradient(ellipse at 50% 85%, rgba(15, 23, 42, 0.78) 0%, rgba(4, 5, 7, 0) 75%);
+        position: absolute; left: -200px; right: -200px; bottom: 0; height: 520px;
+        background: radial-gradient(ellipse at 50% 85%, rgba(30, 41, 59, 0.36) 0%, rgba(4, 5, 7, 0) 75%);
         z-index: 16; pointer-events: none;
       }}
       .vignette {{
         position: absolute; inset: 0; pointer-events: none; z-index: 20;
-        background: radial-gradient(circle at 50% 45%, rgba(0,0,0,0.02) 28%, rgba(0,0,0,0.84) 100%);
+        background: radial-gradient(circle at 50% 45%, rgba(0,0,0,0) 56%, rgba(0,0,0,0.34) 100%);
       }}
       #lightning {{ position: absolute; inset: 0; background: #e0f2fe; opacity: 0; pointer-events: none; z-index: 26; }}
       #red-flash {{ position: absolute; inset: 0; background: #dc2626; opacity: 0; mix-blend-mode: screen; pointer-events: none; z-index: 27; }}
