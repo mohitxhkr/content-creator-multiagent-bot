@@ -279,7 +279,7 @@ def build_3d_project(
         set_opts = ',setOpts:{open:1}' if set_name == "chaukhat" and (threat or is_scare) else ""
         cut_black = f",cutBlack:{max(1.2, round(float(bt['end']) - float(bt['start']) - 0.3, 2))}" if is_last else ""
         shots_js.append(
-            f'    {{at:{at_val},set:"{set_name}",light:"{light}",exposure:1.18{set_opts}{cut_black}{props_js},'
+            f'    {{at:{at_val},set:"{set_name}",light:"{light}",exposure:1.05{set_opts}{cut_black}{props_js},'
             f'cam:{{{",".join(cam_parts)}}},actors:[{",".join(actors)}]}}'
         )
 

@@ -34,7 +34,7 @@
       "hook": "2:17 AM tumhare darwaze par 3 dastak hui. Kundi kholna aakhri galti kyun hogi?",
       "hook_score": 83,
       "hook_verdict": "STRONG",
-      "next_part_hook": "Part 2 mein dekho: aaine mein maa ka chehra kyun nahi tha? Comment karo: KUNDI",
+      "next_part_hook": "Part 2 chahiye? Comment mein Part 2 chahiye likho.",
       "beats": [
         { "speaker": "narr", "set": "chaukhat", "prop": "lantern", "camera": "push_in", "tone": "whisper", "vo": "रात के दो बजकर सत्रह मिनट पर तुम्हारे दरवाज़े पर तीन दस्तक हुई।", "subtitle": "02:17 AM • 3 dastak hui" },
         { "speaker": "dadi", "set": "kamra", "prop": "diya", "camera": "push_in", "tone": "dread", "vo": "दादी ने मरते वक्त कहा था, रात को तीन दस्तक गिनना मत, और बिना पूछे कुंडी मत खोलना।", "subtitle": "Dadi ka niyam: 3 dastak mat ginna" },
@@ -44,7 +44,7 @@
         { "speaker": "beta", "set": "chaukhat", "prop": "chappal", "camera": "push_in", "tone": "panic", "vo": "तुम ज़रा सा दरवाज़ा खोलकर नीचे देखते हो। चौखट पर दो गीले कदम अंदर की तरफ़ हैं।", "subtitle": "Geeli chaap andar ki taraf" },
         { "speaker": "narr", "set": "chaukhat", "prop": "lantern", "camera": "shake", "tone": "dread", "sfx": "sting", "vo": "पर दरवाज़े के बाहर पूरा गली सन्नाटे में खाली है। कोई खड़ा नहीं है।", "subtitle": "Bahar gali bilkul khali hai" },
         { "speaker": "maa", "set": "kamra", "prop": "aaina", "camera": "shake", "tone": "shout", "sfx": "shriek", "vo": "तभी ठीक तुम्हारे पीछे अँधेरे कमरे से माँ फुसफुसाई—अरे, कुंडी तूने खोली?", "subtitle": "Peeche se: Kundi tune kholi?" },
-        { "speaker": "narr", "set": "kamra", "prop": "aaina", "camera": "push_in", "tone": "whisper", "vo": "तो फिर बाहर कौन दस्तक दे रहा था? पार्ट टू के लिए कमेंट करो—कुंडी।", "subtitle": "Part 2? Comment karo: KUNDI" }
+        { "speaker": "narr", "set": "kamra", "prop": "aaina", "camera": "push_in", "tone": "whisper", "vo": "तो फिर बाहर कौन दस्तक दे रहा था? पार्ट टू चाहिए? कमेंट में पार्ट टू चाहिए लिखो।", "subtitle": "Part 2 chahiye? Comment likho" }
       ]
     },
     {

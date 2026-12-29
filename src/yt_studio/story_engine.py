@@ -2525,9 +2525,10 @@ def _gemini_story(
         if part == 1 and not arc and (os.getenv("REQUIRE_3D", "0") == "1" or os.getenv("YT_3D_RENDER", "0") == "1"):
             assignment = (
                 "new 3D horror story opener (no fake episode number in title yet) with a BREATHLESS CLIFFHANGER ending "
-                "designed so viewers demand Part 2 and Part 3 in the comments! Keep the core mystery unsolved at the "
-                "final second with a sharp reveal/betrayal, and end beats[-1] with a short comment-demand hook "
-                "(e.g. 'Part 2 chahiye toh comment karo!')."
+                "designed so viewers demand Part 2 in the comments! Keep the core mystery unsolved at the final second "
+                "with a sharp reveal/betrayal, and end beats[-1] with this exact comment CTA so our sequel detector "
+                "recognizes genuine demand: 'Part 2 chahiye? Comment mein Part 2 chahiye likho.' "
+                "(in Devanagari vo: 'पार्ट टू चाहिए? कमेंट में पार्ट टू चाहिए लिखो।'). Never ask for a custom code word."
             )
         else:
             assignment = "standalone, no episode labels" if part == 1 else "viewer-requested Part 2 finale"
@@ -2872,9 +2873,11 @@ def generate_story_package(
             raise SequelUnavailable("No usable draft for this chapter. Keep the series in place.")
         if (os.getenv("REQUIRE_3D", "0") == "1" or os.getenv("YT_3D_RENDER", "0") == "1") and not brief and fmt == "short":
             curated_fb = _load_curated_viral_3d_series_part(f"teesri-dastak-217-part-{part}") or _load_curated_viral_3d_series_part("teesri-dastak-217-part-1")
-            if curated_fb is not None:
+            if curated_fb is not None and not load_series_state(curated_fb.get("series_id") or curated_fb["id"]):
                 story = curated_fb
-                print(f"[story_engine] Using 3D-native fallback script: {story['id']}")
+                print(f"[story_engine] Using unused 3D-native fallback script: {story['id']}")
+            else:
+                print("[story_engine] Curated 3D fallback already published; selecting a fresh non-repeating topic from pool.")
     if story is None:
         if brief:
             series_id = None

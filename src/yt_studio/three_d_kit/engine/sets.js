@@ -55,9 +55,9 @@ export const S={
 };
 /* key color, key power, fill sky, fill ground, fill power, rim color, rim power, exposure, fog */
 export const LIGHT={
- diya:{key:'#ffd29e',kp:3.6,sky:'#a090c0',gr:'#a86440',fp:1.65,rim:'#7896ff',rp:2.4,ex:1.28,fog:'#2a181c'},
- raat:{key:'#ebe2f5',kp:3.2,sky:'#8aa0ea',gr:'#745660',fp:1.85,rim:'#ffb066',rp:2.7,ex:1.32,fog:'#1a284f'},
- chaand:{key:'#d8e4ff',kp:3.4,sky:'#7a90d4',gr:'#424668',fp:1.45,rim:'#a6c2ff',rp:3.1,ex:1.26,fog:'#1e2e5a'},
- bhoot:{key:'#9cb4ff',kp:2.85,sky:'#6a70be',gr:'#5c2840',fp:1.25,rim:'#ff5a4a',rp:3.1,ex:1.25,fog:'#1b1a36',low:true},
- laal:{key:'#ff9480',kp:2.95,sky:'#6a6ab0',gr:'#78242e',fp:1.45,rim:'#ff4d4d',rp:2.9,ex:1.28,fog:'#2e0e14',low:true},
+ diya:{key:'#ffc890',kp:3.1,sky:'#9484b4',gr:'#965634',fp:1.35,rim:'#6888ff',rp:2.1,ex:1.08,fog:'#221316'},
+ raat:{key:'#e4daf0',kp:2.7,sky:'#7c92e0',gr:'#664a54',fp:1.5,rim:'#ffa456',rp:2.35,ex:1.1,fog:'#141e3e'},
+ chaand:{key:'#cee0ff',kp:2.95,sky:'#6880c6',gr:'#363a58',fp:1.15,rim:'#9ab8ff',rp:2.8,ex:1.06,fog:'#162248'},
+ bhoot:{key:'#8da6ff',kp:2.35,sky:'#5860ae',gr:'#4c1e34',fp:0.95,rim:'#ff4838',rp:2.8,ex:1.05,fog:'#121228',low:true},
+ laal:{key:'#ff8670',kp:2.45,sky:'#5858a0',gr:'#681a22',fp:1.2,rim:'#ff3a3a',rp:2.6,ex:1.08,fog:'#240a0e',low:true},
  subah:{key:'#fff0d0',kp:3.0,sky:'#b8d4ff',gr:'#b08860',fp:1.7,rim:'#ffd090',rp:1.6,ex:1.05,fog:'#a8c0d8'}};
