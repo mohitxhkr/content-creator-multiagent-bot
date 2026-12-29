@@ -371,7 +371,7 @@ def render_3d_horror_video(
             env=env,
             capture_output=True,
             text=True,
-            timeout=2400,
+            timeout=3000,
         )
         rendered = proj_dir / "out" / "video.mp4"
         if proc.returncode == 0 and rendered.exists() and rendered.stat().st_size > 100_000:
