@@ -2573,7 +2573,9 @@ Use only broad audience-interest signals (topic, format, curiosity gap). Do not 
 STRICT RETENTION, SCENE DIVERSITY, CAST VARIETY & LANGUAGE SPLIT RULES:
 1. REAL-LIFE LOGIC — Zero nonsensical random teleportation. Every clue obeys physical or folklore-rule logic.
 2. 3D CINEMATIC SCENE, PROP & MULTI-CHARACTER DIVERSITY (CRITICAL!):
-   - Design every beat specifically for 3D Three.js staging using grounded sets (`kamra`, `chaukhat`, `gali`, `peepal`, `haveli`, `rasoi`) and physical props (`aaina`, `lantern`, `diya`, `sandook`, `matka`, `chappal`).
+   - Design every beat strictly for our REAL 3D Three.js engine so EVERY mentioned location and object actually renders on screen!
+   - Allowed 3D sets (`"scene"`): `toll` (highway/ghat/toll booth + car + barrier), `station` (railway platform/tunnel/metro), `baoli` (well/stepwell/kuan/water), `kamra` (room/mirror/bed), `chaukhat` (door/gate/threshold), `gali` (foggy lane/street), `peepal` (forest/tree/hill), `haveli` (fort/corridor/temple), `rasoi` (kitchen/chulha).
+   - Allowed 3D props (`"prop"`): `car`, `phone`, `ghadi`, `chai`, `aaina`, `lantern`, `diya`, `sandook`, `matka`, `chappal`, `khat`, `roti`. Never narrate a key location/vehicle/object that has no 3D set or prop!
    - Assign `"speaker"` on EVERY beat from (`narr`, `beta`, `beti`, `maa`, `dadi`, `chacha`, `bhoot_aurat`) so the 3D Reel plays with distinct multi-character Gemini 3.8 TTS voices.
    - Stage the first visible character right inside the 0-3s hook action with clear prop interaction and depth framing.
    - NEVER repeat the exact same camera framing or static pose in back-to-back beats!

@@ -17,15 +17,27 @@ from .config import ROOT_DIR
 KIT_DIR = ROOT_DIR / "src" / "yt_studio" / "three_d_kit"
 
 _SET_MAP = {
-    "forest_trail": "haveli",
-    "village_well_kuan": "gali",
+    "forest_trail": "peepal",
+    "village_well_kuan": "baoli",
     "peepal_chudail": "peepal",
     "village_dadi_room": "kamra",
     "locked_room": "kamra",
     "phone_pov": "kamra",
     "cliffhanger_end": "chaukhat",
-    "mountain_road": "gali",
+    "mountain_road": "toll",
+    "highway_dark": "toll",
+    "metro_train": "station",
+    "bunker_room": "haveli",
     "hospital_corridor": "haveli",
+    "toll": "toll",
+    "station": "station",
+    "baoli": "baoli",
+    "kamra": "kamra",
+    "chaukhat": "chaukhat",
+    "gali": "gali",
+    "peepal": "peepal",
+    "haveli": "haveli",
+    "rasoi": "rasoi",
 }
 
 _EXPR_MAP = {
@@ -143,7 +155,7 @@ def build_3d_project(
     cast_block = _generate_fresh_cast_block("beta,maa,chacha,bhoot_aurat")
     shots_js: list[str] = []
     angles = (-24, 22, -16, 26, -12, 18)
-    all_sets = ("toll", "haveli", "gali", "chaukhat", "kamra", "peepal", "rasoi")
+    all_sets = ("toll", "station", "baoli", "haveli", "gali", "chaukhat", "kamra", "peepal", "rasoi")
     shot_sizes = ("full", "mcu", "cu", "ms")
     prev_set = ""
     prev_size = ""
@@ -166,22 +178,26 @@ def build_3d_project(
             char_id = "narr"
 
         set_name = _SET_MAP.get(scene_low, "")
-        if any(k in txt_all for k in ("toll", "टोल", "parchi", "पर्ची", "ticket", "टिकट", "barrier", "बैरियर", "booth", "बूथ", "ghat", "घाट")):
+        if any(k in txt_all for k in ("toll", "टोल", "parchi", "पर्ची", "ticket", "टिकट", "barrier", "बैरियर", "booth", "बूथ", "ghat", "घाट", "highway", "bypass")):
             set_name = "toll"
-        elif any(k in txt_all for k in ("rasoi", "रसोई", "kitchen", "chulha", "चूल्हा", "roti", "रोटी", "chai", "चाय")):
+        elif any(k in txt_all for k in ("station", "स्टेशन", "platform", "प्लेटफ़ॉर्म", "train", "ट्रेन", "metro", "मेट्रो", "tunnel", "टनल", "track", "पटरी", "रेलवे", "railway")):
+            set_name = "station"
+        elif any(k in txt_all for k in ("baoli", "बावड़ी", "kuan", "कुआँ", "कुएं", "well", "paani", "पानी", "talab", "तालाब", "nadi", "नदी", "river", "dumas")):
+            set_name = "baoli"
+        elif any(k in txt_all for k in ("rasoi", "रसोई", "kitchen", "chulha", "चूल्हा", "roti", "रोटी")):
             set_name = "rasoi"
         elif any(k in txt_all for k in ("peepal", "पीपल", "ped", "पेड़", "jungle", "जंगल", "forest", "tree", "hill", "pahad", "पहाड़")):
             set_name = "peepal"
-        elif any(k in txt_all for k in ("gali", "गली", "highway", "sadak", "सड़क", "raasta", "रास्ता", "road", "tunnel", "platform", "station", "track")):
+        elif any(k in txt_all for k in ("gali", "गली", "sadak", "सड़क", "raasta", "रास्ता", "road")):
             set_name = "gali"
         elif any(k in txt_all for k in ("chaukhat", "चौखट", "darwaz", "दरवाज़", "gate", "गेट", "door", "kundi", "कुंडी", "exit", "entrance")):
             set_name = "chaukhat"
         elif any(k in txt_all for k in ("aain", "sheesh", "mirror", "आईने", "शीशे", "charpai", "चारपाई", "kamr", "कमरे", "room", "bed", "wall", "diwar", "दीवार")):
             set_name = "kamra"
-        elif any(k in txt_all for k in ("haveli", "हवेली", "fort", "qila", "किला", "bhangarh", "भानगढ़", "corridor", "galiaara", "बावड़ी", "baoli", "mandir", "मंदिर", "mahal", "महल")):
+        elif any(k in txt_all for k in ("haveli", "हवेली", "fort", "qila", "किला", "bhangarh", "भानगढ़", "corridor", "galiaara", "mandir", "मंदिर", "mahal", "महल")):
             set_name = "haveli"
-        # Only rotate away from duplicate set when story beat doesn't explicitly demand `toll`
-        if not set_name or (set_name == prev_set and set_name != "toll"):
+        # Preserve explicitly matched hero sets (`toll`, `station`, `baoli`); rotate otherwise to avoid repeats
+        if not set_name or (set_name == prev_set and set_name not in ("toll", "station", "baoli")):
             candidates = [s for s in all_sets if s != prev_set]
             set_name = candidates[(idx + hash(sub_low) % len(candidates)) % len(candidates)]
         prev_set = set_name
@@ -287,11 +303,24 @@ def build_3d_project(
             "chappal": '{type:"chappal",pos:[0.0,0.0,1.8],scale:1.2}',
             "lantern": '{type:"lantern",pos:[-0.9,0.0,1.5],scale:1.1}',
             "car": '{type:"car",pos:[0.8,0.0,1.6],scale:0.85}',
+            "phone": '{type:"phone",pos:[0.55,1.1,1.6],scale:1.1}',
+            "ghadi": '{type:"ghadi",pos:[-1.1,1.4,-1.8],scale:1.05}',
+            "chai": '{type:"chai",pos:[0.85,0.65,1.3],scale:1.25}',
+            "khat": '{type:"khat",pos:[0.4,0.1,1.5],scale:1.15}',
+            "roti": '{type:"roti",pos:[0.6,0.5,1.3],scale:1.15}',
         }
         if explicit_prop in _prop_specs and not (explicit_prop == "car" and set_name == "toll"):
             _add_prop(explicit_prop, _prop_specs[explicit_prop])
         if set_name != "toll" and any(k in txt_all for k in ("car", "gadi", "गाड़ी", "seat", "सीट", "dashboard", "डैशबोर्ड")):
             _add_prop("car", _prop_specs["car"])
+        if any(k in txt_all for k in ("phone", "फ़ोन", "call", "कॉल", "message", "मैसेज", "screen")):
+            _add_prop("phone", _prop_specs["phone"])
+        if any(k in txt_all for k in ("ghadi", "घड़ी", "clock", "बजकर", "बजे")):
+            _add_prop("ghadi", _prop_specs["ghadi"])
+        if any(k in txt_all for k in ("chai", "चाय", "kulhad", "कुल्हड़", "glass", "गिलास", "tapri")):
+            _add_prop("chai", _prop_specs["chai"])
+        if any(k in txt_all for k in ("chithi", "चिट्ठी", "khat", "खत", "letter", "parchi", "पर्ची")):
+            _add_prop("khat", _prop_specs["khat"])
         if any(k in txt_all for k in ("aain", "sheesh", "mirror", "आईने", "शीशे", "प्रतिबिंब")):
             _add_prop("aaina", _prop_specs["aaina"])
         if any(k in txt_all for k in ("diya", "दीया", "diye", "दीये")):
