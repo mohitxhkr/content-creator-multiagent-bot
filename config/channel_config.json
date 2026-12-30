@@ -65,8 +65,8 @@
     "short_resolution": [1080, 1920],
     "fps": 60,
     "captions_enabled": true,
-    "ambient_volume_db": -12,
-    "sfx_volume_db": -6
+    "ambient_volume_db": -8,
+    "sfx_volume_db": -4
   },
   "schedule": {
     "recovery_slots_ist": {"2026-12-12": "23:59"},

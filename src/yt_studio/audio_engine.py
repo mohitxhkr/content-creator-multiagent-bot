@@ -530,15 +530,65 @@ def _elevenlabs_beat(
 
 
 _SPEAKER_GEMINI_VOICES: dict[str, tuple[str, str]] = {
-    "narr": ("Orus", "deep warm Indian Hindi horror storyteller, calm suspenseful pacing"),
-    "beti": ("Kore", "young Indian woman speaking Hindi nervously with growing fear"),
-    "beta": ("Puck", "young frightened Indian boy speaking Hindi urgently"),
-    "maa": ("Kore", "worried urgent Indian mother speaking Hindi in a hushed warning tone"),
-    "dadi": ("Leda", "elderly Indian grandmother speaking Hindi in a hushed eerie warning tone"),
-    "chacha": ("Fenrir", "calm middle-aged Indian uncle speaking Hindi"),
-    "bhoot": ("Aoede", "chilling eerie ghostly Indian woman whispering menacingly in Hindi"),
-    "bhoot_aurat": ("Aoede", "chilling eerie ghostly Indian woman whispering menacingly in Hindi"),
+    "narr": ("Orus", "very deep ominous resonant Indian Hindi horror storyteller, heavy chest bass voice, slow chilling suspenseful pacing"),
+    "beti": ("Kore", "young Indian woman speaking Hindi nervously with trembling breath and growing terror"),
+    "beta": ("Puck", "young frightened Indian boy speaking Hindi urgently with shaky scared breath"),
+    "maa": ("Kore", "worried urgent Indian mother speaking Hindi in a hushed tense warning voice"),
+    "dadi": ("Leda", "elderly Indian grandmother speaking Hindi slowly in a chilling eerie warning whisper"),
+    "chacha": ("Fenrir", "deep grave middle-aged Indian uncle/guard speaking Hindi with serious dread"),
+    "bhoot": ("Aoede", "chilling eerie ghostly Indian woman whispering menacingly in Hindi with dark hollow echo"),
+    "bhoot_aurat": ("Aoede", "chilling eerie ghostly Indian woman whispering menacingly in Hindi with dark hollow echo"),
 }
+
+
+def _assign_story_speakers(beats: list[dict[str, Any]]) -> list[str]:
+    """Ensure every story uses distinct scene-matched multi-character voices (never all narr)."""
+    valid = set(_SPEAKER_GEMINI_VOICES.keys())
+    raw: list[str] = []
+    for idx, beat in enumerate(beats):
+        explicit = str(beat.get("speaker") or "").strip().lower()
+        if explicit in valid and explicit != "narr":
+            raw.append(explicit)
+            continue
+        txt = f"{beat.get('vo', '')} {beat.get('subtitle', '')} {beat.get('prompt', '')}".lower()
+        tone = str(beat.get("tone") or "").lower()
+        threat = (beat.get("threat") or {}).get("kind") if isinstance(beat.get("threat"), dict) else None
+        is_jump = bool(beat.get("jumpscare")) or threat == "entity_close"
+        if is_jump or any(k in txt for k in ("भूत", "चुड़ैल", "परछाई", "साया", "भटकी", "bhoot", "chudail", "parchaai", "saaya", "आवाज़ आई", "फुसफुस")):
+            sp = "bhoot_aurat"
+        elif any(k in txt for k in ("दादी", "नानी", "बुढ़िया", "बुजुर्ग", "dadi", "nani", "budhiya")):
+            sp = "dadi"
+        elif any(k in txt for k in ("माँ", "मम्मी", "औरत", "maa", "mummy", "aurat", "रानी")):
+            sp = "maa"
+        elif any(k in txt for k in ("बहन", "बेटी", "लड़की", "दीदी", "beti", "didi", "behen", "ladki")):
+            sp = "beti"
+        elif any(k in txt for k in ("चाचा", "गार्ड", "चौकीदार", "अंकल", "भैया", "पंडित", "chacha", "guard", "chowkidar", "uncle", "bhaiya", "pandit")):
+            sp = "chacha"
+        elif idx > 0 and (tone in ("panic", "shout") or any(k in txt for k in ("मैं", "मैंने", "मेरा", "बचाओ", "अरे", "घबरा"))):
+            sp = "beta"
+        elif explicit in valid:
+            sp = explicit
+        else:
+            sp = "narr"
+        raw.append(sp)
+
+    # Guarantee genuine multi-character cast (>=3 distinct voices) if a script collapsed to 1-2 speakers
+    if len(beats) >= 6 and len(set(raw)) < 3:
+        for idx, beat in enumerate(beats):
+            if idx == 0:
+                raw[idx] = "narr"
+            elif idx == len(beats) - 2 and "bhoot_aurat" not in raw:
+                raw[idx] = "bhoot_aurat"
+            elif idx % 4 == 1 and raw[idx] == "narr":
+                raw[idx] = "chacha"
+            elif idx % 4 == 2 and raw[idx] == "narr":
+                raw[idx] = "beta"
+            elif idx % 4 == 3 and raw[idx] == "narr":
+                raw[idx] = "maa"
+
+    for beat, sp in zip(beats, raw):
+        beat["speaker"] = sp
+    return raw
 
 _EMOTION_STYLE_MAP: dict[str, str] = {
     "whisper": "hushed trembling whisper close to mic, breathless eerie silence",
@@ -696,6 +746,7 @@ def synthesize_beats_audio(
     cur_t = 0.0
     srt_lines = []
 
+    assigned_speakers = _assign_story_speakers(beats)
     for idx, beat in enumerate(beats):
         vo_raw = beat["vo"].strip()
         vo_text = norm_lines[idx]
@@ -724,7 +775,7 @@ def synthesize_beats_audio(
             used_cloud = False
             src_audio = custom_beat_audio or raw_mp3
             if custom_beat_audio is None:
-                beat_speaker = str(beat.get("speaker") or "narr").strip().lower()
+                beat_speaker = assigned_speakers[idx] if idx < len(assigned_speakers) else str(beat.get("speaker") or "narr").strip().lower()
                 sp_voice, base_style = _SPEAKER_GEMINI_VOICES.get(
                     beat_speaker, (gemini_tts_voice, "natural native Indian Hindi horror storyteller, deep warm chest voice, calm conversational pacing with eerie suspense")
                 )
@@ -835,10 +886,23 @@ def synthesize_beats_audio(
             )
             if prof["tone"] == "whisper":
                 af_parts.extend([
-                    "equalizer=f=160:t=q:w=1.2:g=2.4",
-                    "equalizer=f=4500:t=q:w=1.3:g=1.6",
-                    "aecho=0.85:0.88:42|86:0.22|0.10",
+                    "equalizer=f=150:t=q:w=1.1:g=3.2",
+                    "equalizer=f=4500:t=q:w=1.3:g=1.4",
+                    "aecho=0.84:0.88:48|96:0.26|0.14",
                 ])
+            # Character-specific deep horror vocal shaping
+            if beat_speaker in ("bhoot", "bhoot_aurat"):
+                af_parts.extend([
+                    "asetrate=44100*0.92,aresample=44100,atempo=1.087",
+                    "aecho=0.80:0.90:58|118:0.32|0.18",
+                ])
+            elif beat_speaker == "narr":
+                af_parts.extend([
+                    "asetrate=44100*0.96,aresample=44100,atempo=1.042",
+                    "equalizer=f=110:t=q:w=0.9:g=3.8",
+                ])
+            elif beat_speaker in ("chacha", "dadi"):
+                af_parts.append("equalizer=f=130:t=q:w=1.0:g=2.8")
             af_parts.extend([
                 f"volume={float(prof['vol']):.2f}",
                 f"apad=pad_dur={pause_after:.2f}",
@@ -891,12 +955,12 @@ def synthesize_beats_audio(
 
     cmd = [ffmpeg, "-y", "-i", str(vo_master), "-stream_loop", "-1", "-i", str(sfx_pack["drone"])]
     horror_master = bool(prod.get("horror_voice_mastering", True))
-    # Match ReferenceReels warm chest baritone + subtle dark room reverb -> haunted thriller atmosphere
+    # Deep resonant horror voice + wider scary background music drone + punchier SFX -> -14.0 LUFS
     vo_chain = (
-        "[0:a]highpass=f=65,equalizer=f=135:t=q:w=1.0:g=3.4,equalizer=f=360:t=q:w=1.2:g=-1.6,"
-        "equalizer=f=3200:t=q:w=1.3:g=-0.6,lowpass=f=11000,"
-        "aecho=0.90:0.84:32:0.13,"
-        "acompressor=threshold=-18dB:ratio=3.0:attack=8:release=110:makeup=2.2,"
+        "[0:a]highpass=f=60,equalizer=f=115:t=q:w=0.9:g=4.4,equalizer=f=360:t=q:w=1.2:g=-1.8,"
+        "equalizer=f=3200:t=q:w=1.3:g=-0.4,lowpass=f=10800,"
+        "aecho=0.88:0.86:38|72:0.18|0.09,"
+        "acompressor=threshold=-19dB:ratio=3.2:attack=8:release=110:makeup=2.6,"
         "aformat=channel_layouts=stereo,asplit=2[vo_main][vo_sc]"
         if horror_master
         else "[0:a]aformat=channel_layouts=stereo,asplit=2[vo_main][vo_sc]"
@@ -904,7 +968,7 @@ def synthesize_beats_audio(
     filter_parts = [
         vo_chain,
         f"[1:a]atrim=0:{cur_t:.3f},aformat=channel_layouts=stereo,adelay=0|18,volume={amb_vol:.1f}dB[amb_raw]",
-        "[amb_raw][vo_sc]sidechaincompress=threshold=0.06:ratio=2.4:attack=25:release=320[amb_ducked]",
+        "[amb_raw][vo_sc]sidechaincompress=threshold=0.08:ratio=2.0:attack=30:release=360[amb_ducked]",
     ]
     mix_labels = ["[vo_main]", "[amb_ducked]"]
     input_idx = 2

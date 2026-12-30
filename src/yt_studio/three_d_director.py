@@ -142,13 +142,19 @@ def build_3d_project(
 
     cast_block = _generate_fresh_cast_block("beta,maa,chacha,bhoot_aurat")
     shots_js: list[str] = []
-    angles = (-14, 14, -10, 16, -8, 12)
+    angles = (-24, 22, -16, 26, -12, 18)
+    all_sets = ("haveli", "gali", "chaukhat", "kamra", "peepal", "rasoi")
+    shot_sizes = ("full", "mcu", "cu", "ms")
+    prev_set = ""
+    prev_size = ""
     for idx, (beat, bt) in enumerate(zip(beats, beat_timings)):
         lid = f"L{idx + 1}"
         at_val = "0" if idx == 0 else json.dumps(lid)
         vo_low = str(beat.get("vo") or "").lower()
         sub_low = str(beat.get("subtitle") or "").lower()
-        txt_all = f"{vo_low} {sub_low}"
+        prompt_low = str(beat.get("prompt") or "").lower()
+        scene_low = str(beat.get("scene") or "").lower()
+        txt_all = f"{vo_low} {sub_low} {prompt_low} {scene_low}"
         char_id = str(beat.get("speaker") or "narr").strip().lower()
         if char_id == "beti":
             char_id = "beta"
@@ -159,27 +165,45 @@ def build_3d_project(
         if char_id not in ("narr", "beta", "maa", "chacha", "bhoot_aurat"):
             char_id = "narr"
 
-        set_name = _SET_MAP.get(str(beat.get("scene") or ""), "haveli" if idx < 3 else "chaukhat")
-        if any(k in txt_all for k in ("rasoi", "रसोई", "kitchen", "chulha", "चूल्हा", "roti", "रोटी")):
+        set_name = _SET_MAP.get(scene_low, "")
+        if any(k in txt_all for k in ("rasoi", "रसोई", "kitchen", "chulha", "चूल्हा", "roti", "रोटी", "chai", "चाय")):
             set_name = "rasoi"
-        elif any(k in txt_all for k in ("peepal", "पीपल", "ped", "पेड़", "jungle", "जंगल")):
+        elif any(k in txt_all for k in ("peepal", "पीपल", "ped", "पेड़", "jungle", "जंगल", "forest", "tree", "hill", "pahad", "पहाड़")):
             set_name = "peepal"
-        elif any(k in txt_all for k in ("gali", "गली", "highway", "sadak", "सड़क", "raasta", "रास्ता", "road")):
+        elif any(k in txt_all for k in ("gali", "गली", "highway", "sadak", "सड़क", "raasta", "रास्ता", "road", "tunnel", "platform", "station", "track")):
             set_name = "gali"
-        elif any(k in txt_all for k in ("chaukhat", "चौखट", "darwaz", "दरवाज़", "gate", "गेट", "door")):
+        elif any(k in txt_all for k in ("chaukhat", "चौखट", "darwaz", "दरवाज़", "gate", "गेट", "door", "kundi", "कुंडी", "exit", "entrance")):
             set_name = "chaukhat"
-        elif any(k in txt_all for k in ("aain", "sheesh", "mirror", "आईने", "शीशे", "charpai", "चारपाई", "kamr", "कमरे")):
+        elif any(k in txt_all for k in ("aain", "sheesh", "mirror", "आईने", "शीशे", "charpai", "चारपाई", "kamr", "कमरे", "room", "bed", "wall", "diwar", "दीवार")):
             set_name = "kamra"
+        elif any(k in txt_all for k in ("haveli", "हवेली", "fort", "qila", "किला", "bhangarh", "भानगढ़", "corridor", "galiaara", "बावड़ी", "baoli", "mandir", "मंदिर", "mahal", "महल")):
+            set_name = "haveli"
+        if not set_name or set_name == prev_set:
+            # Rotate to a visually distinct 3D set when no unique location changed, never repeat same set back-to-back
+            candidates = [s for s in all_sets if s != prev_set]
+            set_name = candidates[(idx + hash(sub_low) % len(candidates)) % len(candidates)]
+        prev_set = set_name
 
         tone = str(beat.get("tone") or "normal")
         threat = (beat.get("threat") or {}).get("kind") if isinstance(beat.get("threat"), dict) else None
         is_last = idx == len(beats) - 1
         is_scare = bool(bt.get("jumpscare") or tone == "shout" or threat == "entity_close")
 
-        light = "diya" if idx == 0 else ("laal" if is_scare else ("bhoot" if threat else "raat"))
+        light = "diya" if idx == 0 else ("laal" if is_scare else ("bhoot" if threat else ("chaand" if set_name in ("gali", "peepal") else "raat")))
         ang = angles[idx % len(angles)]
         ang_to = -ang // 2
-        cam_size = "full" if set_name == "haveli" and idx == 0 else ("cu" if idx % 2 else "mcu")
+        shot_hint = str(beat.get("shot") or "").lower()
+        if "wide" in shot_hint or (idx == 0):
+            cam_size = "full"
+        elif "extreme" in shot_hint or "close" in shot_hint:
+            cam_size = "cu"
+        elif "two" in shot_hint or "over" in shot_hint:
+            cam_size = "mcu"
+        else:
+            cam_size = shot_sizes[idx % len(shot_sizes)]
+        if cam_size == prev_size:
+            cam_size = shot_sizes[(shot_sizes.index(cam_size) + 1) % len(shot_sizes)]
+        prev_size = cam_size
         push = 0.78 if is_scare else 0.86
 
         prot = beat.get("protagonist") if isinstance(beat.get("protagonist"), dict) else None
