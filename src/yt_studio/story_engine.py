@@ -2743,7 +2743,7 @@ def _unexpected_serialization(story: dict[str, Any], part: int) -> bool:
 
 
 def _load_curated_viral_3d_series_part(topic: str | None) -> dict[str, Any] | None:
-    """Load an exact scripted part from config/viral_3d_series.json when requested by topic ID."""
+    """Load an exact scripted part from config/viral_3d_series.json (`parts` or `daily_viral_stories`)."""
     if not topic:
         return None
     slug = str(topic).strip().lower()
@@ -2754,13 +2754,16 @@ def _load_curated_viral_3d_series_part(topic: str | None) -> dict[str, Any] | No
         data = json.loads(cfg_path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
-    for part_row in data.get("parts") or []:
+    candidates = list(data.get("daily_viral_stories") or []) + list(data.get("parts") or [])
+    for part_row in candidates:
         if str(part_row.get("id") or "").lower() == slug:
+            is_daily = part_row in (data.get("daily_viral_stories") or [])
+            sid = str(part_row.get("series_id") or data.get("series_id") or part_row["id"])
             return {
                 "id": part_row["id"],
-                "series_id": data.get("series_id", "teesri-dastak-217"),
+                "series_id": sid,
                 "part": int(part_row.get("part", 1)),
-                "genre": data.get("genre", "locked_building_entity"),
+                "genre": str(part_row.get("genre") or data.get("genre", "locked_building_entity")),
                 "topic": part_row["title"],
                 "title": part_row["title"],
                 "thumb": part_row["thumb"],
@@ -2775,13 +2778,15 @@ def _load_curated_viral_3d_series_part(topic: str | None) -> dict[str, Any] | No
                         "scene": b.get("set", "kamra"),
                         "prop": b.get("prop", ""),
                         "camera": b.get("camera", "push_in"),
+                        "shot": b.get("camera", ""),
                         "tone": b.get("tone", "dread"),
                         "sfx": b.get("sfx"),
+                        "jumpscare": bool(b.get("jumpscare")),
                         "prompt": f"3D horror scene ({b.get('set', 'kamra')}, prop {b.get('prop', 'lantern')}): {b['subtitle']}",
                     }
                     for b in part_row.get("beats") or []
                 ],
-                "arc": {"id": data.get("series_id", "teesri-dastak-217"), "outline": [p["title"] for p in data.get("parts") or []]},
+                "arc": None if is_daily else {"id": sid, "outline": [p["title"] for p in data.get("parts") or []]},
                 "episode_badge": part_row.get("episode_badge"),
                 "next_part_hook": part_row.get("next_part_hook", ""),
             }
@@ -2872,12 +2877,14 @@ def generate_story_package(
         if arc:
             raise SequelUnavailable("No usable draft for this chapter. Keep the series in place.")
         if (os.getenv("REQUIRE_3D", "0") == "1" or os.getenv("YT_3D_RENDER", "0") == "1") and not brief and fmt == "short":
-            curated_fb = _load_curated_viral_3d_series_part(f"teesri-dastak-217-part-{part}") or _load_curated_viral_3d_series_part("teesri-dastak-217-part-1")
-            if curated_fb is not None and not load_series_state(curated_fb.get("series_id") or curated_fb["id"]):
-                story = curated_fb
-                print(f"[story_engine] Using unused 3D-native fallback script: {story['id']}")
-            else:
-                print("[story_engine] Curated 3D fallback already published; selecting a fresh non-repeating topic from pool.")
+            for cand_id in ("ghat-toll-222-part-1", f"teesri-dastak-217-part-{part}", "teesri-dastak-217-part-1"):
+                curated_fb = _load_curated_viral_3d_series_part(cand_id)
+                if curated_fb is not None and not load_series_state(curated_fb.get("series_id") or curated_fb["id"]):
+                    story = curated_fb
+                    print(f"[story_engine] Using unused winner-pattern 3D script: {story['id']}")
+                    break
+            if story is None:
+                print("[story_engine] All curated 3D fallbacks already published; selecting a fresh non-repeating topic from pool.")
     if story is None:
         if brief:
             series_id = None

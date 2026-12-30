@@ -93,5 +93,32 @@
         { "speaker": "narr", "set": "gali", "prop": "diya", "camera": "push_in", "tone": "whisper", "vo": "दरवाज़ा खोलने से पहले नीचे देखो—क्या तुम फिर भी कुंडी खोलोगे? कमेंट में बताओ: ए या बी।", "subtitle": "Kundi khologe? Comment A ya B" }
       ]
     }
+  ],
+  "daily_viral_stories": [
+    {
+      "part": 1,
+      "id": "ghat-toll-222-part-1",
+      "series_id": "ghat-toll-222",
+      "episode_badge": "NEW 3D",
+      "title": "2:22 AM Ghat Road: 1 Toll Par 4 Baar Kyun Ruke?",
+      "thumb": "PARCHI DEKHO",
+      "title_lint_score": 100,
+      "hook": "2:22 AM tumhari gadi ek hi toll par 4 baar ruki. Aage badhna kyun khatra hai?",
+      "hook_score": 74,
+      "hook_verdict": "STRONG",
+      "next_part_hook": "Part 2 chahiye? Comment mein Part 2 chahiye likho.",
+      "inspired_by_winning_pattern": "Own top YouTube upload (1260 views, 6.03x median): concrete_number + open_question + Indian highway loop landmark + multi-character cast + locked-object curiosity. 100% original story.",
+      "beats": [
+        { "speaker": "narr", "set": "gali", "prop": "lantern", "camera": "wide_establishing", "tone": "dread", "vo": "रात के दो बजकर बाईस मिनट पर तुम्हारी गाड़ी एक ही घाट टोल पर चौथी बार रुकी।", "subtitle": "02:22 AM • 4th time same toll" },
+        { "speaker": "chacha", "set": "chaukhat", "prop": "diya", "camera": "two_shot", "tone": "dread", "vo": "टोल वाले चाचा बोले, बेटा पुरानी पर्ची दोबारा मत गिनना, और आगे लाल बत्ती पर मत रुकना।", "subtitle": "Toll chacha: purani parchi mat gino" },
+        { "speaker": "beta", "set": "kamra", "prop": "aaina", "camera": "over_shoulder", "tone": "panic", "vo": "मैंने डैशबोर्ड पर रखी चारों पर्चियाँ देखीं। सब पर एक ही वक्त लिखा है—दो बजकर बाईस मिनट।", "subtitle": "Charo parchi par 02:22 AM!" },
+        { "speaker": "maa", "set": "rasoi", "prop": "diya", "camera": "mcu", "tone": "whisper", "vo": "तभी माँ का फ़ोन आया—बेटा, घर में चाय ठंडी हो गई है, तू अभी तक घाट के बाहर क्यों नहीं निकला?", "subtitle": "Maa ka call: bahar kyun nahi nikla?" },
+        { "speaker": "narr", "set": "peepal", "prop": "lantern", "camera": "low_angle", "tone": "dread", "sfx": "creak", "vo": "बाहर कोहरे में पीपल के नीचे एक पुराना संदूक खुला पड़ा है, और उस पर तुम्हारे नाम की प्लेट है।", "subtitle": "Peepal ke neeche tumhare naam ka sandook" },
+        { "speaker": "beta", "set": "haveli", "prop": "sandook", "camera": "cu", "tone": "panic", "sfx": "heartbeat", "vo": "मैंने धीरे से खिड़की नीचे की। बूथ के अंदर वाली कुर्सी खाली थी, पर टिकट मशीन खुद चल रही थी।", "subtitle": "Booth khali • Machine khud chali!" },
+        { "speaker": "narr", "set": "gali", "prop": "chappal", "camera": "top_down", "tone": "dread", "vo": "गार्ड के बूथ के बाहर एक जोड़ी गीली चप्पल तुम्हारी गाड़ी की तरफ़ मुड़ी हुई है।", "subtitle": "Geeli chappal gadi ki taraf" },
+        { "speaker": "bhoot_aurat", "set": "kamra", "prop": "aaina", "camera": "extreme_closeup", "tone": "shout", "sfx": "shriek", "jumpscare": true, "vo": "अचानक पीछे वाले शीशे से ठंडी आवाज़ आई—चारों पर्चियाँ तूने ही कटवाई हैं… पांचवीं का नंबर तेरा नहीं, पीछे वाली सीट का है!", "subtitle": "5th parchi: peeche wali seat ki!" },
+        { "speaker": "narr", "set": "chaukhat", "prop": "lantern", "camera": "push_in", "tone": "whisper", "vo": "तो फिर पिछली सीट पर कौन बैठा है? पार्ट टू चाहिए? कमेंट में पार्ट टू चाहिए लिखो।", "subtitle": "Part 2 chahiye? Comment likho" }
+      ]
+    }
   ]
 }
