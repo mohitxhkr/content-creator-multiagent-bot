@@ -143,7 +143,7 @@ def build_3d_project(
     cast_block = _generate_fresh_cast_block("beta,maa,chacha,bhoot_aurat")
     shots_js: list[str] = []
     angles = (-24, 22, -16, 26, -12, 18)
-    all_sets = ("haveli", "gali", "chaukhat", "kamra", "peepal", "rasoi")
+    all_sets = ("toll", "haveli", "gali", "chaukhat", "kamra", "peepal", "rasoi")
     shot_sizes = ("full", "mcu", "cu", "ms")
     prev_set = ""
     prev_size = ""
@@ -166,7 +166,9 @@ def build_3d_project(
             char_id = "narr"
 
         set_name = _SET_MAP.get(scene_low, "")
-        if any(k in txt_all for k in ("rasoi", "रसोई", "kitchen", "chulha", "चूल्हा", "roti", "रोटी", "chai", "चाय")):
+        if any(k in txt_all for k in ("toll", "टोल", "parchi", "पर्ची", "ticket", "टिकट", "barrier", "बैरियर", "booth", "बूथ", "ghat", "घाट")):
+            set_name = "toll"
+        elif any(k in txt_all for k in ("rasoi", "रसोई", "kitchen", "chulha", "चूल्हा", "roti", "रोटी", "chai", "चाय")):
             set_name = "rasoi"
         elif any(k in txt_all for k in ("peepal", "पीपल", "ped", "पेड़", "jungle", "जंगल", "forest", "tree", "hill", "pahad", "पहाड़")):
             set_name = "peepal"
@@ -178,8 +180,8 @@ def build_3d_project(
             set_name = "kamra"
         elif any(k in txt_all for k in ("haveli", "हवेली", "fort", "qila", "किला", "bhangarh", "भानगढ़", "corridor", "galiaara", "बावड़ी", "baoli", "mandir", "मंदिर", "mahal", "महल")):
             set_name = "haveli"
-        if not set_name or set_name == prev_set:
-            # Rotate to a visually distinct 3D set when no unique location changed, never repeat same set back-to-back
+        # Only rotate away from duplicate set when story beat doesn't explicitly demand `toll`
+        if not set_name or (set_name == prev_set and set_name != "toll"):
             candidates = [s for s in all_sets if s != prev_set]
             set_name = candidates[(idx + hash(sub_low) % len(candidates)) % len(candidates)]
         prev_set = set_name
@@ -284,9 +286,12 @@ def build_3d_project(
             "matka": '{type:"matka",pos:[1.1,0.0,-1.8],scale:1.1}',
             "chappal": '{type:"chappal",pos:[0.0,0.0,1.8],scale:1.2}',
             "lantern": '{type:"lantern",pos:[-0.9,0.0,1.5],scale:1.1}',
+            "car": '{type:"car",pos:[0.8,0.0,1.6],scale:0.85}',
         }
-        if explicit_prop in _prop_specs:
+        if explicit_prop in _prop_specs and not (explicit_prop == "car" and set_name == "toll"):
             _add_prop(explicit_prop, _prop_specs[explicit_prop])
+        if set_name != "toll" and any(k in txt_all for k in ("car", "gadi", "गाड़ी", "seat", "सीट", "dashboard", "डैशबोर्ड")):
+            _add_prop("car", _prop_specs["car"])
         if any(k in txt_all for k in ("aain", "sheesh", "mirror", "आईने", "शीशे", "प्रतिबिंब")):
             _add_prop("aaina", _prop_specs["aaina"])
         if any(k in txt_all for k in ("diya", "दीया", "diye", "दीये")):
