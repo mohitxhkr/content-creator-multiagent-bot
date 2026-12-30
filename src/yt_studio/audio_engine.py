@@ -591,11 +591,11 @@ def _assign_story_speakers(beats: list[dict[str, Any]]) -> list[str]:
     return raw
 
 _EMOTION_STYLE_MAP: dict[str, str] = {
-    "whisper": "hushed trembling whisper close to mic, breathless eerie silence",
-    "dread": "slow chilling dread, tense uneasy delivery, rising suspense",
-    "panic": "panicked trembling breath, hurried frightened urgency, shaking voice",
-    "shout": "terrified urgent shout, sudden raw shock and alarm",
-    "normal": "natural expressive Indian Hindi delivery with subtle underlying tension",
+    "whisper": "hushed intimate whisper close to mic, slow clear articulation, eerie silence",
+    "dread": "slow chilling dread, deep steady resonant delivery, calm unhurried suspense",
+    "panic": "tense fearful urgency, clear steady articulated Hindi, never rushed or high-pitched",
+    "shout": "dramatic urgent alarm, deep grounded shock, clear articulation",
+    "normal": "natural clear studio-quality Indian Hindi delivery with subtle suspense",
 }
 _FEMALE_SPEAKERS = {"beti", "maa", "dadi", "bhoot", "bhoot_aurat"}
 _EDGE_CHARACTER_PROFILES: dict[str, tuple[str, str, str]] = {
@@ -774,8 +774,8 @@ def synthesize_beats_audio(
 
             used_cloud = False
             src_audio = custom_beat_audio or raw_mp3
+            beat_speaker = assigned_speakers[idx] if idx < len(assigned_speakers) else str(beat.get("speaker") or "narr").strip().lower()
             if custom_beat_audio is None:
-                beat_speaker = assigned_speakers[idx] if idx < len(assigned_speakers) else str(beat.get("speaker") or "narr").strip().lower()
                 sp_voice, base_style = _SPEAKER_GEMINI_VOICES.get(
                     beat_speaker, (gemini_tts_voice, "natural native Indian Hindi horror storyteller, deep warm chest voice, calm conversational pacing with eerie suspense")
                 )
@@ -890,30 +890,21 @@ def synthesize_beats_audio(
                     "equalizer=f=4500:t=q:w=1.3:g=1.4",
                     "aecho=0.84:0.88:48|96:0.26|0.14",
                 ])
-            # Character-specific deep mature horror vocal shaping
+            # Clean studio vocal shaping (NO asetrate/atempo warping — keeps voices natural & crisp)
             if beat_speaker in ("bhoot", "bhoot_aurat"):
                 af_parts.extend([
-                    "asetrate=44100*0.92,aresample=44100,atempo=1.087",
-                    "aecho=0.80:0.90:58|118:0.32|0.18",
+                    "equalizer=f=180:t=q:w=1.0:g=2.5",
+                    "aecho=0.84:0.88:55|110:0.26|0.14",
                 ])
             elif beat_speaker == "narr":
                 af_parts.extend([
-                    "asetrate=44100*0.93,aresample=44100,atempo=1.075",
-                    "equalizer=f=100:t=q:w=0.9:g=5.0",
-                    "equalizer=f=240:t=q:w=1.1:g=1.8",
+                    "equalizer=f=110:t=q:w=0.9:g=3.6",
+                    "equalizer=f=240:t=q:w=1.1:g=1.4",
                 ])
-            elif beat_speaker == "beta":
-                af_parts.extend([
-                    "asetrate=44100*0.95,aresample=44100,atempo=1.053",
-                    "equalizer=f=120:t=q:w=1.0:g=3.2",
-                ])
-            elif beat_speaker == "chacha":
-                af_parts.extend([
-                    "asetrate=44100*0.95,aresample=44100,atempo=1.053",
-                    "equalizer=f=115:t=q:w=1.0:g=3.6",
-                ])
+            elif beat_speaker in ("beta", "chacha"):
+                af_parts.append("equalizer=f=120:t=q:w=1.0:g=2.8")
             elif beat_speaker == "dadi":
-                af_parts.append("equalizer=f=130:t=q:w=1.0:g=2.8")
+                af_parts.append("equalizer=f=135:t=q:w=1.0:g=2.2")
             af_parts.extend([
                 f"volume={float(prof['vol']):.2f}",
                 f"apad=pad_dur={pause_after:.2f}",
@@ -995,10 +986,10 @@ def synthesize_beats_audio(
             elif tone_b == "whisper":
                 sk = "breath"
             elif b_idx == 0:
-                sk = "sting"
+                sk = None  # Keep Beat 0 opening speech crystal clear (drone alone underneath)
             elif b_idx % 3 == 2:
                 sk = "creak" if b_idx % 2 == 0 else "heartbeat"
-        eff_sfx_vol = float(sfx_vol) + (6.0 if is_jump else (2.5 if sk in ("riser", "creak", "sting") else -2.0))
+        eff_sfx_vol = float(sfx_vol) + (5.0 if is_jump else (1.0 if sk in ("riser", "creak", "sting") else -3.0))
         if sk and sk in sfx_pack:
             cmd.extend(["-i", str(sfx_pack[sk])])
             delay_ms = int(b["start"] * 1000)
