@@ -530,12 +530,12 @@ def _elevenlabs_beat(
 
 
 _SPEAKER_GEMINI_VOICES: dict[str, tuple[str, str]] = {
-    "narr": ("Orus", "very deep ominous resonant Indian Hindi horror storyteller, heavy chest bass voice, slow chilling suspenseful pacing"),
-    "beti": ("Kore", "young Indian woman speaking Hindi nervously with trembling breath and growing terror"),
-    "beta": ("Puck", "young frightened Indian boy speaking Hindi urgently with shaky scared breath"),
-    "maa": ("Kore", "worried urgent Indian mother speaking Hindi in a hushed tense warning voice"),
+    "narr": ("Orus", "very deep ominous resonant mature Indian man Hindi horror storyteller, heavy baritone chest voice, zero childishness, slow chilling suspenseful pacing"),
+    "beti": ("Zephyr", "mature young Indian woman speaking Hindi nervously with trembling breath and growing terror"),
+    "beta": ("Charon", "mature adult Indian man in his late twenties speaking Hindi with deep tense fear and urgent low voice, never childish"),
+    "maa": ("Kore", "mature worried Indian mother speaking Hindi in a hushed tense warning voice"),
     "dadi": ("Leda", "elderly Indian grandmother speaking Hindi slowly in a chilling eerie warning whisper"),
-    "chacha": ("Fenrir", "deep grave middle-aged Indian uncle/guard speaking Hindi with serious dread"),
+    "chacha": ("Fenrir", "deep grave middle-aged Indian uncle/guard speaking Hindi with heavy serious dread"),
     "bhoot": ("Aoede", "chilling eerie ghostly Indian woman whispering menacingly in Hindi with dark hollow echo"),
     "bhoot_aurat": ("Aoede", "chilling eerie ghostly Indian woman whispering menacingly in Hindi with dark hollow echo"),
 }
@@ -890,7 +890,7 @@ def synthesize_beats_audio(
                     "equalizer=f=4500:t=q:w=1.3:g=1.4",
                     "aecho=0.84:0.88:48|96:0.26|0.14",
                 ])
-            # Character-specific deep horror vocal shaping
+            # Character-specific deep mature horror vocal shaping
             if beat_speaker in ("bhoot", "bhoot_aurat"):
                 af_parts.extend([
                     "asetrate=44100*0.92,aresample=44100,atempo=1.087",
@@ -898,10 +898,21 @@ def synthesize_beats_audio(
                 ])
             elif beat_speaker == "narr":
                 af_parts.extend([
-                    "asetrate=44100*0.96,aresample=44100,atempo=1.042",
-                    "equalizer=f=110:t=q:w=0.9:g=3.8",
+                    "asetrate=44100*0.93,aresample=44100,atempo=1.075",
+                    "equalizer=f=100:t=q:w=0.9:g=5.0",
+                    "equalizer=f=240:t=q:w=1.1:g=1.8",
                 ])
-            elif beat_speaker in ("chacha", "dadi"):
+            elif beat_speaker == "beta":
+                af_parts.extend([
+                    "asetrate=44100*0.95,aresample=44100,atempo=1.053",
+                    "equalizer=f=120:t=q:w=1.0:g=3.2",
+                ])
+            elif beat_speaker == "chacha":
+                af_parts.extend([
+                    "asetrate=44100*0.95,aresample=44100,atempo=1.053",
+                    "equalizer=f=115:t=q:w=1.0:g=3.6",
+                ])
+            elif beat_speaker == "dadi":
                 af_parts.append("equalizer=f=130:t=q:w=1.0:g=2.8")
             af_parts.extend([
                 f"volume={float(prof['vol']):.2f}",
