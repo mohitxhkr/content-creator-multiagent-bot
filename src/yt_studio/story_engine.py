@@ -2881,13 +2881,23 @@ def generate_story_package(
             len(str(b.get("vo") or "").split()) for b in story_beats if isinstance(b, dict)
         )
         minimum_words = 95 if fmt == "short" else 525
-        if (not structurally_valid or len(story_beats) != expected_beats or spoken_words < minimum_words
-                or editorial.REJECTED.search(json.dumps(story, ensure_ascii=False))
-                or _unexpected_serialization(story, part)
-                or (arc and _unexpected_serialization({**story, "part": 1}, 1))):
+        reasons = []
+        if not structurally_valid:
+            reasons.append("struct")
+        if len(story_beats) != expected_beats:
+            reasons.append(f"beats={len(story_beats)}!={expected_beats}")
+        if spoken_words < minimum_words:
+            reasons.append(f"words={spoken_words}<{minimum_words}")
+        if editorial.REJECTED.search(json.dumps(story, ensure_ascii=False)):
+            reasons.append("rejected_pattern")
+        if _unexpected_serialization(story, part):
+            reasons.append("unexpected_serialization")
+        if arc and _unexpected_serialization({**story, "part": 1}, 1):
+            reasons.append("arc_serialization")
+        if reasons:
             print(
                 f"[story_engine] Rejecting malformed or incomplete model draft ({len(story_beats)} beats, "
-                f"{spoken_words} words); expected {expected_beats} beats and at least {minimum_words} words."
+                f"{spoken_words} words, reasons={reasons}); expected {expected_beats} beats and at least {minimum_words} words."
             )
             story = None
         elif brief:

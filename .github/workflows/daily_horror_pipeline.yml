@@ -187,6 +187,7 @@ jobs:
           REQUIRE_3D: "1"
           YT_3D_RENDER: "1"
           YT_3D_WIDTH: "540"
+          YT_3D_STEP: "2"
           YT_MULTI_CHAR_VOICE: "1"
           YT_REMOTION_RENDER: "1"
           YT_HYPERFRAMES_RENDER: "1"

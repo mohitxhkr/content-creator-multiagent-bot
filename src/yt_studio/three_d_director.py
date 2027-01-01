@@ -441,18 +441,22 @@ def render_3d_horror_video(
             title=title,
         )
         env = _ffmpeg_env(proj_dir)
+        step = max(1, int(os.getenv("YT_3D_STEP", "1")))
+        cmd = [
+            sys.executable,
+            "-u",
+            str(render_py),
+            str(proj_dir),
+            "video",
+            "--w",
+            str(short_side),
+            "--ratio",
+            ratio,
+        ]
+        if step > 1:
+            cmd.extend(["--step", str(step)])
         proc = subprocess.run(
-            [
-                sys.executable,
-                "-u",
-                str(render_py),
-                str(proj_dir),
-                "video",
-                "--w",
-                str(short_side),
-                "--ratio",
-                ratio,
-            ],
+            cmd,
             env=env,
             capture_output=True,
             text=True,

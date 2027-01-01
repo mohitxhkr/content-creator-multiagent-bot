@@ -55,16 +55,20 @@ with sync_playwright() as p:
         c=min(3 if WIDE else 6,len(im));S=Image.new('RGB',(TW*c,TH*((len(im)+c-1)//c)));[S.paste(i,(TW*(k%c),TH*(k//c))) for k,i in enumerate(im)];S.save(WD/'stills.jpg',quality=88);print(WD/'stills.jpg')
     else:
         F=WD/f'frames{w}x{h}';F.mkdir(exist_ok=True);N=I['frames'];a,z=(0,N) if mode=='video' else (round(T(sys.argv[3])*30),min(N,round(T(sys.argv[4])*30)))
-        todo=[f for f in range(a,z) if mode=='range' or not(F/f'{f:05d}.jpg').exists()];t0=time.time()
-        for k,f in enumerate(todo):
+        step=max(1,int(sys.argv[sys.argv.index('--step')+1])) if '--step' in sys.argv else 1
+        indices=list(range(a,z,step)) if mode=='video' else list(range(a,z))
+        todo=[(k_i,f) for k_i,f in enumerate(indices) if mode=='range' or not(F/f'{k_i if mode=="video" else f:05d}.jpg').exists()];t0=time.time()
+        for k,(out_i,f) in enumerate(todo):
             for tr in range(3):
                 try:d=frame(g,f);break
                 except Exception as e:
                     if tr==2:raise
                     print('browser restart',str(e)[:120],flush=True);b.close();b,g,I=boot(p)
-            q=F/f'{f:05d}.tmp';q.write_bytes(d);q.rename(F/f'{f:05d}.jpg')
+            q=F/f'{out_i:05d}.tmp';q.write_bytes(d);q.rename(F/f'{out_i:05d}.jpg')
             if k%30==0:print(f'{k}/{len(todo)} {time.time()-t0:.0f}s',flush=True)
     b.close()
 if mode=='video':
+    step=max(1,int(sys.argv[sys.argv.index('--step')+1])) if '--step' in sys.argv else 1
+    in_fps=30.0/step
     au=WD/'mix.wav';au=au if au.exists() else WD/'voice.wav'
-    subprocess.run(['ffmpeg','-v','error','-y','-framerate','30','-i',str(F/'%05d.jpg'),'-i',str(au),'-c:v','libx264','-preset','medium','-crf','20','-maxrate','12M','-bufsize','24M','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',str(OUT/'video.mp4')],check=True);print('DONE',OUT/'video.mp4')
+    subprocess.run(['ffmpeg','-v','error','-y','-framerate',str(in_fps),'-i',str(F/'%05d.jpg'),'-i',str(au),'-r','30','-c:v','libx264','-preset','medium','-crf','20','-maxrate','12M','-bufsize','24M','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',str(OUT/'video.mp4')],check=True);print('DONE',OUT/'video.mp4')
