@@ -2224,8 +2224,17 @@ def _pick_daily_grounded_topic(
     for item in researched + _REALISTIC_SURVIVAL_TOPICS:
         t = str(item.get("topic") or "").strip()
         g = str(item.get("genre") or "village_folklore_prohibition").strip()
-        if t and t.lower() not in seen_topics and not editorial.REJECTED.search(t):
-            seen_topics.add(t.lower())
+        t_low = t.lower()
+        if (
+            t
+            and t_low not in seen_topics
+            and not editorial.REJECTED.search(t)
+            and "bhangarh" not in t_low
+            and "भानगढ़" not in t
+            and "teesri dastak" not in t_low
+            and "sheeshe ka sach" not in t_low
+        ):
+            seen_topics.add(t_low)
             combined.append({"genre": g, "topic": t, "source": str(item.get("source", "curated"))})
 
     pool = [item for item in combined if (not genre or item["genre"] == genre)]
@@ -2241,8 +2250,18 @@ def _pick_daily_grounded_topic(
     return chosen["genre"], chosen["topic"]
 
 
-_RETIRED_SERIES_IDS = {"midnight-chakwa-bypass", "midnight-chakwa-bypass-part-2",
-                       "day-1-quarantine-flat-lockdown", "apartment-quarantine-outbreak-day1"}
+_RETIRED_SERIES_IDS = {
+    "midnight-chakwa-bypass",
+    "midnight-chakwa-bypass-part-2",
+    "day-1-quarantine-flat-lockdown",
+    "apartment-quarantine-outbreak-day1",
+    "bhangarh-fort-6pm-curse",
+    "bhangarh-6pm-incident",
+    "teesri-dastak-217",
+    "teesri-dastak-217-part-1",
+    "sheeshe-ka-sach-3d",
+    "purani-chhat-par-3-baje-sookhte-kapde",
+}
 
 
 def eligible_sequel(insights: dict[str, Any], fmt: str = "short", series_id: str | None = None) -> dict[str, Any] | None:
@@ -2879,7 +2898,7 @@ def generate_story_package(
         if arc:
             raise SequelUnavailable("No usable draft for this chapter. Keep the series in place.")
         if (os.getenv("REQUIRE_3D", "0") == "1" or os.getenv("YT_3D_RENDER", "0") == "1") and not brief and fmt == "short":
-            for cand_id in ("ghat-toll-222-part-1", f"teesri-dastak-217-part-{part}", "teesri-dastak-217-part-1"):
+            for cand_id in ("ghat-toll-222-part-1",):
                 curated_fb = _load_curated_viral_3d_series_part(cand_id)
                 if curated_fb is not None and not load_series_state(curated_fb.get("series_id") or curated_fb["id"]):
                     story = curated_fb

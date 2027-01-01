@@ -154,9 +154,10 @@ def build_3d_project(
 
     cast_block = _generate_fresh_cast_block("beta,maa,chacha,bhoot_aurat")
     shots_js: list[str] = []
-    angles = (-24, 22, -16, 26, -12, 18)
+    angles = (-18, 18, -12, 20, -10, 14)
     all_sets = ("toll", "station", "baoli", "haveli", "gali", "chaukhat", "kamra", "peepal", "rasoi")
     shot_sizes = ("full", "mcu", "cu", "ms")
+    explicit_sets = {"toll", "station", "baoli", "haveli", "gali", "chaukhat", "kamra", "peepal", "rasoi"}
     prev_set = ""
     prev_size = ""
     for idx, (beat, bt) in enumerate(zip(beats, beat_timings)):
@@ -165,7 +166,7 @@ def build_3d_project(
         vo_low = str(beat.get("vo") or "").lower()
         sub_low = str(beat.get("subtitle") or "").lower()
         prompt_low = str(beat.get("prompt") or "").lower()
-        scene_low = str(beat.get("scene") or "").lower()
+        scene_low = str(beat.get("scene") or "").strip().lower()
         txt_all = f"{vo_low} {sub_low} {prompt_low} {scene_low}"
         char_id = str(beat.get("speaker") or "narr").strip().lower()
         if char_id == "beti":
@@ -177,29 +178,34 @@ def build_3d_project(
         if char_id not in ("narr", "beta", "maa", "chacha", "bhoot_aurat"):
             char_id = "narr"
 
-        set_name = _SET_MAP.get(scene_low, "")
-        if any(k in txt_all for k in ("toll", "टोल", "parchi", "पर्ची", "ticket", "टिकट", "barrier", "बैरियर", "booth", "बूथ", "ghat", "घाट", "highway", "bypass")):
-            set_name = "toll"
-        elif any(k in txt_all for k in ("station", "स्टेशन", "platform", "प्लेटफ़ॉर्म", "train", "ट्रेन", "metro", "मेट्रो", "tunnel", "टनल", "track", "पटरी", "रेलवे", "railway")):
-            set_name = "station"
-        elif any(k in txt_all for k in ("baoli", "बावड़ी", "kuan", "कुआँ", "कुएं", "well", "paani", "पानी", "talab", "तालाब", "nadi", "नदी", "river", "dumas")):
-            set_name = "baoli"
-        elif any(k in txt_all for k in ("rasoi", "रसोई", "kitchen", "chulha", "चूल्हा", "roti", "रोटी")):
-            set_name = "rasoi"
-        elif any(k in txt_all for k in ("peepal", "पीपल", "ped", "पेड़", "jungle", "जंगल", "forest", "tree", "hill", "pahad", "पहाड़")):
-            set_name = "peepal"
-        elif any(k in txt_all for k in ("gali", "गली", "sadak", "सड़क", "raasta", "रास्ता", "road")):
-            set_name = "gali"
-        elif any(k in txt_all for k in ("chaukhat", "चौखट", "darwaz", "दरवाज़", "gate", "गेट", "door", "kundi", "कुंडी", "exit", "entrance")):
-            set_name = "chaukhat"
-        elif any(k in txt_all for k in ("aain", "sheesh", "mirror", "आईने", "शीशे", "charpai", "चारपाई", "kamr", "कमरे", "room", "bed", "wall", "diwar", "दीवार")):
-            set_name = "kamra"
-        elif any(k in txt_all for k in ("haveli", "हवेली", "fort", "qila", "किला", "bhangarh", "भानगढ़", "corridor", "galiaara", "mandir", "मंदिर", "mahal", "महल")):
-            set_name = "haveli"
-        # Preserve explicitly matched hero sets (`toll`, `station`, `baoli`); rotate otherwise to avoid repeats
-        if not set_name or (set_name == prev_set and set_name not in ("toll", "station", "baoli")):
-            candidates = [s for s in all_sets if s != prev_set]
-            set_name = candidates[(idx + hash(sub_low) % len(candidates)) % len(candidates)]
+        # Trust explicit beat["scene"] FIRST so passing words in dialogue (e.g. "घाट" during a kitchen call) never hijack the set!
+        if scene_low in explicit_sets:
+            set_name = scene_low
+        elif scene_low in _SET_MAP:
+            set_name = _SET_MAP[scene_low]
+        else:
+            set_name = ""
+            if any(k in txt_all for k in ("toll", "टोल", "parchi", "पर्ची", "ticket", "टिकट", "barrier", "बैरियर", "booth", "बूथ", "ghat", "घाट", "highway", "bypass")):
+                set_name = "toll"
+            elif any(k in txt_all for k in ("station", "स्टेशन", "platform", "प्लेटफ़ॉर्म", "train", "ट्रेन", "metro", "मेट्रो", "tunnel", "टनल", "track", "पटरी", "रेलवे", "railway")):
+                set_name = "station"
+            elif any(k in txt_all for k in ("baoli", "बावड़ी", "kuan", "कुआँ", "कुएं", "well", "paani", "पानी", "talab", "तालाब", "nadi", "नदी", "river", "dumas")):
+                set_name = "baoli"
+            elif any(k in txt_all for k in ("rasoi", "रसोई", "kitchen", "chulha", "चूल्हा", "roti", "रोटी")):
+                set_name = "rasoi"
+            elif any(k in txt_all for k in ("peepal", "पीपल", "ped", "पेड़", "jungle", "जंगल", "forest", "tree", "hill", "pahad", "पहाड़")):
+                set_name = "peepal"
+            elif any(k in txt_all for k in ("gali", "गली", "sadak", "सड़क", "raasta", "रास्ता", "road")):
+                set_name = "gali"
+            elif any(k in txt_all for k in ("chaukhat", "चौखट", "darwaz", "दरवाज़", "gate", "गेट", "door", "kundi", "कुंडी", "exit", "entrance")):
+                set_name = "chaukhat"
+            elif any(k in txt_all for k in ("aain", "sheesh", "mirror", "आईने", "शीशे", "charpai", "चारपाई", "kamr", "कमरे", "room", "bed", "wall", "diwar", "दीवार")):
+                set_name = "kamra"
+            elif any(k in txt_all for k in ("haveli", "हवेली", "fort", "qila", "किला", "bhangarh", "भानगढ़", "corridor", "galiaara", "mandir", "मंदिर", "mahal", "महल")):
+                set_name = "haveli"
+            if not set_name or (set_name == prev_set and set_name not in ("toll", "station", "baoli")):
+                candidates = [s for s in all_sets if s != prev_set]
+                set_name = candidates[(idx + hash(sub_low) % len(candidates)) % len(candidates)]
         prev_set = set_name
 
         tone = str(beat.get("tone") or "normal")
@@ -222,7 +228,7 @@ def build_3d_project(
         if cam_size == prev_size:
             cam_size = shot_sizes[(shot_sizes.index(cam_size) + 1) % len(shot_sizes)]
         prev_size = cam_size
-        push = 0.78 if is_scare else 0.86
+        push = 0.88 if is_scare else 0.93
 
         prot = beat.get("protagonist") if isinstance(beat.get("protagonist"), dict) else None
         actors: list[str] = []
@@ -243,48 +249,69 @@ def build_3d_project(
                 return "chest"
             return default_pose
 
+        # Grounded physics staging (y=0 feet on ground, zero clipping into toll car at [1.1,0,3.2], >=2m actor separation)
+        if set_name == "toll":
+            beta_pos = "[-2.4,0,3.4]"
+            chacha_pos = "[-2.6,0,0.4]"
+            maa_pos = "[-2.2,0,1.2]"
+            ghost_pos = "[-1.2,0,-0.8]"
+        elif set_name == "kamra":
+            beta_pos = "[-1.4,0,1.8]"
+            chacha_pos = "[1.6,0,0.4]"
+            maa_pos = "[1.4,0,0.6]"
+            ghost_pos = "[1.4,0,-1.0]"
+        else:
+            beta_pos = "[-1.3,0,2.8]"
+            chacha_pos = "[1.5,0,0.8]"
+            maa_pos = "[1.4,0,1.0]"
+            ghost_pos = "[1.3,0,-0.6]"
+
         if threat == "entity_close" or char_id == "bhoot_aurat":
             cam_on = "bhoot_aurat"
             b_pose = _sync_pose(txt_all, "reach")
             actors.append(
-                f'{{id:"bhoot_aurat",pos:[0,0.35,1.35],expr:"evil",noBlink:true,steady:true,pose:"{b_pose}"}}'
+                f'{{id:"bhoot_aurat",pos:{ghost_pos},expr:"evil",noBlink:true,steady:true,pose:"{b_pose}"}}'
             )
+            if set_name != "rasoi":
+                actors.append(f'{{id:"beta",pos:{beta_pos},expr:"shocked",pose:"scared"}}')
         elif char_id == "maa":
             cam_on = "maa"
             m_pose = _sync_pose(txt_all, "stop")
             actors.append(
-                f'{{id:"maa",pos:[0,0.35,1.8],expr:"scared",exprTo:"angry",exprAt:0.4,pose:"{m_pose}"}}'
+                f'{{id:"maa",pos:{maa_pos},expr:"scared",exprTo:"angry",exprAt:0.4,pose:"{m_pose}"}}'
             )
+            if set_name != "rasoi" and ("two" in shot_hint or "over" in shot_hint or idx % 2 == 0):
+                actors.append(f'{{id:"beta",pos:{beta_pos},expr:"scared",pose:"hold"}}')
         elif char_id == "chacha":
             cam_on = "chacha"
-            c_pose = _sync_pose(txt_all, "hold" if "call" in txt_all or "कॉल" in txt_all or "फ़ोन" in txt_all else "hang")
+            c_pose = _sync_pose(txt_all, "hold" if "call" in txt_all or "कॉल" in txt_all or "फ़ोन" in txt_all else "stop")
             actors.append(
-                f'{{id:"chacha",pos:[0,0,3.8],expr:"neutral",exprTo:"scared",exprAt:0.5,pose:"{c_pose}"}}'
+                f'{{id:"chacha",pos:{chacha_pos},expr:"neutral",exprTo:"scared",exprAt:0.5,pose:"{c_pose}"}}'
             )
+            actors.append(f'{{id:"beta",pos:{beta_pos},expr:"scared",pose:"hang"}}')
         elif prot is None and threat:
             cam_on = "bhoot_aurat"
             actors.append(
-                '{id:"bhoot_aurat",pos:[0,0.35,1.1],expr:"evil",noBlink:true,steady:true,pose:"reach"}'
+                f'{{id:"bhoot_aurat",pos:{ghost_pos},expr:"evil",noBlink:true,steady:true,pose:"reach"}}'
             )
         else:
             expr_from = _EXPR_MAP.get(str((prot or {}).get("expr") or "nervous"), "scared")
             expr_to = "shocked" if is_scare else expr_from
             base_pose = _POSE_MAP.get(str((prot or {}).get("pose") or "standing"), "hang")
             pose = _sync_pose(txt_all, base_pose)
-            z_pos = 0.0 if set_name == "kamra" else 3.8
             actors.append(
-                f'{{id:"beta",pos:[0,0,{z_pos}],expr:"{expr_from}",exprTo:"{expr_to}",exprAt:0.45,exprDur:0.55,pose:"{pose}"}}'
+                f'{{id:"beta",pos:{beta_pos},expr:"{expr_from}",exprTo:"{expr_to}",exprAt:0.45,exprDur:0.55,pose:"{pose}"}}'
             )
             if threat in ("shadow_far", "entity_near"):
                 actors.append(
-                    '{id:"bhoot_aurat",pos:[1.1,0.35,0.4],expr:"evil",noBlink:true,steady:true,pose:"reach"}'
+                    f'{{id:"bhoot_aurat",pos:{ghost_pos},expr:"evil",noBlink:true,steady:true,pose:"reach"}}'
                 )
 
         cam_parts = [f'on:"{cam_on}"', f'size:"{cam_size}"', f"ang:{ang}", f"angTo:{ang_to}", f"push:{push}"]
         if is_scare:
-            cam_parts.append("rollTo:3")
+            cam_parts.append("rollTo:1.5")
         elif tone == "dread":
-            cam_parts.append("rollTo:-2")
+            cam_parts.append("rollTo:-1.0")
 
         prop_items: list[str] = []
         explicit_prop = str(beat.get("prop") or "").strip().lower()
@@ -296,22 +323,22 @@ def build_3d_project(
                 prop_items.append(spec)
 
         _prop_specs = {
-            "aaina": '{type:"aaina",pos:[0,0,-2.6],scale:1.05}',
-            "diya": '{type:"diya",pos:[0.7,0.0,1.2],scale:1.15}',
-            "sandook": '{type:"sandook",pos:[1.2,0.0,-2.2],scale:0.9}',
-            "matka": '{type:"matka",pos:[1.1,0.0,-1.8],scale:1.1}',
-            "chappal": '{type:"chappal",pos:[0.0,0.0,1.8],scale:1.2}',
-            "lantern": '{type:"lantern",pos:[-0.9,0.0,1.5],scale:1.1}',
-            "car": '{type:"car",pos:[0.8,0.0,1.6],scale:0.85}',
-            "phone": '{type:"phone",pos:[0.55,1.1,1.6],scale:1.1}',
-            "ghadi": '{type:"ghadi",pos:[-1.1,1.4,-1.8],scale:1.05}',
-            "chai": '{type:"chai",pos:[0.85,0.65,1.3],scale:1.25}',
-            "khat": '{type:"khat",pos:[0.4,0.1,1.5],scale:1.15}',
-            "roti": '{type:"roti",pos:[0.6,0.5,1.3],scale:1.15}',
+            "aaina": '{type:"aaina",pos:[0,0,-3.4],scale:1.05}',
+            "diya": '{type:"diya",pos:[2.1,0.0,1.2],scale:1.1}',
+            "sandook": '{type:"sandook",pos:[2.8,0.0,-2.4],scale:0.9}',
+            "matka": '{type:"matka",pos:[2.6,0.0,-1.6],scale:1.05}',
+            "chappal": '{type:"chappal",pos:[-0.8,0.0,2.9],scale:1.15}',
+            "lantern": '{type:"lantern",pos:[-2.8,0.0,1.4],scale:1.05}',
+            "car": '{type:"car",pos:[2.6,0.0,-1.2],scale:0.85}',
+            "phone": '{type:"phone",pos:[1.3,1.05,1.4],scale:1.05}',
+            "ghadi": '{type:"ghadi",pos:[-2.4,1.6,-2.4],scale:1.0}',
+            "chai": '{type:"chai",pos:[1.8,0.55,0.9],scale:1.2}',
+            "khat": '{type:"khat",pos:[1.5,0.05,1.2],scale:1.1}',
+            "roti": '{type:"roti",pos:[1.6,0.5,1.0],scale:1.1}',
         }
-        if explicit_prop in _prop_specs and not (explicit_prop == "car" and set_name == "toll"):
+        if explicit_prop in _prop_specs and not (explicit_prop == "car" and set_name in ("toll", "kamra", "rasoi")):
             _add_prop(explicit_prop, _prop_specs[explicit_prop])
-        if set_name != "toll" and any(k in txt_all for k in ("car", "gadi", "गाड़ी", "seat", "सीट", "dashboard", "डैशबोर्ड")):
+        if set_name not in ("toll", "kamra", "rasoi") and any(k in txt_all for k in ("car", "gadi", "गाड़ी", "seat", "सीट", "dashboard", "डैशबोर्ड")):
             _add_prop("car", _prop_specs["car"])
         if any(k in txt_all for k in ("phone", "फ़ोन", "call", "कॉल", "message", "मैसेज", "screen")):
             _add_prop("phone", _prop_specs["phone"])
