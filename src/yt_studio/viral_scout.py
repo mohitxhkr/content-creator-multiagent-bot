@@ -137,25 +137,49 @@ _FOLKLORE_FICTION_SEEDS: list[dict[str, str]] = [
 ]
 
 
+_SCARE_3D_ARCHETYPES: list[tuple[str, str, str]] = [
+    ("cursed_object", "kamra", "aaina/ghadi/sandook"),
+    ("highway_loop", "toll", "car/lantern/khat"),
+    ("last_station_signal", "station", "ghadi/phone/lantern"),
+    ("stepwell_whisper", "baoli", "diya/matka/chappal"),
+    ("domestic_favor_trap", "chaukhat", "chai/lantern/chappal"),
+    ("midnight_kitchen_clue", "rasoi", "chai/roti/diya"),
+    ("peepal_warning", "peepal", "sandook/diya/lantern"),
+    ("haveli_locked_door", "haveli", "aaina/sandook/phone"),
+]
+
+
 def _build_researched_topic_pool(dissections: list[dict[str, Any]]) -> list[dict[str, str]]:
-    """Synthesize original premises from observed public title patterns and fictional folklore settings."""
+    """Synthesize fresh, non-copying, scare-focused 3D premises from live outlier patterns."""
     pool: list[dict[str, str]] = []
     seen: set[str] = set()
-    # Interleave broad public title-pattern signals with fictional folklore settings; never adapt an observed plot.
+    # Interleave live outlier patterns with our 3D-native scare archetypes & folklore seeds; NEVER copy an observed plot.
     idx_fiction = 0
-    for d in dissections[:8]:
+    for d_idx, d in enumerate(dissections[:8]):
         title = str(d.get("title") or "").strip()
         sg = str(d.get("subgenre") or "village_folklore_prohibition")
-        hf = str(d.get("inferred_hook_formula") or "The Warning")
+        hf = str(d.get("inferred_hook_formula") or "The Clock")
+        arch_name, set_hint, prop_hint = _SCARE_3D_ARCHETYPES[d_idx % len(_SCARE_3D_ARCHETYPES)]
         if title:
             synth = (
-                f"Original Hindi mystery using observed title signals ({sg}, {hf}); invent a new setting, characters, "
-                "clue chain, and resolution. Treat performance as a topic signal, not proof of virality."
+                f"100% original Hindi 3D horror thriller ({arch_name}, set={set_hint}, props={prop_hint}) "
+                f"inspired ONLY by the curiosity-gap structure of ({sg}, {hf}) — invent brand-new characters, "
+                "Indian clock/number contradiction hook, escalating physical clues, silence-before-scare reveal, "
+                "and cliffhanger ending with CTA 'Part 2 chahiye? Comment mein Part 2 chahiye likho.' "
+                "NEVER copy competitor plots, titles, or characters."
             )
             key = synth.lower()
             if key not in seen:
                 seen.add(key)
-                pool.append({"genre": sg, "topic": synth, "source": "live_yt_research", "reference_views": str(d.get("views", 0))})
+                pool.append({
+                    "genre": sg,
+                    "topic": synth,
+                    "source": "live_yt_research",
+                    "archetype": arch_name,
+                    "set_hint": set_hint,
+                    "prop_hint": prop_hint,
+                    "reference_views": str(d.get("views", 0)),
+                })
         if idx_fiction < len(_FOLKLORE_FICTION_SEEDS):
             rc = _FOLKLORE_FICTION_SEEDS[idx_fiction]
             idx_fiction += 1
@@ -233,12 +257,21 @@ def analyze_viral_playbook(rows: list[dict[str, Any]], ranked: dict[str, Any]) -
         formula_counts[hf] = formula_counts.get(hf, 0) + 1
         subgenre_counts[sg] = subgenre_counts.get(sg, 0) + 1
 
+    learned_patterns: dict[str, Any] = {}
+    patterns_path = ROOT_DIR / "config" / "viral_story_patterns.json"
+    if patterns_path.exists():
+        try:
+            learned_patterns = json.loads(patterns_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            learned_patterns = {}
+
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "top_hook_formulas": sorted(formula_counts.items(), key=lambda kv: -kv[1]),
         "hot_subgenres": sorted(subgenre_counts.items(), key=lambda kv: -kv[1]),
         "hot_series_subgenres": sorted(series_subgenres.items(), key=lambda kv: -kv[1]),
         "available_21_formulas": [{"id": f["id"], "name": f["name"], "shape": f["shape"]} for f in _HOOK_FORMULAS],
+        "learned_channel_patterns": learned_patterns.get("mandatory_daily_story_blueprint", []),
         "viral_examples_analyzed": dissections,
         "viral_series_analyzed": series_dissections,
         "recent_trending_topics": [
