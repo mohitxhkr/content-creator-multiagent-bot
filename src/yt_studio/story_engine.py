@@ -2508,6 +2508,18 @@ def _gemini_story(
             viral_notes.append(
                 f"- Observed public listing: \"{ex.get('title')}\" ({ex.get('views', 0):,} views; source={ex.get('url', 'unknown')}) | title pattern={ex.get('inferred_hook_formula')} | possible structure={ex.get('story_structure')}"
             )
+        patterns_path = ROOT_DIR / "config" / "viral_story_patterns.json"
+        if patterns_path.exists():
+            try:
+                vp = json.loads(patterns_path.read_text(encoding="utf-8"))
+                for step_rule in vp.get("mandatory_daily_story_blueprint") or []:
+                    viral_notes.append(f"- LEARNED RETENTION LAW: {step_rule}")
+                for out_row in (vp.get("top_analyzed_outliers") or [])[:4]:
+                    viral_notes.append(
+                        f"- Top outlier pattern ({out_row.get('channel')}, {out_row.get('multiple_over_median')}x median, {out_row.get('archetype')}): {out_row.get('why_it_worked')}"
+                    )
+            except (OSError, ValueError):
+                pass
         channel_notes = ""
         if insights.get("winning_pattern"):
             wp = insights["winning_pattern"]
