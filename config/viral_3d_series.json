@@ -120,6 +120,31 @@
         { "speaker": "bhoot_aurat", "set": "kamra", "prop": "aaina", "camera": "extreme_closeup", "tone": "shout", "sfx": "shriek", "jumpscare": true, "vo": "अचानक पीछे वाले शीशे से ठंडी आवाज़ आई—चारों पर्चियाँ तूने ही कटवाई हैं… पांचवीं का नंबर तेरा नहीं, पीछे वाली सीट का है!", "subtitle": "5th parchi: peeche wali seat ki!" },
         { "speaker": "narr", "set": "toll", "prop": "lantern", "camera": "push_in", "tone": "whisper", "vo": "तो फिर पिछली सीट पर कौन बैठा है? पार्ट टू चाहिए? कमेंट में पार्ट टू चाहिए लिखो।", "subtitle": "Part 2 chahiye? Comment likho" }
       ]
+    },
+    {
+      "part": 1,
+      "id": "diya-ka-sach-211-part-1",
+      "series_id": "diya-ka-sach-211",
+      "episode_badge": "NEW 3D",
+      "title": "2:11 AM Diya Ka Sach: Parchhai Kyun Hili?",
+      "thumb": "MAT BUJHANA",
+      "title_lint_score": 100,
+      "hook": "2:11 AM tumhari parchhai ne pehle haath uthaya. Peeche mudna aakhri galti kyun hogi?",
+      "hook_score": 82,
+      "hook_verdict": "STRONG",
+      "next_part_hook": "Part 2 chahiye? Comment mein Part 2 chahiye likho.",
+      "inspired_by_winning_pattern": "Modeled directly on top-performing 3D style '2:00 AM Sheeshe Ka Sach': intimate Indian room + uncanny shadow/reflection twist + tight 3-character cast synced 100% to 3D sets & props. 100% original story.",
+      "beats": [
+        { "speaker": "narr", "set": "kamra", "prop": "diya", "camera": "wide_establishing", "tone": "dread", "vo": "रात के दो बजकर ग्यारह मिनट। तुम्हारी परछाई ने तुमसे पहले हाथ उठाया।", "subtitle": "02:11 AM • Parchhai pehle hili" },
+        { "speaker": "dadi", "set": "kamra", "prop": "ghadi", "camera": "two_shot", "tone": "whisper", "vo": "दादी ने कहा था, दो बजे के बाद दीया बुझाना मत, और अपनी परछाई को पीछे मत देखना।", "subtitle": "Dadi: diya mat bujhana" },
+        { "speaker": "beta", "set": "kamra", "prop": "aaina", "camera": "over_shoulder", "tone": "panic", "vo": "मैंने हाथ नीचे किया। दीवार पर मेरी परछाई का हाथ अभी भी मेरे कंधे की तरफ़ बढ़ रहा था।", "subtitle": "Haath neeche • Parchhai upar!" },
+        { "speaker": "dadi", "set": "rasoi", "prop": "chai", "camera": "mcu", "tone": "dread", "vo": "तभी रसोई से दादी फुसफुसाई—बेटा, चाय ठंडी हो रही है, तू अकेला कमरे में किससे बात कर रहा है?", "subtitle": "Dadi: kisse baat kar raha hai?" },
+        { "speaker": "narr", "set": "chaukhat", "prop": "chappal", "camera": "low_angle", "tone": "dread", "sfx": "creak", "vo": "तुम दरवाज़े की तरफ़ बढ़ते हो। चौखट पर रखी तुम्हारी चप्पल पहले से अंदर की तरफ़ मुड़ी थी।", "subtitle": "Chappal andar ki taraf mudi" },
+        { "speaker": "beta", "set": "haveli", "prop": "lantern", "camera": "cu", "tone": "panic", "sfx": "heartbeat", "vo": "मैं लालटेन उठाकर आईने के सामने गया। आईने में कमरे का दीया बुझा हुआ दिख रहा था।", "subtitle": "Aaine mein diya bujha tha!" },
+        { "speaker": "narr", "set": "kamra", "prop": "sandook", "camera": "top_down", "tone": "dread", "vo": "संदूक के ऊपर रखी पुरानी घड़ी ठीक दो बजकर ग्यारह पर रुक चुकी थी।", "subtitle": "Ghadi 02:11 par ruk gayi" },
+        { "speaker": "bhoot_aurat", "set": "kamra", "prop": "aaina", "camera": "extreme_closeup", "tone": "shout", "sfx": "shriek", "jumpscare": true, "vo": "अचानक दीवार से मेरी ही आवाज़ में ठंडी हँसी आई—दीया तूने नहीं बुझाया… असली वाला तो कब का अंदर बंद है!", "subtitle": "Asli wala andar band hai!" },
+        { "speaker": "narr", "set": "chaukhat", "prop": "diya", "camera": "push_in", "tone": "whisper", "vo": "तो फिर दीये के सामने कौन खड़ा है? पार्ट टू चाहिए? कमेंट में पार्ट टू चाहिए लिखो।", "subtitle": "Part 2 chahiye? Comment likho" }
+      ]
     }
   ]
 }

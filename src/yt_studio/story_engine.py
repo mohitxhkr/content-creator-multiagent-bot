@@ -2233,6 +2233,11 @@ def _pick_daily_grounded_topic(
             and "भानगढ़" not in t
             and "teesri dastak" not in t_low
             and "sheeshe ka sach" not in t_low
+            and "35k" not in t_low
+            and "jungle job" not in t_low
+            and "forest ranger" not in t_low
+            and "pine forest" not in t_low
+            and "pine-forest" not in t_low
         ):
             seen_topics.add(t_low)
             combined.append({"genre": g, "topic": t, "source": str(item.get("source", "curated"))})
@@ -2261,6 +2266,17 @@ _RETIRED_SERIES_IDS = {
     "teesri-dastak-217-part-1",
     "sheeshe-ka-sach-3d",
     "purani-chhat-par-3-baje-sookhte-kapde",
+    "haunted-pine-forest-job-rules",
+    "haunted-pine-forest-job-rules-part-1",
+    "haunted-lighthouse-cyclone-shift",
+    "lift-floor-14-anomaly",
+    "last-metro-1152",
+    "tara-talkies-night-show",
+    "rahasyami-kuan-dadi-rule",
+    "gaon-ka-rahasyami-kuan",
+    "gaon-ka-rahaysami-kuan",
+    "zombie-platform",
+    "zombie-mela",
 }
 
 
@@ -2920,11 +2936,11 @@ def generate_story_package(
         if arc:
             raise SequelUnavailable("No usable draft for this chapter. Keep the series in place.")
         if (os.getenv("REQUIRE_3D", "0") == "1" or os.getenv("YT_3D_RENDER", "0") == "1") and not brief and fmt == "short":
-            for cand_id in ("ghat-toll-222-part-1",):
+            for cand_id in ("diya-ka-sach-211-part-1", "ghat-toll-222-part-1"):
                 curated_fb = _load_curated_viral_3d_series_part(cand_id)
                 if curated_fb is not None and not load_series_state(curated_fb.get("series_id") or curated_fb["id"]):
                     story = curated_fb
-                    print(f"[story_engine] Using unused winner-pattern 3D script: {story['id']}")
+                    print(f"[story_engine] Using unused Sheeshe-style 3D script: {story['id']}")
                     break
             if story is None:
                 print("[story_engine] All curated 3D fallbacks already published; selecting a fresh non-repeating topic from pool.")
